@@ -10,9 +10,18 @@ void test("writes unary and binary results in order", () => {
   const x: number[] = [1, 2, 3];
   const y: number[] = [10, 20, 30];
   const output: number[] = [0, 0, 0];
-  assert.equal(transform(begin(x), end(x), begin(output), (v: number) => v * 2).index(), 3);
+  assert.equal(
+    transform(begin(x), end(x), begin(output), (v: number) => v * 2).index(),
+    3,
+  );
   assert.deepEqual(output, [2, 4, 6]);
-  transform(begin(x), end(x), begin(y), begin(output), (a: number, b: number) => a + b);
+  transform(
+    begin(x),
+    end(x),
+    begin(y),
+    begin(output),
+    (a: number, b: number) => a + b,
+  );
   assert.deepEqual(output, [11, 22, 33]);
   ranges.transform(x, begin(output), (v: number) => -v);
   assert.deepEqual(output, [-1, -2, -3]);

@@ -10,7 +10,10 @@ void test("keeps the elements of the range", () => {
   const values: number[] = [1, 2, 3, 4, 5, 6, 7, 8];
   shuffle(begin(values).next(), end(values));
   assert.equal(values[0], 1);
-  assert.deepEqual(values.slice().sort(), [1, 2, 3, 4, 5, 6, 7, 8]);
+  assert.deepEqual(
+    values.slice().sort((x, y) => x - y),
+    [1, 2, 3, 4, 5, 6, 7, 8],
+  );
   ranges.shuffle([]);
 });
 

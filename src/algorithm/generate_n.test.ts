@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { test } from "vitest";
 
 import { begin } from "../iterator/begin";
-import { end } from "../iterator/end";
 import * as ranges from "../ranges/algorithm/generate_n";
 import { generate_n } from "./generate_n";
 

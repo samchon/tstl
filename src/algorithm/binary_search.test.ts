@@ -11,5 +11,8 @@ void test("reports whether an equivalent element exists", () => {
   assert.equal(binary_search(begin(values), end(values), 3), true);
   assert.equal(binary_search(begin(values), end(values), 4), false);
   assert.equal(binary_search(begin(values), end(values), 9), false);
-  assert.equal(ranges.binary_search([5, 3, 1], 1, (x: number, y: number) => x > y), true);
+  assert.equal(
+    ranges.binary_search([5, 3, 1], 1, (x: number, y: number) => x > y),
+    true,
+  );
 });

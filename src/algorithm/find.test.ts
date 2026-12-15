@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
 
-import { Pair } from "../utility/Pair";
 import { begin } from "../iterator/begin";
 import { end } from "../iterator/end";
 import * as ranges from "../ranges/algorithm/find";
+import { Pair } from "../utility/Pair";
 import { find } from "./find";
 
 void test("returns the first equal element, comparing objects by equals()", () => {

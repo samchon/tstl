@@ -11,7 +11,12 @@ void test("returns the first pair of positions that differ", () => {
   const y: number[] = [1, 2, 4];
   const found = mismatch(begin(x), end(x), begin(y));
   assert.deepEqual([found.first.index(), found.second.index()], [2, 2]);
-  const loose = mismatch(begin(x), end(x), begin(y), (a: number, b: number) => a <= b);
+  const loose = mismatch(
+    begin(x),
+    end(x),
+    begin(y),
+    (a: number, b: number) => a <= b,
+  );
   assert.ok(loose.first.equals(end(x)));
 
   const shorter = ranges.mismatch(x, [1, 2]);

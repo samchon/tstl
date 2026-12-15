@@ -4,9 +4,9 @@ import { test } from "vitest";
 import { Atomic } from "../internal/test/Atomic";
 import { hash } from "./hash";
 
-void test("hashes primitives and boxed primitives by value", () => {
+void test("hashes primitives, and objects through valueOf(), by value", () => {
   assert.equal(hash("ab"), hash("ab"));
-  assert.equal(hash(new String("ab")), hash("ab"));
+  assert.equal(hash(new Date(5)), hash(new Date(5)));
   assert.notEqual(hash("ab"), hash("ba"));
   assert.notEqual(hash(true), hash(false));
   assert.equal(hash(1, 2), hash(1, 2));

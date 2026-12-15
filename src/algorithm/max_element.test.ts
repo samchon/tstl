@@ -8,7 +8,12 @@ import { max_element } from "./max_element";
 
 type Item = [number, string];
 const by_key = (x: Item, y: Item): boolean => x[0] < y[0];
-const items: Item[] = [[1, "a"], [3, "b"], [3, "c"], [1, "d"]];
+const items: Item[] = [
+  [1, "a"],
+  [3, "b"],
+  [3, "c"],
+  [1, "d"],
+];
 
 void test("returns the first largest element", () => {
   assert.equal(max_element(begin(items), end(items), by_key).index(), 1);

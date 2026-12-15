@@ -5,7 +5,12 @@ import { minmax } from "./minmax";
 
 type Item = [number, string];
 const by_key = (x: Item, y: Item): boolean => x[0] < y[0];
-const items: Item[] = [[1, "a"], [3, "b"], [3, "c"], [1, "d"]];
+const items: Item[] = [
+  [1, "a"],
+  [3, "b"],
+  [3, "c"],
+  [1, "d"],
+];
 
 void test("returns the leftmost smallest and the rightmost largest", () => {
   const found = minmax(items, by_key);

@@ -234,7 +234,7 @@ export class Deque<T>
   /**
    * Get the current storage capacity.
    *
-   * @return The number of elements the current storage can accommodate.
+   * @returns The number of elements the current storage can accommodate.
    */
   public capacity(): number {
     return this.capacity_;
@@ -348,8 +348,7 @@ export class Deque<T>
    * @inheritDoc
    */
   public pop_front(): void {
-    if (this.empty() === true)
-      throw ErrorGenerator.empty(this, "pop_front");
+    if (this.empty() === true) throw ErrorGenerator.empty(this, "pop_front");
 
     // EREASE FIRST ELEMENT
     this.matrix_[0].shift();

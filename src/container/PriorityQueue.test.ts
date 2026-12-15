@@ -63,8 +63,11 @@ void test("swaps elements together with their ordering", () => {
   assert.equal(y.value_comp(), greater);
   x.push(4);
   y.push(0);
-  assert.deepEqual([drain(x), drain(y)], [
-    [6, 5, 4],
-    [0, 1, 2, 3],
-  ]);
+  assert.deepEqual(
+    [drain(x), drain(y)],
+    [
+      [6, 5, 4],
+      [0, 1, 2, 3],
+    ],
+  );
 });

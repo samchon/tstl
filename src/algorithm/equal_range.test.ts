@@ -12,6 +12,13 @@ void test("returns the run of elements equivalent to the value", () => {
   assert.deepEqual([run.first.index(), run.second.index()], [1, 4]);
   const missing = ranges.equal_range(values, 3);
   assert.deepEqual([missing.first.index(), missing.second.index()], [4, 4]);
-  const descending = ranges.equal_range([5, 3, 3, 1], 3, (x: number, y: number) => x > y);
-  assert.deepEqual([descending.first.index(), descending.second.index()], [1, 3]);
+  const descending = ranges.equal_range(
+    [5, 3, 3, 1],
+    3,
+    (x: number, y: number) => x > y,
+  );
+  assert.deepEqual(
+    [descending.first.index(), descending.second.index()],
+    [1, 3],
+  );
 });

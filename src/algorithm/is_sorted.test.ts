@@ -10,5 +10,8 @@ void test("holds when no element is less than its predecessor", () => {
   const values: number[] = [1, 2, 2, 3];
   assert.equal(is_sorted(begin(values), end(values)), true);
   assert.equal(ranges.is_sorted([2, 1]), false);
-  assert.equal(ranges.is_sorted([3, 2, 2], (x: number, y: number) => x > y), true);
+  assert.equal(
+    ranges.is_sorted([3, 2, 2], (x: number, y: number) => x > y),
+    true,
+  );
 });

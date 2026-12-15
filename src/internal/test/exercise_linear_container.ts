@@ -115,7 +115,10 @@ export function exercise_linear_container<
     },
     erase_range: () => {
       const first: number = random.integer(0, model.length);
-      const last: number = random.integer(first, Math.min(model.length, first + 8));
+      const last: number = random.integer(
+        first,
+        Math.min(model.length, first + 8),
+      );
       const it: IteratorT = container.erase(position(first), position(last));
       model.splice(first, last - first);
       expect_position(it, first);
@@ -204,7 +207,9 @@ function verify<
   assert.deepEqual(container.toJSON(), model, label);
 
   const forward: T[] = [];
-  for (let it = container.begin(); !it.equals(container.end()); it = it.next()) {
+  for (let it = container.begin(); !it.equals(
+    container.end(),
+  ); it = it.next()) {
     assert.equal(it.source(), container);
     forward.push(it.value);
   }

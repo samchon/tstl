@@ -69,7 +69,10 @@ void test("refuses foreign and erased iterators", () => {
   assert.throws(() => list.insert(other.begin(), 0), InvalidArgument);
   assert.throws(() => list.insert(erased, 0), InvalidArgument);
   assert.throws(() => list.erase(erased), /\.erase\(\)/);
-  assert.throws(() => list.splice(list.begin(), other, list.begin()), InvalidArgument);
+  assert.throws(
+    () => list.splice(list.begin(), other, list.begin()),
+    InvalidArgument,
+  );
 });
 
 void test("sorts and merges stably by relinking the same nodes", () => {

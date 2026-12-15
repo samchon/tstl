@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
 
+import { greater } from "../functional/greater";
 import { begin } from "../iterator/begin";
 import { end } from "../iterator/end";
 import * as ranges from "../ranges/algorithm/pop_heap";
@@ -13,6 +14,6 @@ void test("moves the top to the back and restores the heap before it", () => {
   assert.equal(values[0], 8);
   for (let i: number = 1; i < 6; ++i) assert.ok(values[(i - 1) >> 1] >= values[i]);
   const min_heap: number[] = [0, 3, 1];
-  ranges.pop_heap(min_heap, (x: number, y: number) => x > y);
+  ranges.pop_heap(min_heap, greater);
   assert.deepEqual(min_heap, [1, 3, 0]);
 });

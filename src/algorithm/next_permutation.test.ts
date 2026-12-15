@@ -20,6 +20,9 @@ void test("steps through permutations in lexicographic order", () => {
   assert.equal(ranges.next_permutation([]), false);
   assert.equal(ranges.next_permutation([7]), false);
   const descending: number[] = [1, 2];
-  assert.equal(ranges.next_permutation(descending, (x: number, y: number) => x > y), false);
+  assert.equal(
+    ranges.next_permutation(descending, (x: number, y: number) => x > y),
+    false,
+  );
   assert.deepEqual(descending, [2, 1]);
 });

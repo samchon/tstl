@@ -197,7 +197,11 @@ export function exercise_associative_container(props: {
         backward.push(read(it));
       assert.deepEqual(backward, [...expected].reverse(), label);
     } else {
-      assert.deepEqual([...stored].sort(compare), [...expected].sort(compare), label);
+      assert.deepEqual(
+        [...stored].sort(compare),
+        [...expected].sort(compare),
+        label,
+      );
       for (let key: number = 0; key < domain; ++key) {
         const indexes: number[] = stored
           .map((entry: Entry, index: number) => (entry[0] === key ? index : -1))
@@ -212,15 +216,23 @@ export function exercise_associative_container(props: {
       assert.ok(container.load_factor() <= container.max_load_factor(), label);
     }
     for (let key: number = -1; key <= domain; ++key) {
-      const count: number = model.filter((entry: Entry) => entry[0] === key).length;
+      const count: number = model.filter(
+        (entry: Entry) => entry[0] === key,
+      ).length;
       assert.equal(container.count(key), count, `${label}: count(${key})`);
       assert.equal(container.has(key), count !== 0, label);
       const found: any = container.find(key);
       if (count === 0) assert.ok(found.equals(container.end()), label);
       else assert.equal(read(found)[0], key, label);
       if (props.ordered) {
-        assert.ok(container.lower_bound(key).equals(position(lower(key))), label);
-        assert.ok(container.upper_bound(key).equals(position(upper(key))), label);
+        assert.ok(
+          container.lower_bound(key).equals(position(lower(key))),
+          label,
+        );
+        assert.ok(
+          container.upper_bound(key).equals(position(upper(key))),
+          label,
+        );
         const range: Pair<any, any> = container.equal_range(key);
         assert.ok(range.first.equals(position(lower(key))), label);
         assert.ok(range.second.equals(position(upper(key))), label);

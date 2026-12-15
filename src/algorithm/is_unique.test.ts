@@ -11,6 +11,12 @@ void test("holds when no two adjacent elements match", () => {
   assert.equal(is_unique(begin(values), end(values)), true);
   const repeated: number[] = [1, 2, 2];
   assert.equal(is_unique(begin(repeated), end(repeated)), false);
-  assert.equal(ranges.is_unique([], (x: number, y: number) => x === y), true);
-  assert.equal(ranges.is_unique([1, 3], (x: number, y: number) => x % 2 === y % 2), false);
+  assert.equal(
+    ranges.is_unique([], (x: number, y: number) => x === y),
+    true,
+  );
+  assert.equal(
+    ranges.is_unique([1, 3], (x: number, y: number) => x % 2 === y % 2),
+    false,
+  );
 });

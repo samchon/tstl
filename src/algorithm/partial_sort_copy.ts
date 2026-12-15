@@ -53,13 +53,22 @@ export function partial_sort_copy<
   const heap: Vector<IPointer.ValueType<InputIterator>> = new Vector();
   if (capacity === 0) return output_first;
 
+  // NAME THE HEAP ITERATOR, OR `comp` WOULD INFER THE INPUT ITERATOR
+  type HeapIterator = Vector.Iterator<IPointer.ValueType<InputIterator>>;
   for (; !first.equals(last); first = first.next())
     if (heap.size() < capacity) {
       heap.push_back(first.value);
-      push_heap(heap.begin(), heap.end(), comp);
+      push_heap<HeapIterator>(heap.begin(), heap.end(), comp);
     } else if (comp(first.value, heap.front()))
-      _Adjust_heap(heap.begin(), 0, capacity, 0, first.value, comp);
+      _Adjust_heap<HeapIterator>(
+        heap.begin(),
+        0,
+        capacity,
+        0,
+        first.value,
+        comp,
+      );
 
-  sort_heap(heap.begin(), heap.end(), comp);
+  sort_heap<HeapIterator>(heap.begin(), heap.end(), comp);
   return copy(heap.begin(), heap.end(), output_first);
 }

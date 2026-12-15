@@ -13,6 +13,9 @@ void test("keeps the first of each run of equal elements", () => {
   const empty: number[] = [];
   assert.ok(unique(begin(empty), end(empty)).equals(end(empty)));
   const close: number[] = [1, 2, 4, 5];
-  assert.equal(ranges.unique(close, (x: number, y: number) => y - x === 1).index(), 2);
+  assert.equal(
+    ranges.unique(close, (x: number, y: number) => y - x === 1).index(),
+    2,
+  );
   assert.deepEqual(close.slice(0, 2), [1, 4]);
 });

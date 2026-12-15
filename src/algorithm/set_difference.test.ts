@@ -10,8 +10,14 @@ void test("keeps the elements of the first range the second lacks", () => {
   const x: number[] = [1, 1, 2, 5, 7];
   const y: number[] = [1, 3, 5];
   const output: number[] = new Array<number>(5).fill(0);
-  assert.equal(set_difference(begin(x), end(x), begin(y), end(y), begin(output)).index(), 3);
+  assert.equal(
+    set_difference(begin(x), end(x), begin(y), end(y), begin(output)).index(),
+    3,
+  );
   assert.deepEqual(output.slice(0, 3), [1, 2, 7]);
-  assert.equal(ranges.set_difference([3, 1], [3], begin(output), (a: number, b: number) => a > b).index(), 1);
+  assert.equal(
+    ranges.set_difference([3, 1], [3], begin(output), (a: number, b: number) => a > b).index(),
+    1,
+  );
   assert.equal(output[0], 1);
 });

@@ -8,7 +8,12 @@ import { minmax_element } from "./minmax_element";
 
 type Item = [number, string];
 const by_key = (x: Item, y: Item): boolean => x[0] < y[0];
-const items: Item[] = [[1, "a"], [3, "b"], [3, "c"], [1, "d"]];
+const items: Item[] = [
+  [1, "a"],
+  [3, "b"],
+  [3, "c"],
+  [1, "d"],
+];
 
 void test("returns the first smallest and the last largest element", () => {
   for (const length of [0, 1, 2, 3, 4]) {

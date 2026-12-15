@@ -10,7 +10,13 @@ void test("exchanges elements pairwise and returns the second end", () => {
   const x: number[] = [1, 2, 3];
   const y: number[] = [4, 5, 6, 7];
   assert.equal(swap_ranges(begin(x), end(x).prev(), begin(y)).index(), 2);
-  assert.deepEqual([x, y], [[4, 5, 3], [1, 2, 6, 7]]);
+  assert.deepEqual(
+    [x, y],
+    [
+      [4, 5, 3],
+      [1, 2, 6, 7],
+    ],
+  );
   assert.equal(ranges.swap_ranges([9], x).index(), 1);
   assert.deepEqual(x, [9, 5, 3]);
 });

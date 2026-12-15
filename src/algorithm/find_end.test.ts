@@ -9,7 +9,10 @@ import { find_end } from "./find_end";
 void test("returns the last occurrence of a subsequence", () => {
   const values: number[] = [1, 2, 1, 2, 1];
   const needle: number[] = [1, 2];
-  assert.equal(find_end(begin(values), end(values), begin(needle), end(needle)).index(), 2);
+  assert.equal(
+    find_end(begin(values), end(values), begin(needle), end(needle)).index(),
+    2,
+  );
   const tail: number[] = [2, 1];
   assert.equal(ranges.find_end(values, tail).index(), 3);
   const missing: number[] = [2, 2];

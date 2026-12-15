@@ -17,11 +17,19 @@ void test("matches equal multisets regardless of order", () => {
   assert.equal(ranges.is_permutation(x, [3, 2, 2, 1]), true);
   assert.equal(ranges.is_permutation(x, [1, 2, 3]), false);
   assert.equal(
-    ranges.is_permutation([1, 5], [2, 4], (a: number, b: number) => a % 3 === b % 3),
+    ranges.is_permutation(
+      [1, 5],
+      [2, 4],
+      (a: number, b: number) => a % 3 === b % 3,
+    ),
     true,
   );
   assert.equal(
-    ranges.is_permutation([1, 5], [1, 4], (a: number, b: number) => a % 3 === b % 3),
+    ranges.is_permutation(
+      [1, 5],
+      [1, 4],
+      (a: number, b: number) => a % 3 === b % 3,
+    ),
     false,
   );
 });

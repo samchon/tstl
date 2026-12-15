@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { test } from "vitest";
 
 import { Vector } from "../container/Vector";
-
 import { begin } from "../iterator/begin";
 import { end } from "../iterator/end";
 import * as ranges from "../ranges/algorithm/sort";
@@ -19,9 +18,16 @@ void test("sorts within an n log n comparison budget", () => {
   for (const values of cases) {
     const expected: number[] = values.slice().sort((x, y) => x - y);
     let comparisons: number = 0;
-    sort(begin(values), end(values), (x: number, y: number) => (++comparisons, x < y));
+    sort(
+      begin(values),
+      end(values),
+      (x: number, y: number) => (++comparisons, x < y),
+    );
     assert.deepEqual(values, expected);
-    assert.ok(comparisons <= 8 * length * Math.log2(length), String(comparisons));
+    assert.ok(
+      comparisons <= 8 * length * Math.log2(length),
+      String(comparisons),
+    );
   }
 });
 

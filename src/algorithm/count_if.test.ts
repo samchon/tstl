@@ -11,5 +11,8 @@ void test("counts elements meeting the predicate", () => {
   const even = (x: number): boolean => x % 2 === 0;
   assert.equal(count_if(begin(values), end(values), even), 3);
   assert.equal(count_if(begin(values), begin(values), even), 0);
-  assert.equal(ranges.count_if(values, (x: number) => x > 3), 2);
+  assert.equal(
+    ranges.count_if(values, (x: number) => x > 3),
+    2,
+  );
 });

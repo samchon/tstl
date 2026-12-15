@@ -9,7 +9,8 @@ void test("orders values, through less() when an object has one", () => {
   assert.equal(less(1, 2), true);
   assert.equal(less(2, 1), false);
   assert.equal(less("a", "b"), true);
-  assert.equal(less<unknown>(new Number(1), 2), true);
+  assert.equal(less(new Date(1), new Date(2)), true);
+  assert.equal(less(new Date(2), new Date(1)), false);
   assert.equal(less(new Atomic(1), new Atomic(2)), true);
   assert.equal(less(new Atomic(2), new Atomic(1)), false);
   assert.equal(less(new Atomic(1), new Atomic(1)), false);

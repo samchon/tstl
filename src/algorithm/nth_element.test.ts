@@ -3,7 +3,6 @@ import { test } from "vitest";
 
 import { Vector } from "../container/Vector";
 import { less_equal } from "../functional/less_equal";
-
 import { begin } from "../iterator/begin";
 import { end } from "../iterator/end";
 import * as ranges from "../ranges/algorithm/nth_element";
@@ -17,11 +16,20 @@ void test("places the nth element and partitions around it", () => {
     for (let index: number = 0; index < values.length; ++index) {
       const vector: Vector<number> = new Vector([99, ...values, -99]);
       const nth = vector.nth(index + 1);
-      nth_element(vector.nth(1), nth, vector.end().prev(), (x: number, y: number) => compare(x, y) < 0);
+      nth_element(
+        vector.nth(1),
+        nth,
+        vector.end().prev(),
+        (x: number, y: number) => compare(x, y) < 0,
+      );
       const actual: number[] = vector.data().slice(1, -1);
       assert.equal(nth.value, sorted[index]);
-      assert.ok(actual.slice(0, index).every((x: number) => compare(x, nth.value) <= 0));
-      assert.ok(actual.slice(index + 1).every((x: number) => compare(x, nth.value) >= 0));
+      assert.ok(
+        actual.slice(0, index).every((x: number) => compare(x, nth.value) <= 0),
+      );
+      assert.ok(
+        actual.slice(index + 1).every((x: number) => compare(x, nth.value) >= 0),
+      );
       assert.deepEqual([vector.front(), vector.back()], [99, -99]);
     }
   }
@@ -50,6 +58,8 @@ void test("stays linear with equal keys, a non-strict order or bad pivots", () =
     assert.ok(comparisons <= 64 * values.length, String(comparisons));
     assert.equal(nth.value, expected[nth.index()]);
     assert.ok(values.slice(0, nth.index()).every((x: number) => x <= nth.value));
-    assert.ok(values.slice(nth.index() + 1).every((x: number) => x >= nth.value));
+    assert.ok(
+      values.slice(nth.index() + 1).every((x: number) => x >= nth.value),
+    );
   }
 });

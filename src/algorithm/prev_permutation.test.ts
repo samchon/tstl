@@ -15,6 +15,9 @@ void test("steps through permutations in reverse lexicographic order", () => {
   assert.equal(ranges.prev_permutation([]), false);
   assert.equal(ranges.prev_permutation([7]), false);
   const ascending: number[] = [2, 1];
-  assert.equal(ranges.prev_permutation(ascending, (x: number, y: number) => x > y), false);
+  assert.equal(
+    ranges.prev_permutation(ascending, (x: number, y: number) => x > y),
+    false,
+  );
   assert.deepEqual(ascending, [1, 2]);
 });
