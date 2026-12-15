@@ -13,6 +13,10 @@ void test("reduces to the first kind and to the circular form", () => {
   assert_close(comp_ellint_3(0, -3), Math.PI / 4, { relative: 1e-14 }, "Π(-3, 0)");
 });
 
+void test("vanishes as the characteristic tends to minus infinity", () => {
+  assert.equal(comp_ellint_3(0.5, -Infinity), 0);
+});
+
 void test("diverges at a unit characteristic and rejects one beyond", () => {
   assert.equal(comp_ellint_3(0.5, 1), Infinity);
   assert.throws(() => comp_ellint_3(0.5, 1.5), InvalidArgument);

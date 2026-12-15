@@ -50,3 +50,8 @@ void test("rejects a modulus beyond one", () => {
 void test("propagates NaN from the modulus", () => {
   assert.ok(Number.isNaN(ellint_1(NaN, 1)));
 });
+
+void test("diverges with an infinite amplitude", () => {
+  assert.equal(ellint_1(0.5, Infinity), Infinity);
+  assert.equal(ellint_1(0.5, -Infinity), -Infinity);
+});

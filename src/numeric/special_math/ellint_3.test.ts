@@ -79,6 +79,26 @@ void test("stays accurate as the characteristic tends to minus infinity", () => 
       `v = ${v}`,
     );
   assert.equal(ellint_3(0.5, -Infinity, 1), 0);
+  assert.equal(ellint_3(0.5, -Infinity, Math.PI), 0);
+});
+
+void test("tends to the first kind as the characteristic tends to zero", () => {
+  // k² sin² / v OVERFLOWS FOR A SUBNORMAL v
+  for (const v of [-1e-310, -5e-324])
+    assert_close(ellint_3(0.5, v, 1), ellint_1(0.5, 1), { relative: 1e-14 }, `v = ${v}`);
+});
+
+void test("vanishes at a zero amplitude even with an infinite characteristic", () => {
+  // AN INFINITE v TIMES sin(0) WOULD BE NaN INSIDE THE INTEGRAND
+  for (const v of [-Infinity, Infinity]) assert.equal(ellint_3(0.5, v, 0), 0);
+});
+
+void test("diverges with an infinite amplitude", () => {
+  assert.equal(ellint_3(0.5, 0.2, Infinity), Infinity);
+  assert.equal(ellint_3(0.5, 0.2, -Infinity), -Infinity);
+  assert.equal(ellint_3(0.5, -3, -Infinity), -Infinity);
+  // EACH HALF TURN ADDS THE NEGATIVE COMPLETE PRINCIPAL VALUE
+  assert.equal(ellint_3(0.5, 2, Infinity), -Infinity);
 });
 
 void test("propagates NaN from the modulus or the characteristic", () => {

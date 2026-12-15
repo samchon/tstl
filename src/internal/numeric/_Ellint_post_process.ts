@@ -38,16 +38,19 @@ export function _Ellint_post_process(
   if (Math.abs(phi) <= Math.PI / 2) return _Reduced(phi, integral);
 
   const turns: number = Math.round(phi / Math.PI);
-  return (
-    2 * turns * integral(1, 0) +
-    _Reduced(phi - turns * Math.PI, integral)
-  );
+  // AN INFINITE AMPLITUDE LEAVES NO REMAINDER (∞ - ∞ WOULD BE NaN): ITS
+  // LIMIT IS CARRIED BY THE TURNS ALONE
+  const remainder: number = Number.isFinite(phi) ? phi - turns * Math.PI : 0;
+  return 2 * turns * integral(1, 0) + _Reduced(remainder, integral);
 }
 
 function _Reduced(
   phi: number,
   integral: (sin: number, cos: number) => number,
 ): number {
+  // AN EMPTY RANGE INTEGRATES TO ZERO, EVEN WHERE THE INTEGRAND IS NOT FINITE
+  // (AN INFINITE CHARACTERISTIC TIMES sin(0) IS NaN)
+  if (phi === 0) return 0;
   // cos(π/2) IS NOT EXACTLY ZERO IN DOUBLES; THE COMPLETE INTEGRAL NEEDS IT TO BE
   if (Math.abs(phi) === Math.PI / 2) return Math.sign(phi) * integral(1, 0);
   return integral(Math.sin(phi), Math.cos(phi));

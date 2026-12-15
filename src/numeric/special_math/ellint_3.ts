@@ -45,10 +45,11 @@ export function ellint_3(k: number, v: number, phi: number): number {
 function _Pi(k: number, v: number, sin: number, cos: number): number {
   const x: number = cos * cos;
   const q: number = 1 - k * k * sin * sin;
-  if (v < 0) {
+  if (v < -1) {
     // THE TWO TERMS BELOW CANCEL AS v -> -INFINITY; DLMF 19.21.12 MOVES
     // p = 1 - v s² INTO R_C, WHERE BOTH TERMS ARE POSITIVE, AND R_C'S
-    // HOMOGENEITY KEEPS THE LARGE p OUT OF ITS ARGUMENTS
+    // HOMOGENEITY KEEPS THE LARGE p OUT OF ITS ARGUMENTS. NEAR v = 0 THE
+    // k² s² / v IN r WOULD OVERFLOW, SO THE IDENTITY IS KEPT TO v < -1
     const p: number = 1 - v * sin * sin;
     const r: number = 1 - (k * k * sin * sin) / v;
     return (

@@ -13,6 +13,8 @@
  * toward their mean until they agree within {@link TOLERANCE}, and a fifth
  * order Taylor expansion about the mean finishes the integral. The
  * truncation error is of order `TOLERANCE ** 6`, below double precision.
+ * Every argument must be finite; the elliptic integrals only pass arguments
+ * in `[0, 2]`.
  *
  * @reference B. C. Carlson, "Numerical computation of real or complex
  * elliptic integrals", Numerical Algorithms 10 (1995), pp. 13-26.
@@ -177,7 +179,7 @@ export namespace Carlson {
   }
 
   function _Valid(...args: number[]): boolean {
-    return args.every((arg) => arg >= 0 && arg < Infinity);
+    return args.every((arg) => arg >= 0);
   }
 
   const TOLERANCE = 1e-3;
