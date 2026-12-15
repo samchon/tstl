@@ -49,6 +49,7 @@ Branch at runtime only to:
 
 - resolve an overload or narrow a declared union;
 - choose an iterator-category-dependent algorithm, such as `advance` on a random-access iterator;
+- choose a calculation by the numeric domain of an input, such as a series below a threshold or the limit at `Infinity`, with every bound and convergence test written so that `NaN` falls outside it and ends the calculation;
 - throw the exception the standard specifies, as [contracts](contracts.md#translations) translate it.
 
 ## Algorithms

@@ -11,7 +11,7 @@ Write unit tests for non-trivial behavior that can break:
 - lock, wait and notification orderings;
 - bug regressions, reduced to the smallest input that reproduces the failure.
 
-Write no unit test for constants, trivial 1-to-15-line getters, field readers, copies, wrappers or delegators. Write no existence check, type check, or assertion that repeats the implementation formula or echoes a fixture shape. Test small private helpers through the public owner that calls them.
+Write no unit test for constants, trivial 1-to-15-line getters, field readers, copies, wrappers or delegators. Write no existence check, type check, or assertion that repeats the implementation formula or echoes a fixture shape. Add a compile-time assertion only to guard a public declaration that was once broken. Name that defect in the case. Test small private helpers through the public owner that calls them.
 
 ## Expectations
 
@@ -25,12 +25,10 @@ Guard complexity deterministically. Count comparisons, assignments or iterator m
 
 For asynchronous code, assert completion order or state transitions. Use a deadline only to stop a stalled test.
 
+Drive the timeouts, expiries and sleeps of the code under test with the runner's fake timers. Restore real timers after each case.
+
 ## Suites
 
 Put each suite beside the source file of the identity it covers, as `src/<path>/<owner>.test.ts`. Register each case with `void test("<behavior>", ...)` from `vitest` and assert with `node:assert/strict`.
 
-Import the code under test by relative path. Keep shared fixtures in `src/internal/test/`, which the build, the declarations and the coverage report exclude. Keep cases independent.
-
-Verify time-dependent behavior, such as timeouts, expiry and sleeps, with the test runner's fake timers; replace no other global or foreign method. Restore real timers after each case, and cover both sides of each deadline: just before it and at or after it.
-
-A compile-time assertion is a unit test only when it guards a public declaration that was once broken; name the defect in the case.
+Import the code under test by relative path. Keep shared fixtures in `src/internal/test/`, which the build, the declarations and the coverage report exclude. Keep cases independent. Replace no global or foreign method except through the runner's fake timers.
