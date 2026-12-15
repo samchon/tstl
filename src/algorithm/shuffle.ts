@@ -8,6 +8,7 @@
 import { IPointer } from "../functional/IPointer";
 import { General } from "../internal/functional/General";
 import { IRandomAccessIterator } from "../iterator/IRandomAccessIterator";
+import { distance } from "../iterator/distance";
 import { iter_swap } from "./iter_swap";
 import { randint } from "./randint";
 
@@ -25,8 +26,11 @@ export function shuffle<
     >
   >,
 >(first: RandomAccessIterator, last: RandomAccessIterator): void {
-  for (let it = first; !it.equals(last); it = it.next()) {
-    const rand_index: number = randint(first.index(), last.index() - 1);
-    if (it.index() !== rand_index) iter_swap(it, first.advance(rand_index));
+  // Fisher-Yates shuffle, Durstenfeld's in-place form: each position from the
+  // back takes a uniform pick among itself and the positions before it, which
+  // draws every permutation with equal probability.
+  for (let i: number = distance(first, last) - 1; i > 0; --i) {
+    const j: number = randint(0, i);
+    if (j !== i) iter_swap(first.advance(i), first.advance(j));
   }
 }

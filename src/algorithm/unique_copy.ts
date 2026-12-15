@@ -36,13 +36,16 @@ export function unique_copy<
 ): OutputIterator {
   if (first.equals(last)) return output;
 
-  output.value = first.value;
-  first = first.next();
+  // KEEP THE LAST COPIED VALUE, AS THE OUTPUT MAY NOT BE READABLE
+  let kept: IPointer.ValueType<InputIterator> = first.value;
+  output.value = kept;
+  output = output.next();
 
-  for (; !first.equals(last); first = first.next())
-    if (!pred(first.value, output.value)) {
+  for (first = first.next(); !first.equals(last); first = first.next())
+    if (!pred(kept, first.value)) {
+      kept = first.value;
+      output.value = kept;
       output = output.next();
-      output.value = first.value;
     }
-  return output.next();
+  return output;
 }

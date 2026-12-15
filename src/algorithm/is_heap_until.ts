@@ -9,9 +9,10 @@ import { IPointer } from "../functional/IPointer";
 import { less } from "../functional/less";
 import { Comparator } from "../internal/functional/Comparator";
 import { IRandomAccessIterator } from "../iterator/IRandomAccessIterator";
-import { advance } from "../iterator/advance";
+import { distance } from "../iterator/distance";
 
-// Ported from EASTL heap.h: https://github.com/electronicarts/EASTL/blob/master/include/EASTL/heap.h
+// Ported from libc++ __is_heap_until (Apache-2.0 WITH LLVM-exception):
+// https://github.com/llvm/llvm-project/blob/main/libcxx/include/__algorithm/is_heap_until.h
 /**
  * Find the end of the longest prefix that is a heap under `comp`.
  *
@@ -35,19 +36,24 @@ export function is_heap_until<
   last: RandomAccessIterator,
   comp: Comparator<IPointer.ValueType<RandomAccessIterator>> = less,
 ): RandomAccessIterator {
-  let counter: number = 0;
-  for (
-    let child = first.next();
-    _Comp_it(child, last.index());
-    child = child.next(), counter ^= 1
-  ) {
-    if (comp(first.value, child.value)) return child;
-    first = advance(first, counter);
+  const length: number = distance(first, last);
+  let parent: number = 0;
+  let child: number = 1;
+  let parent_it: RandomAccessIterator = first;
+
+  // VISIT EACH PARENT ONCE, CHECKING ITS LEFT CHILD, THEN ITS RIGHT
+  while (child < length) {
+    let child_it: RandomAccessIterator = first.advance(child);
+    if (comp(parent_it.value, child_it.value)) return child_it;
+
+    ++child;
+    child_it = child_it.next();
+    if (child === length) return last;
+    if (comp(parent_it.value, child_it.value)) return child_it;
+
+    ++parent;
+    parent_it = parent_it.next();
+    child = 2 * parent + 1;
   }
   return last;
-}
-
-function _Comp_it(x: any, y: any): boolean {
-  if (x.base instanceof Function) return y < x;
-  else return x < y;
 }

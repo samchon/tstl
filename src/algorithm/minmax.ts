@@ -24,7 +24,7 @@ export function minmax<T>(items: T[], comp: Comparator<T> = less): Pair<T, T> {
 
   for (let i: number = 1; i < items.length; ++i) {
     if (comp(items[i], minimum)) minimum = items[i];
-    if (comp(maximum, items[i])) maximum = items[i];
+    if (!comp(items[i], maximum)) maximum = items[i];
   }
   return new Pair(minimum, maximum);
 }

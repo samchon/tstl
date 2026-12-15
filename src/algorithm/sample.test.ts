@@ -1,0 +1,21 @@
+import assert from "node:assert/strict";
+import { test } from "vitest";
+
+import { begin } from "../iterator/begin";
+import { end } from "../iterator/end";
+import * as ranges from "../ranges/algorithm/sample";
+import { sample } from "./sample";
+
+void test("selects a stable subset of the requested size", () => {
+  const source: number[] = [1, 2, 3, 4, 5, 6];
+  for (const n of [0, 1, 3, 6, 9]) {
+    const output: number[] = new Array<number>(6).fill(0);
+    const ret = sample(begin(source), end(source), begin(output), n);
+    const picked: number[] = output.slice(0, ret.index());
+    assert.equal(picked.length, Math.min(n, 6));
+    assert.ok(picked.every((x: number, i: number) => i === 0 || picked[i - 1] < x));
+  }
+  const output: number[] = [0];
+  assert.equal(ranges.sample([7], begin(output), 1).index(), 1);
+  assert.equal(output[0], 7);
+});

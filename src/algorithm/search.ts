@@ -88,9 +88,11 @@ export function search<
     let it1: ForwardIterator1 = first1;
     let it2: ForwardIterator2 = first2;
 
-    while (pred(it1.value, it2.value)) {
+    // CHECK BOTH ENDS BEFORE READING AN ELEMENT
+    for (;;) {
       if (it2.equals(last2)) return first1;
       else if (it1.equals(last1)) return last1;
+      else if (!pred(it1.value, it2.value)) break;
 
       it1 = it1.next();
       it2 = it2.next();

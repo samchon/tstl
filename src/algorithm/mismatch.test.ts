@@ -1,0 +1,23 @@
+import assert from "node:assert/strict";
+import { test } from "vitest";
+
+import { begin } from "../iterator/begin";
+import { end } from "../iterator/end";
+import * as ranges from "../ranges/algorithm/mismatch";
+import { mismatch } from "./mismatch";
+
+void test("returns the first pair of positions that differ", () => {
+  const x: number[] = [1, 2, 3];
+  const y: number[] = [1, 2, 4];
+  const found = mismatch(begin(x), end(x), begin(y));
+  assert.deepEqual([found.first.index(), found.second.index()], [2, 2]);
+  const loose = mismatch(begin(x), end(x), begin(y), (a: number, b: number) => a <= b);
+  assert.ok(loose.first.equals(end(x)));
+
+  const shorter = ranges.mismatch(x, [1, 2]);
+  assert.deepEqual([shorter.first.index(), shorter.second.index()], [2, 2]);
+  const longer = ranges.mismatch([1], x);
+  assert.deepEqual([longer.first.index(), longer.second.index()], [1, 1]);
+  const differs = ranges.mismatch([1, 5], x, (a: number, b: number) => a === b);
+  assert.deepEqual([differs.first.index(), differs.second.index()], [1, 1]);
+});
