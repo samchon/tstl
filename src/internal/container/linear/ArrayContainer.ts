@@ -93,8 +93,10 @@ export abstract class ArrayContainer<
    *
    * @param index Zero-based position.
    * @returns The element at the *index*.
+   * @throws {@link OutOfRange} when the *index* is outside `[0, size())`.
    */
   public at(index: number): T {
+    this._Check_index(index, "at");
     return this._At(index);
   }
   protected abstract _At(index: number): T;
@@ -104,21 +106,32 @@ export abstract class ArrayContainer<
    *
    * @param index Zero-based position.
    * @param val Replacement value.
+   * @throws {@link OutOfRange} when the *index* is outside `[0, size())`.
    */
   public set(index: number, val: T): void {
-    if (index < 0)
-      throw ErrorGenerator.negative_index(this.source(), "at", index);
-    else if (index >= this.size())
-      throw ErrorGenerator.excessive_index(
-        this.source(),
-        "at",
-        index,
-        this.size(),
-      );
-
+    this._Check_index(index, "set");
     this._Set(index, val);
   }
   protected abstract _Set(index: number, val: T): void;
+
+  /**
+   * Reject an index outside `[0, size())`, as `std::vector::at` does.
+   *
+   * @param index Zero-based position to check.
+   * @param method Name of the public method reporting the error.
+   * @throws {@link OutOfRange} when the *index* is outside `[0, size())`.
+   */
+  private _Check_index(index: number, method: string): void {
+    if (index < 0)
+      throw ErrorGenerator.negative_index(this.source(), method, index);
+    else if (index >= this.size())
+      throw ErrorGenerator.excessive_index(
+        this.source(),
+        method,
+        index,
+        this.size(),
+      );
+  }
 
   /**
    * @inheritDoc

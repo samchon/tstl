@@ -155,7 +155,7 @@ export abstract class ListContainer<
   public pop_front(): void {
     if (this.empty() === true)
       throw ErrorGenerator.empty(
-        this.end_.source().constructor.name,
+        this.end_.source(),
         "pop_front",
       );
 
@@ -168,7 +168,7 @@ export abstract class ListContainer<
   public pop_back(): void {
     if (this.empty() === true)
       throw ErrorGenerator.empty(
-        this.end_.source().constructor.name,
+        this.end_.source(),
         "pop_back",
       );
 
@@ -241,30 +241,26 @@ export abstract class ListContainer<
   protected _Insert_by_range<
     InputIterator extends Readonly<IForwardIterator<T, InputIterator>>,
   >(position: IteratorT, begin: InputIterator, end: InputIterator): IteratorT {
-    let prev: IteratorT = <IteratorT>position.prev();
-    let first: IteratorT = null!;
-
+    // CHAIN THE NEW NODES APART, SO A THROWING INPUT LEAVES NO EFFECT
+    const before: IteratorT = position.prev();
+    let first: IteratorT = position;
+    let last: IteratorT = before;
     let size: number = 0;
 
     for (let it = begin; it.equals(end) === false; it = it.next()) {
-      // CONSTRUCT ITEM, THE NEW ELEMENT
-      const item: IteratorT = this._Create_iterator(prev, null!, it.value);
+      const item: IteratorT = this._Create_iterator(last, null!, it.value);
       if (size === 0) first = item;
-
-      // PLACE ITEM ON THE NEXT OF "PREV"
-      ListIterator._Set_next(prev, item);
-
-      // SHIFT CURRENT ITEM TO PREVIOUS
-      prev = item;
+      else ListIterator._Set_next(last, item);
+      last = item;
       ++size;
     }
+    if (size === 0) return position;
 
-    // WILL FIRST BE THE BEGIN?
-    if (position.equals(this.begin()) === true) this.begin_ = first;
-
-    // CONNECT BETWEEN LAST AND POSITION
-    ListIterator._Set_next(prev, position);
-    ListIterator._Set_prev(position, prev);
+    // LINK THE CHAIN BETWEEN BEFORE AND POSITION
+    ListIterator._Set_next(before, first);
+    ListIterator._Set_next(last, position);
+    ListIterator._Set_prev(position, last);
+    if (position.equals(this.begin_) === true) this.begin_ = first;
 
     this.size_ += size;
     return first;
@@ -288,9 +284,9 @@ export abstract class ListContainer<
   protected _Erase_by_range(first: IteratorT, last: IteratorT): IteratorT {
     // VALIDATION
     if (first.source() !== this.end_.source())
-      throw ErrorGenerator.not_my_iterator(this.end_.source(), "insert");
+      throw ErrorGenerator.not_my_iterator(this.end_.source(), "erase");
     else if (first.erased_ === true)
-      throw ErrorGenerator.erased_iterator(this.end_.source(), "insert");
+      throw ErrorGenerator.erased_iterator(this.end_.source(), "erase");
     else if (first.equals(this.end_)) return this.end_;
 
     // FIND PREV AND NEXT

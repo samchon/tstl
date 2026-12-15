@@ -306,11 +306,7 @@ export class HashMultiSet<Key>
         INSERT
     --------------------------------------------------------- */
   protected _Insert_by_key(key: Key): HashMultiSet.Iterator<Key> {
-    // INSERT
-    const it = this.data_.insert(this.data_.end(), key);
-
-    this._Handle_insert(it, it.next()); // POST-PROCESS
-    return it;
+    return this._Insert_by_hint(this.end(), key);
   }
 
   protected _Insert_by_hint(
@@ -318,7 +314,7 @@ export class HashMultiSet<Key>
     key: Key,
   ): HashMultiSet.Iterator<Key> {
     // INSERT
-    const it = this.data_.insert(hint, key);
+    const it = this.data_.insert(this._Group_end(hint, key), key);
 
     // POST-PROCESS
     this._Handle_insert(it, it.next());
@@ -329,17 +325,40 @@ export class HashMultiSet<Key>
   protected _Insert_by_range<
     InputIterator extends Readonly<IForwardIterator<Key, InputIterator>>,
   >(first: InputIterator, last: InputIterator): void {
-    // INSERT ELEMENTS
-    const my_first = this.data_.insert(this.data_.end(), first, last);
+    // COPY THE INPUT FIRST, SO THE BUCKETS GROW ONCE
+    const keys: Key[] = [];
+    for (let it = first; !it.equals(last); it = it.next()) keys.push(it.value);
 
-    // IF NEEDED, HASH_BUCKET TO HAVE SUITABLE SIZE
-    if (this.size() > this.buckets_.capacity())
-      this.reserve(Math.max(this.size(), this.buckets_.capacity() * 2));
-
-    // POST-PROCESS
-    this._Handle_insert(my_first, this.end());
+    this.reserve(this.size() + keys.length);
+    for (const key of keys) this._Insert_by_key(key);
   }
 
+  /**
+   * Find where an element with the given key keeps equal keys adjacent.
+   *
+   * Equal keys must stay adjacent in traversal order, so a key already
+   * stored goes after the last equal one. A new key follows the hint, moved
+   * past the run of equal keys the hint points into.
+   *
+   * @param hint Suggested position for a new key.
+   * @param key Key of the element to insert.
+   * @returns The position to insert before.
+   */
+  private _Group_end(
+    hint: HashMultiSet.Iterator<Key>,
+    key: Key,
+  ): HashMultiSet.Iterator<Key> {
+    let it = this.find(key);
+    let run: Key = key;
+    if (it.equals(this.end()) === true) {
+      // A NEW KEY MAY GO TO THE HINT, BUT NEVER INSIDE ANOTHER RUN
+      if (hint.equals(this.begin()) || hint.equals(this.end())) return hint;
+      it = hint;
+      run = hint.prev().value;
+    }
+    while (!it.equals(this.end()) && this._Key_eq(it.value, run)) it = it.next();
+    return it;
+  }
   /* ---------------------------------------------------------
         POST-PROCESS
     --------------------------------------------------------- */

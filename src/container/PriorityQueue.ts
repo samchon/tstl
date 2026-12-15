@@ -5,6 +5,7 @@
  * @module std
  */
 //================================================================
+import { make_heap } from "../algorithm/make_heap";
 import { pop_heap } from "../algorithm/pop_heap";
 import { push_heap } from "../algorithm/push_heap";
 import { less } from "../functional/less";
@@ -92,6 +93,7 @@ export class PriorityQueue<T> extends AdaptorContainer<
         const last: Readonly<IForwardIterator<T>> = args[1]; // PARAMETER 2
 
         this.source_.assign(first, last);
+        make_heap(this.source_.begin(), this.source_.end(), comp);
       };
     } else if (args.length === 1) comp = args[0];
 

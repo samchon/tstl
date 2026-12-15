@@ -192,9 +192,10 @@ export namespace ITreeContainer {
     >,
     Elem,
   >(source: SourceT, hint: IteratorT, elem: T): boolean {
-    const prev = hint.prev();
+    // A VECTOR'S BEGIN HAS NO PREDECESSOR, SO COMPARE WITH BEGIN, NOT END
     let meet: boolean =
-      prev.equals(source.end()) || source.value_comp()(prev.value, elem);
+      hint.equals(source.begin()) ||
+      source.value_comp()(hint.prev().value, elem);
     meet =
       meet &&
       (hint.equals(source.end()) || source.value_comp()(elem, hint.value));

@@ -268,13 +268,13 @@ export class List<T>
     } else if (last === undefined) last = first.next();
 
     if (pos.source() !== this)
-      throw ErrorGenerator.not_my_iterator(this, "insert");
+      throw ErrorGenerator.not_my_iterator(this, "splice");
     if (pos.erased_ === true)
-      throw ErrorGenerator.erased_iterator(this, "insert");
+      throw ErrorGenerator.erased_iterator(this, "splice");
     if (first.source() !== obj || last.source() !== obj)
-      throw ErrorGenerator.not_my_iterator(obj, "insert");
+      throw ErrorGenerator.not_my_iterator(obj, "splice");
     if (first.erased_ === true || last.erased_ === true)
-      throw ErrorGenerator.erased_iterator(obj, "insert");
+      throw ErrorGenerator.erased_iterator(obj, "splice");
     if (first.equals(last) || pos.equals(last)) return;
 
     let count = 0;

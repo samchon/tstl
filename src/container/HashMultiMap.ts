@@ -13,7 +13,6 @@ import { BinaryPredicator } from "../internal/functional/BinaryPredicator";
 import { Hasher } from "../internal/functional/Hasher";
 import { Temporary } from "../internal/functional/Temporary";
 import { MapHashBuckets } from "../internal/hash/MapHashBuckets";
-import { NativeArrayIterator } from "../internal/iterator/disposable/NativeArrayIterator";
 import { IForwardIterator } from "../iterator/IForwardIterator";
 import { Entry } from "../utility/Entry";
 import { IPair } from "../utility/IPair";
@@ -319,11 +318,7 @@ export class HashMultiMap<Key, T>
    * @inheritDoc
    */
   public emplace(key: Key, val: T): HashMultiMap.Iterator<Key, T> {
-    // INSERT
-    const it = this.data_.insert(this.data_.end(), new Entry(key, val));
-
-    this._Handle_insert(it, it.next()); // POST-PROCESS
-    return it;
+    return this.emplace_hint(this.end(), key, val);
   }
 
   /**
@@ -335,7 +330,10 @@ export class HashMultiMap<Key, T>
     val: T,
   ): HashMultiMap.Iterator<Key, T> {
     // INSERT
-    const it = this.data_.insert(hint, new Entry(key, val));
+    const it = this.data_.insert(
+      this._Group_end(hint, key),
+      new Entry(key, val),
+    );
 
     // POST-PROCESS
     this._Handle_insert(it, it.next());
@@ -348,32 +346,41 @@ export class HashMultiMap<Key, T>
       IForwardIterator<IPair<Key, T>, InputIterator>
     >,
   >(first: InputIterator, last: InputIterator): void {
-    //--------
-    // INSERTIONS
-    //--------
-    // PRELIMINARIES
+    // COPY THE INPUT FIRST, SO THE BUCKETS GROW ONCE
     const entries: Array<Entry<Key, T>> = [];
     for (let it = first; !it.equals(last); it = it.next())
       entries.push(new Entry(it.value.first, it.value.second));
 
-    // INSERT ELEMENTS
-    const my_first = this.data_.insert(
-      this.data_.end(),
-      new NativeArrayIterator(entries, 0),
-      new NativeArrayIterator(entries, entries.length),
-    );
-
-    //--------
-    // HASHING INSERTED ITEMS
-    //--------
-    // IF NEEDED, HASH_BUCKET TO HAVE SUITABLE SIZE
-    if (this.size() > this.buckets_.capacity())
-      this.reserve(Math.max(this.size(), this.buckets_.capacity() * 2));
-
-    // POST-PROCESS
-    this._Handle_insert(my_first, this.end());
+    this.reserve(this.size() + entries.length);
+    for (const entry of entries) this.emplace(entry.first, entry.second);
   }
 
+  /**
+   * Find where an element with the given key keeps equal keys adjacent.
+   *
+   * Equal keys must stay adjacent in traversal order, so a key already
+   * stored goes after the last equal one. A new key follows the hint, moved
+   * past the run of equal keys the hint points into.
+   *
+   * @param hint Suggested position for a new key.
+   * @param key Key of the element to insert.
+   * @returns The position to insert before.
+   */
+  private _Group_end(
+    hint: HashMultiMap.Iterator<Key, T>,
+    key: Key,
+  ): HashMultiMap.Iterator<Key, T> {
+    let it = this.find(key);
+    let run: Key = key;
+    if (it.equals(this.end()) === true) {
+      // A NEW KEY MAY GO TO THE HINT, BUT NEVER INSIDE ANOTHER RUN
+      if (hint.equals(this.begin()) || hint.equals(this.end())) return hint;
+      it = hint;
+      run = hint.prev().first;
+    }
+    while (!it.equals(this.end()) && this._Key_eq(it.first, run)) it = it.next();
+    return it;
+  }
   /* ---------------------------------------------------------
         POST-PROCESS
     --------------------------------------------------------- */

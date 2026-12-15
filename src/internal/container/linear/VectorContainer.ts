@@ -70,8 +70,9 @@ export abstract class VectorContainer<
   /**
    * @inheritDoc
    */
-  public resize(n: number) {
-    this.data_.length = n;
+  public resize(n: number): void {
+    if (n < this.data_.length) this.data_.length = n;
+    else while (this.data_.length < n) this.data_.push(undefined!);
   }
 
   /* =========================================================

@@ -285,7 +285,7 @@ export class VectorBoolean
     const index: number = --this.size_;
 
     // ERASE OR NOT
-    if (it.first === index) this.data_.erase(it.base());
+    if (it.first === index) this.data_.erase(it.base().prev());
   }
 
   /* ---------------------------------------------------------
@@ -368,24 +368,19 @@ export class VectorBoolean
     elements: Pair<number, boolean>[],
   ): VectorBoolean.Iterator {
     const old_size: number = this.size();
-    const last_value: boolean | null = this.data_.empty()
+    let last_value: boolean | null = this.data_.empty()
       ? null
       : this.data_.rbegin().second;
 
-    for (let i: number = 0; i < elements.length; ++i) {
-      const p: Pair<number, boolean> = elements[i];
-
-      // INDEXING
-      const index: number = this.size();
+    for (const p of elements) {
+      // AN EMPTY RUN OWNS NO INDEX, AND AN EQUAL RUN EXTENDS THE LAST ONE
+      const index: number = this.size_;
       const value: boolean = !!p.second;
-
       this.size_ += p.first;
+      if (p.first === 0 || value === last_value) continue;
 
-      // NEED NOT TO EMPLACE, JUST SKIP
-      if (i === 0 && value === last_value) continue;
-
-      // DO EMPLACE
       this.data_.emplace(index, value);
+      last_value = value;
     }
     return this.begin().advance(old_size);
   }

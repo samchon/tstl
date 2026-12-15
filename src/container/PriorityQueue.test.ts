@@ -1,0 +1,70 @@
+import assert from "node:assert/strict";
+import { test } from "vitest";
+
+import { greater } from "../functional/greater";
+import { NativeArrayIterator } from "../internal/iterator/disposable/NativeArrayIterator";
+import { SeededRandom } from "../internal/test/SeededRandom";
+import { PriorityQueue } from "./PriorityQueue";
+
+const drain = (queue: PriorityQueue<number>): number[] => {
+  const output: number[] = [];
+  while (queue.empty() === false) {
+    output.push(queue.top());
+    queue.pop();
+  }
+  return output;
+};
+
+void test("pops the greatest element first through interleaved edits", () => {
+  const random: SeededRandom = new SeededRandom(1);
+  const queue: PriorityQueue<number> = new PriorityQueue();
+  const model: number[] = [];
+  for (let step: number = 0; step < 400; ++step) {
+    if (model.length !== 0 && random.integer(0, 2) === 0) {
+      queue.pop();
+      model.sort((x, y) => y - x).shift();
+    } else {
+      const values: number[] = random.integers(random.integer(1, 3), 0, 30);
+      assert.equal(queue.push(...values), model.length + values.length);
+      model.push(...values);
+    }
+    if (model.length !== 0) assert.equal(queue.top(), Math.max(...model));
+  }
+  assert.deepEqual(
+    drain(queue),
+    model.sort((x, y) => y - x),
+  );
+});
+
+void test("builds a heap from an unordered range", () => {
+  const items: number[] = [1, 5, 2, 4, 3];
+  const queue: PriorityQueue<number> = new PriorityQueue(
+    new NativeArrayIterator(items, 0),
+    new NativeArrayIterator(items, items.length),
+  );
+  const copy: PriorityQueue<number> = new PriorityQueue(queue);
+  assert.deepEqual(drain(queue), [5, 4, 3, 2, 1]);
+  assert.deepEqual(drain(copy), [5, 4, 3, 2, 1]);
+
+  const ascending: PriorityQueue<number> = new PriorityQueue(
+    new NativeArrayIterator(items, 0),
+    new NativeArrayIterator(items, items.length),
+    greater,
+  );
+  assert.deepEqual(drain(ascending), [1, 2, 3, 4, 5]);
+});
+
+void test("swaps elements together with their ordering", () => {
+  const x: PriorityQueue<number> = new PriorityQueue(greater);
+  const y: PriorityQueue<number> = new PriorityQueue();
+  x.push(3, 1, 2);
+  y.push(5, 6);
+  x.swap(y);
+  assert.equal(y.value_comp(), greater);
+  x.push(4);
+  y.push(0);
+  assert.deepEqual([drain(x), drain(y)], [
+    [6, 5, 4],
+    [0, 1, 2, 3],
+  ]);
+});
