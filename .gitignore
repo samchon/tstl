@@ -2,10 +2,9 @@
 #  CUSTOM IGNORE
 # ======================================================
 assets/benchmarks/
-/test/assets/benchmarks/
 node_modules/
 lib/
 
 package-lock.json
-/packages/tstl/README.md
 *.log
+coverage/

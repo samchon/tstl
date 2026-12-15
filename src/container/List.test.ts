@@ -1,0 +1,249 @@
+import assert from "node:assert/strict";
+import { test } from "vitest";
+
+import { InvalidArgument } from "../exception/InvalidArgument";
+import { NativeArrayIterator } from "../internal/iterator/disposable/NativeArrayIterator";
+import { SeededRandom } from "../internal/test/SeededRandom";
+import { exercise_linear_container } from "../internal/test/exercise_linear_container";
+import { truthy } from "../internal/test/truthy";
+import { List } from "./List";
+
+interface IEntry {
+  key: number;
+  id: string;
+}
+
+const by_key = (x: IEntry, y: IEntry): boolean => x.key < y.key;
+
+void test("matches an array model through random edits", () => {
+  exercise_linear_container({
+    container: new List<number | undefined>(),
+    sample: (random: SeededRandom) => random.integer(0, 99),
+    fill: undefined,
+    seed: 1,
+    steps: 600,
+  });
+});
+
+void test("returns the position when inserting nothing at the front", () => {
+  const list: List<number> = new List([1, 2]);
+  const begin: List.Iterator<number> = list.begin();
+  assert.equal(list.insert(begin, 0, 9), begin);
+  const items: number[] = [];
+  assert.equal(
+    list.insert(
+      begin,
+      new NativeArrayIterator(items, 0),
+      new NativeArrayIterator(items, 0),
+    ),
+    begin,
+  );
+  assert.equal(list.begin(), begin);
+  assert.deepEqual(list.toJSON(), [1, 2]);
+});
+
+void test("leaves the list unchanged when the input range throws", () => {
+  const list: List<number> = new List([1, 4]);
+  const items: number[] = [2, 3];
+  const first: NativeArrayIterator<number> = new NativeArrayIterator(items, 0);
+  Object.defineProperty(items, 1, {
+    get: (): number => {
+      throw new Error("input failed");
+    },
+  });
+  assert.throws(
+    () =>
+      list.insert(list.end().prev(), first, new NativeArrayIterator(items, 2)),
+    /input failed/,
+  );
+  assert.deepEqual(list.toJSON(), [1, 4]);
+  assert.equal(list.size(), 2);
+  assert.equal(list.end().prev().prev(), list.begin());
+});
+
+void test("refuses foreign and erased iterators", () => {
+  const list: List<number> = new List([1, 2, 3]);
+  const other: List<number> = new List([1]);
+  const erased: List.Iterator<number> = list.begin();
+  list.erase(erased);
+  assert.throws(() => list.insert(other.begin(), 0), InvalidArgument);
+  assert.throws(() => list.insert(erased, 0), InvalidArgument);
+  assert.throws(() => list.erase(erased), /\.erase\(\)/);
+  assert.throws(
+    () => list.splice(list.begin(), other, list.begin()),
+    InvalidArgument,
+  );
+});
+
+void test("sorts and merges stably by relinking the same nodes", () => {
+  const first: IEntry = { key: 1, id: "first" };
+  const second: IEntry = { key: 1, id: "second" };
+  const lower: IEntry = { key: 0, id: "lower" };
+  const list: List<IEntry> = new List([first, second, lower]);
+  const nodes: List.Iterator<IEntry>[] = [
+    list.begin(),
+    list.begin().next(),
+    list.begin().next().next(),
+  ];
+  list.sort(by_key);
+  assert.deepEqual(list.toJSON(), [lower, first, second]);
+  assert.equal(list.begin(), nodes[2]);
+  assert.equal(list.end().prev(), nodes[1]);
+
+  const third: IEntry = { key: 1, id: "third" };
+  const source: List<IEntry> = new List([lower, third]);
+  const moved: List.Iterator<IEntry> = source.end().prev();
+  list.merge(source, by_key);
+  assert.deepEqual(list.toJSON(), [lower, lower, first, second, third]);
+  assert.equal(source.size(), 0);
+  assert.equal(moved.source(), list);
+  assert.equal(list.end().prev(), moved);
+  list.merge(list);
+  assert.equal(list.size(), 5);
+});
+
+void test("splices single nodes, ranges and whole lists", () => {
+  const list: List<number> = new List([1, 2, 3, 4]);
+  const two: List.Iterator<number> = list.begin().next();
+  list.splice(two.next(), list, two);
+  assert.deepEqual(list.toJSON(), [1, 2, 3, 4]);
+  list.splice(list.end(), list, list.begin(), two.next());
+  assert.deepEqual(list.toJSON(), [3, 4, 1, 2]);
+  assert.equal(list.end().prev(), two);
+  assert.equal(list.size(), 4);
+
+  const other: List<number> = new List([8, 9]);
+  const eight: List.Iterator<number> = other.begin();
+  list.splice(list.begin(), other);
+  assert.deepEqual(list.toJSON(), [8, 9, 3, 4, 1, 2]);
+  assert.deepEqual([other.size(), list.size()], [0, 6]);
+  assert.equal(eight.source(), list);
+});
+
+void test("removes runs and matches, then reverses in place", () => {
+  const list: List<number> = new List([1, 1, 2, 2, 2, 3, 1, 4]);
+  list.unique();
+  assert.deepEqual(list.toJSON(), [1, 2, 3, 1, 4]);
+  list.unique((x: number, y: number) => x + 1 === y || y + 1 === x);
+  assert.deepEqual(list.toJSON(), [1, 3, 1, 4]);
+  list.remove(1);
+  assert.deepEqual(list.toJSON(), [3, 4]);
+  list.push(5, 6);
+  list.remove_if((x: number) => x % 2 === 0);
+  assert.deepEqual(list.toJSON(), [3, 5]);
+
+  const back: List.Iterator<number> = list.end().prev();
+  list.reverse();
+  assert.deepEqual(list.toJSON(), [5, 3]);
+  assert.equal(list.begin(), back);
+});
+
+void test("swaps contents and keeps every iterator mapped to its owner", () => {
+  const x: List<number> = new List([1, 2]);
+  const y: List<number> = new List([3]);
+  const one: List.Iterator<number> = x.begin();
+  x.swap(y);
+  assert.deepEqual([x.toJSON(), y.toJSON()], [[3], [1, 2]]);
+  assert.equal(one.source(), y);
+  assert.equal(y.end().source(), y);
+  y.push_back(3);
+  assert.equal(y.end().prev().source(), y);
+  assert.deepEqual(new List(y).toJSON(), [1, 2, 3]);
+  assert.deepEqual(new List(2, 0).toJSON(), [0, 0]);
+});
+
+void test("validates splice iterators and keeps both lists on refusal", () => {
+  const list: List<number> = new List([1, 2, 3]);
+  const other: List<number> = new List([7, 8, 9]);
+  const erased: List.Iterator<number> = other.begin();
+  other.erase(erased);
+  const removed: List.Iterator<number> = list.end().prev();
+  list.erase(removed);
+
+  assert.throws(() => list.splice(other.begin(), other), {
+    name: "InvalidArgument",
+    message:
+      "Error on std.List.splice(): parametric iterator is not this container's own.",
+  });
+  assert.throws(() => list.splice(removed, other), {
+    name: "InvalidArgument",
+    message:
+      "Error on std.List.splice(): parametric iterator, it already has been erased.",
+  });
+  assert.throws(
+    () => list.splice(list.begin(), other, other.begin(), list.end()),
+    /not this container's own/,
+  );
+  assert.throws(
+    () => list.splice(list.begin(), other, erased),
+    /already has been erased/,
+  );
+  assert.throws(
+    () => list.splice(list.begin(), other, other.begin(), erased),
+    /already has been erased/,
+  );
+  assert.throws(
+    () => list.splice(list.begin(), other, other.end().prev(), other.begin()),
+    {
+      name: "OutOfRange",
+      message:
+        "Error on std.List.Iterator.value: cannot access to the std.List.end().value.",
+    },
+  );
+  list.splice(list.begin().next(), list, list.begin(), list.end());
+
+  assert.deepEqual([list.toJSON(), list.size()], [[1, 2], 2]);
+  assert.deepEqual([other.toJSON(), other.size()], [[8, 9], 2]);
+});
+
+void test("refuses to pop an empty list and erases only its own nodes", () => {
+  const list: List<number> = new List();
+  assert.throws(() => list.pop_front(), {
+    name: "OutOfRange",
+    message: "Error on std.List.pop_front(): it's empty container.",
+  });
+  assert.throws(() => list.pop_back(), {
+    name: "OutOfRange",
+    message: "Error on std.List.pop_back(): it's empty container.",
+  });
+  assert.throws(() => list.erase(new List([1]).begin()), {
+    name: "InvalidArgument",
+    message:
+      "Error on std.List.erase(): parametric iterator is not this container's own.",
+  });
+});
+
+void test("writes through a reverse iterator to the element it reads", () => {
+  const list: List<number> = new List([1, 2, 3]);
+  const it: List.ReverseIterator<number> = list.rbegin().next();
+  it.value = 9;
+  assert.deepEqual([it.value, list.toJSON()], [9, [1, 9, 3]]);
+});
+
+void test("sorts an empty and a one-element list into usable lists", () => {
+  const empty: List<number> = new List();
+  empty.sort();
+  assert.ok(empty.begin().equals(empty.end()));
+  empty.push_back(2);
+  empty.push_front(1);
+  assert.deepEqual([empty.toJSON(), empty.size()], [[1, 2], 2]);
+  assert.equal(empty.end().prev().prev(), empty.begin());
+
+  const single: List<number> = new List([5]);
+  const node: List.Iterator<number> = single.begin();
+  single.sort();
+  assert.deepEqual([single.begin(), single.end().prev()], [node, node]);
+  single.push_back(6);
+  single.insert(single.begin(), 4);
+  assert.deepEqual(single.toJSON(), [4, 5, 6]);
+  assert.equal(single.end().prev().prev().prev(), single.begin());
+});
+
+void test("reads the predicate results by truthiness", () => {
+  const odd: List<number> = new List([1, 2, 3]);
+  odd.remove_if(truthy((x: number) => x % 2));
+  assert.deepEqual(odd.toJSON(), [2]);
+  const repeated: List<number> = new List([1, 1, 2]);
+  repeated.unique(truthy((x: number, y: number) => (x === y ? 1 : 0)));
+  assert.deepEqual(repeated.toJSON(), [1, 2]);
+});

@@ -4,7 +4,7 @@ Run these checks when a change touches the build, the manifest, the entry points
 
 ## Entry points
 
-`test/esm.mjs` imports the built package as ESM and CommonJS, compares their exports and runs one algorithm. Extend it when an entry point or export map changes.
+`scripts/entry-points.mjs` imports the built package as ESM and CommonJS, compares their exports and runs one algorithm. Extend it when an entry point or export map changes.
 
 ## Declarations
 
@@ -12,4 +12,4 @@ Compare the emitted `lib/**/*.d.ts` of the base and the change. Every removed or
 
 ## Archive
 
-Run `pnpm --filter tstl pack`. Install the archive in a temporary consumer outside the repository and exercise `require("tstl")` and `import "tstl"` there. Check that the archive holds the README, license, `lib/` and `src/`.
+Run `pnpm pack`. Install the archive in a temporary consumer outside the repository and exercise `require("tstl")` and `import "tstl"` there. Check that the archive holds the README, license, `lib/` and `src/`.

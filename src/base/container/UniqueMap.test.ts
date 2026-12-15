@@ -1,0 +1,99 @@
+import assert from "node:assert/strict";
+import { test } from "vitest";
+
+import { HashMap } from "../../container/HashMap";
+import { TreeMap } from "../../container/TreeMap";
+import { FlatMap } from "../../experimental/container/FlatMap";
+import { Entry } from "../../utility/Entry";
+import { UniqueMap } from "./UniqueMap";
+
+/** A unique map of any kind, whose self-referential parameters close over it. */
+interface Map_ extends UniqueMap<number, string, Map_, Iterator, Reverse> {}
+interface Iterator extends UniqueMap.Iterator<
+  number,
+  string,
+  Map_,
+  Iterator,
+  Reverse
+> {}
+interface Reverse extends UniqueMap.ReverseIterator<
+  number,
+  string,
+  Map_,
+  Iterator,
+  Reverse
+> {}
+const MAPS: Array<new () => Map_> = [HashMap, TreeMap, FlatMap];
+const NAMES = new Map<unknown, string>([
+  [HashMap, "std.HashMap"],
+  [TreeMap, "std.TreeMap"],
+  [FlatMap, "std.experimental.FlatMap"],
+]);
+
+function create(Container: new () => Map_): Map_ {
+  const map: Map_ = new Container();
+  map.emplace(1, "a");
+  map.emplace(2, "b");
+  return map;
+}
+
+void test("reads a mapped value, or names the missing key", () => {
+  for (const Container of MAPS) {
+    const map = create(Container);
+    assert.equal(map.get(2), "b");
+    assert.throws(() => map.get(3), {
+      name: "OutOfRange",
+      message: `Error on ${NAMES.get(Container)}.get(): unable to find the matched key -> 3`,
+    });
+  }
+});
+
+void test("takes an existing value, or inserts the generated one", () => {
+  for (const Container of MAPS) {
+    const map = create(Container);
+    let calls: number = 0;
+    const generate = (): string => `g${++calls}`;
+    assert.equal(map.take(1, generate), "a");
+    assert.equal(calls, 0);
+    assert.equal(map.take(3, generate), "g1");
+    assert.equal(map.get(3), "g1");
+    assert.equal(map.size(), 3);
+  }
+});
+
+void test("sets and inserts or assigns, with or without a hint", () => {
+  for (const Container of MAPS) {
+    const map = create(Container);
+    map.set(1, "x");
+    map.set(3, "c");
+    assert.deepEqual([map.get(1), map.get(3), map.size()], ["x", "c", 3]);
+
+    const inserted = map.insert_or_assign(4, "d");
+    assert.deepEqual([inserted.first.first, inserted.second], [4, true]);
+    const assigned = map.insert_or_assign(4, "D");
+    assert.equal(assigned.second, false);
+    assert.ok(assigned.first.equals(inserted.first));
+    assert.equal(map.get(4), "D");
+
+    const hinted = map.insert_or_assign(map.end(), 5, "e");
+    assert.equal(hinted.first, 5);
+    assert.ok(map.insert_or_assign(map.begin(), 5, "E").equals(hinted));
+    assert.deepEqual([map.get(5), map.size()], ["E", 5]);
+  }
+});
+
+void test("extracts an entry by key, or the element of an iterator", () => {
+  for (const Container of MAPS) {
+    const map = create(Container);
+    assert.deepEqual(map.extract(1), new Entry(1, "a"));
+    assert.throws(() => map.extract(1), {
+      name: "OutOfRange",
+      message: `Error on ${NAMES.get(Container)}.extract(): unable to find the matched key -> 1`,
+    });
+
+    assert.ok(map.extract(map.end()).equals(map.end()));
+    const it = map.find(2);
+    assert.ok(map.extract(it) === it);
+    assert.equal(map.size(), 0);
+  }
+});

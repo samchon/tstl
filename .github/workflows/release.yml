@@ -31,7 +31,7 @@ jobs:
       - name: Check release version
         id: version
         run: |
-          $version = (Get-Content -Raw -LiteralPath packages/tstl/package.json | ConvertFrom-Json).version
+          $version = (Get-Content -Raw -LiteralPath package.json | ConvertFrom-Json).version
           if ($env:GITHUB_REF_NAME -cne "v$version") {
             throw "Tag $env:GITHUB_REF_NAME must match package version v$version."
           }
@@ -47,9 +47,9 @@ jobs:
           registry-url: https://registry.npmjs.org/
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: pnpm build
       - run: pnpm test
       - name: Publish tstl
-        working-directory: packages/tstl
         env:
           RELEASE_CHANNEL: ${{ steps.version.outputs.channel }}
         run: pnpm publish --tag $env:RELEASE_CHANNEL --access public --provenance --no-git-checks

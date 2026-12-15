@@ -1,0 +1,33 @@
+//================================================================
+
+/**
+ * @packageDocumentation
+ * @module std
+ */
+//================================================================
+import { IPointer } from "../functional/IPointer";
+import { General } from "../internal/functional/General";
+import { UnaryPredicator } from "../internal/functional/UnaryPredicator";
+import { IForwardIterator } from "../iterator/IForwardIterator";
+
+/**
+ * Assign `new_val` to every element that satisfies `pred`.
+ *
+ * @param first Start of the range.
+ * @param last Exclusive end of the range.
+ * @param pred Predicate selecting elements to replace.
+ * @param new_val Replacement value.
+ */
+export function replace_if<
+  InputIterator extends General<
+    IForwardIterator<IPointer.ValueType<InputIterator>, InputIterator>
+  >,
+>(
+  first: InputIterator,
+  last: InputIterator,
+  pred: UnaryPredicator<IPointer.ValueType<InputIterator>>,
+  new_val: IPointer.ValueType<InputIterator>,
+): void {
+  for (let it: InputIterator = first;!it.equals(last); it = it.next())
+    if (pred(it.value)) it.value = new_val;
+}

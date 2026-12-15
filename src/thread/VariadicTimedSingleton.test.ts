@@ -1,0 +1,48 @@
+import assert from "node:assert/strict";
+import { afterEach, beforeEach, test, vi } from "vitest";
+
+import { VariadicTimedSingleton } from "./VariadicTimedSingleton";
+
+beforeEach(() => {
+  vi.useFakeTimers();
+});
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+void test("expires each tuple of arguments on its own clock", () => {
+  let calls: number = 0;
+  const singleton: VariadicTimedSingleton<number, [number]> =
+    new VariadicTimedSingleton(100, (x: number) => x * 100 + ++calls);
+  assert.equal(singleton.get(1), 101);
+  vi.advanceTimersByTime(50);
+  assert.equal(singleton.get(2), 202);
+  vi.advanceTimersByTime(50);
+  assert.equal(singleton.get(1), 103);
+  assert.equal(singleton.get(2), 202);
+});
+
+void test("groups tuples by the supplied hasher and predicate", () => {
+  let calls: number = 0;
+  const singleton: VariadicTimedSingleton<number, [number]> =
+    new VariadicTimedSingleton<number, [number]>(
+      100,
+      () => ++calls,
+      ([x]) => Math.floor(x),
+      ([x], [y]) => Math.floor(x) === Math.floor(y),
+    );
+  assert.equal(singleton.get(1.2), 1);
+  assert.equal(singleton.get(1.8), 1);
+  assert.equal(singleton.get(2.5), 2);
+});
+
+void test("retries a tuple whose factory threw", () => {
+  let calls: number = 0;
+  const singleton: VariadicTimedSingleton<number, [number]> =
+    new VariadicTimedSingleton(100, (x: number) => {
+      if (++calls === 1) throw new Error("factory");
+      return x;
+    });
+  assert.throws(() => singleton.get(4), { message: "factory" });
+  assert.equal(singleton.get(4), 4);
+});

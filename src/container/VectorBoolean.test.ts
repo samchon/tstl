@@ -1,0 +1,64 @@
+import assert from "node:assert/strict";
+import { test } from "vitest";
+
+import { SeededRandom } from "../internal/test/SeededRandom";
+import { exercise_linear_container } from "../internal/test/exercise_linear_container";
+import { VectorBoolean } from "./VectorBoolean";
+
+void test("matches a boolean array model through random edits", () => {
+  for (const seed of [1, 2, 3])
+    exercise_linear_container({
+      container: new VectorBoolean(),
+      sample: (random: SeededRandom) => random.integer(0, 2) === 0,
+      fill: false,
+      seed,
+      steps: 800,
+    });
+});
+
+void test("rewrites single elements inside and at the edges of runs", () => {
+  const model: boolean[] = [true, true, true, false, false, true];
+  const vector: VectorBoolean = new VectorBoolean(model);
+  for (const [index, value] of [
+    [1, false],
+    [0, false],
+    [2, false],
+    [5, false],
+    [4, true],
+    [3, true],
+    [1, true],
+  ] as const) {
+    vector.set(index, value);
+    model[index] = value;
+    assert.deepEqual(vector.toJSON(), model, `set(${index}, ${value})`);
+  }
+});
+
+void test("pops a last run of one element and keeps empty runs out", () => {
+  const vector: VectorBoolean = new VectorBoolean([false, true]);
+  vector.pop_back();
+  assert.deepEqual(vector.toJSON(), [false]);
+
+  vector.insert(vector.end(), 0, true);
+  vector.resize(3);
+  assert.deepEqual(vector.toJSON(), [false, false, false]);
+
+  // AN EMPTY RUN INSIDE THE VECTOR OVERWROTE ITS SUCCESSORS AT ONCE
+  const runs: VectorBoolean = new VectorBoolean([true, true, true, false, true]);
+  runs.insert(runs.begin().advance(2), 0, false);
+  assert.deepEqual(runs.toJSON(), [true, true, true, false, true]);
+});
+
+void test("flips every element and swaps or copies storage", () => {
+  const source: VectorBoolean = new VectorBoolean([true, false, false, true]);
+  const copy: VectorBoolean = new VectorBoolean(source);
+  source.flip();
+  assert.deepEqual(source.toJSON(), [false, true, true, false]);
+  assert.deepEqual(copy.toJSON(), [true, false, false, true]);
+
+  source.swap(copy);
+  assert.deepEqual(source.toJSON(), [true, false, false, true]);
+  assert.deepEqual(copy.toJSON(), [false, true, true, false]);
+  assert.equal(copy.begin().source(), copy);
+  assert.deepEqual(new VectorBoolean(3, true).toJSON(), [true, true, true]);
+});
