@@ -9,8 +9,10 @@ import { IBidirectionalIterator } from "./IBidirectionalIterator";
 import { IReverseIterator } from "./IReverseIterator";
 
 /**
- * Iterator that can construct a reverse iterator.
+ * Bidirectional iterator that creates its reverse iterator.
  *
+ * @template IteratorT Implementing iterator type.
+ * @template ReverseT Reverse iterator type that `reverse()` returns.
  * @author Jeongho Nam - https://github.com/samchon
  */
 export interface IReversableIterator<
@@ -19,9 +21,9 @@ export interface IReversableIterator<
   ReverseT extends IReverseIterator<T, IteratorT, ReverseT>,
 > extends IBidirectionalIterator<T, IteratorT> {
   /**
-   * Construct a reverse iterator whose base is this iterator.
+   * Create the reverse iterator whose base is this iterator.
    *
-   * @returns A reverse iterator based on this position.
+   * The reverse iterator designates the element before this iterator.
    */
   reverse(): ReverseT;
 }

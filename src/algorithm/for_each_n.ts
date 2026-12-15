@@ -9,14 +9,17 @@ import { IPointer } from "../functional/IPointer";
 import { IForwardIterator } from "../iterator/IForwardIterator";
 
 /**
- * Invoke `fn` on `n` consecutive elements starting at `first`, in traversal
- * order. There must be at least `n` elements from that position.
+ * Apply `fn` to the `n` elements starting at `first`, in order.
  *
+ * The range must hold at least `n` elements from `first`. A nonpositive `n`
+ * visits no element.
+ *
+ * @template Func Type of `fn`, whose return value is discarded.
  * @param first Start of the range.
  * @param n Number of elements to visit.
- * @param fn Function invoked for each element.
- *
- * @returns The iterator immediately after the visited elements.
+ * @param fn Function applied to each element.
+ * @returns Position after the last visited element, or `first` when `n` is not
+ * positive.
  */
 export function for_each_n<
   InputIterator extends Readonly<

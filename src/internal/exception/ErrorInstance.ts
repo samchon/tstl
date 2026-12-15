@@ -8,27 +8,35 @@
 import { ErrorCategory } from "../../exception/ErrorCategory";
 
 /**
- * Shared storage and conversion behavior for error codes and conditions.
+ * Error value with the category that defines it.
+ *
+ * Base class of {@link ErrorCode} and {@link ErrorCondition}.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
 export abstract class ErrorInstance {
+  /**
+   * Category that defines the value; `null` when none is assigned.
+   */
   protected category_!: ErrorCategory;
+  /**
+   * Error value.
+   */
   protected value_!: number;
 
   /* ---------------------------------------------------------
         CONSTRUCTORS
     --------------------------------------------------------- */
   /**
-   * Create an empty ErrorInstance.
+   * Create an instance with value `0` and no category.
    */
   public constructor();
 
   /**
-   * Create an error instance with a numeric value and a category.
+   * Create an instance from a value and its category.
    *
-   * @param val Numeric error code.
-   * @param category Category that defines the numeric value.
+   * @param val Error value.
+   * @param category Category that defines the value.
    */
   public constructor(val: number, category: ErrorCategory);
 
@@ -37,10 +45,10 @@ export abstract class ErrorInstance {
   }
 
   /**
-   * Replace the numeric value and its category.
+   * Replace the value and its category.
    *
-   * @param val Numeric error condition.
-   * @param category Category that defines the numeric value.
+   * @param val Error value.
+   * @param category Category that defines the value.
    */
   public assign(val: number, category: ErrorCategory): void {
     this.category_ = category;
@@ -48,7 +56,11 @@ export abstract class ErrorInstance {
   }
 
   /**
-   * Reset the numeric value to zero while retaining the assigned category.
+   * Set the value to `0`, keeping the category.
+   *
+   * C++ also resets the category: `std::error_code::clear()` to
+   * `std::system_category()` and `std::error_condition::clear()` to
+   * `std::generic_category()`.
    */
   public clear(): void {
     this.value_ = 0;
@@ -58,28 +70,25 @@ export abstract class ErrorInstance {
         ACCESSORS
     --------------------------------------------------------- */
   /**
-   * Get the stored category.
+   * Get the category that defines the value.
    *
-   * @returns The assigned category, or `null` at runtime before assignment.
+   * @returns The category, or `null` when none is assigned.
    */
   public category(): ErrorCategory {
     return this.category_;
   }
 
   /**
-   * Get the stored numeric identifier.
-   *
-   * @returns The stored error code or condition value.
+   * Get the error value.
    */
   public value(): number {
     return this.value_;
   }
 
   /**
-   * Get the message for the stored value. Assign a category before calling.
+   * Get the message that the category gives for the value.
    *
-   * @returns The message supplied by the assigned category.
-   * @throws `TypeError` when no category has been assigned.
+   * Throws a `TypeError` when no category is assigned.
    */
   public message(): string {
     return this.category_.message(this.value_);
@@ -89,14 +98,19 @@ export abstract class ErrorInstance {
         OPERATORS
     --------------------------------------------------------- */
   /**
-   * Test whether the stored numeric identifier is nonzero.
-   *
-   * @returns Whether the stored value is nonzero.
+   * Test whether the value is nonzero.
    */
   public to_bool(): boolean {
     return this.value_ !== 0;
   }
 
+  /**
+   * Convert the instance to a plain object for `JSON.stringify()`.
+   *
+   * @returns An empty object when no category is assigned. Otherwise, an
+   * object with the `value`, the `message` and the category name under the
+   * key `cateogory`.
+   */
   public toJSON(): object {
     if (this.category_ === null) return {};
     else

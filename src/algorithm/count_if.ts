@@ -10,13 +10,11 @@ import { UnaryPredicator } from "../internal/functional/UnaryPredicator";
 import { IForwardIterator } from "../iterator/IForwardIterator";
 
 /**
- * Count the elements that satisfy `pred`.
+ * Count the elements of `[first, last)` that satisfy `pred`.
  *
  * @param first Start of the range.
- * @param last Exclusive end of the range.
- * @param pred Predicate to test each element.
- *
- * @returns The number of matching elements.
+ * @param last End of the range.
+ * @param pred Predicate applied to each element.
  */
 export function count_if<
   InputIterator extends Readonly<

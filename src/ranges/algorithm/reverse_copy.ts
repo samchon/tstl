@@ -14,12 +14,13 @@ import { IBidirectionalContainer } from "../container/IBidirectionalContainer";
 import { IForwardContainer } from "../container/IForwardContainer";
 
 /**
- * Copy the range in reverse order.
+ * Copy `range` to the output in reverse order.
  *
- * @param range Input range.
- * @param output Iterator to the start of the destination.
+ * The output range must not overlap the input.
  *
- * @returns The iterator immediately after the last value written.
+ * @param range Range to copy from.
+ * @param output Start of the output range.
+ * @returns The end of the output range.
  */
 export function reverse_copy<
   Range extends Array<any> | IBidirectionalContainer<any, any>,

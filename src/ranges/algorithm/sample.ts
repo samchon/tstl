@@ -14,15 +14,19 @@ import { end } from "../../iterator/end";
 import { IForwardContainer } from "../container/IForwardContainer";
 
 /**
- * Select up to `n` elements without replacement and write them in input order.
- * The destination must be outside the input range. Runs in linear time with
- * constant extra storage.
+ * Copy `n` randomly selected elements of `range` to the output.
  *
- * @param range Input range.
- * @param first Iterator to the start of the destination.
- * @param n Maximum number of elements to select.
+ * Selects min(n, N) elements without replacement, where N is the length of the
+ * range, with every subset of that size equally likely. The selected elements
+ * keep their input order. A fractional `n` rounds up, and a nonpositive `n`
+ * selects nothing. The output range must not overlap the input.
  *
- * @returns The iterator immediately after the last value written.
+ * Draws from `Math.random`, where C++ takes a uniform random bit generator.
+ *
+ * @param range Range to select from.
+ * @param first Start of the output range.
+ * @param n Number of elements to select.
+ * @returns The end of the output range.
  */
 export function sample<
   Range extends Array<any> | IForwardContainer<any>,

@@ -14,13 +14,15 @@ import { end } from "../../iterator/end";
 import { IForwardContainer } from "../container/IForwardContainer";
 
 /**
- * Copy elements that satisfy `pred`, preserving their relative order.
+ * Copy the elements of `range` that satisfy `pred`, in order.
  *
- * @param range Input range.
- * @param output Iterator to the start of the destination.
- * @param pred Predicate to test each element.
+ * The output range must not overlap `range`. `std::ranges::copy_if` also
+ * returns the end of the input range.
  *
- * @returns The iterator immediately after the last value written.
+ * @param range Range to copy from.
+ * @param output Start of the output range.
+ * @param pred Predicate applied to each element.
+ * @returns End of the output range.
  */
 export function copy_if<
   Range extends Array<any> | IForwardContainer<any>,

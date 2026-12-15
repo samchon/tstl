@@ -19,8 +19,20 @@ import { distance } from "../iterator/distance";
 import { Pair } from "../utility/Pair";
 
 /**
- * Segmented sequence with random access and insertion and removal at either
- * end.
+ * Sequence container with indexed access and insertion at both ends.
+ *
+ * It stores the elements in rows, at most {@link Deque.ROW_SIZE} native
+ * arrays. Insertion and erasure anywhere but the back take time linear in the
+ * length of the rows they change, where `std::deque` takes constant time at
+ * the front and time linear in the distance to the nearer end elsewhere.
+ *
+ * Each iterator holds an index, so no mutation invalidates it: afterward, it
+ * designates the element at its index, or lies past the end. C++ instead
+ * invalidates the iterators that a mutation shifts or reallocates.
+ *
+ * Erasure joins the two rows around the gap by passing one as call arguments,
+ * so it throws a native `RangeError`, after erasing, when that row outnumbers
+ * the engine's limit on call arguments.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
@@ -38,12 +50,21 @@ export class Deque<T>
 {
   // Segments hold elements in their logical order. The row count is capped at
   // Deque.ROW_SIZE, and the target row length depends on the current capacity.
+  /**
+   * Rows of the elements in order, at most {@link Deque.ROW_SIZE} of them.
+   */
   private matrix_!: Array<Array<T>>;
 
   // Number of elements stored in the {@link Deque}.
+  /**
+   * Number of elements.
+   */
   private size_!: number;
 
   // Maximum capacity that current {@link matrix_} can store in.
+  /**
+   * Number of elements that the rows hold before they are rebuilt.
+   */
   private capacity_!: number;
 
   /* =========================================================
@@ -55,37 +76,37 @@ export class Deque<T>
         CONSTURCTORS
     --------------------------------------------------------- */
   /**
-   * Create an empty Deque.
+   * Create an empty deque.
    */
   public constructor();
 
   /**
-   * Create a Deque containing the supplied elements.
+   * Create a deque holding a copy of an array.
    *
-   * @param items Initial elements in traversal order.
+   * @param items Elements in order.
    */
   public constructor(items: T[]);
 
   /**
-   * Create a Deque from an existing instance.
+   * Create a copy of a deque.
    *
-   * @param obj Source object to copy.
+   * @param obj Deque to copy.
    */
   public constructor(obj: Deque<T>);
 
   /**
-   * Create a Deque with `size` copies of `val`.
+   * Create a deque of `size` copies of `val`.
    *
-   * @param size Number of initial elements.
-   * @param val Value assigned to each element.
+   * @param size Number of elements; a non-negative integer.
+   * @param val Value of each element.
    */
   public constructor(size: number, val: T);
 
   /**
-   * Create a Deque from the elements in `[first, last)`.
+   * Create a deque from the elements of `[first, last)`.
    *
-   * @param first Start of the input range.
-   * @param last Exclusive end of the input range.
+   * @param first Start of the range.
+   * @param last End of the range.
    */
   public constructor(
     first: Readonly<IForwardIterator<T>>,
@@ -113,12 +134,22 @@ export class Deque<T>
         ASSIGN, RESERVE & CLEAR
     --------------------------------------------------------- */
   /**
-   * @inheritDoc
+   * Replace the elements with `n` copies of `val`.
+   *
+   * Iterators keep their indexes, so they designate the new elements.
+   *
+   * @param n Number of elements; a non-negative integer.
+   * @param val Value of each element.
    */
   public assign(n: number, val: T): void;
 
   /**
-   * @inheritDoc
+   * Replace the elements with those of the range `[first, last)`.
+   *
+   * Iterators keep their indexes, so they designate the new elements.
+   *
+   * @param first Start of the range.
+   * @param last End of the range.
    */
   public assign<
     InputIterator extends Readonly<IForwardIterator<T, InputIterator>>,
@@ -129,7 +160,9 @@ export class Deque<T>
   }
 
   /**
-   * @inheritDoc
+   * Erase every element and reset the capacity to {@link Deque.MIN_CAPACITY}.
+   *
+   * Iterators keep their indexes, so each then lies at or past the end.
    */
   public clear(): void {
     // CLEAR CONTENTS
@@ -141,7 +174,13 @@ export class Deque<T>
   }
 
   /**
-   * @inheritDoc
+   * Change the number of elements to `n`.
+   *
+   * Shrinking erases elements from the back. Growing appends `undefined`,
+   * where C++ appends value-initialized elements. Takes amortized time linear
+   * in the difference of the sizes. Iterators keep their indexes.
+   *
+   * @param n New number of elements; a non-negative integer.
    */
   public resize(n: number): void {
     const expansion: number = n - this.size();
@@ -150,17 +189,25 @@ export class Deque<T>
   }
 
   /**
-   * Reserve storage for at least `n` elements.
+   * Increase the capacity to at least `n`.
    *
-   * Like `std::vector::reserve`, never reduces the capacity; call
-   * {@link shrink_to_fit} for that.
+   * An `n` at most `capacity()` does nothing; `shrink_to_fit` reduces it.
+   * Rebuilding the rows takes time linear in `size()`. `std::deque` has no
+   * `reserve`: TSTL adds it after `std::vector::reserve`.
    *
-   * @param n Requested capacity.
+   * @param n Number of elements to hold.
    */
   public reserve(n: number): void {
     if (n > this.capacity_) this._Reserve(n);
   }
 
+  /**
+   * Rebuild the rows for a capacity of `n`, keeping the elements.
+   *
+   * Takes time linear in `size()`.
+   *
+   * @param n New capacity, at least `size()`.
+   */
   private _Reserve(n: number): void {
     // NEW MEMBERS TO BE ASSSIGNED
     const matrix: T[][] = [[]];
@@ -188,19 +235,32 @@ export class Deque<T>
   }
 
   /**
-   * Reduce the reported capacity to the number of elements.
+   * Reduce the capacity to `size()`.
+   *
+   * Rebuilding the rows takes time linear in `size()`.
    */
   public shrink_to_fit(): void {
     this._Reserve(this.size());
   }
 
   /**
-   * @inheritDoc
+   * Exchange the elements of this deque and `obj`.
+   *
+   * Takes constant time. Iterators stay with their containers and keep their
+   * indexes, so they designate the exchanged elements; C++ iterators instead
+   * follow their elements into the other container.
+   *
+   * @param obj Deque to exchange the elements with.
    */
   public swap(obj: Deque<T>): void {
     this._Swap(obj);
   }
 
+  /**
+   * Exchange the rows, the size and the capacity of this deque and `obj`.
+   *
+   * @param obj Deque to exchange the storage with.
+   */
   private _Swap(obj: Deque<T>): void {
     // SWAP CONTENTS
     [this.matrix_, obj.matrix_] = [obj.matrix_, this.matrix_];
@@ -216,35 +276,45 @@ export class Deque<T>
         BASIC ELEMENTS
     --------------------------------------------------------- */
   /**
-   * @inheritDoc
+   * Get the number of elements.
    */
   public size(): number {
     return this.size_;
   }
 
   /**
-   * Get the current storage capacity.
+   * Get the number of elements the deque holds before it rebuilds its rows.
    *
-   * @returns The number of elements the current storage can accommodate.
+   * `std::deque` has no `capacity`: TSTL adds it after `std::vector::capacity`.
    */
   public capacity(): number {
     return this.capacity_;
   }
 
   /**
-   * @inheritDoc
+   * Get the iterator at an index.
+   *
+   * The index is not checked.
+   *
+   * @param index Zero-based index; `size()` gives `end()`.
+   * @returns An iterator at `index`.
    */
   public nth(index: number): Deque.Iterator<T> {
     return new Deque.Iterator(this as Deque<T>, index);
   }
 
   /**
-   * @inheritDoc
+   * Get a native iterator over the elements, for `for...of`.
+   *
+   * @returns An iterator yielding the elements in order.
    */
   public [Symbol.iterator](): IterableIterator<T> {
     return new Deque.ForOfAdaptor<T>(this.matrix_);
   }
 
+  /**
+   * Get this deque, which the iterators report as their source.
+   */
   protected source(): Deque<T> {
     return this;
   }
@@ -252,16 +322,36 @@ export class Deque<T>
   /* ---------------------------------------------------------
         INDEX ACCESSORS
     --------------------------------------------------------- */
+  /**
+   * Read the element at an index without checking the index.
+   *
+   * @param index Zero-based index.
+   * @returns The element at `index`, or `undefined` outside `[0, size())`.
+   */
   protected _At(index: number): T {
     const indexPair: Pair<number, number> = this._Fetch_index(index);
     return this.matrix_[indexPair.first][indexPair.second];
   }
 
+  /**
+   * Write the element at an index without checking the index.
+   *
+   * @param index Zero-based index in `[0, size())`.
+   * @param val New value of the element.
+   */
   protected _Set(index: number, val: T): void {
     const indexPair: Pair<number, number> = this._Fetch_index(index);
     this.matrix_[indexPair.first][indexPair.second] = val;
   }
 
+  /**
+   * Find the row and the column of an index.
+   *
+   * The last row takes any index past the other rows.
+   *
+   * @param index Zero-based index.
+   * @returns A pair of the row and the column.
+   */
   private _Fetch_index(index: number): Pair<number, number> {
     // Fetch row and column's index. THE LAST ROW TAKES ANY REMAINDER, SO THE
     // UNCHECKED front() OF AN EMPTY DEQUE READS undefined FROM ITS ONLY ROW
@@ -275,6 +365,13 @@ export class Deque<T>
     return new Pair(row, index);
   }
 
+  /**
+   * Compute the target row length for a capacity.
+   *
+   * @param capacity Capacity to lay out. Defaults to `capacity()`.
+   * @returns The capacity divided by {@link Deque.ROW_SIZE}, rounded down, and
+   * at least 1.
+   */
   private _Compute_col_size(capacity = this.capacity_): number {
     // Get column size; {@link capacity_ capacity} / {@link ROW_SIZE row}.
     return Math.max(1, Math.floor(capacity / Deque.ROW_SIZE));
@@ -289,7 +386,14 @@ export class Deque<T>
         PUSH & POP
     --------------------------------------------------------- */
   /**
-   * @inheritDoc
+   * Append the elements in argument order.
+   *
+   * C++ containers have no `push`: TSTL adds it after `Array.prototype.push`.
+   * Takes amortized constant time per element. An iterator equal to `end()`
+   * before the call designates the first appended element afterward.
+   *
+   * @param items Elements to append.
+   * @returns The number of elements after the insertion.
    */
   public push(...items: T[]): number {
     if (items.length === 0) return this.size();
@@ -308,7 +412,13 @@ export class Deque<T>
   }
 
   /**
-   * @inheritDoc
+   * Insert an element at the front.
+   *
+   * Takes amortized time linear in the length of the first row, where
+   * `std::deque::push_front` takes constant time. Iterators keep their
+   * indexes, so each designates the element preceding its former one.
+   *
+   * @param val Element to insert.
    */
   public push_front(val: T): void {
     // ADD CAPACITY & ROW
@@ -321,7 +431,12 @@ export class Deque<T>
   }
 
   /**
-   * @inheritDoc
+   * Append an element at the back.
+   *
+   * Takes amortized constant time. An iterator equal to `end()` before the
+   * call designates the new element afterward.
+   *
+   * @param val Element to append.
    */
   public push_back(val: T): void {
     // ADD CAPACITY & ROW
@@ -334,7 +449,14 @@ export class Deque<T>
   }
 
   /**
-   * @inheritDoc
+   * Erase the first element.
+   *
+   * Takes time linear in the length of the first row, where
+   * `std::deque::pop_front` takes constant time. C++ leaves popping an empty
+   * deque undefined. Iterators keep their indexes, so each designates the
+   * element following its former one.
+   *
+   * @throws {@link OutOfRange} when the deque is empty.
    */
   public pop_front(): void {
     if (this.empty()) throw ErrorGenerator.empty(this, "pop_front");
@@ -348,6 +470,9 @@ export class Deque<T>
     this.size_--;
   }
 
+  /**
+   * Erase the last element of the nonempty deque.
+   */
   protected _Pop_back(): void {
     // ERASE LAST ELEMENT
     const lastArray: Array<T> = this.matrix_[this.matrix_.length - 1];
@@ -362,6 +487,20 @@ export class Deque<T>
   /* ---------------------------------------------------------
         INSERT
     --------------------------------------------------------- */
+  /**
+   * Insert the elements of `[first, last)` before `pos`.
+   *
+   * Counts the range with {@link distance} before reading it, so it traverses
+   * the range twice unless the iterators have `index()`. Takes time linear in
+   * the length of the range plus the length of the row holding `pos`, or in
+   * the new size when the capacity runs out and the rows are rebuilt.
+   *
+   * @param pos Position to insert before, in `[begin(), end()]`.
+   * @param first Start of the range.
+   * @param last End of the range.
+   * @returns An iterator to the first inserted element, or `pos` when the
+   * range is empty.
+   */
   protected _Insert_by_range<
     InputIterator extends Readonly<IForwardIterator<T, InputIterator>>,
   >(
@@ -408,6 +547,17 @@ export class Deque<T>
     return pos;
   }
 
+  /**
+   * Insert the elements of `[first, last)` before `pos` within the capacity.
+   *
+   * Moves the rest of the row holding `pos` behind the new elements, and adds
+   * rows while fewer than {@link Deque.ROW_SIZE} exist. The caller updates the
+   * size.
+   *
+   * @param pos Position to insert before, other than `end()`.
+   * @param first Start of the range.
+   * @param last End of the range.
+   */
   private _Insert_to_middle<
     InputIterator extends Readonly<IForwardIterator<T, InputIterator>>,
   >(pos: Deque.Iterator<T>, first: InputIterator, last: InputIterator): void {
@@ -446,6 +596,14 @@ export class Deque<T>
     }
   }
 
+  /**
+   * Append the elements of `[first, last)` to the rows.
+   *
+   * The caller updates the size and the capacity.
+   *
+   * @param first Start of the range.
+   * @param last End of the range.
+   */
   private _Insert_to_end<
     InputIterator extends Readonly<IForwardIterator<T, InputIterator>>,
   >(first: InputIterator, last: InputIterator): void {
@@ -459,6 +617,15 @@ export class Deque<T>
     }
   }
 
+  /**
+   * Rebuild the rows when the capacity is less than `size`.
+   *
+   * The new capacity is the greater of `size` and the current capacity times
+   * {@link Deque.MAGNIFIER}, rounded down.
+   *
+   * @param size Number of elements to hold.
+   * @returns Whether the rows were rebuilt.
+   */
   private _Try_expand_capacity(size: number): boolean {
     if (size <= this.capacity_) return false;
 
@@ -469,6 +636,15 @@ export class Deque<T>
     return true;
   }
 
+  /**
+   * Prepend an empty row when the first row is full.
+   *
+   * Adds no row when {@link Deque.ROW_SIZE} rows exist. It replaces the row
+   * table instead of changing it, so a native iterator that reads the old
+   * table is unaffected.
+   *
+   * @returns Whether a row was added.
+   */
   private _Try_add_row_at_front(): boolean {
     const col_size: number = this._Compute_col_size();
 
@@ -482,6 +658,13 @@ export class Deque<T>
     } else return false;
   }
 
+  /**
+   * Append an empty row when the last row is full.
+   *
+   * Adds no row when {@link Deque.ROW_SIZE} rows exist.
+   *
+   * @returns Whether a row was added.
+   */
   private _Try_add_row_at_back(): boolean {
     const col_size: number = this._Compute_col_size();
 
@@ -497,6 +680,19 @@ export class Deque<T>
   /* ---------------------------------------------------------
         ERASE
     --------------------------------------------------------- */
+  /**
+   * Erase the elements in `[first, last)` without checking the iterators.
+   *
+   * Takes time linear in the length of the rows that the range touches. Joins
+   * the two rows around the gap when they fit in one row, passing the second
+   * as call arguments, which throws a native `RangeError` when it outnumbers
+   * the engine's limit on call arguments.
+   *
+   * @param first Start of the range, with an index in `[0, size())`.
+   * @param last End of the range, at or after `first`; an index past the end
+   * stands for `end()`.
+   * @returns An iterator at the index of `first`.
+   */
   protected _Erase_by_range(
     first: Deque.Iterator<T>,
     last: Deque.Iterator<T>,
@@ -555,7 +751,7 @@ export class Deque<T>
 }
 
 /**
- * Iterator types and storage constants for Deque.
+ * Iterator types and storage constants of {@link Deque}.
  */
 export namespace Deque {
   //----
@@ -563,17 +759,23 @@ export namespace Deque {
   //----
   // HEAD
   /**
-   * Iterator over the elements of `Deque`.
+   * Random-access iterator of {@link Deque}.
    */
   export type Iterator<T> = ArrayIterator<T, Deque<T>>;
 
   /**
-   * Iterator for reverse traversal of `Deque`.
+   * Random-access reverse iterator of {@link Deque}.
    */
   export type ReverseIterator<T> = ArrayReverseIterator<T, Deque<T>>;
 
   // BODY
+  /**
+   * Constructor of {@link Deque.Iterator}.
+   */
   export const Iterator: typeof ArrayIterator = ArrayIterator;
+  /**
+   * Constructor of {@link Deque.ReverseIterator}.
+   */
   export const ReverseIterator: typeof ArrayReverseIterator =
     ArrayReverseIterator;
 
@@ -581,34 +783,55 @@ export namespace Deque {
   // CONSTANTS
   //----
   /**
-   * Maximum number of storage segments examined by indexed access.
+   * Maximum number of rows that store the elements.
    */
   export const ROW_SIZE = 8;
 
   /**
-   * Initial capacity restored when the deque is cleared.
+   * Capacity of a new or cleared deque.
    */
   export const MIN_CAPACITY = 36;
 
   /**
-   * Expansion ratio.
+   * Factor by which the capacity grows when it runs out.
    */
   export const MAGNIFIER = 1.5;
 
   /**
+   * Native iterator over the rows of a deque, for `for...of`.
+   *
    * @internal
    */
   export class ForOfAdaptor<T> implements IterableIterator<T> {
+    /**
+     * Rows to read.
+     */
     private matrix_: T[][];
+    /**
+     * Row of the next element.
+     */
     private row_: number;
+    /**
+     * Column of the next element.
+     */
     private col_: number;
 
+    /**
+     * Create a native iterator at the first element of the rows.
+     *
+     * @param matrix Rows to read.
+     */
     public constructor(matrix: T[][]) {
       this.matrix_ = matrix;
       this.row_ = 0;
       this.col_ = 0;
     }
 
+    /**
+     * Yield the next element of the rows.
+     *
+     * @returns The next element, or a done result after the last row.
+     */
     public next(): IteratorResult<T> {
       while (this.row_ < this.matrix_.length) {
         const row: T[] = this.matrix_[this.row_];
@@ -623,6 +846,9 @@ export namespace Deque {
       return { done: true, value: undefined };
     }
 
+    /**
+     * Get this iterator, so that `for...of` accepts it.
+     */
     public [Symbol.iterator](): IterableIterator<T> {
       return this;
     }

@@ -15,14 +15,17 @@ import { size } from "../../iterator/size";
 import { IForwardContainer } from "../container/IForwardContainer";
 
 /**
- * Test whether the compared elements can be reordered to match, including
- * duplicates.
+ * Test whether `range2` is a permutation of `range1`.
  *
- * @param range1 First input range.
- * @param range2 Second input range.
- * @param pred Predicate for equivalence. Defaults to {@link equal_to}.
+ * Ranges of different lengths are never permutations.
  *
- * @returns Whether the ranges are permutations of each other.
+ * Performs N applications of `pred` when the ranges are equal, and `O(N^2)` in
+ * the worst case, where N is the length of `range1`.
+ *
+ * @param range1 First range.
+ * @param range2 Second range.
+ * @param pred Equivalence relation: returns `true` when the arguments are
+ * equal. Defaults to {@link equal_to}.
  */
 export function is_permutation<
   Range1 extends Array<any> | IForwardContainer<any>,

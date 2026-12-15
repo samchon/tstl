@@ -9,16 +9,19 @@ import { lgamma } from "./lgamma";
 import { tgamma } from "./tgamma";
 
 /**
- * Evaluate the beta function for `x` and `y`.
+ * Evaluate the beta function `B(x, y)`.
  *
- * When a gamma value overflows for positive arguments, the quotient is taken
- * through {@link lgamma} instead, so the result stays finite.
+ * Computes `tgamma(x) * tgamma(y) / tgamma(x + y)`. When `x` and `y` are
+ * positive and that quotient is not a positive finite number, the result is
+ * `exp(lgamma(x) + lgamma(y) - lgamma(x + y))` instead, which stays finite
+ * where a gamma value overflows.
  *
- * @param x First argument to the beta function.
- * @param y Second argument to the beta function.
- * @returns `tgamma(x) * tgamma(y) / tgamma(x + y)`.
+ * Arguments outside `x > 0, y > 0`, where C++ reports a domain error, give
+ * the quotient of gamma values, which may be negative, infinite or `NaN`.
  *
- * @reference https://en.wikipedia.org/wiki/Beta_function
+ * @param x First argument.
+ * @param y Second argument.
+ * @see https://en.wikipedia.org/wiki/Beta_function
  */
 export function beta(x: number, y: number): number {
   const direct: number = (tgamma(x) * tgamma(y)) / tgamma(x + y);

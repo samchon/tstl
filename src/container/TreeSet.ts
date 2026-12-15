@@ -14,7 +14,10 @@ import { UniqueSetTree } from "../internal/tree/UniqueSetTree";
 import { IForwardIterator } from "../iterator/IForwardIterator";
 
 /**
- * Ordered set with unique keys. Iterators visit keys in comparator order.
+ * Ordered set with unique keys, indexed by a red-black tree.
+ *
+ * The elements stay in a doubly linked list in comparator order. An iterator
+ * stays valid until its element is erased.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
@@ -25,47 +28,54 @@ export class TreeSet<Key> extends UniqueTreeSet<
   TreeSet.ReverseIterator<Key>
 > {
   /**
-   * The element storage, as the constructor's factory creates it.
+   * Element storage, a doubly linked list in traversal order.
    *
    * @internal
    */
   protected declare data_: SetElementList<Key, true, TreeSet<Key>>;
+  /**
+   * Red-black tree that indexes the elements by key.
+   */
   private tree_!: UniqueSetTree<Key, TreeSet<Key>>;
 
   /* ---------------------------------------------------------
         CONSTURCTORS
     --------------------------------------------------------- */
   /**
-   * Create an empty TreeSet.
+   * Create an empty set.
    *
-   * @param comp Strict ordering predicate. Return `true` when the first
-   * argument precedes the second. Defaults to {@link less}.
+   * @param comp Strict weak ordering: returns `true` when the first argument
+   * precedes the second. Defaults to {@link less}.
    */
   public constructor(comp?: Comparator<Key>);
 
   /**
-   * Create a TreeSet from the supplied elements using the given ordering.
+   * Create a set from the elements of an array.
    *
-   * @param items Initial elements in traversal order.
-   * @param comp Strict ordering predicate. Return `true` when the first
-   * argument precedes the second. Defaults to {@link less}.
+   * Skips each element whose key is equivalent to an earlier one.
+   *
+   * @param items Elements to insert.
+   * @param comp Strict weak ordering: returns `true` when the first argument
+   * precedes the second. Defaults to {@link less}.
    */
   public constructor(items: Key[], comp?: Comparator<Key>);
 
   /**
-   * Create a TreeSet from an existing instance.
+   * Create a copy of a set, with its comparator.
    *
-   * @param container Container to copy.
+   * @param container Set to copy.
    */
   public constructor(container: TreeSet<Key>);
 
   /**
-   * Create a TreeSet from the elements in `[first, last)`.
+   * Create a set from the elements of `[first, last)`.
    *
-   * @param first Start of the input range.
-   * @param last Exclusive end of the input range.
-   * @param comp Strict ordering predicate. Return `true` when the first
-   * argument precedes the second. Defaults to {@link less}.
+   * Skips each element whose key is equivalent to an earlier one.
+   *
+   * @param first Start of the range.
+   * @param last End of the range.
+   * @param comp Strict weak ordering: returns `true` when the first argument
+   * precedes the second. Defaults to {@link less}.
    */
   public constructor(
     first: Readonly<IForwardIterator<Key>>,
@@ -85,7 +95,7 @@ export class TreeSet<Key> extends UniqueTreeSet<
   }
 
   /**
-   * @inheritDoc
+   * Erase every element.
    */
   public clear(): void {
     super.clear();
@@ -94,7 +104,12 @@ export class TreeSet<Key> extends UniqueTreeSet<
   }
 
   /**
-   * @inheritDoc
+   * Exchange the elements and the comparator with those of `obj`.
+   *
+   * Iterators keep referring to their elements, which now belong to the
+   * other set.
+   *
+   * @param obj Set to exchange the elements with.
    */
   public swap(obj: TreeSet<Key>): void {
     // SWAP CONTENTS
@@ -110,21 +125,33 @@ export class TreeSet<Key> extends UniqueTreeSet<
         ACCESSORS
     --------------------------------------------------------- */
   /**
-   * @inheritDoc
+   * Get the strict weak ordering of the keys.
    */
   public key_comp(): Comparator<Key> {
     return this.tree_.key_comp();
   }
 
   /**
-   * @inheritDoc
+   * Find the first element whose key does not precede `key`.
+   *
+   * Takes `O(log N)` time.
+   *
+   * @param key Key to search for.
+   * @returns An iterator to the element, or `end()` when every key precedes
+   * `key`.
    */
   public lower_bound(key: Key): TreeSet.Iterator<Key> {
     return this.tree_.lower_bound(key);
   }
 
   /**
-   * @inheritDoc
+   * Find the first element whose key follows `key`.
+   *
+   * Takes `O(log N)` time.
+   *
+   * @param key Key to search for.
+   * @returns An iterator to the element, or `end()` when no key follows
+   * `key`.
    */
   public upper_bound(key: Key): TreeSet.Iterator<Key> {
     return this.tree_.upper_bound(key);
@@ -133,6 +160,12 @@ export class TreeSet<Key> extends UniqueTreeSet<
   /* ---------------------------------------------------------
         POST-PROCESS
     --------------------------------------------------------- */
+  /**
+   * Add the elements of `[first, last)` to the tree.
+   *
+   * @param first Start of the range.
+   * @param last End of the range.
+   */
   protected _Handle_insert(
     first: TreeSet.Iterator<Key>,
     last: TreeSet.Iterator<Key>,
@@ -140,6 +173,12 @@ export class TreeSet<Key> extends UniqueTreeSet<
     for (; !first.equals(last); first = first.next()) this.tree_.insert(first);
   }
 
+  /**
+   * Remove the elements of `[first, last)` from the tree.
+   *
+   * @param first Start of the range.
+   * @param last End of the range.
+   */
   protected _Handle_erase(
     first: TreeSet.Iterator<Key>,
     last: TreeSet.Iterator<Key>,
@@ -149,17 +188,17 @@ export class TreeSet<Key> extends UniqueTreeSet<
 }
 
 /**
- * Iterator types for TreeSet.
+ * Iterator types of {@link TreeSet}.
  */
 export namespace TreeSet {
   // HEAD
   /**
-   * Iterator over the elements of `TreeSet`.
+   * Iterator over the elements of a {@link TreeSet}.
    */
   export type Iterator<Key> = SetElementList.Iterator<Key, true, TreeSet<Key>>;
 
   /**
-   * Iterator for reverse traversal of `TreeSet`.
+   * Reverse iterator over the elements of a {@link TreeSet}.
    */
   export type ReverseIterator<Key> = SetElementList.ReverseIterator<
     Key,
@@ -168,8 +207,14 @@ export namespace TreeSet {
   >;
 
   // BODY
+  /**
+   * Class of the iterators of a {@link TreeSet}.
+   */
   export const Iterator: typeof SetElementList.Iterator =
     SetElementList.Iterator;
+  /**
+   * Class of the reverse iterators of a {@link TreeSet}.
+   */
   export const ReverseIterator: typeof SetElementList.ReverseIterator =
     SetElementList.ReverseIterator;
 }

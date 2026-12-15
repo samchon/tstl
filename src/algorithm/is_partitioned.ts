@@ -10,14 +10,11 @@ import { UnaryPredicator } from "../internal/functional/UnaryPredicator";
 import { IForwardIterator } from "../iterator/IForwardIterator";
 
 /**
- * Test whether all elements satisfying `pred` precede all elements that fail
- * it.
+ * Test whether the elements that satisfy `pred` precede those that do not.
  *
  * @param first Start of the range.
- * @param last Exclusive end of the range.
- * @param pred Predicate selecting the elements in the first partition.
- *
- * @returns Whether the range is partitioned by the predicate.
+ * @param last End of the range.
+ * @param pred Predicate selecting the elements of the first part.
  */
 export function is_partitioned<
   ForwardIterator extends Readonly<

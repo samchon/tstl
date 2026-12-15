@@ -11,15 +11,17 @@ import { BinaryPredicator } from "../internal/functional/BinaryPredicator";
 import { IForwardIterator } from "../iterator/IForwardIterator";
 
 /**
- * Find the first contiguous occurrence of the second range in the first range.
+ * Find the first occurrence of `[first2, last2)` in `[first1, last1)`.
  *
- * @param first1 Start of the first range.
- * @param last1 Exclusive end of the first range.
- * @param first2 Start of the second range.
- * @param last2 Exclusive end of the second range.
+ * Elements compare with {@link equal_to}. An empty second range matches at
+ * `first1`. Performs O(N * M) comparisons, where N and M are the lengths of
+ * the first and second ranges.
  *
- * @returns The start of the match, or the end of the first range if no match
- * exists.
+ * @param first1 Start of the range to search.
+ * @param last1 End of the range to search.
+ * @param first2 Start of the sequence to find.
+ * @param last2 End of the sequence to find.
+ * @returns The start of the first occurrence, or `last1` when none exists.
  */
 export function search<
   ForwardIterator1 extends Readonly<
@@ -36,16 +38,18 @@ export function search<
 ): ForwardIterator1;
 
 /**
- * Find the first contiguous occurrence of the second range in the first range.
+ * Find the first occurrence of `[first2, last2)` in `[first1, last1)`.
  *
- * @param first1 Start of the first range.
- * @param last1 Exclusive end of the first range.
- * @param first2 Start of the second range.
- * @param last2 Exclusive end of the second range.
- * @param pred Predicate for equivalence.
+ * An empty second range matches at `first1`. Performs O(N * M) comparisons,
+ * where N and M are the lengths of the first and second ranges.
  *
- * @returns The start of the match, or the end of the first range if no match
- * exists.
+ * @param first1 Start of the range to search.
+ * @param last1 End of the range to search.
+ * @param first2 Start of the sequence to find.
+ * @param last2 End of the sequence to find.
+ * @param pred Equivalence relation: returns `true` when the arguments are
+ * equal.
+ * @returns The start of the first occurrence, or `last1` when none exists.
  */
 export function search<
   ForwardIterator1 extends Readonly<

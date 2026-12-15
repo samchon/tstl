@@ -9,13 +9,12 @@ import { IRandomAccessIterator } from "../../iterator/IRandomAccessIterator";
 import { ILinearContainer } from "./ILinearContainer";
 
 /**
- * Indexed sequence with random-access iterators.
+ * Sequence container with indexed access and random-access iterators.
  *
- * @template T Stored elements' type
- * @template SourceT Derived type extending this {@link IArrayContainer}
- * @template IteratorT Iterator type
- * @template ReverseT Reverse iterator type
- * @template PElem Parent type of *T*, used for inserting elements through {@link assign} and {@link insert}.
+ * @template SourceT Implementing container type, which its iterators report as
+ * their source.
+ * @template PElem Supertype of `T` that assignment from a range and `push`
+ * accept.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
@@ -39,36 +38,48 @@ export interface IArrayContainer<
   PElem = T,
 > extends ILinearContainer<T, SourceT, IteratorT, ReverseT, PElem> {
   /**
-   * Get the iterator for a zero-based position. An index equal to `size()`
-   * designates the end iterator.
+   * Get the iterator at an index.
    *
-   * @param index Zero-based iterator position.
-   * @returns The iterator for the requested position.
+   * The index is not checked.
+   *
+   * @param index Zero-based index; `size()` gives `end()`.
+   * @returns An iterator at `index`.
    */
   nth(index: number): IteratorT;
 
   /**
-   * Read the element at a valid zero-based index.
+   * Get the element at an index.
    *
-   * @param index Index in the range from `0` to `size() - 1`.
-   * @returns The element at that index.
+   * @param index Zero-based index.
+   * @returns The element at `index`.
+   * @throws {@link OutOfRange} when `index` is outside `[0, size())`.
    */
   at(index: number): T;
 
   /**
-   * Replace the element at a valid zero-based index.
+   * Replace the element at an index.
    *
-   * @param index Index in the range from `0` to `size() - 1`.
-   * @param val New value for the element.
+   * C++ assigns through the reference that `at` or `operator[]` returns. TSTL
+   * adds `set` instead and checks the index as `at` does.
+   *
+   * @param index Zero-based index.
+   * @param val New value of the element.
+   * @throws {@link OutOfRange} when `index` is outside `[0, size())`.
    */
   set(index: number, val: T): void;
 }
 
+/**
+ * Iterator types of {@link IArrayContainer}.
+ */
 export namespace IArrayContainer {
   /**
-   * Iterator over the elements of `IArrayContainer`.
+   * Random-access iterator of an {@link IArrayContainer}.
    *
-   * @author Jenogho Nam <http://samchon.org>
+   * @template ElemT Supertype of `T` that the source container's insertion
+   * accepts.
+   *
+   * @author Jeongho Nam <http://samchon.org>
    */
   export type Iterator<
     T extends ElemT,
@@ -92,7 +103,10 @@ export namespace IArrayContainer {
     IRandomAccessIterator<T, IteratorT>;
 
   /**
-   * Iterator for reverse traversal of `IArrayContainer`.
+   * Random-access reverse iterator of an {@link IArrayContainer}.
+   *
+   * @template ElemT Supertype of `T` that the source container's insertion
+   * accepts.
    *
    * @author Jeongho Nam - https://github.com/samchon
    */

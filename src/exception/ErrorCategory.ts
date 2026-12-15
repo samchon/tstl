@@ -10,7 +10,10 @@ import { ErrorCode } from "./ErrorCode";
 import { ErrorCondition } from "./ErrorCondition";
 
 /**
- * Defines the messages and condition mappings for related error codes.
+ * Base class of the error categories, which name and describe error values.
+ *
+ * Port of C++ `std::error_category`. Operations that compare categories use
+ * {@link equal_to}.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
@@ -19,7 +22,7 @@ export abstract class ErrorCategory {
         CONSTRUCTORS
     --------------------------------------------------------- */
   /**
-   * Initialize the base error category.
+   * Create the category.
    */
   public constructor() {}
 
@@ -27,15 +30,14 @@ export abstract class ErrorCategory {
         ACCESSORS
     --------------------------------------------------------- */
   /**
-   * Get the category's identifying name.
+   * Get the name of the category.
    */
   public abstract name(): string;
 
   /**
-   * Get the message for the given numeric error code.
+   * Get the message for an error value of this category.
    *
-   * @param val Numeric error code in this category.
-   * @returns The message defined by this category.
+   * @param val Error value of this category.
    */
   public abstract message(val: number): string;
 
@@ -43,30 +45,35 @@ export abstract class ErrorCategory {
         OPERATORS
     --------------------------------------------------------- */
   /**
-   * Map an error code in this category to its default error condition.
+   * Map an error value of this category to an error condition.
    *
-   * @param val Numeric error code in this category.
-   * @returns The condition associated with the given code.
+   * The default returns the condition of this category with the same value.
+   *
+   * @param val Error value of this category.
    */
   public default_error_condition(val: number): ErrorCondition {
     return new ErrorCondition(val, this);
   }
 
   /**
-   * Test whether an error code and condition represent the same error.
+   * Test whether an error value of this category matches a condition.
    *
-   * @param val_code Identifier of an error code.
-   * @param cond An error condition.
-   * @returns Whether this category considers the code and condition equivalent.
+   * The default compares `default_error_condition(val_code)` with `cond` by
+   * category and value.
+   *
+   * @param val_code Error value of this category.
+   * @param cond Condition to compare.
    */
   public equivalent(val_code: number, cond: ErrorCondition): boolean;
 
   /**
-   * Test whether an error code and condition represent the same error.
+   * Test whether an error code matches a condition value of this category.
    *
-   * @param code An error code.
-   * @param val_cond Numeric error condition.
-   * @returns Whether this category considers the code and condition equivalent.
+   * The default tests whether `code` belongs to this category and has the
+   * value `val_cond`.
+   *
+   * @param code Error code to compare.
+   * @param val_cond Condition value of this category.
    */
   public equivalent(code: ErrorCode, val_cond: number): boolean;
 
@@ -94,6 +101,11 @@ export abstract class ErrorCategory {
   }
 }
 
+/**
+ * Test whether `equivalent()` received an error value and a condition.
+ *
+ * @param args Arguments of `equivalent()`.
+ */
 function _Is_code_value(
   args:
     | [val_code: number, cond: ErrorCondition]

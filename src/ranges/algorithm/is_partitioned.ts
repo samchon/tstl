@@ -12,13 +12,10 @@ import { end } from "../../iterator/end";
 import { IForwardContainer } from "../container/IForwardContainer";
 
 /**
- * Test whether all elements satisfying `pred` precede all elements that fail
- * it.
+ * Test whether the elements that satisfy `pred` precede those that do not.
  *
- * @param range Input range.
- * @param pred Predicate selecting the elements in the first partition.
- *
- * @returns Whether the range is partitioned by the predicate.
+ * @param range Range to test.
+ * @param pred Predicate selecting the elements of the first part.
  */
 export function is_partitioned<
   Range extends Array<any> | IForwardContainer<any>,

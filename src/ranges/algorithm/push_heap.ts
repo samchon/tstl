@@ -13,11 +13,14 @@ import { end } from "../../iterator/end";
 import { IRandomAccessContainer } from "../container/IRandomAccessContainer";
 
 /**
- * Restore heap order after appending the last element. The preceding elements
- * must already form a heap.
+ * Insert the last element of `range` into the heap formed by the others.
  *
- * @param range Input range.
- * @param comp Strict ordering predicate. Return `true` when the first argument
+ * The range must be nonempty, and all but its last element must form a heap
+ * under `comp`. Afterwards, `range` is a heap. Performs O(log N) comparisons,
+ * where N is the length of the range.
+ *
+ * @param range Range whose last element to insert.
+ * @param comp Strict weak ordering: returns `true` when the first argument
  * precedes the second. Defaults to {@link less}.
  */
 export function push_heap<

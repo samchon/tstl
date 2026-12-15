@@ -12,13 +12,12 @@ import { end } from "../../iterator/end";
 import { IForwardContainer } from "../container/IForwardContainer";
 
 /**
- * Test whether no element satisfies `pred`. An empty range satisfies this
- * condition.
+ * Test whether no element of `range` satisfies `pred`.
  *
- * @param range Input range.
- * @param pred Predicate to test each element.
+ * An empty range yields `true`.
  *
- * @returns Whether no element satisfies the predicate.
+ * @param range Range to test.
+ * @param pred Predicate applied to each element until one satisfies it.
  */
 export function none_of<Range extends Array<any> | IForwardContainer<any>>(
   range: Range,

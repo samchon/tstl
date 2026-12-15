@@ -13,13 +13,17 @@ import { end } from "../../iterator/end";
 import { IForwardContainer } from "../container/IForwardContainer";
 
 /**
- * Write the smallest elements in sorted order until the output range is full
- * or the input is exhausted.
+ * Copy the smallest elements of `range` in sorted order to `output`.
  *
- * @param range Input range.
- * @param output Destination range that limits the number of copied elements.
+ * Writes the min(N, M) smallest elements to the front of `output`, where N is
+ * the length of `range` and M that of `output`. `output` must not overlap
+ * `range`. Performs O(N log M) comparisons.
  *
- * @returns The iterator immediately after the last value written.
+ * @param range Range to copy from.
+ * @param output Range to write to.
+ * @param comp Strict weak ordering: returns `true` when the first argument
+ * precedes the second. Defaults to {@link less}.
+ * @returns The end of the written elements in `output`.
  */
 export function partial_sort_copy<
   Range extends Array<any> | IForwardContainer<any>,

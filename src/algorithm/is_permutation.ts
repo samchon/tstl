@@ -18,16 +18,19 @@ import { find_if } from "./find_if";
 import { mismatch } from "./mismatch";
 
 /**
- * Test whether the compared elements can be reordered to match, including
- * duplicates.
+ * Test whether the range at `first2` is a permutation of `[first1, last1)`.
+ *
+ * The second range is `[first2, first2 + N)`, where N is the length of
+ * `[first1, last1)`, and must hold N elements.
+ *
+ * Performs N applications of `pred` when the ranges are equal, and `O(N^2)` in
+ * the worst case.
  *
  * @param first1 Start of the first range.
- * @param last1 Exclusive end of the first range.
- * @param first2 Start of the second range, which must contain at least as many
- * elements as the first.
- * @param pred Predicate for equivalence. Defaults to {@link equal_to}.
- *
- * @returns Whether the ranges are permutations of each other.
+ * @param last1 End of the first range.
+ * @param first2 Start of the second range.
+ * @param pred Equivalence relation: returns `true` when the arguments are
+ * equal. Defaults to {@link equal_to}.
  */
 export function is_permutation<
   ForwardIterator1 extends Readonly<

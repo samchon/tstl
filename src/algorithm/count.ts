@@ -11,13 +11,13 @@ import { IForwardIterator } from "../iterator/IForwardIterator";
 import { count_if } from "./count_if";
 
 /**
- * Count the elements equal to `val`.
+ * Count the elements of `[first, last)` equal to `val`.
+ *
+ * Elements compare with {@link equal_to}.
  *
  * @param first Start of the range.
- * @param last Exclusive end of the range.
- * @param val The value to count.
- *
- * @returns The number of matching elements.
+ * @param last End of the range.
+ * @param val Value to count.
  */
 export function count<
   InputIterator extends Readonly<

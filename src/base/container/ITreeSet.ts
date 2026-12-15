@@ -9,13 +9,11 @@ import { ITreeContainer } from "../../internal/container/associative/ITreeContai
 import { SetContainer } from "./SetContainer";
 
 /**
- * Set interface whose keys are traversed in comparator order.
+ * Interface of ordered sets, which traverse their keys in comparator order.
  *
- * @template Key Key type
- * @template Unique Whether duplicated key is blocked or not
- * @template Source Derived type extending this {@link ITreeSet}
- * @template IteratorT Iterator type
- * @template ReverseT Reverse iterator type
+ * @template Unique `true` when equivalent keys are unique, `false` when the
+ * set permits them.
+ * @template Source Derived set type.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
@@ -34,11 +32,14 @@ export interface ITreeSet<
 > extends SetContainer<Key, Unique, Source, IteratorT, ReverseT>,
     ITreeContainer<Key, Key, Source, IteratorT, ReverseT, Key> {}
 
+/**
+ * Types of {@link ITreeSet}.
+ */
 export namespace ITreeSet {
   /**
-   * Iterator over the elements of `ITreeSet`.
+   * Iterator over the elements of an ordered set.
    *
-   * @author Jenogho Nam <http://samchon.org>
+   * @author Jeongho Nam <http://samchon.org>
    */
   export type Iterator<
     Key,
@@ -49,9 +50,9 @@ export namespace ITreeSet {
   > = SetContainer.Iterator<Key, Unique, SourceT, IteratorT, ReverseT>;
 
   /**
-   * Iterator for reverse traversal of `ITreeSet`.
+   * Reverse iterator over the elements of an ordered set.
    *
-   * @author Jenogho Nam <http://samchon.org>
+   * @author Jeongho Nam <http://samchon.org>
    */
   export type ReverseIterator<
     Key,

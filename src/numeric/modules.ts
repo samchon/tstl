@@ -8,6 +8,15 @@
 import { ComputableParam } from "../internal/numeric/ComputableParam";
 import { IComputable } from "./IComputable";
 
+/**
+ * Compute the remainder of dividing `x` by `y`.
+ *
+ * The counterpart of C++ `std::modulus`. Returns `x.modules(y)` when `x` has a
+ * `modules` method, and `x % y` otherwise, whose sign follows `x`.
+ *
+ * @param x Dividend.
+ * @param y Divisor.
+ */
 export function modules<
   X extends ComputableParam<Y, Ret, "modules">,
   Y = X,

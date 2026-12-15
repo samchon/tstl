@@ -9,21 +9,26 @@ import { ErrorInstance } from "../internal/exception/ErrorInstance";
 import { ErrorCategory } from "./ErrorCategory";
 
 /**
- * Combines a numeric condition with the category that defines its meaning.
+ * Portable error value with the category that defines it.
+ *
+ * Port of C++ `std::error_condition`.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
 export class ErrorCondition extends ErrorInstance {
   /**
-   * Create an error condition with value `0` and no assigned category.
+   * Create an error condition with value `0` and no category.
+   *
+   * C++ assigns `std::generic_category()`. TSTL leaves the category `null`, so
+   * `message()` throws a `TypeError` until `assign()` sets one.
    */
   public constructor();
 
   /**
-   * Create an instance from a numeric value and its category.
+   * Create an error condition from a value and its category.
    *
-   * @param val Numeric error condition.
-   * @param category Category that defines the numeric value.
+   * @param val Error value.
+   * @param category Category that defines the value.
    */
   public constructor(val: number, category: ErrorCategory);
 

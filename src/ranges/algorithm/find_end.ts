@@ -13,13 +13,21 @@ import { end } from "../../iterator/end";
 import { IForwardContainer } from "../container/IForwardContainer";
 
 /**
- * Find the last contiguous occurrence of the second range in the first range.
+ * Find the last occurrence of `range2` within `range1`.
  *
- * @param range1 First input range.
- * @param range2 Second input range.
+ * Elements compare with {@link equal_to}.
  *
- * @returns The start of the last match, or the end of the first range if no
- * match exists.
+ * Performs at most `M(N - M + 1) + M(M - 1) / 2` comparisons, where N and M are
+ * the lengths of `range1` and `range2`. `std::ranges::find_end` bounds them at
+ * `M(N - M + 1)`.
+ *
+ * `std::ranges::find_end` returns the matched subrange; this overload returns
+ * only its start.
+ *
+ * @param range1 Range to search.
+ * @param range2 Sequence to search for.
+ * @returns Start of the last occurrence, or the end of `range1` when none
+ * exists or `range2` is empty.
  */
 export function find_end<
   Range1 extends Array<any> | IForwardContainer<any>,
@@ -27,14 +35,21 @@ export function find_end<
 >(range1: Range1, range2: Range2): IForwardContainer.IteratorType<Range1>;
 
 /**
- * Find the last contiguous occurrence of the second range in the first range.
+ * Find the last occurrence of `range2` within `range1`.
  *
- * @param range1 First input range.
- * @param range2 Second input range.
- * @param pred Predicate for equivalence.
+ * Performs at most `M(N - M + 1) + M(M - 1) / 2` applications of `pred`, where
+ * N and M are the lengths of `range1` and `range2`. `std::ranges::find_end`
+ * bounds them at `M(N - M + 1)`.
  *
- * @returns The start of the last match, or the end of the first range if no
- * match exists.
+ * `std::ranges::find_end` returns the matched subrange; this overload returns
+ * only its start.
+ *
+ * @param range1 Range to search.
+ * @param range2 Sequence to search for.
+ * @param pred Equivalence relation: returns `true` when the arguments are
+ * equal.
+ * @returns Start of the last occurrence, or the end of `range1` when none
+ * exists or `range2` is empty.
  */
 export function find_end<
   Range1 extends Array<any> | IForwardContainer<any>,

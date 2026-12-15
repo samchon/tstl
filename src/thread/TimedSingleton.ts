@@ -1,21 +1,38 @@
+//================================================================
 /**
- * Caches one lazily constructed value and refreshes it on the first `get()`
- * after the interval elapses.
+ * @packageDocumentation
+ * @module std
+ */
+//================================================================
+
+/**
+ * Lazily constructed value that is constructed again after it expires.
  *
- * @template T Type of the value to be lazy-constructed
  * @author Jeongho Nam - https://github.com/samchon
  */
 export class TimedSingleton<T, Args extends any[] = []> {
+  /**
+   * Lifetime of a value in milliseconds.
+   */
   private readonly interval_: number;
+  /**
+   * Factory that constructs the value.
+   */
   private readonly closure_: (...args: Args) => T;
+  /**
+   * Time at which the value expires, in `Date.now()` milliseconds.
+   */
   private expired_at_: number;
+  /**
+   * Last constructed value; `null` before the first construction.
+   */
   private value_: T;
 
   /**
-   * Create a timed cache with a lazy factory.
+   * Create a singleton whose values expire after `interval` milliseconds.
    *
-   * @param interval Cache lifetime in milliseconds.
-   * @param closure Factory called on the first access and after expiration.
+   * @param interval Lifetime of a value in milliseconds.
+   * @param closure Factory that constructs the value.
    */
   public constructor(interval: number, closure: (...args: Args) => T) {
     this.interval_ = interval;
@@ -25,10 +42,13 @@ export class TimedSingleton<T, Args extends any[] = []> {
   }
 
   /**
-   * Return the cached value, refreshing it with the supplied arguments if the
-   * cache has expired.
+   * Get the value, constructing it with `args` when none is valid.
    *
-   * @returns The cached or newly constructed value.
+   * Constructs on the first call and on each call at or after the expiration
+   * time. When the factory throws, the error propagates and the next call
+   * constructs again.
+   *
+   * @param args Arguments for the factory; ignored while the value is valid.
    */
   public get(...args: Args): T {
     const now: number = Date.now();

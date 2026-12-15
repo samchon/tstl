@@ -51,5 +51,11 @@ export function _Recurrence(
   return previous;
 }
 
+/**
+ * Factor restoring each scaling of the terms at the end.
+ */
 const UP: number = 2 ** 600;
+/**
+ * Factor scaling the terms down when the next term is not finite.
+ */
 const DOWN: number = 2 ** -600;

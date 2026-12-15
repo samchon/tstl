@@ -10,13 +10,15 @@ import { begin } from "../../iterator/begin";
 import { IForwardContainer } from "../container/IForwardContainer";
 
 /**
- * Assign the same value to the first `n` positions.
+ * Assign `value` to the first `n` elements of `range`.
  *
- * @param range Range modified in place.
- * @param n Number of elements to fill.
- * @param value Value to assign to each element.
+ * `range` must hold at least `n` elements. A nonpositive `n` assigns nothing.
  *
- * @returns The iterator immediately after the last position filled.
+ * @param range Range to assign.
+ * @param n Number of elements to assign.
+ * @param value Value to assign.
+ * @returns Position after the last assigned element, or the start of `range`
+ * when `n` is not positive.
  */
 export function fill_n<Range extends Array<any> | IForwardContainer<any>>(
   range: Range,

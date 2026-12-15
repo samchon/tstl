@@ -20,11 +20,18 @@ import { IPair } from "../utility/IPair";
 import { Pair } from "../utility/Pair";
 
 /**
- * Hash-based map with one entry per equivalent key.
+ * Hash map with unique keys, the counterpart of C++ `std::unordered_map`.
  *
- * Custom equality must be an equivalence relation. Equivalent keys must have
- * the same nonnegative integer hash, and each hash must remain stable while
- * its key is stored.
+ * Entries are kept in a linked list and indexed by hash buckets. Insertion
+ * without a hint appends the new entry to the traversal order; insertion
+ * with a hint places it before the hint. Lookup, insertion and erasure of
+ * one entry take average constant and worst-case linear time. Unlike C++,
+ * insertion and rehash invalidate no iterator except bucket iterators.
+ *
+ * Equivalent keys must have the same hash, and the hash of a stored key must
+ * not change.
+ *
+ * @template T Type of the mapped values.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
@@ -44,6 +51,9 @@ export class HashMap<Key, T>
    * @internal
    */
   protected declare data_: MapElementList<Key, T, true, HashMap<Key, T>>;
+  /**
+   * Hash buckets that index the entries.
+   */
   private buckets_!: MapHashBuckets<Key, T, true, HashMap<Key, T>>;
 
   /* =========================================================
@@ -54,22 +64,24 @@ export class HashMap<Key, T>
         CONSTURCTORS
     --------------------------------------------------------- */
   /**
-   * Create an empty HashMap.
+   * Create an empty map.
    *
-   * @param hash Hash function for keys. Defaults to the library’s hash
-   * function.
-   * @param equal Predicate for equivalence. Defaults to {@link equal_to}.
+   * @param hash Hash function. Defaults to {@link tstl!hash | hash}.
+   * @param equal Equivalence relation: returns `true` when the arguments are
+   * equal. Defaults to {@link equal_to}.
    */
   public constructor(hash?: Hasher<Key>, equal?: BinaryPredicator<Key>);
 
   /**
-   * Create a HashMap from the supplied entries using the given hash and
-   * equality functions.
+   * Create a map of the entries in `items`.
    *
-   * @param items Initial elements in traversal order.
-   * @param hash Hash function for keys. Defaults to the library’s hash
-   * function.
-   * @param equal Predicate for equivalence. Defaults to {@link equal_to}.
+   * Inserts the entries in order, skipping an entry whose key appeared
+   * earlier.
+   *
+   * @param items Entries to insert.
+   * @param hash Hash function. Defaults to {@link tstl!hash | hash}.
+   * @param equal Equivalence relation: returns `true` when the arguments are
+   * equal. Defaults to {@link equal_to}.
    */
   public constructor(
     items: IPair<Key, T>[],
@@ -78,20 +90,26 @@ export class HashMap<Key, T>
   );
 
   /**
-   * Create a HashMap from an existing instance.
+   * Create a copy of `obj`.
    *
-   * @param obj Source object to copy.
+   * The copy takes the hash function and equivalence relation of `obj`, and
+   * its entries in traversal order.
+   *
+   * @param obj Map to copy.
    */
   public constructor(obj: HashMap<Key, T>);
 
   /**
-   * Create a HashMap from the elements in `[first, last)`.
+   * Create a map of the entries in `[first, last)`.
    *
-   * @param first Start of the input range.
-   * @param last Exclusive end of the input range.
-   * @param hash Hash function for keys. Defaults to the library’s hash
-   * function.
-   * @param equal Predicate for equivalence. Defaults to {@link equal_to}.
+   * Inserts the entries in order, skipping an entry whose key appeared
+   * earlier.
+   *
+   * @param first Start of the range.
+   * @param last End of the range.
+   * @param hash Hash function. Defaults to {@link tstl!hash | hash}.
+   * @param equal Equivalence relation: returns `true` when the arguments are
+   * equal. Defaults to {@link equal_to}.
    */
   public constructor(
     first: Readonly<IForwardIterator<IPair<Key, T>>>,
@@ -119,7 +137,9 @@ export class HashMap<Key, T>
         ASSIGN & CLEAR
     --------------------------------------------------------- */
   /**
-   * @inheritDoc
+   * Erase all entries.
+   *
+   * Also resets the bucket table to its initial 10 buckets.
    */
   public clear(): void {
     this.buckets_.clear();
@@ -148,18 +168,39 @@ export class HashMap<Key, T>
         MEMBER
     --------------------------------------------------------- */
   /**
-   * @inheritDoc
+   * Find the entry whose key is equivalent to `key`.
+   *
+   * Takes average constant and worst-case linear time.
+   *
+   * @param key Key to search for.
+   * @returns Iterator to the entry, or `end()` when no key is equivalent.
    */
   public find(key: Key): HashMap.Iterator<Key, T> {
     return this.buckets_.find(key);
   }
 
   /**
-   * @inheritDoc
+   * Get an iterator to the first entry.
+   *
+   * @returns Iterator to the first entry, or `end()` when the map is empty.
    */
   public begin(): HashMap.Iterator<Key, T>;
   /**
-   * @inheritDoc
+   * Get a bucket iterator to the first entry of bucket `index`.
+   *
+   * Where C++ returns a separate `local_iterator`, TSTL returns an iterator
+   * of the map's own type. It reads its entry as an ordinary iterator does,
+   * but `next()` and `prev()` move within the bucket, whose end lies before
+   * its first entry and after its last. Its `equals()` compares the entries
+   * pointed to, so the end of a bucket equals `end()`; an ordinary
+   * iterator's `equals()` returns `false` for a bucket iterator. Once its
+   * entry leaves the bucket by erasure or rehash, its `next()` and `prev()`
+   * throw {@link InvalidArgument}.
+   *
+   * @param index Bucket index in `[0, bucket_count())`.
+   * @returns Bucket iterator to the first entry of the bucket, or to the end
+   * of the bucket when it is empty.
+   * @throws {@link OutOfRange} when `index` is not a bucket index.
    */
   public begin(index: number): HashMap.Iterator<Key, T>;
   public begin(index: number | null = null): HashMap.Iterator<Key, T> {
@@ -168,11 +209,17 @@ export class HashMap<Key, T>
   }
 
   /**
-   * @inheritDoc
+   * Get the iterator past the last entry.
    */
   public end(): HashMap.Iterator<Key, T>;
   /**
-   * @inheritDoc
+   * Get the bucket iterator past the last entry of bucket `index`.
+   *
+   * `[begin(index), end(index))` traverses the entries of the bucket. The end
+   * of a bucket reads as `end()` does.
+   *
+   * @param index Bucket index in `[0, bucket_count())`.
+   * @throws {@link OutOfRange} when `index` is not a bucket index.
    */
   public end(index: number): HashMap.Iterator<Key, T>;
   public end(index: number | null = null): HashMap.Iterator<Key, T> {
@@ -181,11 +228,21 @@ export class HashMap<Key, T>
   }
 
   /**
-   * @inheritDoc
+   * Get a reverse iterator to the last entry.
+   *
+   * @returns Reverse iterator to the last entry, or `rend()` when the map is
+   * empty.
    */
   public rbegin(): HashMap.ReverseIterator<Key, T>;
   /**
-   * @inheritDoc
+   * Get a reverse bucket iterator to the last entry of bucket `index`.
+   *
+   * It traverses the bucket backward, over the bucket iterators that
+   * `begin(index)` describes.
+   *
+   * @param index Bucket index in `[0, bucket_count())`.
+   * @returns Reverse iterator over `end(index)`.
+   * @throws {@link OutOfRange} when `index` is not a bucket index.
    */
   public rbegin(index: number): HashMap.ReverseIterator<Key, T>;
   public rbegin(index: number | null = null): HashMap.ReverseIterator<Key, T> {
@@ -193,11 +250,15 @@ export class HashMap<Key, T>
   }
 
   /**
-   * @inheritDoc
+   * Get the reverse iterator before the first entry.
    */
   public rend(): HashMap.ReverseIterator<Key, T>;
   /**
-   * @inheritDoc
+   * Get the reverse bucket iterator before the first entry of bucket `index`.
+   *
+   * @param index Bucket index in `[0, bucket_count())`.
+   * @returns Reverse iterator over `begin(index)`.
+   * @throws {@link OutOfRange} when `index` is not a bucket index.
    */
   public rend(index: number): HashMap.ReverseIterator<Key, T>;
   public rend(index: number | null = null): HashMap.ReverseIterator<Key, T> {
@@ -215,7 +276,10 @@ export class HashMap<Key, T>
   }
 
   /**
-   * @inheritDoc
+   * Count the entries in bucket `index`.
+   *
+   * @param index Bucket index in `[0, bucket_count())`.
+   * @throws {@link OutOfRange} when `index` is not a bucket index.
    */
   public bucket_size(index: number): number {
     return BucketIterator.bucket(this.buckets_, index, this, "bucket_size")
@@ -251,11 +315,18 @@ export class HashMap<Key, T>
   }
 
   /**
-   * @inheritDoc
+   * Get the maximum load factor.
+   *
+   * An insertion that would exceed it grows the bucket table. Defaults to 1.
    */
   public max_load_factor(): number;
   /**
-   * @inheritDoc
+   * Set the maximum load factor.
+   *
+   * Rehashes nothing now; the next insertion that would exceed `z` grows the
+   * bucket table.
+   *
+   * @param z New maximum load factor, a positive number.
    */
   public max_load_factor(z: number): void;
   public max_load_factor(z: number | null = null): number | undefined {
@@ -265,14 +336,28 @@ export class HashMap<Key, T>
   }
 
   /**
-   * @inheritDoc
+   * Rehash so that `n` entries fit within the maximum load factor.
+   *
+   * Does nothing when they already fit. Otherwise rehashes to
+   * `ceil(n / max_load_factor())` buckets, or more as `rehash()` requires.
+   * Unlike C++, the rehash invalidates no iterator except bucket iterators.
+   * Takes average time linear in `size()` when it rehashes.
+   *
+   * @param n Number of entries to fit.
    */
   public reserve(n: number): void {
     this.buckets_.reserve(n);
   }
 
   /**
-   * @inheritDoc
+   * Rebuild the bucket table with at least `n` buckets.
+   *
+   * The new bucket count is the largest of `n`,
+   * `ceil(size() / max_load_factor())` and 10, so the table may shrink.
+   * Unlike C++, it invalidates no iterator except bucket iterators. Takes
+   * average time linear in `size()` plus the new bucket count.
+   *
+   * @param n Requested number of buckets.
    */
   public rehash(n: number): void {
     this.buckets_.rehash(n);
@@ -286,7 +371,15 @@ export class HashMap<Key, T>
         INSERT
     --------------------------------------------------------- */
   /**
-   * @inheritDoc
+   * Append an entry made of `key` and `val` unless the key is present.
+   *
+   * The new entry goes last in traversal order. Takes average constant and
+   * worst-case linear time.
+   *
+   * @param key Key of the new entry.
+   * @param val Mapped value of the new entry.
+   * @returns {@link Pair} of the iterator to the entry with an equivalent key
+   * and `true` when the entry was inserted, or `false` when one existed.
    */
   public emplace(key: Key, val: T): Pair<HashMap.Iterator<Key, T>, boolean> {
     // TEST WHETHER EXIST
@@ -304,7 +397,18 @@ export class HashMap<Key, T>
   }
 
   /**
-   * @inheritDoc
+   * Insert an entry of `key` and `val` before `hint` unless the key exists.
+   *
+   * The new entry goes before `hint` in traversal order. Takes average
+   * constant and worst-case linear time.
+   *
+   * @param hint Position the new entry is to precede.
+   * @param key Key of the new entry.
+   * @param val Mapped value of the new entry.
+   * @returns Iterator to the new entry, or to the entry with an equivalent
+   * key.
+   * @throws {@link InvalidArgument} when the key is absent and `hint` belongs
+   * to another map or was erased.
    */
   public emplace_hint(
     hint: HashMap.Iterator<Key, T>,
@@ -326,6 +430,15 @@ export class HashMap<Key, T>
   /* ---------------------------------------------------------
         POST-PROCESS
     --------------------------------------------------------- */
+  /**
+   * Add the entries in `[first, last)` to the buckets.
+   *
+   * When hashing throws, the entries not yet added are erased from the
+   * storage before the exception propagates.
+   *
+   * @param first Start of the range.
+   * @param last End of the range.
+   */
   protected _Handle_insert(
     first: HashMap.Iterator<Key, T>,
     last: HashMap.Iterator<Key, T>,
@@ -340,6 +453,12 @@ export class HashMap<Key, T>
     }
   }
 
+  /**
+   * Remove the entries in `[first, last)` from the buckets.
+   *
+   * @param first Start of the range.
+   * @param last End of the range.
+   */
   protected _Handle_erase(
     first: HashMap.Iterator<Key, T>,
     last: HashMap.Iterator<Key, T>,
@@ -355,7 +474,7 @@ export class HashMap<Key, T>
 export namespace HashMap {
   // HEAD
   /**
-   * Iterator over the elements of `HashMap`.
+   * Iterator over the entries of a `HashMap`.
    */
   export type Iterator<Key, T> = MapElementList.Iterator<
     Key,
@@ -365,7 +484,7 @@ export namespace HashMap {
   >;
 
   /**
-   * Iterator for reverse traversal of `HashMap`.
+   * Reverse iterator over the entries of a `HashMap`.
    */
   export type ReverseIterator<Key, T> = MapElementList.ReverseIterator<
     Key,
@@ -375,8 +494,14 @@ export namespace HashMap {
   >;
 
   // BODY
+  /**
+   * Class of the iterators of a `HashMap`.
+   */
   export const Iterator: typeof MapElementList.Iterator =
     MapElementList.Iterator;
+  /**
+   * Class of the reverse iterators of a `HashMap`.
+   */
   export const ReverseIterator: typeof MapElementList.ReverseIterator =
     MapElementList.ReverseIterator;
 }

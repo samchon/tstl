@@ -11,15 +11,16 @@ import { IForwardIterator } from "../iterator/IForwardIterator";
 import { copy } from "./copy";
 
 /**
- * Copy the elements from `middle` to the end, then copy the elements before
- * `middle`.
+ * Copy `[first, last)` to the output rotated to start at `middle`.
+ *
+ * Copies `[middle, last)`, then `[first, middle)`. `middle` must lie in
+ * `[first, last]`. The output range must not overlap the input.
  *
  * @param first Start of the range.
- * @param middle Original position of the element that will come first.
- * @param last Exclusive end of the range.
- * @param output Iterator to the start of the destination.
- *
- * @returns The iterator immediately after the last value written.
+ * @param middle Position of the element to copy first.
+ * @param last End of the range.
+ * @param output Start of the output range.
+ * @returns The end of the output range.
  */
 export function rotate_copy<
   ForwardIterator extends Readonly<

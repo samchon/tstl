@@ -13,14 +13,16 @@ import { end } from "../../iterator/end";
 import { IForwardContainer } from "../container/IForwardContainer";
 
 /**
- * Copy the range, substituting `new_val` for each element equal to `old_val`.
+ * Copy `range`, writing `new_val` for each element equal to `old_val`.
  *
- * @param range Input range.
- * @param output Iterator to the start of the destination.
- * @param old_val Value to replace.
- * @param new_val Replacement value.
+ * Elements compare with {@link equal_to}. The output range must not overlap
+ * the input.
  *
- * @returns The iterator immediately after the last value written.
+ * @param range Range to copy from.
+ * @param output Start of the output range.
+ * @param old_val Value of the elements to replace.
+ * @param new_val Value to write in their place.
+ * @returns The end of the output range.
  */
 export function replace_copy<
   Range extends Array<any> | IForwardContainer<any>,

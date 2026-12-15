@@ -10,26 +10,33 @@ import { ITimedLockable } from "../base/thread/ITimedLockable";
 import { SafeLock } from "../internal/thread/SafeLock";
 
 /**
- * Helpers that run a callback under an exclusive lock and release it when the
- * callback completes or throws.
+ * Functions that run a callback while holding an exclusive lock.
+ *
+ * Replaces C++ `std::unique_lock`, an object that owns a lock until its
+ * destruction. Each function acquires the lock, runs the callback and releases
+ * the lock when the callback returns, throws or settles its promise.
  */
 export class UniqueLock {}
 
 /**
- * Helpers that run a callback under an exclusive lock and release it when the
- * callback completes or throws.
+ * Functions that run a callback while holding an exclusive lock.
+ *
+ * Replaces C++ `std::unique_lock`, an object that owns a lock until its
+ * destruction. Each function acquires the lock, runs the callback and releases
+ * the lock when the callback returns, throws or settles its promise.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
 export namespace UniqueLock {
   /**
-   * Wait for an exclusive lock and run the callback. Release the lock even if
-   * the callback throws.
+   * Acquire the exclusive lock of `mutex`, run `closure`, then release it.
    *
-   * @param mutex Object that supplies the exclusive lock.
-   * @param closure Callback to run while holding the lock.
+   * The returned promise resolves after the release. It rejects with the
+   * error of `mutex.lock()`, `closure` or `mutex.unlock()`; an error of
+   * `mutex.unlock()` replaces one of `closure`.
    *
-   * @throws Propagates an error thrown or rejected by the callback.
+   * @param mutex Lock to acquire.
+   * @param closure Callback to run while the lock is held.
    */
   export function lock<Mutex extends Pick<ILockable, "lock" | "unlock">>(
     mutex: Mutex,
@@ -43,14 +50,18 @@ export namespace UniqueLock {
   }
 
   /**
-   * Run the callback if the exclusive lock can be acquired immediately.
-   * Release the lock even if the callback throws.
+   * Run `closure` under the exclusive lock of `mutex` if it is free.
    *
-   * @param mutex Object that supplies the exclusive lock.
-   * @param closure Callback to run while holding the lock.
-   * @returns `true` if the lock was acquired and the callback completed.
+   * Acquires the lock with `mutex.try_lock()` and releases it after
+   * `closure`. The returned promise rejects with the error of
+   * `mutex.try_lock()`, `closure` or `mutex.unlock()`; an error of
+   * `mutex.unlock()` replaces one of `closure`.
    *
-   * @throws Propagates an error thrown or rejected by the callback.
+   * @param mutex Lock to acquire.
+   * @param closure Callback to run while the lock is held.
+   * @returns Promise resolving to `false` without running `closure` when the
+   * lock is not acquired, or to `true` after `closure` completes and the lock
+   * is released.
    */
   export function try_lock<
     Mutex extends Pick<ILockable, "try_lock" | "unlock">,
@@ -63,15 +74,19 @@ export namespace UniqueLock {
   }
 
   /**
-   * Run the callback if the exclusive lock is acquired before the timeout
-   * elapses. Release the lock even if the callback throws.
+   * Run `closure` under the exclusive lock of `mutex`, waiting at most `ms`.
    *
-   * @param mutex Object that supplies the exclusive lock.
-   * @param ms Maximum time to wait, in milliseconds.
-   * @param closure Callback to run while holding the lock.
-   * @returns `true` if the lock was acquired and the callback completed.
+   * Acquires the lock with `mutex.try_lock_for(ms)` and releases it after
+   * `closure`. The returned promise rejects with the error of
+   * `mutex.try_lock_for()`, `closure` or `mutex.unlock()`; an error of
+   * `mutex.unlock()` replaces one of `closure`.
    *
-   * @throws Propagates an error thrown or rejected by the callback.
+   * @param mutex Lock to acquire.
+   * @param ms Maximum wait for the lock in milliseconds.
+   * @param closure Callback to run while the lock is held.
+   * @returns Promise resolving to `false` without running `closure` when the
+   * time elapses first, or to `true` after `closure` completes and the lock is
+   * released.
    */
   export function try_lock_for<
     Mutex extends Pick<ITimedLockable, "try_lock_for" | "unlock">,
@@ -84,15 +99,19 @@ export namespace UniqueLock {
   }
 
   /**
-   * Run the callback if the exclusive lock is acquired by the deadline.
-   * Release the lock even if the callback throws.
+   * Run `closure` under the exclusive lock of `mutex`, waiting until `at`.
    *
-   * @param mutex Object that supplies the exclusive lock.
-   * @param at Wall-clock deadline.
-   * @param closure Callback to run while holding the lock.
-   * @returns `true` if the lock was acquired and the callback completed.
+   * Acquires the lock with `mutex.try_lock_until(at)` and releases it after
+   * `closure`. The returned promise rejects with the error of
+   * `mutex.try_lock_until()`, `closure` or `mutex.unlock()`; an error of
+   * `mutex.unlock()` replaces one of `closure`.
    *
-   * @throws Propagates an error thrown or rejected by the callback.
+   * @param mutex Lock to acquire.
+   * @param at Deadline for the lock on the system clock.
+   * @param closure Callback to run while the lock is held.
+   * @returns Promise resolving to `false` without running `closure` when the
+   * deadline passes first, or to `true` after `closure` completes and the
+   * lock is released.
    */
   export function try_lock_until<
     Mutex extends Pick<ITimedLockable, "try_lock_until" | "unlock">,
@@ -105,7 +124,7 @@ export namespace UniqueLock {
   }
 
   /**
-   * Synchronous or asynchronous callback run while an exclusive lock is held.
+   * Callback run while the lock is held; a returned promise is awaited.
    */
   type Closure = () => unknown;
 }

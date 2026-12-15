@@ -10,13 +10,12 @@ import { IForwardIterator } from "../../iterator/IForwardIterator";
 import { SetContainer } from "./SetContainer";
 
 /**
- * Base class for sets that allow multiple equivalent keys.
+ * Base class for sets that permit multiple elements with equivalent keys.
  *
- * @template Key Key type
- * @template T Mapped type
- * @template Source Derived type extending this {@link MultiSet}
- * @template IteratorT Iterator type
- * @template ReverseT Reverse iterator type
+ * Elements with equivalent keys are adjacent in traversal order, in the order
+ * of their insertion.
+ *
+ * @template Source Derived set type.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
@@ -30,7 +29,17 @@ export abstract class MultiSet<
         INSERT
     --------------------------------------------------------- */
   /**
-   * Insert the supplied element.
+   * Insert an element after the elements with equivalent keys.
+   *
+   * A tree or flat set inserts the element at its sorted position. A hash set
+   * appends an element without an equivalent key to the end of the traversal
+   * order. Takes `O(log N)` time in tree sets, linear time in flat sets, and
+   * average constant, worst-case linear time in hash sets.
+   *
+   * Iterators of tree and hash sets stay valid, but a rehash invalidates the
+   * bucket iterators whose element moves to another bucket. In a flat set,
+   * the elements from the insertion position on move one position toward the
+   * end, so the iterators there refer to other elements.
    *
    * @param key Element to insert.
    * @returns An iterator to the inserted element.
@@ -38,19 +47,38 @@ export abstract class MultiSet<
   public insert(key: Key): IteratorT;
 
   /**
-   * Insert an element using the supplied position as a hint.
+   * Insert an element, placing it before `hint` when the order allows.
    *
-   * @param hint Suggested position for the insertion.
+   * A tree or flat set inserts before `hint` when the key sorts strictly
+   * between the predecessor of `hint` and `hint`, and otherwise inserts as
+   * `insert(key)` does. A C++ `multiset` inserts as close before `hint` as the
+   * order allows, which includes positions among equivalent elements.
+   *
+   * A hash set inserts an element with an equivalent key after the last such
+   * element, ignoring `hint`. It inserts any other element before `hint` in
+   * traversal order. When `hint` and its predecessor have equivalent keys, it
+   * inserts after their run of equivalent elements instead.
+   *
+   * The call takes the time of `insert(key)`. A C++ `multiset` takes
+   * amortized constant time when the element goes just before the hint.
+   *
+   * @param hint Position before which to insert the element.
    * @param key Element to insert.
    * @returns An iterator to the inserted element.
+   * @throws {@link InvalidArgument} when the set inserts at a `hint` that
+   * belongs to another set or was erased from a tree or hash set.
    */
   public insert(hint: IteratorT, key: Key): IteratorT;
 
   /**
-   * Insert the elements in the half-open input range.
+   * Insert the elements of `[begin, end)`.
    *
-   * @param begin Iterator to the first element.
-   * @param end Past-the-end iterator of the input range.
+   * Inserts each element as `insert(key)` does. A flat set takes
+   * `O(M (N + M))` time for M elements, where C++ `flat_multiset` takes
+   * `O(N + M log M)`.
+   *
+   * @param begin Start of the range.
+   * @param end End of the range.
    */
   public insert<
     InputIterator extends Readonly<IForwardIterator<Key, InputIterator>>,
@@ -70,8 +98,20 @@ export abstract class MultiSet<
   /* ---------------------------------------------------------
         ERASE
     --------------------------------------------------------- */
+  /**
+   * Test whether two keys are equivalent.
+   *
+   * @param x First key.
+   * @param y Second key.
+   */
   protected abstract _Key_eq(x: Key, y: Key): boolean;
 
+  /**
+   * Erase the run of elements with a key equivalent to `key`.
+   *
+   * @param key Key to search for.
+   * @returns The number of erased elements.
+   */
   protected _Erase_by_val(key: Key): number {
     const first: IteratorT = this.find(key);
     if (first.equals(this.end())) return 0;
@@ -91,7 +131,13 @@ export abstract class MultiSet<
         UTILITY
     --------------------------------------------------------- */
   /**
-   * @inheritDoc
+   * Move every element of `source` into this set.
+   *
+   * Inserts each element as `insert(key)` does, then clears `source`. C++
+   * relinks the moved nodes, so their iterators stay valid and refer into
+   * this set. Here the iterators to the elements of `source` are invalidated.
+   *
+   * @param source Set to move the elements from.
    */
   public merge(source: Source): void {
     this.insert(source.begin(), source.end());
@@ -100,13 +146,13 @@ export abstract class MultiSet<
 }
 
 /**
- * Type utilities for MultiSet.
+ * Types of {@link MultiSet}.
  */
 export namespace MultiSet {
   /**
-   * Iterator over the elements of `MultiSet`.
+   * Iterator over the elements of a multiset.
    *
-   * @author Jenogho Nam <http://samchon.org>
+   * @author Jeongho Nam <http://samchon.org>
    */
   export type Iterator<
     Key,
@@ -116,9 +162,9 @@ export namespace MultiSet {
   > = SetContainer.Iterator<Key, false, SourceT, IteratorT, ReverseT>;
 
   /**
-   * Iterator for reverse traversal of `MultiSet`.
+   * Reverse iterator over the elements of a multiset.
    *
-   * @author Jenogho Nam <http://samchon.org>
+   * @author Jeongho Nam <http://samchon.org>
    */
   export type ReverseIterator<
     Key,

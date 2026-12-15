@@ -9,13 +9,12 @@ import { less } from "../functional/less";
 import { Comparator } from "../internal/functional/Comparator";
 
 /**
- * Find the first minimum in a nonempty array under `comp`.
+ * Find the smallest element of `items` under `comp`.
  *
- * @param items Items to search through.
- * @param comp Strict ordering predicate. Return `true` when the first argument
+ * @param items Values to compare, at least one.
+ * @param comp Strict weak ordering: returns `true` when the first argument
  * precedes the second. Defaults to {@link less}.
- *
- * @returns The minimum value.
+ * @returns The leftmost of the smallest elements.
  */
 export function min<T>(items: T[], comp: Comparator<T> = less): T {
   let minimum: T = items[0];

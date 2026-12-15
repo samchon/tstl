@@ -14,14 +14,15 @@ import { IBidirectionalContainer } from "../container/IBidirectionalContainer";
 import { IForwardContainer } from "../container/IForwardContainer";
 
 /**
- * Rearrange the range into the next lexicographic permutation. Wrap around to
- * the smallest permutation when there is no next one.
+ * Rearrange `range` into its next lexicographic permutation.
  *
- * @param range Input range.
- * @param comp Strict ordering predicate. Return `true` when the first argument
+ * After the last permutation, the range wraps to the first, sorted one.
+ *
+ * @param range Range to permute.
+ * @param comp Strict weak ordering: returns `true` when the first argument
  * precedes the second. Defaults to {@link less}.
- *
- * @returns Whether a next permutation existed.
+ * @returns `false` when the range wrapped to its first permutation, `true`
+ * otherwise.
  */
 export function next_permutation<
   Range extends Array<any> | IBidirectionalContainer<any, any>,

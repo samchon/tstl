@@ -11,15 +11,20 @@ import { BinaryPredicator } from "../internal/functional/BinaryPredicator";
 import { IForwardIterator } from "../iterator/IForwardIterator";
 
 /**
- * Find the last contiguous occurrence of the second range in the first range.
+ * Find the last occurrence of `[first2, last2)` within `[first1, last1)`.
+ *
+ * Elements compare with {@link equal_to}.
+ *
+ * Performs at most `M(N - M + 1) + M(M - 1) / 2` comparisons, where N and M are
+ * the lengths of the first and second ranges. `std::find_end` bounds them at
+ * `M(N - M + 1)`.
  *
  * @param first1 Start of the first range.
- * @param last1 Exclusive end of the first range.
+ * @param last1 End of the first range.
  * @param first2 Start of the second range.
- * @param last2 Exclusive end of the second range.
- *
- * @returns The start of the last match, or the end of the first range if no
- * match exists.
+ * @param last2 End of the second range.
+ * @returns Start of the last occurrence, or `last1` when none exists or the
+ * second range is empty.
  */
 export function find_end<
   Iterator1 extends Readonly<
@@ -36,16 +41,20 @@ export function find_end<
 ): Iterator1;
 
 /**
- * Find the last contiguous occurrence of the second range in the first range.
+ * Find the last occurrence of `[first2, last2)` within `[first1, last1)`.
+ *
+ * Performs at most `M(N - M + 1) + M(M - 1) / 2` applications of `pred`, where
+ * N and M are the lengths of the first and second ranges. `std::find_end`
+ * bounds them at `M(N - M + 1)`.
  *
  * @param first1 Start of the first range.
- * @param last1 Exclusive end of the first range.
+ * @param last1 End of the first range.
  * @param first2 Start of the second range.
- * @param last2 Exclusive end of the second range.
- * @param pred Predicate for equivalence.
- *
- * @returns The start of the last match, or the end of the first range if no
- * match exists.
+ * @param last2 End of the second range.
+ * @param pred Equivalence relation: returns `true` when the arguments are
+ * equal.
+ * @returns Start of the last occurrence, or `last1` when none exists or the
+ * second range is empty.
  */
 export function find_end<
   Iterator1 extends Readonly<

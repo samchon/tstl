@@ -12,6 +12,19 @@ import { _Initialize } from "../internal/numeric/_Initialize";
 import { IForwardIterator } from "../iterator/IForwardIterator";
 import { plus } from "./plus";
 
+/**
+ * Write the running sums of `[first, last)` to the output range.
+ *
+ * The first output is the first element; each later output is
+ * `adder(previous output, element)`. `output` may equal `first`.
+ *
+ * @param first Start of the range.
+ * @param last End of the range.
+ * @param output Start of the output range.
+ * @param adder Binary operation combining the running sum with the next
+ * element. Defaults to {@link plus}.
+ * @returns End of the output range.
+ */
 export function partial_sum<
   InputIterator extends Readonly<
     IForwardIterator<IPointer.ValueType<InputIterator>, InputIterator>

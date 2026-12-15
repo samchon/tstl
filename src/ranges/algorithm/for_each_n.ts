@@ -10,14 +10,17 @@ import { begin } from "../../iterator/begin";
 import { IForwardContainer } from "../container/IForwardContainer";
 
 /**
- * Invoke `fn` on the first `n` elements of `range` in traversal order. The
- * range must contain at least `n` elements.
+ * Apply `fn` to the first `n` elements of `range`, in order.
  *
- * @param range Input range.
+ * `range` must hold at least `n` elements. A nonpositive `n` visits no element.
+ * `std::ranges::for_each_n` also returns `fn`.
+ *
+ * @template Func Type of `fn`, whose return value is discarded.
+ * @param range Range to visit.
  * @param n Number of elements to visit.
- * @param fn Function invoked for each element.
- *
- * @returns The iterator immediately after the visited elements.
+ * @param fn Function applied to each element.
+ * @returns Position after the last visited element, or the start of `range`
+ * when `n` is not positive.
  */
 export function for_each_n<
   Range extends Array<any> | IForwardContainer<any>,

@@ -15,7 +15,15 @@ import { IForwardIterator } from "../iterator/IForwardIterator";
 import { IPair } from "../utility/IPair";
 
 /**
- * Ordered map with unique keys. Iterators visit keys in comparator order.
+ * Ordered map with unique keys, the counterpart of C++ `std::map`.
+ *
+ * Entries are kept in a linked list in key order and indexed by a red-black
+ * tree. Lookup, insertion and erasure of one entry take `O(log N)` time.
+ * Unlike C++, this includes insertion at a correct hint and erasure by
+ * iterator, which C++ does in amortized constant time. Insertion invalidates
+ * no iterator; erasure invalidates only iterators to the erased entries.
+ *
+ * @template T Type of the mapped values.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
@@ -32,42 +40,56 @@ export class TreeMap<Key, T> extends UniqueTreeMap<
    * @internal
    */
   protected declare data_: MapElementList<Key, T, true, TreeMap<Key, T>>;
+  /**
+   * Red-black tree that indexes the entries by key.
+   */
   private tree_!: UniqueMapTree<Key, T, TreeMap<Key, T>>;
 
   /* ---------------------------------------------------------
         CONSTURCTORS
     --------------------------------------------------------- */
   /**
-   * Create an empty TreeMap.
+   * Create an empty map.
    *
-   * @param comp Strict ordering predicate. Return `true` when the first
-   * argument precedes the second. Defaults to {@link less}.
+   * @param comp Strict weak ordering: returns `true` when the first argument
+   * precedes the second. Defaults to {@link less}.
    */
   public constructor(comp?: Comparator<Key>);
 
   /**
-   * Create a TreeMap from the supplied elements using the given ordering.
+   * Create a map of the entries in `items`.
    *
-   * @param items Initial elements in traversal order.
-   * @param comp Strict ordering predicate. Return `true` when the first
-   * argument precedes the second. Defaults to {@link less}.
+   * Inserts the entries in order, skipping an entry whose key appeared
+   * earlier. Takes `O(N log N)` time, also for sorted entries, which C++
+   * inserts in linear time.
+   *
+   * @param items Entries to insert.
+   * @param comp Strict weak ordering: returns `true` when the first argument
+   * precedes the second. Defaults to {@link less}.
    */
   public constructor(items: IPair<Key, T>[], comp?: Comparator<Key>);
 
   /**
-   * Create a TreeMap from an existing instance.
+   * Create a copy of `obj`.
    *
-   * @param obj Source object to copy.
+   * The copy takes the ordering of `obj`. Takes `O(N log N)` time, where C++
+   * takes linear time.
+   *
+   * @param obj Map to copy.
    */
   public constructor(obj: TreeMap<Key, T>);
 
   /**
-   * Create a TreeMap from the elements in `[first, last)`.
+   * Create a map of the entries in `[first, last)`.
    *
-   * @param first Start of the input range.
-   * @param last Exclusive end of the input range.
-   * @param comp Strict ordering predicate. Return `true` when the first
-   * argument precedes the second. Defaults to {@link less}.
+   * Inserts the entries in order, skipping an entry whose key appeared
+   * earlier. Takes `O(N log N)` time, also for a sorted range, which C++
+   * inserts in linear time.
+   *
+   * @param first Start of the range.
+   * @param last End of the range.
+   * @param comp Strict weak ordering: returns `true` when the first argument
+   * precedes the second. Defaults to {@link less}.
    */
   public constructor(
     first: Readonly<IForwardIterator<IPair<Key, T>>>,
@@ -91,7 +113,7 @@ export class TreeMap<Key, T> extends UniqueTreeMap<
   }
 
   /**
-   * @inheritDoc
+   * Erase all entries.
    */
   public clear(): void {
     super.clear();
@@ -100,7 +122,11 @@ export class TreeMap<Key, T> extends UniqueTreeMap<
   }
 
   /**
-   * @inheritDoc
+   * Exchange the entries and orderings of this map and `obj`.
+   *
+   * Iterators stay valid and then belong to the other map.
+   *
+   * @param obj Map to exchange with.
    */
   public swap(obj: TreeMap<Key, T>): void {
     // SWAP CONTENTS
@@ -116,21 +142,31 @@ export class TreeMap<Key, T> extends UniqueTreeMap<
         ACCESSORS
     --------------------------------------------------------- */
   /**
-   * @inheritDoc
+   * Get the strict weak ordering of the keys.
    */
   public key_comp(): Comparator<Key> {
     return this.tree_.key_comp();
   }
 
   /**
-   * @inheritDoc
+   * Find the first entry whose key does not precede `key`.
+   *
+   * Takes `O(log N)` time.
+   *
+   * @param key Key to search for.
+   * @returns Iterator to the entry, or `end()` when every key precedes `key`.
    */
   public lower_bound(key: Key): TreeMap.Iterator<Key, T> {
     return this.tree_.lower_bound(key);
   }
 
   /**
-   * @inheritDoc
+   * Find the first entry whose key follows `key`.
+   *
+   * Takes `O(log N)` time.
+   *
+   * @param key Key to search for.
+   * @returns Iterator to the entry, or `end()` when no key follows `key`.
    */
   public upper_bound(key: Key): TreeMap.Iterator<Key, T> {
     return this.tree_.upper_bound(key);
@@ -139,6 +175,12 @@ export class TreeMap<Key, T> extends UniqueTreeMap<
   /* ---------------------------------------------------------
         POST-PROCESS
     --------------------------------------------------------- */
+  /**
+   * Add the entries in `[first, last)` to the tree.
+   *
+   * @param first Start of the range.
+   * @param last End of the range.
+   */
   protected _Handle_insert(
     first: TreeMap.Iterator<Key, T>,
     last: TreeMap.Iterator<Key, T>,
@@ -146,6 +188,12 @@ export class TreeMap<Key, T> extends UniqueTreeMap<
     for (; !first.equals(last); first = first.next()) this.tree_.insert(first);
   }
 
+  /**
+   * Remove the entries in `[first, last)` from the tree.
+   *
+   * @param first Start of the range.
+   * @param last End of the range.
+   */
   protected _Handle_erase(
     first: TreeMap.Iterator<Key, T>,
     last: TreeMap.Iterator<Key, T>,
@@ -160,7 +208,7 @@ export class TreeMap<Key, T> extends UniqueTreeMap<
 export namespace TreeMap {
   // HEAD
   /**
-   * Iterator over the elements of `TreeMap`.
+   * Iterator over the entries of a `TreeMap`.
    */
   export type Iterator<Key, T> = MapElementList.Iterator<
     Key,
@@ -170,7 +218,7 @@ export namespace TreeMap {
   >;
 
   /**
-   * Iterator for reverse traversal of `TreeMap`.
+   * Reverse iterator over the entries of a `TreeMap`.
    */
   export type ReverseIterator<Key, T> = MapElementList.ReverseIterator<
     Key,
@@ -180,8 +228,14 @@ export namespace TreeMap {
   >;
 
   // BODY
+  /**
+   * Class of the iterators of a `TreeMap`.
+   */
   export const Iterator: typeof MapElementList.Iterator =
     MapElementList.Iterator;
+  /**
+   * Class of the reverse iterators of a `TreeMap`.
+   */
   export const ReverseIterator: typeof MapElementList.ReverseIterator =
     MapElementList.ReverseIterator;
 }

@@ -10,14 +10,27 @@ import { MathUtil } from "../../internal/numeric/MathUtil";
 import { _Bessel_jy } from "../../internal/numeric/_Bessel_jy";
 
 /**
- * Evaluate the cylindrical Bessel function of the first kind, `Jν(x)`.
+ * Evaluate the cylindrical Bessel function of the first kind `J_n(x)`.
  *
- * @param n Order of the Bessel function.
- * @param x Real argument.
- * @throws {@link InvalidArgument} when `x` is negative and `n` is fractional,
- * or `x` is zero and `n` is nonzero.
+ * A negative integer `n` uses `J_(-n) = (-1)^n J_n`, and a negative
+ * fractional one `J_(-v) = cos(vπ) J_v - sin(vπ) Y_v`. A negative `x` uses
+ * `J_n(-x) = (-1)^n J_n(x)`, which requires an integer `n`; C++ reports a
+ * domain error for every `x < 0`. At `x = 0` the result is `1` for `n = 0`,
+ * and TSTL throws for any other `n`, where C++ returns `0` for `n > 0` and
+ * `NaN` for a `NaN` order.
  *
- * @reference https://en.wikipedia.org/wiki/Bessel_function#Bessel_functions_of_the_first_kind:_J.CE.B1
+ * For a finite `x`, the result is `0` for `n = Infinity`, and `NaN` when the
+ * evaluation would take more than `1e6` recurrence steps: for
+ * `|n| >= 1e6 + 1/2` when `|x| < 2`, and for `|n| - |x| >= 1e6 - 1/2`
+ * otherwise. C++ leaves `n >= 128` implementation-defined.
+ *
+ * @param n Order.
+ * @param x Argument.
+ * @throws {@link InvalidArgument} when `x < 0` and `n` is not an integer, or
+ * when `x = 0` and `n` is not `0`.
+ * @see https://en.wikipedia.org/wiki/Bessel_function#Bessel_functions_of_the_first_kind:_J.CE.B1
+ * @see https://dlmf.nist.gov/10.4.E1
+ * @see https://dlmf.nist.gov/10.2.E3
  */
 export function cyl_bessel_j(n: number, x: number): number {
   // VALIDATION
@@ -42,7 +55,11 @@ export function cyl_bessel_j(n: number, x: number): number {
   return MathUtil.cos_pi(n) * j + MathUtil.sin_pi(n) * y;
 }
 
-/** `(-1)^n` for an integer `n`. */
+/**
+ * Compute `(-1)^n`.
+ *
+ * @param n Integer exponent.
+ */
 function _Parity(n: number): number {
   return n % 2 === 0 ? 1 : -1;
 }

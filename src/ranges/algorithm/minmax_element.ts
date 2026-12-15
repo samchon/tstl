@@ -14,14 +14,13 @@ import { Pair } from "../../utility/Pair";
 import { IForwardContainer } from "../container/IForwardContainer";
 
 /**
- * Find the first minimum and the last maximum according to `comp`.
+ * Find the smallest and the greatest elements of `range` under `comp`.
  *
- * @param range Input range.
- * @param comp Strict ordering predicate. Return `true` when the first argument
+ * @param range Range to search.
+ * @param comp Strict weak ordering: returns `true` when the first argument
  * precedes the second. Defaults to {@link less}.
- *
- * @returns A pair of iterators. Both equal the end of the range when it is
- * empty.
+ * @returns Positions of the first smallest and the last greatest elements, both
+ * the end of `range` when it is empty.
  */
 export function minmax_element<
   Range extends Array<any> | IForwardContainer<any>,

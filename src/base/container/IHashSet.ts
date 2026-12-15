@@ -10,12 +10,11 @@ import { SetElementList } from "../../internal/container/associative/SetElementL
 import { SetContainer } from "./SetContainer";
 
 /**
- * Set interface with hash buckets and a configurable hash and equality
- * predicate.
+ * Interface of hash sets, which group their elements in buckets by key hash.
  *
- * @template Key Key type
- * @template Unique Whether duplicated key is blocked or not
- * @template Source Derived type extending this {@link IHashSet}
+ * @template Unique `true` when equivalent keys are unique, `false` when the
+ * set permits them.
+ * @template Source Derived set type.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
@@ -47,10 +46,21 @@ export interface IHashSet<
   begin(): IHashSet.Iterator<Key, Unique, Source>;
 
   /**
-   * Get the first element encountered in a valid, nonempty bucket.
+   * Get a bucket iterator to the first element of bucket `index`.
    *
-   * @param index Index of a nonempty bucket.
-   * @returns The iterator at the first stored element in that bucket.
+   * A bucket iterator has the type of the set's iterator, where C++ has a
+   * separate `local_iterator`, and reads as the iterator to its element.
+   * Its `next()` and `prev()` move within the bucket, in bucket order. Its
+   * `equals()` compares the elements pointed to, so it returns `true` for
+   * the set's iterator to the same element, while that iterator's `equals()`
+   * returns `false` for the bucket iterator. Once its element leaves the
+   * bucket, by an erasure or a rehash, its `next()` and `prev()` throw
+   * {@link InvalidArgument}.
+   *
+   * @param index Index of the bucket.
+   * @returns A bucket iterator to the first element of the bucket, or
+   * `end(index)` when the bucket is empty.
+   * @throws {@link OutOfRange} when `index` is not in `[0, bucket_count())`.
    */
   begin(index: number): IHashSet.Iterator<Key, Unique, Source>;
 
@@ -60,22 +70,25 @@ export interface IHashSet<
   end(): IHashSet.Iterator<Key, Unique, Source>;
 
   /**
-   * Get the successor, in container traversal order, of the element most
-   * recently stored in a valid, nonempty bucket. Bucket storage order need
-   * not match traversal order, so `[begin(index), end(index))` is not
-   * guaranteed to be a valid range.
+   * Get the bucket iterator past the last element of bucket `index`.
    *
-   * @param index Index of a nonempty bucket.
-   * @returns The successor of the bucket's last stored element.
+   * The returned iterator reads as `end()`. `[begin(index), end(index))`
+   * visits the elements of the bucket.
+   *
+   * @param index Index of the bucket.
+   * @throws {@link OutOfRange} when `index` is not in `[0, bucket_count())`.
    */
   end(index: number): IHashSet.Iterator<Key, Unique, Source>;
 }
 
+/**
+ * Types of {@link IHashSet}.
+ */
 export namespace IHashSet {
   /**
-   * Iterator over the elements of `IHashSet`.
+   * Iterator over the elements of a hash set.
    *
-   * @author Jenogho Nam <http://samchon.org>
+   * @author Jeongho Nam <http://samchon.org>
    */
   export type Iterator<
     Key,
@@ -84,9 +97,9 @@ export namespace IHashSet {
   > = SetElementList.Iterator<Key, Unique, Source>;
 
   /**
-   * Iterator for reverse traversal of `IHashSet`.
+   * Reverse iterator over the elements of a hash set.
    *
-   * @author Jenogho Nam <http://samchon.org>
+   * @author Jeongho Nam <http://samchon.org>
    */
   export type ReverseIterator<
     Key,

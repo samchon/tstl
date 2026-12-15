@@ -12,15 +12,16 @@ import { IForwardIterator } from "../iterator/IForwardIterator";
 import { Pair } from "../utility/Pair";
 
 /**
- * Find the first pair of corresponding elements that fails the equality test.
+ * Find the first mismatch between `[first1, last1)` and the range at `first2`.
+ *
+ * Elements compare with {@link equal_to}. The second range must hold at least
+ * as many elements as the first.
  *
  * @param first1 Start of the first range.
- * @param last1 Exclusive end of the first range.
- * @param first2 Start of the second range, which must contain at least as many
- * elements as the first.
- *
- * @returns The iterators at the first mismatch, or both current positions when
- * comparison stops.
+ * @param last1 End of the first range.
+ * @param first2 Start of the second range.
+ * @returns Positions of the first mismatching pair, or `last1` and its
+ * counterpart in the second range when none exists.
  */
 export function mismatch<
   Iterator1 extends Readonly<
@@ -36,16 +37,17 @@ export function mismatch<
 ): Pair<Iterator1, Iterator2>;
 
 /**
- * Find the first pair of corresponding elements that fails the equality test.
+ * Find the first mismatch between `[first1, last1)` and the range at `first2`.
+ *
+ * The second range must hold at least as many elements as the first.
  *
  * @param first1 Start of the first range.
- * @param last1 Exclusive end of the first range.
- * @param first2 Start of the second range, which must contain at least as many
- * elements as the first.
- * @param pred Predicate for equivalence.
- *
- * @returns The iterators at the first mismatch, or both current positions when
- * comparison stops.
+ * @param last1 End of the first range.
+ * @param first2 Start of the second range.
+ * @param pred Equivalence relation: returns `true` when the arguments are
+ * equal.
+ * @returns Positions of the first mismatching pair, or `last1` and its
+ * counterpart in the second range when none exists.
  */
 export function mismatch<
   Iterator1 extends Readonly<

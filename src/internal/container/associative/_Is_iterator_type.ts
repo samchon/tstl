@@ -7,8 +7,9 @@
 //================================================================
 
 /**
- * Test whether a value is an iterator of a container's iterator class, and
- * not a key.
+ * Test whether a value is an instance of a container's iterator class.
+ *
+ * An iterator of another container of the same class passes the test.
  *
  * @param end End iterator of the container.
  * @param value Key or iterator.

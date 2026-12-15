@@ -4,12 +4,18 @@
  * @module std.internal
  */
 //================================================================
+/**
+ * Container that can insert elements in the manner of `Array.prototype.push`.
+ */
 export interface IPush<T> {
   /**
-   * Append the supplied elements in argument order.
+   * Insert the elements in argument order.
    *
-   * @param items Elements to append.
-   * @returns The size after appending.
+   * A sequence appends them at the back, and an associative container inserts
+   * each at the position of its key.
+   *
+   * @param items Elements to insert.
+   * @returns The number of elements after the insertion.
    */
   push(...items: T[]): number;
 }

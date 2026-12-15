@@ -10,17 +10,23 @@ import { Carlson } from "../../internal/numeric/Carlson";
 import { _Ellint_post_process } from "../../internal/numeric/_Ellint_post_process";
 
 /**
- * Evaluate the incomplete elliptic integral of the third kind.
+ * Evaluate the incomplete elliptic integral of the third kind `Π(v; phi, k)`.
  *
- * When `v > 1` and `|phi| > π/2`, the integrand passes a pole, and the result
- * is the Cauchy principal value.
+ * The integrand is `1 / ((1 - v sin²θ) √(1 - k² sin²θ))`, as in C++17. A
+ * larger amplitude `mπ + r`, with `|r| <= π/2`, gives
+ * `2m Π(v, k) + Π(v; r, k)`, where the complete integral `Π(v, k)` is its
+ * Cauchy principal value for `v > 1`.
  *
- * @param k Elliptic modulus in `[-1, 1]`.
- * @param v Characteristic of the integral.
+ * Where C++ reports a domain error, for `|k| > 1`, TSTL throws. TSTL also
+ * throws for `v > 1 / sin²(phi)`, computed from the given `phi`; C++ states no
+ * domain for `v`.
+ *
+ * @param k Modulus in `[-1, 1]`.
+ * @param v Characteristic, at most `1 / sin²(phi)`.
  * @param phi Amplitude in radians.
  * @throws {@link InvalidArgument} when `|k| > 1` or `v > 1 / sin²(phi)`.
- *
- * @reference https://en.wikipedia.org/wiki/Elliptic_integral#Incomplete_elliptic_integral_of_the_third_kind
+ * @see https://en.wikipedia.org/wiki/Elliptic_integral#Incomplete_elliptic_integral_of_the_third_kind
+ * @see https://dlmf.nist.gov/19.25.E14
  */
 export function ellint_3(k: number, v: number, phi: number): number {
   // SPECIAL VALIDATIONS ONLY FOR SERIES-3
@@ -39,8 +45,18 @@ export function ellint_3(k: number, v: number, phi: number): number {
 }
 
 /**
- * `Π(v; phi, k) = s R_F(c², q, 1) + (v/3) s³ R_J(c², q, 1, 1 - v s²)`,
- * `q = 1 - k² s²`.
+ * Evaluate `Π(v; phi, k)` for `|phi| <= π/2` from the sine and the cosine.
+ *
+ * Computes `s R_F(c², q, 1) + (v/3) s³ R_J(c², q, 1, 1 - v s²)`, with
+ * `s = sin(phi)`, `c = cos(phi)` and `q = 1 - k² s²`. For `v < -1` the two
+ * terms cancel, so DLMF 19.21.12 moves `1 - v s²` into `R_C` instead.
+ *
+ * @param k Modulus in `[-1, 1]`.
+ * @param v Characteristic, at most `1 / s²`.
+ * @param sin Sine of the amplitude.
+ * @param cos Cosine of the amplitude.
+ * @see https://dlmf.nist.gov/19.25.E14
+ * @see https://dlmf.nist.gov/19.21.E12
  */
 function _Pi(k: number, v: number, sin: number, cos: number): number {
   const x: number = cos * cos;
@@ -64,10 +80,13 @@ function _Pi(k: number, v: number, sin: number, cos: number): number {
 }
 
 /**
- * Principal value of the complete integral for `v > 1`:
- * `Π(v, k) = K(k) - Π(k²/v, k)`.
+ * Evaluate the principal value of the complete integral `Π(v, k)` for `v > 1`.
  *
- * @reference https://dlmf.nist.gov/19.6.E5
+ * Computes `K(k) - Π(k²/v, k)`.
+ *
+ * @param k Modulus in `[-1, 1]`.
+ * @param v Characteristic, above `1`.
+ * @see https://dlmf.nist.gov/19.6.E5
  */
 function _Complete_principal_value(k: number, v: number): number {
   return _Pi(k, 0, 1, 0) - _Pi(k, (k * k) / v, 1, 0);

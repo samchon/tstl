@@ -10,13 +10,12 @@ import { UnaryPredicator } from "../internal/functional/UnaryPredicator";
 import { IForwardIterator } from "../iterator/IForwardIterator";
 
 /**
- * Find the first element that satisfies `pred`.
+ * Find the first element of `[first, last)` that satisfies `pred`.
  *
  * @param first Start of the range.
- * @param last Exclusive end of the range.
- * @param pred Predicate to test each element.
- *
- * @returns The first matching iterator, or the end of the range.
+ * @param last End of the range.
+ * @param pred Predicate applied to each element.
+ * @returns Position of the first match, or `last` when none exists.
  */
 export function find_if<
   InputIterator extends Readonly<

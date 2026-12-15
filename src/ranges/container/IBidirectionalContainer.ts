@@ -12,9 +12,8 @@ import { IReverseIterator } from "../../iterator/IReverseIterator";
 import { IForwardContainer } from "./IForwardContainer";
 
 /**
- * Range interface with iterators that move in either direction.
+ * Range whose iterators move in either direction.
  *
- * @template Iterator Iterator type
  * @author Jeongho Nam - https://github.com/samchon
  */
 export interface IBidirectionalContainer<
@@ -30,24 +29,26 @@ export interface IBidirectionalContainer<
   >,
 > extends IForwardContainer<IteratorT> {
   /**
-   * Get the start of reverse traversal.
+   * Get the reverse iterator to the last element.
    *
-   * @returns An iterator to the last element, or `rend()` when the container is
-   * empty.
+   * @returns The last position, equal to `rend()` when the range is empty.
    */
   rbegin(): ReverseIteratorT;
 
   /**
-   * Get the exclusive end of reverse traversal.
-   *
-   * @returns The reverse past-the-end iterator.
+   * Get the reverse iterator before the first element.
    */
   rend(): ReverseIteratorT;
 }
 
+/**
+ * Type helpers for {@link IBidirectionalContainer}.
+ */
 export namespace IBidirectionalContainer {
   /**
-   * Extract the iterator type from the supplied container type.
+   * Iterator type of an array or bidirectional container.
+   *
+   * An array maps to {@link Vector.Iterator}.
    */
   export type IteratorType<
     Container extends Array<any> | IBidirectionalContainer<any, any>,
@@ -58,7 +59,9 @@ export namespace IBidirectionalContainer {
     : unknown;
 
   /**
-   * Extract the reverse-iterator type from the supplied container type.
+   * Reverse iterator type of an array or bidirectional container.
+   *
+   * An array maps to {@link Vector.ReverseIterator}.
    */
   export type ReverseIteratorType<
     Container extends Array<any> | IBidirectionalContainer<any, any>,
@@ -69,7 +72,7 @@ export namespace IBidirectionalContainer {
     : unknown;
 
   /**
-   * Extract the element type from the supplied type.
+   * Element type of an array or bidirectional container.
    */
   export type ValueType<
     Container extends Array<any> | IBidirectionalContainer<any, any>,

@@ -13,10 +13,15 @@ import { iter_swap } from "./iter_swap";
 import { randint } from "./randint";
 
 /**
- * Randomly permute the range in place using `Math.random`.
+ * Randomly permute the elements of `[first, last)`.
+ *
+ * Every permutation is equally likely. Draws from `Math.random`, where C++
+ * takes a uniform random bit generator.
  *
  * @param first Start of the range.
- * @param last Exclusive end of the range.
+ * @param last End of the range.
+ * @see Durstenfeld, "Algorithm 235: Random permutation", Communications of the
+ * ACM 7(7), 1964.
  */
 export function shuffle<
   RandomAccessIterator extends General<

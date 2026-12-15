@@ -9,8 +9,13 @@ import { AdaptorContainer } from "../internal/container/linear/AdaptorContainer"
 import { Vector } from "./Vector";
 
 /**
- * Last-in, first-out adaptor. Push and pop operate at the top.
+ * Last-in, first-out container adaptor.
  *
+ * `push` and `pop` work at the top. The elements are stored in a
+ * {@link Vector}, which cannot be replaced; `std::stack` takes the underlying
+ * container as a template argument and defaults to `std::deque`.
+ *
+ * @template T Element type.
  * @author Jeongho Nam - https://github.com/samchon
  */
 export class Stack<T> extends AdaptorContainer<T, Vector<T>, Stack<T>> {
@@ -18,14 +23,14 @@ export class Stack<T> extends AdaptorContainer<T, Vector<T>, Stack<T>> {
         CONSTRUCTORS
     --------------------------------------------------------- */
   /**
-   * Create an empty Stack.
+   * Construct an empty stack.
    */
   public constructor();
 
   /**
-   * Create a Stack from an existing instance.
+   * Construct a copy of another stack.
    *
-   * @param obj Source object to copy.
+   * @param obj Stack to copy the elements from.
    */
   public constructor(obj: Stack<T>);
 
@@ -40,7 +45,10 @@ export class Stack<T> extends AdaptorContainer<T, Vector<T>, Stack<T>> {
         ACCESSOR
     --------------------------------------------------------- */
   /**
-   * Read the top of the nonempty stack.
+   * Get the top element.
+   *
+   * The stack must be nonempty. This is not checked: an empty stack gives
+   * `undefined`.
    *
    * @returns The most recently pushed element still in the stack.
    */
@@ -49,7 +57,11 @@ export class Stack<T> extends AdaptorContainer<T, Vector<T>, Stack<T>> {
   }
 
   /**
-   * @inheritDoc
+   * Erase the top element.
+   *
+   * C++ leaves popping an empty stack undefined.
+   *
+   * @throws {@link OutOfRange} when the stack is empty.
    */
   public pop(): void {
     this.source_.pop_back();

@@ -10,9 +10,9 @@ import { IForwardIterator } from "../../../iterator/IForwardIterator";
 /**
  * Arguments of an associative container's constructor overloads.
  *
- * @template Elem Element type of the initial items and range
- * @template SourceT Container type the copy constructor copies
- * @template Options Trailing options, such as the comparator
+ * @template Elem Element type of the initial items and range.
+ * @template SourceT Container type the copy constructor copies.
+ * @template Options Trailing options, such as the comparator.
  */
 export type _Associative_arguments<Elem, SourceT, Options extends unknown[]> =
   | [container: SourceT]

@@ -8,15 +8,17 @@
 import { LogicError } from "./LogicError";
 
 /**
- * Logic error for a position or value outside its permitted range.
+ * Exception for an index, position or argument outside its valid range.
+ *
+ * Port of C++ `std::out_of_range`.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
 export class OutOfRange extends LogicError {
   /**
-   * Create the exception with the supplied error details.
+   * Create an exception with a message.
    *
-   * @param message The error message.
+   * @param message Explanatory text that `what()` returns.
    */
   public constructor(message: string) {
     super(message);

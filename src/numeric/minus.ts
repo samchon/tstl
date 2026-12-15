@@ -8,6 +8,14 @@
 import { ComputableParam } from "../internal/numeric/ComputableParam";
 import { IComputable } from "./IComputable";
 
+/**
+ * Subtract `y` from `x`.
+ *
+ * Returns `x.minus(y)` when `x` has a `minus` method, and `x - y` otherwise.
+ *
+ * @param x Left operand.
+ * @param y Right operand.
+ */
 export function minus<
   X extends ComputableParam<Y, Ret, "minus">,
   Y = X,

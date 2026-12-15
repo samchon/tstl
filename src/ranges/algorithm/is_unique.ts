@@ -13,12 +13,13 @@ import { end } from "../../iterator/end";
 import { IForwardContainer } from "../container/IForwardContainer";
 
 /**
- * Test whether the range has no adjacent equivalent elements.
+ * Test whether no two adjacent elements of `range` are equal.
  *
- * @param range Input range.
- * @param pred Predicate for equivalence. Defaults to {@link equal_to}.
+ * The C++ standard library has no such function.
  *
- * @returns Whether there is no adjacent equivalent pair.
+ * @param range Range to test.
+ * @param pred Equivalence relation: returns `true` when the arguments are
+ * equal. Defaults to {@link equal_to}.
  */
 export function is_unique<Range extends Array<any> | IForwardContainer<any>>(
   range: Range,

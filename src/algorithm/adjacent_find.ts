@@ -11,13 +11,14 @@ import { BinaryPredicator } from "../internal/functional/BinaryPredicator";
 import { IForwardIterator } from "../iterator/IForwardIterator";
 
 /**
- * Find the first adjacent pair that satisfies `pred`.
+ * Find the first pair of adjacent elements that satisfy `pred`.
  *
  * @param first Start of the range.
- * @param last Exclusive end of the range.
- * @param pred Predicate for equivalence. Defaults to {@link equal_to}.
- *
- * @returns The first iterator in the matching pair, or the end of the range.
+ * @param last End of the range.
+ * @param pred Equivalence relation: returns `true` when the arguments are
+ * equal. Defaults to {@link equal_to}.
+ * @returns Position of the first element of the first matching pair, or `last`
+ * when no pair matches.
  */
 export function adjacent_find<
   InputIterator extends Readonly<

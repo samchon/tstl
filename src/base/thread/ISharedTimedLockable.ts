@@ -8,7 +8,10 @@
 import { ISharedLockable } from "./ISharedLockable";
 
 /**
- * Exclusive and shared locking with bounded acquisition attempts.
+ * Lock with exclusive and shared modes and timed acquisition.
+ *
+ * Corresponds to the C++ *SharedTimedLockable* requirements together with
+ * *TimedLockable*. Each operation returns a promise.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
@@ -17,18 +20,20 @@ export interface ISharedTimedLockable extends ISharedLockable {
         WRITE LOCK
     --------------------------------------------------------- */
   /**
-   * Attempt to acquire the exclusive lock before the timeout elapses.
+   * Try to acquire the exclusive lock, waiting at most `ms` milliseconds.
    *
-   * @param ms Maximum time to wait, in milliseconds.
-   * @returns `true` when the exclusive lock was acquired.
+   * @param ms Maximum wait in milliseconds.
+   * @returns Promise resolving to `true` when the lock is acquired in time, or
+   * `false` when the time elapses first.
    */
   try_lock_for(ms: number): Promise<boolean>;
 
   /**
-   * Attempt to acquire the exclusive lock by the given deadline.
+   * Try to acquire the exclusive lock, waiting until `at` at most.
    *
-   * @param at Wall-clock deadline.
-   * @returns `true` when the exclusive lock was acquired.
+   * @param at Deadline on the system clock.
+   * @returns Promise resolving to `true` when the lock is acquired in time, or
+   * `false` when the deadline passes first.
    */
   try_lock_until(at: Date): Promise<boolean>;
 
@@ -36,18 +41,20 @@ export interface ISharedTimedLockable extends ISharedLockable {
         READ LOCK
     --------------------------------------------------------- */
   /**
-   * Attempt to acquire a shared lock before the timeout elapses.
+   * Try to acquire a shared lock, waiting at most `ms` milliseconds.
    *
-   * @param ms Maximum time to wait, in milliseconds.
-   * @returns `true` when a shared lock was acquired.
+   * @param ms Maximum wait in milliseconds.
+   * @returns Promise resolving to `true` when the lock is acquired in time, or
+   * `false` when the time elapses first.
    */
   try_lock_shared_for(ms: number): Promise<boolean>;
 
   /**
-   * Attempt to acquire a shared lock by the given deadline.
+   * Try to acquire a shared lock, waiting until `at` at most.
    *
-   * @param at Wall-clock deadline.
-   * @returns `true` when a shared lock was acquired.
+   * @param at Deadline on the system clock.
+   * @returns Promise resolving to `true` when the lock is acquired in time, or
+   * `false` when the deadline passes first.
    */
   try_lock_shared_until(at: Date): Promise<boolean>;
 }

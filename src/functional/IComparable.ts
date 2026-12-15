@@ -5,32 +5,36 @@
  */
 //================================================================
 /**
- * Optional comparison methods used by the library's default comparators.
+ * Comparison and hashing methods that the default function objects call.
+ *
+ * {@link equal_to}, {@link less} and {@link hash} call the matching method of
+ * an object operand when it has one.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
 export interface IComparable<T> {
   /**
-   * Test equivalence with another value.
+   * Test whether this value is equivalent to another.
    *
-   * @param obj Other value to compare.
-   * @returns Whether this value is equivalent to `obj`.
+   * Must be reflexive, symmetric and transitive.
+   *
+   * @param obj Value to compare with.
    */
   equals(obj: T): boolean;
 
   /**
-   * Test whether this value precedes another value.
+   * Test whether this value precedes another.
    *
-   * @param obj Other value to compare.
-   * @returns Whether this value precedes `obj`.
+   * Must be a strict weak ordering.
+   *
+   * @param obj Value to compare with.
    */
   less(obj: T): boolean;
 
   /**
-   * Compute the hash used by hash-based containers. Equivalent values must
-   * produce the same code.
+   * Compute the hash code for hash-based containers.
    *
-   * @returns The hash code for this value.
+   * Equivalent values must produce the same code.
    */
   hashCode(): number;
 }

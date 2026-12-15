@@ -15,16 +15,19 @@ import { end } from "../../iterator/end";
 import { IForwardContainer } from "../container/IForwardContainer";
 
 /**
- * Write the union of two sorted ranges. For each equivalent value, write the
- * greater of its two multiplicities.
+ * Copy the elements present in either of two sorted ranges.
  *
- * @param range1 First sorted input range.
- * @param range2 Second sorted input range.
- * @param output Iterator to the start of the destination.
- * @param comp Strict ordering predicate. Return `true` when the first argument
+ * Both ranges must be sorted under `comp`. For a value equivalent to m elements
+ * of `range1` and n of `range2`, all m elements in `range1` are copied,
+ * followed by the last max(n - m, 0) of those in `range2`. The output is
+ * sorted and must not overlap either input.
+ *
+ * @param range1 First sorted range.
+ * @param range2 Second sorted range.
+ * @param output Start of the output range.
+ * @param comp Strict weak ordering: returns `true` when the first argument
  * precedes the second. Defaults to {@link less}.
- *
- * @returns The iterator immediately after the last value written.
+ * @returns The end of the output range.
  */
 export function set_union<
   Range1 extends Array<any> | IForwardContainer<any>,

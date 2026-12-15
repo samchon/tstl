@@ -16,8 +16,13 @@ import { IForwardIterator } from "../iterator/IForwardIterator";
 import { Vector } from "./Vector";
 
 /**
- * Priority queue whose top is the greatest element under its comparator.
+ * Container adaptor whose top is the greatest element under its comparator.
  *
+ * The elements form a heap in a {@link Vector}, which cannot be replaced;
+ * `std::priority_queue` takes the underlying container as a template argument.
+ * With the default {@link less}, the top is the largest element.
+ *
+ * @template T Element type.
  * @author Jeongho Nam - https://github.com/samchon
  */
 export class PriorityQueue<T> extends AdaptorContainer<
@@ -25,33 +30,40 @@ export class PriorityQueue<T> extends AdaptorContainer<
   Vector<T>,
   PriorityQueue<T>
 > {
+  /**
+   * Strict weak ordering that arranges the heap.
+   */
   private comp_: Comparator<T>;
 
   /* ---------------------------------------------------------
         CONSTURCTORS
     --------------------------------------------------------- */
   /**
-   * Create an empty PriorityQueue.
+   * Construct an empty priority queue.
    *
-   * @param comp Strict ordering predicate. Return `true` when the first
-   * argument precedes the second. Defaults to {@link less}.
+   * @param comp Strict weak ordering: returns `true` when the first argument
+   * precedes the second. Defaults to {@link less}.
    */
   public constructor(comp?: Comparator<T>);
 
   /**
-   * Create a PriorityQueue from an existing instance.
+   * Construct a copy of another priority queue.
    *
-   * @param obj Source object to copy.
+   * The copy uses the comparator of `obj`.
+   *
+   * @param obj Priority queue to copy the elements from.
    */
   public constructor(obj: PriorityQueue<T>);
 
   /**
-   * Create a PriorityQueue from the elements in `[first, last)`.
+   * Construct a priority queue from the elements of `[first, last)`.
    *
-   * @param first Start of the input range.
-   * @param last Exclusive end of the input range.
-   * @param comp Strict ordering predicate. Return `true` when the first
-   * argument precedes the second. Defaults to {@link less}.
+   * Takes time linear in the length of the range.
+   *
+   * @param first Start of the range.
+   * @param last End of the range.
+   * @param comp Strict weak ordering: returns `true` when the first argument
+   * precedes the second. Defaults to {@link less}.
    */
   public constructor(
     first: Readonly<IForwardIterator<T>>,
@@ -86,15 +98,23 @@ export class PriorityQueue<T> extends AdaptorContainer<
         ACCESSORS
     --------------------------------------------------------- */
   /**
-   * Get the ordering predicate used by the priority queue.
+   * Get the comparator.
+   *
+   * `std::priority_queue` has no such member.
+   *
+   * @returns The strict weak ordering that arranges the heap.
    */
   public value_comp(): Comparator<T> {
     return this.comp_;
   }
 
   /**
-   * Read the top element of the nonempty queue, which has the highest priority
-   * under the comparator.
+   * Get the top element, which is the greatest under the comparator.
+   *
+   * The queue must be nonempty. This is not checked: an empty queue gives
+   * `undefined`.
+   *
+   * @returns The top element.
    */
   public top(): T {
     return this.source_.front();
@@ -104,11 +124,13 @@ export class PriorityQueue<T> extends AdaptorContainer<
         ELEMENTS I/O
     --------------------------------------------------------- */
   /**
-   * Insert each element into the heap in argument order, preserving the
-   * priority order.
+   * Insert the elements in argument order.
+   *
+   * Each insertion takes logarithmic time. `std::priority_queue::push` takes
+   * one element and returns nothing.
    *
    * @param elems Elements to insert.
-   * @returns The size after inserting.
+   * @returns The number of elements after the insertion.
    */
   public push(...elems: T[]): number {
     for (const elem of elems) {
@@ -119,7 +141,11 @@ export class PriorityQueue<T> extends AdaptorContainer<
   }
 
   /**
-   * @inheritDoc
+   * Erase the top element.
+   *
+   * Takes logarithmic time. C++ leaves popping an empty queue undefined.
+   *
+   * @throws {@link OutOfRange} when the queue is empty.
    */
   public pop(): void {
     pop_heap(this.source_.begin(), this.source_.end(), this.comp_);
@@ -127,7 +153,9 @@ export class PriorityQueue<T> extends AdaptorContainer<
   }
 
   /**
-   * @inheritDoc
+   * Exchange the elements and the comparators with another priority queue.
+   *
+   * @param obj Priority queue to exchange with.
    */
   public swap(obj: PriorityQueue<T>): void {
     super.swap(obj);
@@ -135,6 +163,9 @@ export class PriorityQueue<T> extends AdaptorContainer<
   }
 }
 
+/**
+ * Arguments of the {@link PriorityQueue} constructor overloads.
+ */
 type _Arguments<T> =
   | [comp?: Comparator<T>]
   | [obj: PriorityQueue<T>]
@@ -144,10 +175,22 @@ type _Arguments<T> =
       comp?: Comparator<T>,
     ];
 
+/**
+ * Test whether the arguments select the copy constructor.
+ *
+ * @param args Constructor arguments.
+ * @returns Whether `args` is one {@link PriorityQueue}.
+ */
 function _Is_copy<T>(args: _Arguments<T>): args is [obj: PriorityQueue<T>] {
   return args.length === 1 && args[0] instanceof PriorityQueue;
 }
 
+/**
+ * Test whether the arguments select the range constructor.
+ *
+ * @param args Constructor arguments.
+ * @returns Whether the first two arguments are iterators.
+ */
 function _Is_range<T>(
   args: _Arguments<T>,
 ): args is [

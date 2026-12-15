@@ -11,11 +11,11 @@ import { ArrayReverseIteratorBase } from "../../iterator/ArrayReverseIteratorBas
 import { VectorContainer } from "../linear/VectorContainer";
 
 /**
- * Array-backed storage for set elements.
+ * Sorted array that stores the elements of a flat set.
  *
- * @template Key Key type
- * @template Unique Whether duplicated key is blocked or not
- * @template Source Source type
+ * @template Unique `true` when equivalent keys are unique, `false` when the
+ * set permits them.
+ * @template Source Set that owns the array.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
@@ -36,11 +36,19 @@ export class SetElementVector<
   SetElementVector.Iterator<Key, Unique, Source>,
   SetElementVector.ReverseIterator<Key, Unique, Source>
 > {
+  /**
+   * Set that owns the array.
+   */
   private associative_: Source;
 
   /* ---------------------------------------------------------
         CONSTRUCTORS
     --------------------------------------------------------- */
+  /**
+   * Create an empty array for a set.
+   *
+   * @param associative Set that owns the array.
+   */
   public constructor(associative: Source) {
     super();
 
@@ -48,11 +56,23 @@ export class SetElementVector<
     this.associative_ = associative;
   }
 
+  /**
+   * Get an iterator to the element at position `index`.
+   *
+   * @param index Position in `[0, size()]`.
+   * @returns An iterator to the element at `index`, or `end()` when `index`
+   * is `size()`.
+   */
   public nth(index: number): SetElementVector.Iterator<Key, Unique, Source> {
     return new SetElementVector.Iterator(this, index);
   }
 
   /**
+   * Exchange the owning sets of two arrays, after the sets exchanged arrays.
+   *
+   * @param x First array.
+   * @param y Second array.
+   *
    * @internal
    */
   public static _Swap_associative<
@@ -75,21 +95,24 @@ export class SetElementVector<
   /* ---------------------------------------------------------
         ACCESSORS
     --------------------------------------------------------- */
+  /**
+   * Get the set that owns the array.
+   */
   public source(): Source {
     return this.associative_;
   }
 }
 
 /**
- * Iterator types for the element storage.
+ * Iterator types of `SetElementVector`.
  */
 export namespace SetElementVector {
   /**
-   * Iterator over the elements of `SetElementVector`.
+   * Iterator over the elements of a flat set, as a position in its array.
    *
-   * @template Key Key type
-   * @template Unique Whether duplicated key is blocked or not
-   * @template Source Source container type
+   * @template Unique `true` when equivalent keys are unique, `false` when the
+   * set permits them.
+   * @template Source Set that owns the elements.
    *
    * @author Jeongho Nam - https://github.com/samchon
    */
@@ -137,11 +160,11 @@ export namespace SetElementVector {
   }
 
   /**
-   * Iterator for reverse traversal of `SetElementVector`.
+   * Reverse iterator over the elements of a flat set.
    *
-   * @template Key Key type
-   * @template Unique Whether duplicated key is blocked or not
-   * @template Source Source container type
+   * @template Unique `true` when equivalent keys are unique, `false` when the
+   * set permits them.
+   * @template Source Set that owns the elements.
    *
    * @author Jeongho Nam - https://github.com/samchon
    */
@@ -173,6 +196,12 @@ export namespace SetElementVector {
         SetElementVector.ReverseIterator<Key, Unique, Source>
       >
   {
+    /**
+     * Create the reverse iterator of a neighboring position.
+     *
+     * @param base Iterator to the neighboring position.
+     * @returns The reverse iterator of `base`.
+     */
     protected _Create_neighbor(
       base: Iterator<Key, Unique, Source>,
     ): ReverseIterator<Key, Unique, Source> {

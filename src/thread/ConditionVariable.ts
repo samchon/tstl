@@ -10,12 +10,19 @@ import { LockType } from "../internal/thread/LockType";
 import { sleep_until } from "./sleep_until";
 
 /**
- * Asynchronous notification point for callers waiting for an event or a
- * predicate.
+ * Condition variable whose waits return promises.
+ *
+ * Port of C++ `std::condition_variable`. A wait takes no lock, where C++
+ * releases a mutex for the duration of the wait and reacquires it before
+ * returning. `notify_one()` resolves the oldest waiter. A wait never ends
+ * spuriously.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
 export class ConditionVariable {
+  /**
+   * Waiters in arrival order.
+   */
   private resolvers_: List<IResolver>;
 
   /* ---------------------------------------------------------
@@ -37,11 +44,12 @@ export class ConditionVariable {
   public wait(): Promise<void>;
 
   /**
-   * Evaluate `predicator` immediately and after each notification. Keep
-   * waiting until it returns `true`.
+   * Wait until `predicator` returns `true`.
    *
-   * @param predicator Predicate checked before waiting and after a
-   * notification.
+   * Evaluates `predicator` before the first wait and after each notification,
+   * so the call resolves without waiting when it already returns `true`.
+   *
+   * @param predicator Condition that ends the wait.
    */
   public wait(predicator: ConditionVariable.Predicator): Promise<void>;
 
@@ -52,21 +60,23 @@ export class ConditionVariable {
   }
 
   /**
-   * Wait for a notification before the timeout elapses.
+   * Wait for a notification for at most `ms` milliseconds.
    *
-   * @param ms Maximum time to wait, in milliseconds.
-   * @returns `true` if notified before the timeout.
+   * @param ms Maximum wait in milliseconds.
+   * @returns Promise resolving to `true` when notified, or `false` on timeout.
+   * C++ returns `std::cv_status` instead.
    */
   public wait_for(ms: number): Promise<boolean>;
 
   /**
-   * Evaluate `predicator` before waiting, after each notification, and once
-   * after a timeout.
+   * Wait until `predicator` returns `true`, for at most `ms` milliseconds.
    *
-   * @param ms Maximum time to wait, in milliseconds.
-   * @param predicator Predicate checked before waiting and after a
-   * notification.
-   * @returns The predicate result that ended the wait.
+   * Evaluates `predicator` before the first wait, after each notification and
+   * once more on timeout.
+   *
+   * @param ms Maximum wait in milliseconds.
+   * @param predicator Condition that ends the wait.
+   * @returns Promise resolving to the last result of `predicator`.
    */
   public wait_for(
     ms: number,
@@ -82,21 +92,23 @@ export class ConditionVariable {
   }
 
   /**
-   * Wait for a notification by a wall-clock deadline.
+   * Wait for a notification until `at` at most.
    *
-   * @param at Wall-clock deadline.
-   * @returns `true` if notified before the deadline.
+   * @param at Deadline on the system clock.
+   * @returns Promise resolving to `true` when notified, or `false` when the
+   * deadline passes first. C++ returns `std::cv_status` instead.
    */
   public wait_until(at: Date): Promise<boolean>;
 
   /**
-   * Evaluate `predicator` before waiting, after each notification, and once
-   * after a timeout.
+   * Wait until `predicator` returns `true`, until `at` at most.
    *
-   * @param at Wall-clock deadline.
-   * @param predicator Predicate checked before waiting and after a
-   * notification.
-   * @returns The predicate result that ended the wait.
+   * Evaluates `predicator` before the first wait, after each notification and
+   * once more when the deadline passes.
+   *
+   * @param at Deadline on the system clock.
+   * @param predicator Condition that ends the wait.
+   * @returns Promise resolving to the last result of `predicator`.
    */
   public wait_until(
     at: Date,
@@ -115,6 +127,9 @@ export class ConditionVariable {
     return true;
   }
 
+  /**
+   * Queue a waiter that resolves on its notification.
+   */
   private _Wait(): Promise<void> {
     return new Promise((resolve) => {
       this.resolvers_.push_back({
@@ -124,6 +139,13 @@ export class ConditionVariable {
     });
   }
 
+  /**
+   * Queue a waiter that resolves on its notification or at `at`.
+   *
+   * @param at Deadline on the system clock.
+   * @returns Promise resolving to `true` when notified, or `false` when the
+   * deadline passes first.
+   */
   private _Wait_until(at: Date): Promise<boolean> {
     return new Promise<boolean>((resolve) => {
       const it: List.Iterator<IResolver> = this.resolvers_.insert(
@@ -149,7 +171,7 @@ export class ConditionVariable {
         NOTIFIERS
     --------------------------------------------------------- */
   /**
-   * Release the first queued waiter, if any.
+   * Resolve the oldest waiter, if any.
    */
   public async notify_one(): Promise<void> {
     // NOTHING TO NOTIFY
@@ -165,7 +187,7 @@ export class ConditionVariable {
   }
 
   /**
-   * Release all callers currently waiting on this condition variable.
+   * Resolve every waiter queued at the time of the call.
    */
   public async notify_all(): Promise<void> {
     // NOTHING TO NOTIFY
@@ -184,17 +206,21 @@ export class ConditionVariable {
 }
 
 /**
- * Asynchronous notification point for callers waiting for an event or a
- * predicate.
+ * Condition variable whose waits return promises.
  */
 export namespace ConditionVariable {
   /**
-   * Synchronous or asynchronous predicate indicating that the caller may stop
-   * waiting.
+   * Condition that ends a wait when it returns or resolves to `true`.
    */
   export type Predicator = () => boolean | Promise<boolean>;
 }
 
+/**
+ * Queue entry of a waiter.
+ *
+ * A notification calls `handler()` of an untimed waiter (`LockType.HOLD`) and
+ * `handler(true)` of a timed one (`LockType.KNOCK`).
+ */
 type IResolver =
   | { handler: () => void; lockType: LockType.HOLD }
   | { handler: (success: boolean) => void; lockType: LockType.KNOCK };

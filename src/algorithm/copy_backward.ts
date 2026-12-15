@@ -10,17 +10,15 @@ import { Writeonly } from "../internal/functional/Writeonly";
 import { IBidirectionalIterator } from "../iterator/IBidirectionalIterator";
 
 /**
- * Copy `[first, last)` by writing from the end of the destination toward its
- * beginning. Use this direction for overlapping ranges when the destination
- * ends at or after `last`. The destination must provide enough writable
- * positions before `output`.
+ * Copy the elements of `[first, last)` to the output range ending at `output`.
+ *
+ * The assignments run from the last element to the first. `output` must not lie
+ * in `(first, last]`.
  *
  * @param first Start of the range.
- * @param last Exclusive end of the range.
- * @param output Exclusive end of the destination range.
- *
- * @returns The beginning of the copied range. Returns `output` when the
- * input range is empty.
+ * @param last End of the range.
+ * @param output End of the output range.
+ * @returns Start of the output range.
  */
 export function copy_backward<
   InputIterator extends Readonly<

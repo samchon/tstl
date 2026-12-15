@@ -10,13 +10,16 @@ import { MathUtil } from "../../internal/numeric/MathUtil";
 import { _Recurrence } from "../../internal/numeric/_Recurrence";
 
 /**
- * Evaluate the physicists’ Hermite polynomial of degree `n` at `x`.
+ * Evaluate the physicists' Hermite polynomial `H_n(x)`.
  *
- * @param n Nonnegative degree. Fractional values are rounded down.
- * @param x Real argument at which to evaluate the polynomial.
+ * Fractional `n` is rounded down. The result is `NaN` when the rounded `n`
+ * exceeds `1e6`; C++ leaves `n >= 128` implementation-defined.
+ *
+ * @param n Degree, nonnegative.
+ * @param x Argument.
  * @throws {@link InvalidArgument} when `n < 0`.
- *
- * @reference https://en.wikipedia.org/wiki/Hermite_polynomials
+ * @see https://en.wikipedia.org/wiki/Hermite_polynomials
+ * @see https://dlmf.nist.gov/18.9#i
  */
 export function hermite(n: number, x: number): number {
   // VALIDATE PARAMETER

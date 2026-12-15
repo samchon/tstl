@@ -5,30 +5,34 @@
  */
 //================================================================
 /**
- * Asynchronous exclusive-lock interface.
+ * Exclusive lock whose operations return promises.
+ *
+ * Corresponds to the C++ *Lockable* requirements. Each operation that blocks
+ * in C++ returns a `Promise` that settles when the C++ call would return.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
 export interface ILockable {
   /**
-   * Acquire the exclusive lock, waiting until it is available. The caller must
-   * release it with `unlock()`.
+   * Acquire the exclusive lock, waiting while it is held.
+   *
+   * The returned promise resolves when the caller holds the lock. Release it
+   * with `unlock()`.
    */
   lock(): Promise<void>;
 
   /**
-   * Attempt to acquire the exclusive lock immediately.
+   * Try to acquire the exclusive lock without waiting.
    *
-   * @returns `true` when acquired. The caller must then release it with
-   * `unlock()`.
+   * @returns Promise resolving to `true` when the lock is acquired, or `false`
+   * when acquiring it would wait.
    */
   try_lock(): Promise<boolean>;
 
   /**
-   * Release the exclusive lock so another caller can acquire it.
+   * Release the exclusive lock.
    *
-   * @throws {@link InvalidArgument} if the TSTL mutex is not exclusively
-   * locked.
+   * @throws {@link InvalidArgument} when the mutex is not locked exclusively.
    */
   unlock(): Promise<void>;
 }

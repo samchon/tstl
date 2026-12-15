@@ -7,12 +7,12 @@
 //================================================================
 
 /**
- * Draw a random integer between integer bounds `x` and `y`, inclusive.
+ * Draw a uniformly distributed integer from `[x, y]`.
  *
- * @param x Minimum value.
- * @param y Maximum value.
+ * TSTL extension with no C++ counterpart. Draws from `Math.random`.
  *
- * @returns An integer in the inclusive interval.
+ * @param x Lower bound, an integer not greater than `y`.
+ * @param y Upper bound, an integer.
  */
 export function randint(x: number, y: number): number {
   const rand: number = Math.random() * (y - x + 1);

@@ -13,10 +13,13 @@ import { end } from "../../iterator/end";
 import { IRandomAccessContainer } from "../container/IRandomAccessContainer";
 
 /**
- * Rearrange the range into a heap under `comp`.
+ * Rearrange `range` into a heap under `comp`.
  *
- * @param range Input range.
- * @param comp Strict ordering predicate. Return `true` when the first argument
+ * With the default {@link less}, the heap is a max-heap. Returns nothing, where
+ * `std::ranges::make_heap` returns the end of the range.
+ *
+ * @param range Range to rearrange.
+ * @param comp Strict weak ordering: returns `true` when the first argument
  * precedes the second. Defaults to {@link less}.
  */
 export function make_heap<

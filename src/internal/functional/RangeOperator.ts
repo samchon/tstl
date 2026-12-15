@@ -7,6 +7,9 @@
 //================================================================
 import { IForwardContainer } from "../../ranges/container/IForwardContainer";
 
+/**
+ * Binary operation combining elements of two ranges into the first's type.
+ */
 export type RangeOperator<
   Range1 extends Array<any> | IForwardContainer<any>,
   Range2 extends Array<any> | IForwardContainer<any> = Range1,

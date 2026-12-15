@@ -12,12 +12,10 @@ import { end } from "../../iterator/end";
 import { IForwardContainer } from "../container/IForwardContainer";
 
 /**
- * Count the elements that satisfy `pred`.
+ * Count the elements of `range` that satisfy `pred`.
  *
- * @param range Input range.
- * @param pred Predicate to test each element.
- *
- * @returns The number of matching elements.
+ * @param range Range to search.
+ * @param pred Predicate applied to each element.
  */
 export function count_if<Range extends Array<any> | IForwardContainer<any>>(
   range: Range,

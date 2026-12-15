@@ -13,13 +13,11 @@ import { end } from "../../iterator/end";
 import { IForwardContainer } from "../container/IForwardContainer";
 
 /**
- * Test whether the range is in nondecreasing order under `comp`.
+ * Test whether `range` is sorted under `comp`.
  *
- * @param range Input range.
- * @param comp Strict ordering predicate. Return `true` when the first argument
+ * @param range Range to test.
+ * @param comp Strict weak ordering: returns `true` when the first argument
  * precedes the second. Defaults to {@link less}.
- *
- * @returns Whether the entire range is sorted.
  */
 export function is_sorted<Range extends Array<any> | IForwardContainer<any>>(
   range: Range,

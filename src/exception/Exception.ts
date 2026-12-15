@@ -5,7 +5,9 @@
  */
 //================================================================
 /**
- * Base class for the library's errors, with a message and stack trace.
+ * Base class of the exceptions that TSTL throws.
+ *
+ * Port of C++ `std::exception`, extending the JavaScript `Error`.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
@@ -14,9 +16,9 @@ export class Exception extends Error {
         CONSTRUCTOR
     --------------------------------------------------------- */
   /**
-   * Create the exception with the supplied error details.
+   * Create an exception with a message.
    *
-   * @param message The error message.
+   * @param message Explanatory text that `what()` returns.
    */
   public constructor(message: string) {
     super(message);
@@ -26,26 +28,25 @@ export class Exception extends Error {
         ACCESSORS
     --------------------------------------------------------- */
   /**
-   * Get the concrete exception class name.
+   * Name of the class that constructed the exception.
    */
   public get name(): string {
     return this.constructor.name;
   }
 
   /**
-   * Get the stored error message.
+   * Get the explanatory text.
    *
-   * @returns The error's message text.
+   * @returns The `message` of the exception.
    */
   public what(): string {
     return this.message;
   }
 
   /**
-   * Return the error's name, message, and stack for JSON serialization.
-   * Subclasses can override this method to include their own fields.
+   * Convert the exception to a plain object for `JSON.stringify()`.
    *
-   * @returns A plain object with `name`, `message`, and `stack`.
+   * @returns An object with the `name`, `message` and `stack` of the exception.
    */
   public toJSON(): object {
     return {

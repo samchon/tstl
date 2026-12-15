@@ -11,6 +11,15 @@ import { Comparator } from "../functional/Comparator";
 import { XTree } from "./XTree";
 import { XTreeNode } from "./XTreeNode";
 
+/**
+ * Red-black tree that indexes the entries of a tree map by key.
+ *
+ * Each node holds the iterator to one entry of the map's linked list.
+ *
+ * @template T Type of the mapped values.
+ * @template Unique `true` when the map keeps at most one entry per key.
+ * @template Source Map whose entries the tree indexes.
+ */
 export abstract class MapTree<
   Key,
   T,
@@ -24,13 +33,26 @@ export abstract class MapTree<
     MapElementList.ReverseIterator<Key, T, Unique, Source>
   >,
 > extends XTree<MapElementList.Iterator<Key, T, Unique, Source>> {
+  /**
+   * Map whose entries the tree indexes.
+   */
   private source_: Source;
 
+  /**
+   * Strict weak ordering of the keys.
+   */
   private key_compare_: Comparator<Key>;
 
   /* ---------------------------------------------------------
         CONSTRUCTOR
     --------------------------------------------------------- */
+  /**
+   * Create an empty tree for `source`.
+   *
+   * @param source Map whose entries the tree indexes.
+   * @param comp Strict weak ordering of the keys.
+   * @param it_comp Strict weak ordering of the nodes' iterators.
+   */
   public constructor(
     source: Source,
     comp: Comparator<Key>,
@@ -43,6 +65,11 @@ export abstract class MapTree<
   }
 
   /**
+   * Exchange the maps of two trees, after the maps swap their trees.
+   *
+   * @param x First tree.
+   * @param y Second tree.
+   *
    * @internal
    */
   public static _Swap_source<
@@ -67,10 +94,28 @@ export abstract class MapTree<
   /* ---------------------------------------------------------
         FINDERS
     --------------------------------------------------------- */
+  /**
+   * Find the node where a search for `key` ends.
+   *
+   * Takes `O(log N)` time.
+   *
+   * @param key Key to search for.
+   * @returns A node whose key is equivalent to `key` when one exists,
+   * otherwise the last node on the search path; `null` for an empty tree.
+   */
   public abstract nearest_by_key(
     key: Key,
   ): XTreeNode<MapElementList.Iterator<Key, T, Unique, Source>> | null;
 
+  /**
+   * Find the first entry whose key does not precede `key`.
+   *
+   * Takes `O(log N)` time.
+   *
+   * @param key Key to search for.
+   * @returns Iterator to the entry, or the map's `end()` when every key
+   * precedes `key`.
+   */
   public lower_bound(
     key: Key,
   ): MapElementList.Iterator<Key, T, Unique, Source> {
@@ -85,6 +130,15 @@ export abstract class MapTree<
     else return node.value;
   }
 
+  /**
+   * Find the first entry whose key follows `key`.
+   *
+   * Takes `O(log N)` time.
+   *
+   * @param key Key to search for.
+   * @returns Iterator to the entry, or the map's `end()` when no key follows
+   * `key`.
+   */
   public abstract upper_bound(
     key: Key,
   ): MapElementList.Iterator<Key, T, Unique, Source>;
@@ -92,10 +146,16 @@ export abstract class MapTree<
   /* ---------------------------------------------------------
         ACCECSSORS
     --------------------------------------------------------- */
+  /**
+   * Get the map whose entries the tree indexes.
+   */
   public source(): Source {
     return this.source_;
   }
 
+  /**
+   * Get the strict weak ordering of the keys.
+   */
   public key_comp(): Comparator<Key> {
     return this.key_compare_;
   }

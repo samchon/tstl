@@ -14,8 +14,15 @@ import { ArrayReverseIterator } from "../internal/iterator/ArrayReverseIterator"
 import { IForwardIterator } from "../iterator/IForwardIterator";
 
 /**
- * Growable sequence backed by a JavaScript array, with random-access
- * iterators.
+ * Sequence container stored in a native array.
+ *
+ * Each iterator holds an index, so no mutation invalidates it: afterward, it
+ * designates the element at its index, or lies past the end. C++ instead
+ * invalidates the iterators that a mutation shifts or reallocates.
+ *
+ * Inserting before the end passes the elements after the position as call
+ * arguments, so it throws a native `RangeError` when they outnumber the
+ * engine's limit on call arguments.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
@@ -39,37 +46,37 @@ export class Vector<T>
         CONSTURCTORS
     --------------------------------------------------------- */
   /**
-   * Create an empty Vector.
+   * Create an empty vector.
    */
   public constructor();
 
   /**
-   * Initialize a Vector from the supplied arguments.
+   * Create a vector holding a copy of an array.
    *
-   * @param items Initial elements in traversal order.
+   * @param items Elements in order.
    */
   public constructor(items: Array<T>);
 
   /**
-   * Create a Vector from an existing instance.
+   * Create a copy of a vector.
    *
-   * @param obj Source object to copy.
+   * @param obj Vector to copy.
    */
   public constructor(obj: Vector<T>);
 
   /**
-   * Create a Vector with `n` copies of `val`.
+   * Create a vector of `n` copies of `val`.
    *
-   * @param n Number of initial elements.
-   * @param val Value assigned to each element.
+   * @param n Number of elements; a non-negative integer.
+   * @param val Value of each element.
    */
   public constructor(n: number, val: T);
 
   /**
-   * Create a Vector from the elements in `[first, last)`.
+   * Create a vector from the elements of `[first, last)`.
    *
-   * @param first Start of the input range.
-   * @param last Exclusive end of the input range.
+   * @param first Start of the range.
+   * @param last End of the range.
    */
   public constructor(
     first: Readonly<IForwardIterator<T>>,
@@ -99,11 +106,11 @@ export class Vector<T>
         ACCESSORS
     --------------------------------------------------------- */
   /**
-   * Use an existing JavaScript array as the vector's backing storage. Writes
-   * through either reference affect the same array.
+   * Create a vector that stores its elements in `data` without copying.
    *
-   * @param data Array to use directly as storage.
-   * @returns A vector backed by `data`.
+   * Mutating either the array or the vector mutates the other.
+   *
+   * @param data Array to store the elements in.
    */
   public static wrap<T>(data: Array<T>): Vector<T> {
     const vector: Vector<T> = new Vector();
@@ -112,34 +119,48 @@ export class Vector<T>
   }
 
   /**
-   * @inheritDoc
+   * Get the iterator at an index.
+   *
+   * The index is not checked.
+   *
+   * @param index Zero-based index; `size()` gives `end()`.
+   * @returns An iterator at `index`.
    */
   public nth(index: number): Vector.Iterator<T> {
     return new Vector.Iterator(this as Vector<T>, index);
   }
 
+  /**
+   * Get this vector, which the iterators report as their source.
+   */
   protected source(): Vector<T> {
     return this;
   }
 }
 
 /**
- * Iterator types for Vector.
+ * Iterator types of {@link Vector}.
  */
 export namespace Vector {
   // HEAD
   /**
-   * Iterator over the elements of `Vector`.
+   * Random-access iterator of {@link Vector}.
    */
   export type Iterator<T> = ArrayIterator<T, Vector<T>>;
 
   /**
-   * Iterator for reverse traversal of `Vector`.
+   * Random-access reverse iterator of {@link Vector}.
    */
   export type ReverseIterator<T> = ArrayReverseIterator<T, Vector<T>>;
 
   // BODY
+  /**
+   * Constructor of {@link Vector.Iterator}.
+   */
   export const Iterator: typeof ArrayIterator = ArrayIterator;
+  /**
+   * Constructor of {@link Vector.ReverseIterator}.
+   */
   export const ReverseIterator: typeof ArrayReverseIterator =
     ArrayReverseIterator;
 }

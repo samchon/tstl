@@ -10,15 +10,14 @@ import { IForwardIterator } from "./IForwardIterator";
 import { IRandomAccessIterator } from "./IRandomAccessIterator";
 
 /**
- * Measure the distance from `first` to `last` in traversal order. The iterator
- * must be able to reach `last` unless both positions support index-based
- * distance.
+ * Count the increments from `first` to `last`.
  *
- * @param first Starting position.
- * @param last Destination position.
+ * Takes constant time when `first` has `index()`, and the result is negative
+ * when `last` precedes `first`. Otherwise `last` must be reachable from
+ * `first`.
  *
- * @returns The number of steps, or a signed difference when using indexed
- * iterators.
+ * @param first Start of the range.
+ * @param last End of the range.
  */
 export function distance<
   InputIterator extends Readonly<
@@ -39,6 +38,14 @@ export function distance<
   return ret;
 }
 
+/**
+ * Compute the distance between random-access iterators from their indices.
+ *
+ * @param first Start of the range.
+ * @param last End of the range.
+ * @returns `last.index() - first.index()`, negated when `first` has `base()`
+ * as a reverse iterator does.
+ */
 function _Distance_via_index<
   RandomAccessIterator extends IRandomAccessIterator<
     IPointer.ValueType<RandomAccessIterator>,

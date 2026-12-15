@@ -11,13 +11,16 @@ import { IForwardIterator } from "./IForwardIterator";
 import { IRandomAccessIterator } from "./IRandomAccessIterator";
 
 /**
- * Return an iterator offset by `n` positions. A negative offset requires
- * backward traversal support.
+ * Get the iterator `n` positions away from `it`.
+ *
+ * C++ `std::advance` moves `it` in place; TSTL returns the moved iterator and
+ * leaves `it` unchanged. Takes constant time when `it` has `advance()`, and
+ * time linear in `n` otherwise.
  *
  * @param it Starting iterator.
- * @param n Signed number of steps in traversal order.
- *
- * @returns The iterator reached after moving by `n`.
+ * @param n Signed number of positions; a negative value moves backward.
+ * @throws {@link InvalidArgument} when `n` is negative and `it` has no
+ * `prev()`, where C++ leaves the behavior undefined.
  */
 export function advance<
   InputIterator extends IForwardIterator<

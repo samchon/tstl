@@ -10,15 +10,15 @@ import { Writeonly } from "../internal/functional/Writeonly";
 import { IForwardIterator } from "../iterator/IForwardIterator";
 
 /**
- * Apply a unary transformation to each input element and write the results in
- * traversal order.
+ * Write the result of `op` for each element of `[first, last)` to the output.
+ *
+ * Applies `op` to the elements in order. `result` may equal `first`.
  *
  * @param first Start of the range.
- * @param last Exclusive end of the range.
- * @param result Iterator to the start of the destination.
- * @param op Unary transformation.
- *
- * @returns The iterator immediately after the last value written.
+ * @param last End of the range.
+ * @param result Start of the output range.
+ * @param op Operation applied to each element.
+ * @returns The end of the output range.
  */
 export function transform<
   InputIterator extends Readonly<
@@ -35,17 +35,18 @@ export function transform<
 ): OutputIterator;
 
 /**
- * Apply a binary transformation to corresponding input pairs and write the
- * results in traversal order.
+ * Combine corresponding elements of two ranges with `op` into the output.
+ *
+ * Applies `op` to the pairs in order. The second range must hold at least as
+ * many elements as `[first1, last1)`. `result` may equal `first1` or `first2`.
  *
  * @param first1 Start of the first range.
- * @param last1 Exclusive end of the first range.
- * @param first2 Start of the second range, which must contain at least as many
- * elements as the first.
- * @param result Iterator to the start of the destination.
- * @param op Binary transformation.
- *
- * @returns The iterator immediately after the last value written.
+ * @param last1 End of the first range.
+ * @param first2 Start of the second range.
+ * @param result Start of the output range.
+ * @param op Operation applied to each pair, taking the element of the first
+ * range first.
+ * @returns The end of the output range.
  */
 export function transform<
   InputIterator1 extends Readonly<
@@ -99,6 +100,9 @@ export function transform<
   else return _Binary_transform(...args);
 }
 
+/**
+ * Unary operation mapping an input element to an output element.
+ */
 type UnaryOperatorInferrer<
   InputIterator extends Readonly<
     IForwardIterator<IPointer.ValueType<InputIterator>, InputIterator>
@@ -110,6 +114,9 @@ type UnaryOperatorInferrer<
   val: IPointer.ValueType<InputIterator>,
 ) => IPointer.ValueType<OutputIterator>;
 
+/**
+ * Binary operation mapping a pair of input elements to an output element.
+ */
 type BinaryOperatorInferrer<
   InputIterator1 extends Readonly<
     IForwardIterator<IPointer.ValueType<InputIterator1>, InputIterator1>
@@ -125,6 +132,15 @@ type BinaryOperatorInferrer<
   y: IPointer.ValueType<InputIterator2>,
 ) => IPointer.ValueType<OutputIterator>;
 
+/**
+ * Write the result of `op` for each element of `[first, last)` to the output.
+ *
+ * @param first Start of the range.
+ * @param last End of the range.
+ * @param result Start of the output range.
+ * @param op Operation applied to each element.
+ * @returns The end of the output range.
+ */
 function _Unary_transform<
   InputIterator extends Readonly<
     IForwardIterator<IPointer.ValueType<InputIterator>, InputIterator>
@@ -145,6 +161,16 @@ function _Unary_transform<
   return result;
 }
 
+/**
+ * Combine corresponding elements with `binary_op` into the output.
+ *
+ * @param first1 Start of the first range.
+ * @param last1 End of the first range.
+ * @param first2 Start of the second range, at least as long as the first.
+ * @param result Start of the output range.
+ * @param binary_op Operation applied to each pair.
+ * @returns The end of the output range.
+ */
 function _Binary_transform<
   InputIterator1 extends Readonly<
     IForwardIterator<IPointer.ValueType<InputIterator1>, InputIterator1>

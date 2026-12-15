@@ -14,11 +14,13 @@ import { IForwardContainer } from "../container/IForwardContainer";
 import { IRandomAccessContainer } from "../container/IRandomAccessContainer";
 
 /**
- * Sort the range in place under `comp`. Equivalent elements can change
- * relative order.
+ * Sort `range` in place.
  *
- * @param range Range modified in place.
- * @param comp Strict ordering predicate. Return `true` when the first argument
+ * Equivalent elements may change their relative order. Performs O(N log N)
+ * comparisons, where N is the length of the range.
+ *
+ * @param range Range to sort.
+ * @param comp Strict weak ordering: returns `true` when the first argument
  * precedes the second. Defaults to {@link less}.
  */
 export function sort<Range extends Array<any> | IRandomAccessContainer<any>>(

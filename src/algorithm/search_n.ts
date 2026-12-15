@@ -12,16 +12,18 @@ import { IForwardIterator } from "../iterator/IForwardIterator";
 import { distance } from "../iterator/distance";
 
 /**
- * Find the first run of `count` consecutive elements that match `val`.
+ * Find the first run of `count` consecutive elements equal to `val`.
+ *
+ * Each element compares as `pred(element, val)`.
  *
  * @param first Start of the range.
- * @param last Exclusive end of the range.
- * @param count Length of the requested run.
- * @param val Value to look for.
- * @param pred Predicate for equivalence. Defaults to {@link equal_to}.
- *
- * @returns The first iterator for a nonpositive count, the start of the run
- * when found, or the end of the range.
+ * @param last End of the range.
+ * @param count Length of the run.
+ * @param val Value every element of the run equals.
+ * @param pred Equivalence relation: returns `true` when the arguments are
+ * equal. Defaults to {@link equal_to}.
+ * @returns The start of the first run, `first` when `count` is nonpositive, or
+ * `last` when no run exists.
  */
 export function search_n<
   ForwardIterator extends Readonly<

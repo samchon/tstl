@@ -15,16 +15,16 @@ import { Pair } from "../../utility/Pair";
 import { IForwardContainer } from "../container/IForwardContainer";
 
 /**
- * Copy matching and nonmatching elements to separate destinations, preserving
- * their order within each destination.
+ * Copy each element of `range` to one of two outputs by `pred`.
  *
- * @param range Input range.
- * @param output_true Start of the output for matching elements.
- * @param output_false Start of the output for nonmatching elements.
- * @param pred Predicate selecting the elements in the first partition.
+ * Each output receives its elements in input order. The output ranges must not
+ * overlap the input.
  *
- * @returns A pair containing the end of the matching output and the end of the
- * nonmatching output.
+ * @param range Range to copy from.
+ * @param output_true Start of the output range for elements satisfying `pred`.
+ * @param output_false Start of the output range for the other elements.
+ * @param pred Predicate selecting the output of each element.
+ * @returns The ends of the two output ranges, in parameter order.
  */
 export function partition_copy<
   Range extends Array<any> | IForwardContainer<any>,

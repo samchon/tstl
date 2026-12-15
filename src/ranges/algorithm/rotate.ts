@@ -11,14 +11,14 @@ import { end } from "../../iterator/end";
 import { IForwardContainer } from "../container/IForwardContainer";
 
 /**
- * Rotate the range in place so that `middle` becomes its first position in the
- * resulting order.
+ * Rotate `range` so that the element at `middle` becomes the first.
  *
- * @param range Range modified in place.
- * @param middle Original position of the element that will come first.
+ * `middle` must be a position in `range`, its end included.
  *
- * @returns The new position of the original first element. If the split is at
- * the start or end, the result is the opposite boundary.
+ * @param range Range to rotate.
+ * @param middle Position of the element to move to the front.
+ * @returns The new position of the element originally first; the end of
+ * `range` when `middle` is its start.
  */
 export function rotate<Range extends Array<any> | IForwardContainer<any>>(
   range: Range,

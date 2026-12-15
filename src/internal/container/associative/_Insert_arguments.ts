@@ -10,8 +10,8 @@ import { IForwardIterator } from "../../../iterator/IForwardIterator";
 /**
  * Arguments of an associative container's `insert()` overloads.
  *
- * @template Elem Element type to insert
- * @template IteratorT Iterator type of the hint
+ * @template Elem Element type to insert.
+ * @template IteratorT Iterator type of the hint.
  */
 export type _Insert_arguments<Elem, IteratorT> =
   | [elem: Elem]

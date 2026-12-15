@@ -8,7 +8,11 @@
 import { ILockable } from "./ILockable";
 
 /**
- * Asynchronous lock interface with exclusive and shared modes.
+ * Lock with exclusive and shared modes, whose operations return promises.
+ *
+ * Corresponds to the C++ *SharedLockable* requirements together with
+ * *Lockable*. Any number of callers can hold the shared lock at once, but
+ * never while a caller holds the exclusive lock.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
@@ -17,22 +21,25 @@ export interface ISharedLockable extends ILockable {
         WRITE LOCK
     --------------------------------------------------------- */
   /**
-   * Acquire the exclusive lock after all current holders and earlier queued
-   * requests have been served.
+   * Acquire the exclusive lock, waiting while any lock is held.
+   *
+   * The returned promise resolves when the caller holds the lock. Release it
+   * with `unlock()`.
    */
   lock(): Promise<void>;
 
   /**
-   * Attempt to acquire the exclusive lock immediately.
+   * Try to acquire the exclusive lock without waiting.
    *
-   * @returns `true` when the exclusive lock was acquired.
+   * @returns Promise resolving to `true` when the lock is acquired, or `false`
+   * when acquiring it would wait.
    */
   try_lock(): Promise<boolean>;
 
   /**
-   * Release the exclusive lock and allow a waiting caller to proceed.
+   * Release the exclusive lock.
    *
-   * @throws {@link InvalidArgument} if there is no exclusive acquisition.
+   * @throws {@link InvalidArgument} when the mutex is not locked exclusively.
    */
   unlock(): Promise<void>;
 
@@ -40,21 +47,25 @@ export interface ISharedLockable extends ILockable {
         READ LOCK
     --------------------------------------------------------- */
   /**
-   * Acquire a shared lock. Multiple callers may hold shared locks together.
+   * Acquire a shared lock, waiting while the exclusive lock is held.
+   *
+   * The returned promise resolves when the caller holds the lock. Release it
+   * with `unlock_shared()`.
    */
   lock_shared(): Promise<void>;
 
   /**
-   * Attempt to acquire a shared lock immediately.
+   * Try to acquire a shared lock without waiting.
    *
-   * @returns `true` when a shared lock was acquired.
+   * @returns Promise resolving to `true` when the lock is acquired, or `false`
+   * when acquiring it would wait.
    */
   try_lock_shared(): Promise<boolean>;
 
   /**
-   * Release one shared acquisition.
+   * Release one shared lock.
    *
-   * @throws {@link InvalidArgument} if there is no shared acquisition.
+   * @throws {@link InvalidArgument} when the mutex holds no shared lock.
    */
   unlock_shared(): Promise<void>;
 }

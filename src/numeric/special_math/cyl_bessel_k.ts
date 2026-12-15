@@ -9,14 +9,20 @@ import { InvalidArgument } from "../../exception/InvalidArgument";
 import { _Bessel_ik } from "../../internal/numeric/_Bessel_ik";
 
 /**
- * Evaluate the modified cylindrical Bessel function of the second kind,
- * `Kν(x)`.
+ * Evaluate the modified cylindrical Bessel function of the second kind `K_n`.
  *
- * @param n Order of the modified Bessel function.
- * @param x Positive real argument.
+ * A negative `n` uses `K_(-v) = K_v`. TSTL throws for `x <= 0`: C++ reports a
+ * domain error for `x < 0` and accepts `x = 0`, where `K_n` is infinite.
+ *
+ * For a finite `x`, the result is `Infinity` for `|n| = Infinity`, and `NaN`
+ * for any other `|n| >= 1e6 + 1/2`; C++ leaves `n >= 128`
+ * implementation-defined.
+ *
+ * @param n Order.
+ * @param x Argument, positive.
  * @throws {@link InvalidArgument} when `x <= 0`.
- *
- * @reference https://en.wikipedia.org/wiki/Bessel_function#Modified_Bessel_functions:_I.CE.B1_.2C_K.CE.B1
+ * @see https://en.wikipedia.org/wiki/Bessel_function#Modified_Bessel_functions:_I.CE.B1_.2C_K.CE.B1
+ * @see https://dlmf.nist.gov/10.27.E3
  */
 export function cyl_bessel_k(n: number, x: number): number {
   if (x <= 0)

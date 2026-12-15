@@ -11,12 +11,13 @@ import { end } from "../../iterator/end";
 import { IForwardContainer } from "../container/IForwardContainer";
 
 /**
- * Find the first occurrence of `val`.
+ * Find the first element of `range` equal to `val`.
+ *
+ * Elements compare with {@link equal_to}.
  *
  * @param range Range to search.
- * @param val Value to look for.
- *
- * @returns The first matching iterator, or the end of the range.
+ * @param val Value to search for.
+ * @returns Position of the first match, or the end of `range` when none exists.
  */
 export function find<Range extends Array<any> | IForwardContainer<any>>(
   range: Range,

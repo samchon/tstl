@@ -11,14 +11,12 @@ import { IForwardIterator } from "../iterator/IForwardIterator";
 import { find_if } from "./find_if";
 
 /**
- * Find the first element that fails `pred`.
+ * Find the first element of `[first, last)` that does not satisfy `pred`.
  *
  * @param first Start of the range.
- * @param last Exclusive end of the range.
- * @param pred Predicate to test each element.
- *
- * @returns The first iterator whose element fails `pred`, or the end of the
- * range.
+ * @param last End of the range.
+ * @param pred Predicate applied to each element.
+ * @returns Position of the first such element, or `last` when none exists.
  */
 export function find_if_not<
   InputIterator extends Readonly<

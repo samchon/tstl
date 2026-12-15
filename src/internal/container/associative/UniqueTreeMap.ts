@@ -14,13 +14,10 @@ import { ITreeContainer } from "./ITreeContainer";
 import { _Emplacable } from "./_Emplacable";
 
 /**
- * Base tree map that stores at most one entry per equivalent key.
+ * Base class of the ordered maps with unique keys.
  *
- * @template Key Key type
- * @template T Mapped type
- * @template Source Derived type extending this {@link UniqueTreeMap}
- * @template IteratorT Iterator type
- * @template ReverseT Reverse iterator type
+ * @template T Type of the mapped values.
+ * @template Source Type of the derived map.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
@@ -52,7 +49,12 @@ export abstract class UniqueTreeMap<
         ACCESSORS
     --------------------------------------------------------- */
   /**
-   * @inheritDoc
+   * Find the entry whose key is equivalent to `key`.
+   *
+   * Takes `O(log N)` time.
+   *
+   * @param key Key to search for.
+   * @returns Iterator to the entry, or `end()` when no key is equivalent.
    */
   public find(key: Key): IteratorT {
     const it: IteratorT = this.lower_bound(key);
@@ -61,17 +63,33 @@ export abstract class UniqueTreeMap<
   }
 
   /**
-   * @inheritDoc
+   * Find the first entry whose key does not precede `key`.
+   *
+   * Takes `O(log N)` time.
+   *
+   * @param key Key to search for.
+   * @returns Iterator to the entry, or `end()` when every key precedes `key`.
    */
   public abstract lower_bound(key: Key): IteratorT;
 
   /**
-   * @inheritDoc
+   * Find the first entry whose key follows `key`.
+   *
+   * Takes `O(log N)` time.
+   *
+   * @param key Key to search for.
+   * @returns Iterator to the entry, or `end()` when no key follows `key`.
    */
   public abstract upper_bound(key: Key): IteratorT;
 
   /**
-   * @inheritDoc
+   * Find the range of entries whose key is equivalent to `key`.
+   *
+   * Takes `O(log N)` time.
+   *
+   * @param key Key to search for.
+   * @returns {@link Pair} of `lower_bound(key)` and the position after the
+   * matching entry; both are `lower_bound(key)` when no key is equivalent.
    */
   public equal_range(key: Key): Pair<IteratorT, IteratorT> {
     const it: IteratorT = this.lower_bound(key);
@@ -82,17 +100,26 @@ export abstract class UniqueTreeMap<
   }
 
   /**
-   * @inheritDoc
+   * Get the strict weak ordering of the keys.
    */
   public abstract key_comp(): Comparator<Key>;
 
   /**
-   * @inheritDoc
+   * Get the ordering of entries by their keys.
+   *
+   * @returns Function returning `true` when the key of the first entry
+   * precedes the key of the second under `key_comp()`.
    */
   public value_comp(): Comparator<IPair<Key, T>> {
     return (x, y) => this.key_comp()(x.first, y.first);
   }
 
+  /**
+   * Test whether neither key precedes the other under `key_comp()`.
+   *
+   * @param x First key.
+   * @param y Second key.
+   */
   protected _Key_eq(x: Key, y: Key): boolean {
     return !this.key_comp()(x, y) && !this.key_comp()(y, x);
   }
@@ -101,7 +128,17 @@ export abstract class UniqueTreeMap<
         INSERT
     --------------------------------------------------------- */
   /**
-   * @inheritDoc
+   * Insert an entry made of `key` and `val` unless the key is present.
+   *
+   * Takes `O(log N)` time in a `TreeMap` and linear time in a `FlatMap`.
+   * Insertion invalidates no iterator of a `TreeMap`. In a `FlatMap`, each
+   * iterator at or after the insertion position keeps its index and then
+   * refers to another entry.
+   *
+   * @param key Key of the new entry.
+   * @param val Mapped value of the new entry.
+   * @returns {@link Pair} of the iterator to the entry with an equivalent key
+   * and `true` when the entry was inserted, or `false` when one existed.
    */
   public emplace(key: Key, val: T): Pair<IteratorT, boolean> {
     // FIND POSITION TO INSERT
@@ -117,7 +154,24 @@ export abstract class UniqueTreeMap<
   }
 
   /**
-   * @inheritDoc
+   * Insert an entry made of `key` and `val`, suggesting `hint` as its place.
+   *
+   * When `key` sorts strictly between the predecessor of `hint` and `hint`,
+   * the entry goes before `hint`; otherwise it is inserted as `emplace()`
+   * does, which inserts nothing when an equivalent key is present. Takes
+   * `O(log N)` time in a `TreeMap`, also at a correct hint, where C++ takes
+   * amortized constant time; and linear time in a `FlatMap`. Insertion
+   * invalidates no iterator of a `TreeMap`. In a `FlatMap`, each iterator at
+   * or after the insertion position keeps its index and then refers to
+   * another entry.
+   *
+   * @param hint Position the new entry is suggested to precede.
+   * @param key Key of the new entry.
+   * @param val Mapped value of the new entry.
+   * @returns Iterator to the new entry, or to the entry with an equivalent
+   * key.
+   * @throws {@link InvalidArgument} when the entry goes before a `hint` that
+   * belongs to another map or was erased from a `TreeMap`.
    */
   public emplace_hint(hint: IteratorT, key: Key, val: T): IteratorT {
     const elem: Entry<Key, T> = new Entry(key, val);

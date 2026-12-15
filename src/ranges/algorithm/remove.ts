@@ -11,13 +11,15 @@ import { end } from "../../iterator/end";
 import { IForwardContainer } from "../container/IForwardContainer";
 
 /**
- * Compact elements that are unequal to `val` in place, preserving their order.
- * Erase the trailing range separately if the container should shrink.
+ * Remove the elements of `range` equal to `val`.
  *
- * @param range Range modified in place.
- * @param val Value to exclude.
+ * Elements compare with {@link equal_to}. The kept elements move to the front
+ * in their original order. `range` keeps its size; erase from the returned
+ * position to its end to shrink it.
  *
- * @returns The new logical end of the retained elements.
+ * @param range Range to remove from.
+ * @param val Value of the elements to remove.
+ * @returns The end of the kept elements.
  */
 export function remove<Range extends Array<any> | IForwardContainer<any>>(
   range: Range,

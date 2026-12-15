@@ -13,12 +13,11 @@ import { ReverseIterator as _ReverseIterator } from "../../iterator/ReverseItera
 import { ListContainer } from "../linear/ListContainer";
 
 /**
- * Doubly linked storage for map entries.
+ * Linked list of the entries of a tree or hash map.
  *
- * @template Key Key type
- * @template T Mapped type
- * @template Unique Whether duplicated key is blocked or not
- * @template Source Source type
+ * @template T Type of the mapped values.
+ * @template Unique `true` when the map keeps at most one entry per key.
+ * @template Source Map that owns the list.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
@@ -40,17 +39,33 @@ export class MapElementList<
   MapElementList.Iterator<Key, T, Unique, Source>,
   MapElementList.ReverseIterator<Key, T, Unique, Source>
 > {
+  /**
+   * Map that owns the list.
+   */
   private associative_: Source;
 
   /* ---------------------------------------------------------
         CONSTRUCTORS
     --------------------------------------------------------- */
+  /**
+   * Create an empty list for `associative`.
+   *
+   * @param associative Map that owns the list.
+   */
   public constructor(associative: Source) {
     super();
 
     this.associative_ = associative;
   }
 
+  /**
+   * Create a node between `prev` and `next`.
+   *
+   * @param prev Node before the new one.
+   * @param next Node after the new one.
+   * @param val Entry of the new node; omitted for the end node.
+   * @returns The new node.
+   */
   protected _Create_iterator(
     prev: MapElementList.Iterator<Key, T, Unique, Source>,
     next: MapElementList.Iterator<Key, T, Unique, Source>,
@@ -60,6 +75,11 @@ export class MapElementList<
   }
 
   /**
+   * Exchange the owning maps of two lists, after the maps swap their lists.
+   *
+   * @param x First list.
+   * @param y Second list.
+   *
    * @internal
    */
   public static _Swap_associative<
@@ -84,6 +104,9 @@ export class MapElementList<
   /* ---------------------------------------------------------
         ACCESSORS
     --------------------------------------------------------- */
+  /**
+   * Get the map that owns the list.
+   */
   public associative(): Source {
     return this.associative_;
   }
@@ -94,12 +117,11 @@ export class MapElementList<
  */
 export namespace MapElementList {
   /**
-   * Iterator over the elements of `MapElementList`.
+   * Iterator over the entries of a tree or hash map.
    *
-   * @template Key Key type
-   * @template T Mapped type
-   * @template Unique Whether duplicated key is blocked or not
-   * @template Source Source container type
+   * @template T Type of the mapped values.
+   * @template Unique `true` when the map keeps at most one entry per key.
+   * @template Source Map that owns the entries.
    *
    * @author Jeongho Nam - https://github.com/samchon
    */
@@ -133,11 +155,22 @@ export namespace MapElementList {
         ReverseIterator<Key, T, Unique, Source>
       >
   {
+    /**
+     * List that holds the node.
+     */
     private list_: MapElementList<Key, T, Unique, Source>;
 
     /* ---------------------------------------------------------
             CONSTRUCTORS
         --------------------------------------------------------- */
+    /**
+     * Create a node of `list` between `prev` and `next`.
+     *
+     * @param list List that holds the node.
+     * @param prev Node before the new one.
+     * @param next Node after the new one.
+     * @param val Entry of the node.
+     */
     private constructor(
       list: MapElementList<Key, T, Unique, Source>,
       prev: Iterator<Key, T, Unique, Source>,
@@ -149,6 +182,14 @@ export namespace MapElementList {
     }
 
     /**
+     * Create a node of `list` between `prev` and `next`.
+     *
+     * @param list List that holds the node.
+     * @param prev Node before the new one.
+     * @param next Node after the new one.
+     * @param val Entry of the node.
+     * @returns The new node.
+     *
      * @internal
      */
     public static create<
@@ -173,7 +214,7 @@ export namespace MapElementList {
     }
 
     /**
-     * @inheritDoc
+     * Get a reverse iterator to the entry before this one.
      */
     public reverse(): ReverseIterator<Key, T, Unique, Source> {
       return new ReverseIterator(this);
@@ -183,28 +224,30 @@ export namespace MapElementList {
             ACCESSORS
         --------------------------------------------------------- */
     /**
-     * @inheritDoc
+     * Get the map that owns the entry.
      */
     public source(): Source {
       return this.list_.associative();
     }
 
     /**
-     * @inheritDoc
+     * Key of the entry.
      */
     public get first(): Key {
       return this.value.first;
     }
 
     /**
-     * @inheritDoc
+     * Mapped value of the entry.
      */
     public get second(): T {
       return this.value.second;
     }
 
     /**
-     * @inheritDoc
+     * Mapped value of the entry.
+     *
+     * @param val New mapped value.
      */
     public set second(val: T) {
       this.value.second = val;
@@ -212,12 +255,11 @@ export namespace MapElementList {
   }
 
   /**
-   * Iterator for reverse traversal of `MapElementList`.
+   * Reverse iterator over the entries of a tree or hash map.
    *
-   * @template Key Key type
-   * @template T Mapped type
-   * @template Unique Whether duplicated key is blocked or not
-   * @template Source Source container type
+   * @template T Type of the mapped values.
+   * @template Unique `true` when the map keeps at most one entry per key.
+   * @template Source Map that owns the entries.
    *
    * @author Jeongho Nam - https://github.com/samchon
    */
@@ -254,6 +296,12 @@ export namespace MapElementList {
     /* ---------------------------------------------------------
             CONSTRUCTORS
         --------------------------------------------------------- */
+    /**
+     * Create a reverse iterator over `base`.
+     *
+     * @param base Iterator after the entry to read.
+     * @returns The new reverse iterator.
+     */
     protected _Create_neighbor(
       base: Iterator<Key, T, Unique, Source>,
     ): ReverseIterator<Key, T, Unique, Source> {
@@ -264,25 +312,21 @@ export namespace MapElementList {
             ACCESSORS
         --------------------------------------------------------- */
     /**
-     * Read the key of the entry at this reverse position.
-     *
-     * @returns The entry's key.
+     * Key of the entry.
      */
     public get first(): Key {
       return this.base_.first;
     }
 
     /**
-     * Read the mapped value of the entry at this reverse position.
-     *
-     * @returns The entry's mapped value.
+     * Mapped value of the entry.
      */
     public get second(): T {
       return this.base_.second;
     }
 
     /**
-     * Replace the mapped value of the entry at this reverse position.
+     * Mapped value of the entry.
      *
      * @param val New mapped value.
      */

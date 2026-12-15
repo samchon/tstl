@@ -1,5 +1,7 @@
 //================================================================
 /**
+ * Abstract bases of the containers and the lockable interfaces.
+ *
  * @packageDocumentation
  * @module std.base
  */

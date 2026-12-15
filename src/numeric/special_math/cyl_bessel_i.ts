@@ -10,14 +10,23 @@ import { MathUtil } from "../../internal/numeric/MathUtil";
 import { _Bessel_ik } from "../../internal/numeric/_Bessel_ik";
 
 /**
- * Evaluate the modified cylindrical Bessel function of the first kind, `Iν(x)`.
+ * Evaluate the modified cylindrical Bessel function of the first kind `I_n(x)`.
  *
- * @param n Order of the modified Bessel function.
- * @param x Real argument.
- * @throws {@link InvalidArgument} when `x` is negative and `n` is fractional,
- * or `x` is zero and `n` is nonzero.
+ * A negative fractional `n` uses `I_(-v) = I_v + (2/π) sin(vπ) K_v`. A
+ * negative `x` uses `I_n(-x) = (-1)^n I_n(x)`, which requires an integer `n`;
+ * C++ reports a domain error for every `x < 0`. At `x = 0` the result is `1`
+ * for `n = 0`, and TSTL throws for any other `n`, where C++ returns `0` for
+ * `n > 0` and `NaN` for a `NaN` order.
  *
- * @reference https://en.wikipedia.org/wiki/Bessel_function#Modified_Bessel_functions:_I.CE.B1_.2C_K.CE.B1
+ * For a finite `x`, the result is `0` for `n = Infinity`, and `NaN` for any
+ * other `|n| >= 1e6 + 1/2`; C++ leaves `n >= 128` implementation-defined.
+ *
+ * @param n Order.
+ * @param x Argument.
+ * @throws {@link InvalidArgument} when `x < 0` and `n` is not an integer, or
+ * when `x = 0` and `n` is not `0`.
+ * @see https://en.wikipedia.org/wiki/Bessel_function#Modified_Bessel_functions:_I.CE.B1_.2C_K.CE.B1
+ * @see https://dlmf.nist.gov/10.27.E2
  */
 export function cyl_bessel_i(n: number, x: number): number {
   // VALIDATION

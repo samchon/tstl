@@ -11,33 +11,34 @@ import { ISize } from "../../internal/container/partial/ISize";
 import { IForwardIterator } from "../../iterator/IForwardIterator";
 
 /**
- * Range interface with iterators that move forward.
+ * Range whose iterators move forward.
  *
- * @template Iterator Iterator type
  * @author Jeongho Nam - https://github.com/samchon
  */
 export interface IForwardContainer<
   Iterator extends IForwardIterator<IPointer.ValueType<Iterator>, Iterator>,
 > extends ISize {
   /**
-   * Get the start of forward traversal.
+   * Get the iterator to the first element.
    *
-   * @returns An iterator to the first element, or `end()` when the container is
-   * empty.
+   * @returns The first position, equal to `end()` when the range is empty.
    */
   begin(): Iterator;
 
   /**
-   * Get the exclusive end of forward traversal.
-   *
-   * @returns The past-the-end iterator.
+   * Get the iterator past the last element.
    */
   end(): Iterator;
 }
 
+/**
+ * Type helpers for {@link IForwardContainer}.
+ */
 export namespace IForwardContainer {
   /**
-   * Extract the iterator type from the supplied container type.
+   * Iterator type of an array or forward container.
+   *
+   * An array maps to {@link Vector.Iterator}.
    */
   export type IteratorType<
     Container extends Array<any> | IForwardContainer<any>,
@@ -48,14 +49,13 @@ export namespace IForwardContainer {
     : unknown;
 
   /**
-   * Extract the element type from the supplied type.
+   * Element type of an array or forward container.
    */
   export type ValueType<Container extends Array<any> | IForwardContainer<any>> =
     IPointer.ValueType<IteratorType<Container>>;
 
   /**
-   * Choose an array or forward container whose element type matches the
-   * supplied range type.
+   * Array or forward container with the element type of `Container`.
    */
   export type SimilarType<
     Container extends Array<any> | IForwardContainer<any>,

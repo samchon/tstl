@@ -11,12 +11,12 @@ import { UnaryPredicator } from "../internal/functional/UnaryPredicator";
 import { IForwardIterator } from "../iterator/IForwardIterator";
 
 /**
- * Assign `new_val` to every element that satisfies `pred`.
+ * Replace every element of `[first, last)` satisfying `pred` with `new_val`.
  *
  * @param first Start of the range.
- * @param last Exclusive end of the range.
- * @param pred Predicate selecting elements to replace.
- * @param new_val Replacement value.
+ * @param last End of the range.
+ * @param pred Predicate selecting the elements to replace.
+ * @param new_val Value to assign.
  */
 export function replace_if<
   InputIterator extends General<

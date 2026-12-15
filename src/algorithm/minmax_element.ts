@@ -12,15 +12,14 @@ import { IForwardIterator } from "../iterator/IForwardIterator";
 import { Pair } from "../utility/Pair";
 
 /**
- * Find the first minimum and the last maximum according to `comp`.
+ * Find the smallest and the greatest elements of `[first, last)` under `comp`.
  *
  * @param first Start of the range.
- * @param last Exclusive end of the range.
- * @param comp Strict ordering predicate. Return `true` when the first argument
+ * @param last End of the range.
+ * @param comp Strict weak ordering: returns `true` when the first argument
  * precedes the second. Defaults to {@link less}.
- *
- * @returns A pair of iterators. Both equal the end of the range when it is
- * empty.
+ * @returns Positions of the first smallest and the last greatest elements, both
+ * `last` when the range is empty.
  */
 export function minmax_element<
   ForwardIterator extends Readonly<

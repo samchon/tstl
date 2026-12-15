@@ -11,6 +11,20 @@ import { Comparator } from "../functional/Comparator";
 import { General } from "../functional/General";
 
 // Ported from EASTL heap.h: https://github.com/electronicarts/EASTL/blob/master/include/EASTL/heap.h
+/**
+ * Move `value` up from the hole at `position` while its parent precedes it.
+ *
+ * Each step moves the parent down into the hole. The hole never rises above
+ * `topPosition`. `value` is then stored in the hole.
+ *
+ * @param first Start of the heap.
+ * @param topPosition Index above which the hole does not rise.
+ * @param position Index of the hole.
+ * @param value Value to insert.
+ * @param comp Strict weak ordering: returns `true` when the first argument
+ * precedes the second.
+ * @see https://github.com/electronicarts/EASTL/blob/master/include/EASTL/heap.h
+ */
 export function _Promote_heap<
   RandomAccessIterator extends General<
     IRandomAccessIterator<

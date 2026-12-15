@@ -14,13 +14,17 @@ import { lower_bound } from "./lower_bound";
 /**
  * Test whether a sorted range contains an element equivalent to `val`.
  *
- * @param first Start of the sorted range.
- * @param last Exclusive end of the sorted range.
- * @param val Value to look for.
- * @param comp Strict ordering predicate. Return `true` when the first argument
- * precedes the second. Defaults to {@link less}.
+ * The range must be partitioned by `comp(element, val)` and by
+ * `!comp(val, element)`, as a range sorted under `comp` is.
  *
- * @returns Whether an equivalent element exists.
+ * Performs `O(log N)` comparisons, where N is the length of the range. Moves an
+ * iterator that is not random-access `O(N)` times.
+ *
+ * @param first Start of the sorted range.
+ * @param last End of the sorted range.
+ * @param val Value to search for.
+ * @param comp Strict weak ordering: returns `true` when the first argument
+ * precedes the second. Defaults to {@link less}.
  */
 export function binary_search<
   ForwardIterator extends Readonly<

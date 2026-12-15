@@ -12,13 +12,11 @@ import { IPair } from "../../utility/IPair";
 import { MapContainer } from "./MapContainer";
 
 /**
- * Map interface with hash buckets and a configurable hash and equality
- * predicate.
+ * Interface of the maps that index their entries in hash buckets.
  *
- * @template Key Key type
- * @template T Mapped type
- * @template Unique Whether duplicated key is blocked or not
- * @template Source Derived type extending this {@link IHashMap}
+ * @template T Type of the mapped values.
+ * @template Unique `true` when the map keeps at most one entry per key.
+ * @template Source Type of the implementing map.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
@@ -47,40 +45,56 @@ export interface IHashMap<
         ITERATORS
     --------------------------------------------------------- */
   /**
-   * @inheritDoc
+   * Get an iterator to the first entry.
+   *
+   * @returns Iterator to the first entry, or `end()` when the map is empty.
    */
   begin(): IHashMap.Iterator<Key, T, Unique, Source>;
 
   /**
-   * Get the first element encountered in a valid, nonempty bucket.
+   * Get a bucket iterator to the first entry of bucket `index`.
    *
-   * @param index Index of a nonempty bucket.
-   * @returns The iterator at the first stored element in that bucket.
+   * Where C++ returns a separate `local_iterator`, TSTL returns an iterator
+   * of the map's own type. It reads its entry as an ordinary iterator does,
+   * but `next()` and `prev()` move within the bucket, whose end lies before
+   * its first entry and after its last. Its `equals()` compares the entries
+   * pointed to, so the end of a bucket equals `end()`; an ordinary
+   * iterator's `equals()` returns `false` for a bucket iterator. Once its
+   * entry leaves the bucket by erasure or rehash, its `next()` and `prev()`
+   * throw {@link InvalidArgument}.
+   *
+   * @param index Bucket index in `[0, bucket_count())`.
+   * @returns Bucket iterator to the first entry of the bucket, or to the end
+   * of the bucket when it is empty.
+   * @throws {@link OutOfRange} when `index` is not a bucket index.
    */
   begin(index: number): IHashMap.Iterator<Key, T, Unique, Source>;
 
   /**
-   * @inheritDoc
+   * Get the iterator past the last entry.
    */
   end(): IHashMap.Iterator<Key, T, Unique, Source>;
 
   /**
-   * Get the successor, in container traversal order, of the element most
-   * recently stored in a valid, nonempty bucket. Bucket storage order need
-   * not match traversal order, so `[begin(index), end(index))` is not
-   * guaranteed to be a valid range.
+   * Get the bucket iterator past the last entry of bucket `index`.
    *
-   * @param index Index of a nonempty bucket.
-   * @returns The successor of the bucket's last stored element.
+   * `[begin(index), end(index))` traverses the entries of the bucket. The end
+   * of a bucket reads as `end()` does.
+   *
+   * @param index Bucket index in `[0, bucket_count())`.
+   * @throws {@link OutOfRange} when `index` is not a bucket index.
    */
   end(index: number): IHashMap.Iterator<Key, T, Unique, Source>;
 }
 
+/**
+ * Iterator types of `IHashMap`.
+ */
 export namespace IHashMap {
   /**
-   * Iterator over the elements of `IHashMap`.
+   * Iterator over the entries of an `IHashMap`.
    *
-   * @author Jenogho Nam <http://samchon.org>
+   * @author Jeongho Nam <http://samchon.org>
    */
   export type Iterator<
     Key,
@@ -90,9 +104,9 @@ export namespace IHashMap {
   > = MapElementList.Iterator<Key, T, Unique, Source>;
 
   /**
-   * Iterator for reverse traversal of `IHashMap`.
+   * Reverse iterator over the entries of an `IHashMap`.
    *
-   * @author Jenogho Nam <http://samchon.org>
+   * @author Jeongho Nam <http://samchon.org>
    */
   export type ReverseIterator<
     Key,

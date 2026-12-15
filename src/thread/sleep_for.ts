@@ -7,8 +7,10 @@
 //================================================================
 
 /**
- * Resolve after a timer of the requested duration. A nonpositive duration
- * resolves on a later timer turn.
+ * Wait for `ms` milliseconds.
+ *
+ * The returned promise resolves on a `setTimeout()` timer, so a nonpositive
+ * `ms` resolves on the next timer turn.
  *
  * @param ms Duration in milliseconds.
  */

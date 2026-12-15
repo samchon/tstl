@@ -12,14 +12,15 @@ import { IBidirectionalIterator } from "../iterator/IBidirectionalIterator";
 import { iter_swap } from "./iter_swap";
 
 /**
- * Reorder the range so that elements satisfying `pred` precede the others.
+ * Reorder `[first, last)` so that elements satisfying `pred` precede the rest.
+ *
+ * The relative order within each group is unspecified.
  *
  * @param first Start of the range.
- * @param last Exclusive end of the range.
- * @param pred Predicate selecting the elements in the first partition.
- *
- * @returns The beginning of the nonmatching group, or the end if all elements
- * match.
+ * @param last End of the range.
+ * @param pred Predicate selecting the elements of the first group.
+ * @returns The start of the second group, or `last` when every element
+ * satisfies `pred`.
  */
 export function partition<
   BidirectionalIterator extends General<

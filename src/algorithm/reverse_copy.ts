@@ -11,13 +11,14 @@ import { IBidirectionalIterator } from "../iterator/IBidirectionalIterator";
 import { IForwardIterator } from "../iterator/IForwardIterator";
 
 /**
- * Copy the range in reverse order.
+ * Copy `[first, last)` to the output in reverse order.
+ *
+ * The output range must not overlap the input.
  *
  * @param first Start of the range.
- * @param last Exclusive end of the range.
- * @param output Iterator to the start of the destination.
- *
- * @returns The iterator immediately after the last value written.
+ * @param last End of the range.
+ * @param output Start of the output range.
+ * @returns The end of the output range.
  */
 export function reverse_copy<
   BidirectionalIterator extends Readonly<

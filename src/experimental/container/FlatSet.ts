@@ -17,6 +17,11 @@ import { IForwardIterator } from "../../iterator/IForwardIterator";
 /**
  * Ordered set with unique keys, stored in a sorted array.
  *
+ * Lookups take `O(log N)` time, and insertions and erasures take linear time.
+ * An iterator is a position in the array: an insertion or erasure moves the
+ * elements after its position, so the iterators there refer to other
+ * elements.
+ *
  * @author Jeongho Nam - https://github.com/samchon
  */
 export class FlatSet<Key> extends UniqueTreeSet<
@@ -26,47 +31,54 @@ export class FlatSet<Key> extends UniqueTreeSet<
   FlatSet.ReverseIterator<Key>
 > {
   /**
-   * The element storage, as the constructor's factory creates it.
+   * Element storage, a sorted array.
    *
    * @internal
    */
   protected declare data_: SetElementVector<Key, true, FlatSet<Key>>;
+  /**
+   * Strict weak ordering of the keys.
+   */
   private key_comp_!: Comparator<Key>;
 
   /* ---------------------------------------------------------
         CONSTURCTORS
     --------------------------------------------------------- */
   /**
-   * Create an empty FlatSet.
+   * Create an empty set.
    *
-   * @param comp Strict ordering predicate. Return `true` when the first
-   * argument precedes the second. Defaults to {@link less}.
+   * @param comp Strict weak ordering: returns `true` when the first argument
+   * precedes the second. Defaults to {@link less}.
    */
   public constructor(comp?: Comparator<Key>);
 
   /**
-   * Create a FlatSet from the supplied elements using the given ordering.
+   * Create a set from the elements of an array.
    *
-   * @param items Initial elements in traversal order.
-   * @param comp Strict ordering predicate. Return `true` when the first
-   * argument precedes the second. Defaults to {@link less}.
+   * Skips each element whose key is equivalent to an earlier one.
+   *
+   * @param items Elements to insert.
+   * @param comp Strict weak ordering: returns `true` when the first argument
+   * precedes the second. Defaults to {@link less}.
    */
   public constructor(items: Key[], comp?: Comparator<Key>);
 
   /**
-   * Create a FlatSet from an existing instance.
+   * Create a copy of a set, with its comparator.
    *
-   * @param obj Source object to copy.
+   * @param obj Set to copy.
    */
   public constructor(obj: FlatSet<Key>);
 
   /**
-   * Create a FlatSet from the elements in `[first, last)`.
+   * Create a set from the elements of `[first, last)`.
    *
-   * @param first Start of the input range.
-   * @param last Exclusive end of the input range.
-   * @param comp Strict ordering predicate. Return `true` when the first
-   * argument precedes the second. Defaults to {@link less}.
+   * Skips each element whose key is equivalent to an earlier one.
+   *
+   * @param first Start of the range.
+   * @param last End of the range.
+   * @param comp Strict weak ordering: returns `true` when the first argument
+   * precedes the second. Defaults to {@link less}.
    */
   public constructor(
     first: Readonly<IForwardIterator<Key>>,
@@ -85,7 +97,12 @@ export class FlatSet<Key> extends UniqueTreeSet<
   }
 
   /**
-   * @inheritDoc
+   * Exchange the elements and the comparator with those of `obj`.
+   *
+   * Iterators keep referring to their positions, which now belong to the
+   * other set.
+   *
+   * @param obj Set to exchange the elements with.
    */
   public swap(obj: FlatSet<Key>): void {
     // SWAP CONTENTS
@@ -100,28 +117,46 @@ export class FlatSet<Key> extends UniqueTreeSet<
         ACCESSORS
     --------------------------------------------------------- */
   /**
-   * @inheritDoc
+   * Get an iterator to the element at position `index`.
+   *
+   * C++ `flat_set` has no `nth`.
+   *
+   * @param index Position in `[0, size()]`.
+   * @returns An iterator to the element at `index`, or `end()` when `index`
+   * is `size()`.
    */
   public nth(index: number): FlatSet.Iterator<Key> {
     return this.data_.nth(index);
   }
 
   /**
-   * @inheritDoc
+   * Get the strict weak ordering of the keys.
    */
   public key_comp(): Comparator<Key> {
     return this.key_comp_;
   }
 
   /**
-   * @inheritDoc
+   * Find the first element whose key does not precede `key`.
+   *
+   * Takes `O(log N)` time.
+   *
+   * @param key Key to search for.
+   * @returns An iterator to the element, or `end()` when every key precedes
+   * `key`.
    */
   public lower_bound(key: Key): FlatSet.Iterator<Key> {
     return lower_bound(this.begin(), this.end(), key, this.value_comp());
   }
 
   /**
-   * @inheritDoc
+   * Find the first element whose key follows `key`.
+   *
+   * Takes `O(log N)` time.
+   *
+   * @param key Key to search for.
+   * @returns An iterator to the element, or `end()` when no key follows
+   * `key`.
    */
   public upper_bound(key: Key): FlatSet.Iterator<Key> {
     return upper_bound(this.begin(), this.end(), key, this.value_comp());
@@ -131,21 +166,39 @@ export class FlatSet<Key> extends UniqueTreeSet<
         POST-PROCESS
     --------------------------------------------------------- */
   // THE RELEASED DECLARATIONS TYPE THE UNUSED PARAMETERS AS {}
+  /**
+   * Do nothing: the sorted array needs no separate index.
+   *
+   * @param _first Start of the inserted range.
+   * @param _last End of the inserted range.
+   */
   protected _Handle_insert(_first: {}, _last: {}): void {}
 
+  /**
+   * Do nothing: the sorted array needs no separate index.
+   *
+   * @param _first Start of the erased range.
+   * @param _last End of the erased range.
+   */
   protected _Handle_erase(_first: {}, _last: {}): void {}
 }
 
 /**
- * Iterator types for FlatSet.
+ * Iterator types of {@link FlatSet}.
  */
 export namespace FlatSet {
   // HEAD
+  /**
+   * Iterator over the elements of a {@link FlatSet}.
+   */
   export type Iterator<Key> = SetElementVector.Iterator<
     Key,
     true,
     FlatSet<Key>
   >;
+  /**
+   * Reverse iterator over the elements of a {@link FlatSet}.
+   */
   export type ReverseIterator<Key> = SetElementVector.ReverseIterator<
     Key,
     true,
@@ -153,10 +206,19 @@ export namespace FlatSet {
   >;
 
   // BODY
+  /**
+   * Class of the iterators of a {@link FlatSet}.
+   */
   export const Iterator: typeof SetElementVector.Iterator =
     SetElementVector.Iterator;
+  /**
+   * Class of the reverse iterators of a {@link FlatSet}.
+   */
   export const ReverseIterator: typeof SetElementVector.ReverseIterator =
     SetElementVector.ReverseIterator;
 
+  /**
+   * Name of the namespace that exports {@link FlatSet}.
+   */
   export const __MODULE = "experimental";
 }

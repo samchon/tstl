@@ -15,12 +15,17 @@ import { pop_heap } from "./pop_heap";
 
 // Ported from EASTL heap.h: https://github.com/electronicarts/EASTL/blob/master/include/EASTL/heap.h
 /**
- * Sort an existing heap in place under the same ordering used to build it.
+ * Sort the heap `[first, last)` in place.
  *
- * @param first Start of the range.
- * @param last Exclusive end of the range.
- * @param comp Strict ordering predicate. Return `true` when the first argument
+ * The range must be a heap under `comp`. Performs O(N log N) comparisons, where
+ * N is the length of the range.
+ *
+ * @param first Start of the heap.
+ * @param last End of the heap.
+ * @param comp Strict weak ordering: returns `true` when the first argument
  * precedes the second. Defaults to {@link less}.
+ * @see EASTL `heap.h`:
+ * https://github.com/electronicarts/EASTL/blob/master/include/EASTL/heap.h
  */
 export function sort_heap<
   RandomAccessIterator extends General<

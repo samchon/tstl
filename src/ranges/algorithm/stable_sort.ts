@@ -14,11 +14,13 @@ import { IForwardContainer } from "../container/IForwardContainer";
 import { IRandomAccessContainer } from "../container/IRandomAccessContainer";
 
 /**
- * Sort the range in place under `comp`, preserving the relative order of
- * equivalent elements.
+ * Sort `range` in place, keeping the order of equivalent elements.
  *
- * @param range Range modified in place.
- * @param comp Strict ordering predicate. Return `true` when the first argument
+ * Performs O(N log N) comparisons with O(N) extra storage, where N is the
+ * length of the range.
+ *
+ * @param range Range to sort.
+ * @param comp Strict weak ordering: returns `true` when the first argument
  * precedes the second. Defaults to {@link less}.
  */
 export function stable_sort<

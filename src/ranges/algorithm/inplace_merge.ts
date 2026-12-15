@@ -14,12 +14,16 @@ import { IBidirectionalContainer } from "../container/IBidirectionalContainer";
 import { IForwardContainer } from "../container/IForwardContainer";
 
 /**
- * Stably merge two consecutive sorted ranges in place. `middle` separates the
- * input ranges.
+ * Merge the sorted ranges of `range` split at `middle` in place.
  *
- * @param range Sorted input range.
- * @param middle Start of the second sorted range.
- * @param comp Strict ordering predicate. Return `true` when the first argument
+ * `[begin(range), middle)` and `[middle, end(range))` must be sorted under
+ * `comp`. The merge is stable. Equivalent elements of the first range precede
+ * those of the second. Returns nothing, where `std::ranges::inplace_merge`
+ * returns the end of the range.
+ *
+ * @param range Range holding both sorted ranges.
+ * @param middle End of the first sorted range and start of the second.
+ * @param comp Strict weak ordering: returns `true` when the first argument
  * precedes the second. Defaults to {@link less}.
  */
 export function inplace_merge<

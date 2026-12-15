@@ -10,24 +10,32 @@ import { SharedMutex } from "./SharedMutex";
 import { UniqueLock } from "./UniqueLock";
 
 /**
- * Lazy asynchronous value with serialized initialization and explicit
- * operations to replace, reload, or clear it.
+ * Lazily loaded asynchronous value that can be replaced, reloaded or cleared.
  *
- * @template T Type of the promised value to be lazy-constructed.
+ * Reads share a {@link SharedMutex}, and loads and writes hold it
+ * exclusively, so each load or write runs alone. A load whose factory rejects
+ * stores nothing.
+ *
  * @author Jeongho Nam - https://github.com/samchon
  */
 export class MutableSingleton<T, Args extends any[] = []> {
   /**
+   * Factory that loads the value.
+   *
    * @hidden
    */
   private readonly closure_: (...args: Args) => Promise<T>;
 
   /**
+   * Mutex that orders the reads, loads and writes.
+   *
    * @hidden
    */
   private readonly mutex_: SharedMutex;
 
   /**
+   * Stored value, or the `NOT_MOUNTED_YET` sentinel when none is stored.
+   *
    * @hidden
    */
   private value_: T | object;
@@ -36,9 +44,9 @@ export class MutableSingleton<T, Args extends any[] = []> {
         CONSTRUCTORS
     --------------------------------------------------------------- */
   /**
-   * Create an initially unloaded value.
+   * Create a singleton that stores no value yet.
    *
-   * @param closure Factory called to load the value.
+   * @param closure Factory that loads the value.
    */
   public constructor(closure: (...args: Args) => Promise<T>) {
     this.closure_ = closure;
@@ -47,9 +55,14 @@ export class MutableSingleton<T, Args extends any[] = []> {
   }
 
   /**
-   * Run the factory and replace the cached value after it resolves.
+   * Load the value again with `args` and store it.
    *
-   * @returns The newly loaded value.
+   * Waits for the reads, loads and writes requested earlier. When the factory
+   * rejects, the stored value stays unchanged and the returned promise
+   * rejects with the error.
+   *
+   * @param args Arguments for the factory.
+   * @returns Promise resolving to the loaded value.
    */
   public async reload(...args: Args): Promise<T> {
     // THE LOCKED CLOSURE ASSIGNS IT BEFORE THE LOCK RESOLVES
@@ -62,9 +75,9 @@ export class MutableSingleton<T, Args extends any[] = []> {
   }
 
   /**
-   * Replace the cached value.
+   * Store `value` without calling the factory.
    *
-   * @param value Value to cache.
+   * @param value Value to store.
    */
   public async set(value: T): Promise<void> {
     await UniqueLock.lock(this.mutex_, () => {
@@ -73,7 +86,7 @@ export class MutableSingleton<T, Args extends any[] = []> {
   }
 
   /**
-   * Clear the cached value so the next `get()` calls the factory.
+   * Discard the stored value, so the next `get()` loads it again.
    */
   public async clear(): Promise<void> {
     await UniqueLock.lock(this.mutex_, () => {
@@ -85,10 +98,14 @@ export class MutableSingleton<T, Args extends any[] = []> {
         ACCESSORS
     --------------------------------------------------------------- */
   /**
-   * Return the cached value, or initialize it lazily. Concurrent calls share a
-   * successful initialization.
+   * Get the value, loading it with `args` when none is stored.
    *
-   * @returns The cached or newly loaded value.
+   * Concurrent calls on a singleton without a value call the factory once and
+   * the others receive its value. When the factory rejects, that call rejects
+   * with the error and the next waiting call loads again.
+   *
+   * @param args Arguments for the factory; ignored while a value is stored.
+   * @returns Promise resolving to the stored or loaded value.
    */
   public async get(...args: Args): Promise<T> {
     let output: T | object = NOT_MOUNTED_YET;
@@ -112,10 +129,9 @@ export class MutableSingleton<T, Args extends any[] = []> {
   }
 
   /**
-   * Check whether the singleton has a cached value. Waits for any in-progress
-   * load, reload, set, or clear to finish first.
+   * Test whether a value is stored.
    *
-   * @returns Whether a successful load or explicit set has cached a value.
+   * Waits for the loads and writes requested earlier.
    */
   public async is_loaded(): Promise<boolean> {
     let loaded: boolean = false;
@@ -127,6 +143,8 @@ export class MutableSingleton<T, Args extends any[] = []> {
 }
 
 /**
+ * Sentinel marking a singleton that stores no value.
+ *
  * @hidden
  */
 const NOT_MOUNTED_YET: object = {};

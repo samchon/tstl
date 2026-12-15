@@ -13,13 +13,14 @@ import { IBidirectionalContainer } from "../container/IBidirectionalContainer";
 import { IForwardContainer } from "../container/IForwardContainer";
 
 /**
- * Reorder the range so that elements satisfying `pred` precede the others.
+ * Reorder `range` so that elements satisfying `pred` precede the rest.
  *
- * @param range Range modified in place.
- * @param pred Predicate selecting the elements in the first partition.
+ * The relative order within each group is unspecified.
  *
- * @returns The beginning of the nonmatching group, or the end if all elements
- * match.
+ * @param range Range to reorder.
+ * @param pred Predicate selecting the elements of the first group.
+ * @returns The start of the second group, or the end of `range` when every
+ * element satisfies `pred`.
  */
 export function partition<
   Range extends Array<any> | IBidirectionalContainer<any, any>,

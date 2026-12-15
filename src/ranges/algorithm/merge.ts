@@ -15,17 +15,19 @@ import { end } from "../../iterator/end";
 import { IForwardContainer } from "../container/IForwardContainer";
 
 /**
- * Stably merge two sorted ranges into an output range. Equivalent elements
- * from the first range precede those from the second. The destination must not
- * overlap either input range.
+ * Merge sorted `range1` and `range2` into the output range.
  *
- * @param range1 First sorted input range.
- * @param range2 Second sorted input range.
- * @param output Iterator to the start of the destination.
- * @param comp Strict ordering predicate. Return `true` when the first argument
+ * Both ranges must be sorted under `comp`. The merge is stable. Equivalent
+ * elements of `range1` precede those of `range2`. The output range must not
+ * overlap either input range. `std::ranges::merge` also returns the ends of
+ * both input ranges.
+ *
+ * @param range1 First sorted range.
+ * @param range2 Second sorted range.
+ * @param output Start of the output range.
+ * @param comp Strict weak ordering: returns `true` when the first argument
  * precedes the second. Defaults to {@link less}.
- *
- * @returns The iterator immediately after the last value written.
+ * @returns End of the output range.
  */
 export function merge<
   Range1 extends Array<any> | IForwardContainer<any>,

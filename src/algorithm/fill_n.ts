@@ -10,13 +10,16 @@ import { Writeonly } from "../internal/functional/Writeonly";
 import { IForwardIterator } from "../iterator/IForwardIterator";
 
 /**
- * Assign the same value to the first `n` positions.
+ * Assign `val` to the `n` elements starting at `first`.
+ *
+ * The range must hold at least `n` elements from `first`. A nonpositive `n`
+ * assigns nothing.
  *
  * @param first Start of the range.
- * @param n Number of elements to fill.
- * @param val The value to fill.
- *
- * @returns The iterator immediately after the last position filled.
+ * @param n Number of elements to assign.
+ * @param val Value to assign.
+ * @returns Position after the last assigned element, or `first` when `n` is not
+ * positive.
  */
 export function fill_n<
   OutputIterator extends Writeonly<

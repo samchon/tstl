@@ -17,11 +17,16 @@ import { SetHashBuckets } from "../internal/hash/SetHashBuckets";
 import { IForwardIterator } from "../iterator/IForwardIterator";
 
 /**
- * Hash-based set that permits multiple equivalent keys.
+ * Hash set that permits equivalent keys.
  *
- * Custom equality must be an equivalence relation. Equivalent keys must have
- * the same nonnegative integer hash, and each hash must remain stable while
- * its key is stored.
+ * The hash function must give equivalent keys equal finite hashes, and a
+ * stored key's hash must not change.
+ *
+ * The elements stay in a doubly linked list in insertion order, except that
+ * elements with equivalent keys are adjacent and `insert(hint, key)` may
+ * place an element before `hint`. C++ leaves the order unspecified. An
+ * iterator stays valid until its element is erased, also across rehashes,
+ * which in C++ invalidate every iterator.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
@@ -35,11 +40,14 @@ export class HashMultiSet<Key>
   implements IHashSet<Key, false, HashMultiSet<Key>>
 {
   /**
-   * The element storage, as the constructor's factory creates it.
+   * Element storage, a doubly linked list in traversal order.
    *
    * @internal
    */
   protected declare data_: SetElementList<Key, false, HashMultiSet<Key>>;
+  /**
+   * Buckets that index the elements by key hash.
+   */
   private buckets_!: SetHashBuckets<Key, false, HashMultiSet<Key>>;
 
   /* =========================================================
@@ -50,22 +58,21 @@ export class HashMultiSet<Key>
         CONSTURCTORS
     --------------------------------------------------------- */
   /**
-   * Create an empty HashMultiSet.
+   * Create an empty set.
    *
-   * @param hash Hash function for keys. Defaults to the library’s hash
-   * function.
-   * @param equal Predicate for equivalence. Defaults to {@link equal_to}.
+   * @param hash Hash function. Defaults to {@link tstl!hash | hash}.
+   * @param equal Equivalence relation: returns `true` when the arguments are
+   * equal. Defaults to {@link equal_to}.
    */
   public constructor(hash?: Hasher<Key>, equal?: BinaryPredicator<Key>);
 
   /**
-   * Create a HashMultiSet from the supplied entries using the given hash and
-   * equality functions.
+   * Create a set from the elements of an array.
    *
-   * @param items Initial elements in traversal order.
-   * @param hash Hash function for keys. Defaults to the library’s hash
-   * function.
-   * @param equal Predicate for equivalence. Defaults to {@link equal_to}.
+   * @param items Elements to insert.
+   * @param hash Hash function. Defaults to {@link tstl!hash | hash}.
+   * @param equal Equivalence relation: returns `true` when the arguments are
+   * equal. Defaults to {@link equal_to}.
    */
   public constructor(
     items: Key[],
@@ -74,20 +81,20 @@ export class HashMultiSet<Key>
   );
 
   /**
-   * Create a HashMultiSet from an existing instance.
+   * Create a copy of a set, with its hash function and equivalence relation.
    *
-   * @param obj Source object to copy.
+   * @param obj Set to copy.
    */
   public constructor(obj: HashMultiSet<Key>);
 
   /**
-   * Create a HashMultiSet from the elements in `[first, last)`.
+   * Create a set from the elements of `[first, last)`.
    *
-   * @param first Start of the input range.
-   * @param last Exclusive end of the input range.
-   * @param hash Hash function for keys. Defaults to the library’s hash
-   * function.
-   * @param equal Predicate for equivalence. Defaults to {@link equal_to}.
+   * @param first Start of the range.
+   * @param last End of the range.
+   * @param hash Hash function. Defaults to {@link tstl!hash | hash}.
+   * @param equal Equivalence relation: returns `true` when the arguments are
+   * equal. Defaults to {@link equal_to}.
    */
   public constructor(
     first: Readonly<IForwardIterator<Key>>,
@@ -115,7 +122,9 @@ export class HashMultiSet<Key>
         ASSIGN & CLEAR
     --------------------------------------------------------- */
   /**
-   * @inheritDoc
+   * Erase every element.
+   *
+   * Resets the bucket count to 10, where C++ keeps it.
    */
   public clear(): void {
     this.buckets_.clear();
@@ -144,14 +153,25 @@ export class HashMultiSet<Key>
         MEMBER
     --------------------------------------------------------- */
   /**
-   * @inheritDoc
+   * Find the first element with a key equivalent to `key`.
+   *
+   * Takes average constant, worst-case linear time.
+   *
+   * @param key Key to search for.
+   * @returns An iterator to the first such element in traversal order, or
+   * `end()` when there is none.
    */
   public find(key: Key): HashMultiSet.Iterator<Key> {
     return this.buckets_.find(key);
   }
 
   /**
-   * @inheritDoc
+   * Count the elements with a key equivalent to `key`.
+   *
+   * Takes time linear in the size of the bucket of `key`: average linear in
+   * the count, worst-case linear in `size()`.
+   *
+   * @param key Key to search for.
    */
   public count(key: Key): number {
     // FIND MATCHED BUCKET
@@ -196,7 +216,11 @@ export class HashMultiSet<Key>
    */
   public rbegin(): HashMultiSet.ReverseIterator<Key>;
   /**
-   * @inheritDoc
+   * Get a reverse bucket iterator to the last element of bucket `index`.
+   *
+   * @param index Index of the bucket.
+   * @returns The reverse iterator of `end(index)`.
+   * @throws {@link OutOfRange} when `index` is not in `[0, bucket_count())`.
    */
   public rbegin(index: number): HashMultiSet.ReverseIterator<Key>;
   public rbegin(
@@ -210,7 +234,11 @@ export class HashMultiSet<Key>
    */
   public rend(): HashMultiSet.ReverseIterator<Key>;
   /**
-   * @inheritDoc
+   * Get the reverse bucket iterator past the first element of bucket `index`.
+   *
+   * @param index Index of the bucket.
+   * @returns The reverse iterator of `begin(index)`.
+   * @throws {@link OutOfRange} when `index` is not in `[0, bucket_count())`.
    */
   public rend(index: number): HashMultiSet.ReverseIterator<Key>;
   public rend(index: number | null = null): HashMultiSet.ReverseIterator<Key> {
@@ -228,7 +256,12 @@ export class HashMultiSet<Key>
   }
 
   /**
-   * @inheritDoc
+   * Count the elements in bucket `n`.
+   *
+   * C++ leaves an index out of range undefined.
+   *
+   * @param n Index of the bucket.
+   * @throws {@link OutOfRange} when `n` is not in `[0, bucket_count())`.
    */
   public bucket_size(n: number): number {
     return BucketIterator.bucket(this.buckets_, n, this, "bucket_size").length;
@@ -290,6 +323,12 @@ export class HashMultiSet<Key>
     this.buckets_.rehash(n);
   }
 
+  /**
+   * Test whether two keys are equivalent under `key_eq()`.
+   *
+   * @param x First key.
+   * @param y Second key.
+   */
   protected _Key_eq(x: Key, y: Key): boolean {
     return this.key_eq()(x, y);
   }
@@ -301,10 +340,23 @@ export class HashMultiSet<Key>
     ============================================================
         INSERT
     --------------------------------------------------------- */
+  /**
+   * Insert an element after the elements with equivalent keys, or append it.
+   *
+   * @param key Element to insert.
+   * @returns An iterator to the inserted element.
+   */
   protected _Insert_by_key(key: Key): HashMultiSet.Iterator<Key> {
     return this._Insert_by_hint(this.end(), key);
   }
 
+  /**
+   * Insert an element at the position `_Group_end` finds from `hint`.
+   *
+   * @param hint Position before which to insert a new key.
+   * @param key Element to insert.
+   * @returns An iterator to the inserted element.
+   */
   protected _Insert_by_hint(
     hint: HashMultiSet.Iterator<Key>,
     key: Key,
@@ -321,6 +373,12 @@ export class HashMultiSet<Key>
     return it;
   }
 
+  /**
+   * Insert the elements of `[first, last)` after reserving room for them.
+   *
+   * @param first Start of the range.
+   * @param last End of the range.
+   */
   protected _Insert_by_range<
     InputIterator extends Readonly<IForwardIterator<Key, InputIterator>>,
   >(first: InputIterator, last: InputIterator): void {
@@ -334,13 +392,13 @@ export class HashMultiSet<Key>
   }
 
   /**
-   * Find where an element with the given key keeps equal keys adjacent.
+   * Find where to insert an element so that equivalent keys stay adjacent.
    *
-   * Equal keys must stay adjacent in traversal order, so a key already
-   * stored goes after the last equal one. A new key follows the hint, moved
-   * past the run of equal keys the hint points into.
+   * A key already stored goes after the last equivalent one. A new key goes
+   * before `hint`, or when `hint` and its predecessor have equivalent keys,
+   * after their run.
    *
-   * @param hint Suggested position for a new key.
+   * @param hint Position before which to insert a new key.
    * @param key Key of the element to insert.
    * @returns The position to insert before.
    */
@@ -363,6 +421,15 @@ export class HashMultiSet<Key>
   /* ---------------------------------------------------------
         POST-PROCESS
     --------------------------------------------------------- */
+  /**
+   * Add the elements of `[first, last)` to the buckets.
+   *
+   * When the hash function throws, the elements not yet added are erased from
+   * the storage and the exception propagates.
+   *
+   * @param first Start of the range.
+   * @param last End of the range.
+   */
   protected _Handle_insert(
     first: HashMultiSet.Iterator<Key>,
     last: HashMultiSet.Iterator<Key>,
@@ -377,6 +444,12 @@ export class HashMultiSet<Key>
     }
   }
 
+  /**
+   * Remove the elements of `[first, last)` from the buckets.
+   *
+   * @param first Start of the range.
+   * @param last End of the range.
+   */
   protected _Handle_erase(
     first: HashMultiSet.Iterator<Key>,
     last: HashMultiSet.Iterator<Key>,
@@ -387,12 +460,12 @@ export class HashMultiSet<Key>
 }
 
 /**
- * Iterator types for HashMultiSet.
+ * Iterator types of {@link HashMultiSet}.
  */
 export namespace HashMultiSet {
   // HEAD
   /**
-   * Iterator over the elements of `HashMultiSet`.
+   * Iterator over the elements of a {@link HashMultiSet}.
    */
   export type Iterator<Key> = SetElementList.Iterator<
     Key,
@@ -401,7 +474,7 @@ export namespace HashMultiSet {
   >;
 
   /**
-   * Iterator for reverse traversal of `HashMultiSet`.
+   * Reverse iterator over the elements of a {@link HashMultiSet}.
    */
   export type ReverseIterator<Key> = SetElementList.ReverseIterator<
     Key,
@@ -410,8 +483,14 @@ export namespace HashMultiSet {
   >;
 
   // BODY
+  /**
+   * Class of the iterators of a {@link HashMultiSet}.
+   */
   export const Iterator: typeof SetElementList.Iterator =
     SetElementList.Iterator;
+  /**
+   * Class of the reverse iterators of a {@link HashMultiSet}.
+   */
   export const ReverseIterator: typeof SetElementList.ReverseIterator =
     SetElementList.ReverseIterator;
 }

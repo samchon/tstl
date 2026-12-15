@@ -13,11 +13,10 @@ import { MapContainer } from "./MapContainer";
 /**
  * Base class for maps that allow multiple entries with equivalent keys.
  *
- * @template Key Key type
- * @template T Mapped type
- * @template Source Derived type extending this {@link MultiMap}
- * @template IteratorT Iterator type
- * @template ReverseT Reverse iterator type
+ * Entries with equivalent keys are adjacent in traversal order.
+ *
+ * @template T Type of the mapped values.
+ * @template Source Type of the derived map.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
@@ -32,46 +31,69 @@ export abstract class MultiMap<
         INSERT
     --------------------------------------------------------- */
   /**
-   * Construct and insert an element.
+   * Insert an entry made of `key` and `value`.
    *
-   * @param key Key to be mapped.
-   * @param value Value to emplace.
-   * @returns An iterator to the inserted element.
+   * The entry goes after the entries with an equivalent key. Takes `O(log N)`
+   * time in a tree map and linear time in a flat map. In a hash map, it takes
+   * average time linear in the number of entries with an equivalent key,
+   * where C++ takes average constant time. Iterators stay valid, except in a
+   * flat map, where each iterator at or after the insertion position keeps
+   * its index and then refers to another entry.
+   *
+   * @param key Key of the new entry.
+   * @param value Mapped value of the new entry.
+   * @returns Iterator to the new entry.
    */
   public abstract emplace(key: Key, value: T): Iterator;
 
   /**
-   * Construct an element using the supplied insertion hint.
+   * Insert an entry made of `key` and `val`, suggesting `hint` as its place.
    *
-   * @param hint Suggested position for the insertion.
-   * @param key Key of the new element.
-   * @param val Value of the new element.
-   * @returns An iterator to the inserted element.
+   * Takes the time of `emplace()`. Iterators stay valid, except in a flat
+   * map, where each iterator at or after the insertion position keeps its
+   * index and then refers to another entry.
+   *
+   * @param hint Position the new entry is suggested to precede.
+   * @param key Key of the new entry.
+   * @param val Mapped value of the new entry.
+   * @returns Iterator to the new entry.
+   * @throws {@link InvalidArgument} when the map inserts at a `hint` that
+   * belongs to another map or was erased from a tree or hash map.
    */
   public abstract emplace_hint(hint: Iterator, key: Key, val: T): Iterator;
 
   /**
-   * Insert the supplied element.
+   * Insert an entry with the key and mapped value of `pair`.
    *
-   * @param pair Key and mapped value to insert.
-   * @returns An iterator to the inserted element.
+   * Does what `emplace(pair.first, pair.second)` does.
+   *
+   * @param pair Key and mapped value of the new entry.
+   * @returns Iterator to the new entry.
    */
   public insert(pair: IPair<Key, T>): Iterator;
 
   /**
-   * Insert an element using the supplied position as a hint.
+   * Insert an entry with the key and mapped value of `pair`, near `hint`.
    *
-   * @param hint Suggested position for the insertion.
-   * @param pair Key and mapped value to insert.
-   * @returns An iterator to the inserted element.
+   * Does what `emplace_hint(hint, pair.first, pair.second)` does.
+   *
+   * @param hint Position the new entry is suggested to precede.
+   * @param pair Key and mapped value of the new entry.
+   * @returns Iterator to the new entry.
+   * @throws {@link InvalidArgument} when the map inserts at a `hint` that
+   * belongs to another map or was erased from a tree or hash map.
    */
   public insert(hint: Iterator, pair: IPair<Key, T>): Iterator;
 
   /**
-   * Insert the elements in the half-open input range.
+   * Insert the entries in `[first, last)`.
    *
-   * @param first Start of the input range.
-   * @param last Exclusive end of the input range.
+   * Inserts each entry in order as `emplace()` does. In a flat map this takes
+   * `O(M (N + M))` time for `M` entries, where C++ `flat_multimap` takes
+   * `O(N + M log M)`.
+   *
+   * @param first Start of the range.
+   * @param last End of the range.
    */
   public insert<
     InputIterator extends Readonly<
@@ -93,8 +115,22 @@ export abstract class MultiMap<
   /* ---------------------------------------------------------
         ERASE
     --------------------------------------------------------- */
+  /**
+   * Test whether two keys are equivalent under the map's relation.
+   *
+   * @param x First key.
+   * @param y Second key.
+   */
   protected abstract _Key_eq(x: Key, y: Key): boolean;
 
+  /**
+   * Erase the entries whose key is equivalent to `key`.
+   *
+   * Erases the run of such entries that starts at `find(key)`.
+   *
+   * @param key Key to search for.
+   * @returns The number of erased entries.
+   */
   protected _Erase_by_key(key: Key): number {
     const first: Iterator = this.find(key);
     if (first.equals(this.end())) return 0;
@@ -114,7 +150,14 @@ export abstract class MultiMap<
         UTILITY
     --------------------------------------------------------- */
   /**
-   * @inheritDoc
+   * Transfer every entry of `source` into this map.
+   *
+   * Unlike C++, which relinks the nodes, this map inserts copies of the
+   * entries and clears `source`, so iterators to the transferred entries
+   * become invalid instead of referring into this map. Costs one insertion
+   * per entry of `source`.
+   *
+   * @param source Map whose entries are transferred.
    */
   public merge(source: Source): void {
     this.insert(source.begin(), source.end());
@@ -127,9 +170,9 @@ export abstract class MultiMap<
  */
 export namespace MultiMap {
   /**
-   * Iterator over the elements of `MultiMap`.
+   * Iterator over the entries of a `MultiMap`.
    *
-   * @author Jenogho Nam <http://samchon.org>
+   * @author Jeongho Nam <http://samchon.org>
    */
   export type Iterator<
     Key,
@@ -140,9 +183,9 @@ export namespace MultiMap {
   > = MapContainer.Iterator<Key, T, false, SourceT, IteratorT, ReverseT>;
 
   /**
-   * Iterator for reverse traversal of `MultiMap`.
+   * Reverse iterator over the entries of a `MultiMap`.
    *
-   * @author Jenogho Nam <http://samchon.org>
+   * @author Jeongho Nam <http://samchon.org>
    */
   export type ReverseIterator<
     Key,

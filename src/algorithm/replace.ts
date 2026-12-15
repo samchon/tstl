@@ -12,12 +12,14 @@ import { IForwardIterator } from "../iterator/IForwardIterator";
 import { replace_if } from "./replace_if";
 
 /**
- * Replace every element equal to `old_val` with `new_val` in place.
+ * Replace every element of `[first, last)` equal to `old_val` with `new_val`.
+ *
+ * Elements compare with {@link equal_to}.
  *
  * @param first Start of the range.
- * @param last Exclusive end of the range.
- * @param old_val Value to replace.
- * @param new_val Replacement value.
+ * @param last End of the range.
+ * @param old_val Value of the elements to replace.
+ * @param new_val Value to assign.
  */
 export function replace<
   InputIterator extends General<

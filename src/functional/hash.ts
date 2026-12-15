@@ -9,10 +9,17 @@ import { IComparable } from "./IComparable";
 import { get_uid } from "./get_uid";
 
 /**
- * Combine the hash contributions of the supplied values in argument order.
+ * Hash the given values in argument order.
  *
- * @param itemList Values to hash, in order.
- * @returns The combined numeric hash.
+ * Each truthy argument is first replaced by its `valueOf()`. Booleans hash by
+ * value. Numbers, bigints and strings hash by their string form, so `1`, `1n`
+ * and `"1"` hash alike. An object hashes by its `hashCode()` method when it
+ * has one, and by its {@link get_uid} identifier otherwise. `null`,
+ * `undefined` and symbols hash by fixed values, every symbol as `null`.
+ *
+ * @param itemList Values to hash.
+ * @returns The hash: nonnegative, except that a single argument with a
+ * `hashCode()` method gives its code unchanged.
  */
 export function hash(...itemList: any[]): number {
   let ret: number = INIT_VALUE;
@@ -46,6 +53,13 @@ export function hash(...itemList: any[]): number {
   return Math.abs(ret);
 }
 
+/**
+ * Mix a boolean into a running hash.
+ *
+ * @param val Value to mix.
+ * @param ret Running hash.
+ * @returns The updated hash.
+ */
 function _Hash_boolean(val: boolean, ret: number): number {
   ret ^= val ? 1 : 0;
   ret *= MULTIPLIER;
@@ -53,6 +67,13 @@ function _Hash_boolean(val: boolean, ret: number): number {
   return ret;
 }
 
+/**
+ * Mix a number or a bigint into a running hash by its string form.
+ *
+ * @param val Value to mix.
+ * @param ret Running hash.
+ * @returns The updated hash, nonnegative.
+ */
 function _Hash_number(val: number | bigint, ret: number): number {
   return _Hash_string(val.toString(), ret);
   // // ------------------------------------------
@@ -76,6 +97,13 @@ function _Hash_number(val: number | bigint, ret: number): number {
   // return Math.abs(ret);
 }
 
+/**
+ * Mix each UTF-16 code unit of a string into a running hash.
+ *
+ * @param str Value to mix.
+ * @param ret Running hash.
+ * @returns The updated hash, nonnegative.
+ */
 function _Hash_string(str: string, ret: number): number {
   for (let i: number = 0; i < str.length; ++i) {
     ret ^= str.charCodeAt(i);
@@ -87,5 +115,11 @@ function _Hash_string(str: string, ret: number): number {
 /* ---------------------------------------------------------
     RESERVED ITEMS
 --------------------------------------------------------- */
+/**
+ * Initial value of the running hash, the 32-bit FNV offset basis.
+ */
 const INIT_VALUE: number = 2166136261;
+/**
+ * Factor applied after each mixed value, the 32-bit FNV prime.
+ */
 const MULTIPLIER: number = 16777619;

@@ -12,7 +12,9 @@ import { less } from "../functional/less";
 import { IPair } from "./IPair";
 
 /**
- * Stores two independently typed values and supports pair comparison.
+ * Pair of two values of independent types.
+ *
+ * Port of C++ `std::pair`.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
@@ -33,7 +35,7 @@ export class Pair<First, Second>
         CONSTRUCTORS
     --------------------------------------------------------- */
   /**
-   * Create a pair with two independently typed values.
+   * Create a pair from two values.
    *
    * @param first First value.
    * @param second Second value.
@@ -47,7 +49,9 @@ export class Pair<First, Second>
         COMPARISON
     --------------------------------------------------------- */
   /**
-   * @inheritDoc
+   * Test whether both members equal those of `pair`, by {@link equal_to}.
+   *
+   * @param pair Pair to compare.
    */
   public equals<U1 extends First, U2 extends Second>(
     pair: Pair<U1, U2>,
@@ -58,7 +62,14 @@ export class Pair<First, Second>
   }
 
   /**
-   * @inheritDoc
+   * Test whether this pair precedes `pair` in lexicographic order.
+   *
+   * Orders the members by {@link less}, and compares the `second` members
+   * only when the `first` members are equal by {@link equal_to}. C++ compares
+   * them when the `first` members are equivalent, which differs for `first`
+   * members that are equivalent but not equal.
+   *
+   * @param pair Pair to compare.
    */
   public less<U1 extends First, U2 extends Second>(
     pair: Pair<U1, U2>,
@@ -68,7 +79,7 @@ export class Pair<First, Second>
   }
 
   /**
-   * @inheritDoc
+   * Compute the hash of both members.
    */
   public hashCode(): number {
     return hash(this.first, this.second);

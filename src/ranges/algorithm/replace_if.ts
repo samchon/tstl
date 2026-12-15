@@ -12,11 +12,11 @@ import { end } from "../../iterator/end";
 import { IForwardContainer } from "../container/IForwardContainer";
 
 /**
- * Assign `new_val` to every element that satisfies `pred`.
+ * Replace every element of `range` satisfying `pred` with `new_val`.
  *
- * @param range Range modified in place.
- * @param pred Predicate selecting elements to replace.
- * @param new_val Replacement value.
+ * @param range Range to modify.
+ * @param pred Predicate selecting the elements to replace.
+ * @param new_val Value to assign.
  */
 export function replace_if<Range extends Array<any> | IForwardContainer<any>>(
   range: Range,

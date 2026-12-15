@@ -10,14 +10,13 @@
  * Carlson's symmetric elliptic integrals.
  *
  * Each integral is evaluated by the duplication theorem: the arguments move
- * toward their mean until they agree within {@link TOLERANCE}, and a fifth
- * order Taylor expansion about the mean finishes the integral. The
- * truncation error is of order `TOLERANCE ** 6`, below double precision.
- * Every argument must be finite; the elliptic integrals only pass arguments
- * in `[0, 2]`.
+ * toward their mean until they agree within `TOLERANCE`, and a fifth order
+ * Taylor expansion about the mean finishes the integral. The truncation error
+ * is of order `TOLERANCE ** 6`, below double precision. Every argument must be
+ * finite; the elliptic integrals pass arguments in `[0, 2]`.
  *
- * @reference B. C. Carlson, "Numerical computation of real or complex
- * elliptic integrals", Numerical Algorithms 10 (1995), pp. 13-26.
+ * @see B. C. Carlson, "Numerical computation of real or complex elliptic
+ * integrals", Numerical Algorithms 10 (1995), pp. 13-26.
  */
 export namespace Carlson {
   /**
@@ -56,7 +55,6 @@ export namespace Carlson {
    * @param x Nonnegative argument.
    * @param y Positive argument.
    * @param z Positive argument.
-   * @returns The integral.
    */
   export function rd(x: number, y: number, z: number): number {
     let sum: number = 0;
@@ -148,7 +146,6 @@ export namespace Carlson {
    *
    * @param x Nonnegative argument.
    * @param y Positive argument.
-   * @returns The integral.
    */
   export function rc(x: number, y: number): number {
     for (;;) {
@@ -166,6 +163,13 @@ export namespace Carlson {
     }
   }
 
+  /**
+   * Compute `λ = √x √y + √y √z + √z √x` of a duplication step.
+   *
+   * @param x First argument.
+   * @param y Second argument.
+   * @param z Third argument.
+   */
   function _Lambda(x: number, y: number, z: number): number {
     const sx: number = Math.sqrt(x);
     const sy: number = Math.sqrt(y);
@@ -174,13 +178,21 @@ export namespace Carlson {
   }
 
   /**
-   * Whether the largest relative deviation from the mean is below
-   * {@link TOLERANCE}. A NaN deviation counts as converged, so a NaN argument
-   * flows into the result instead of looping forever.
+   * Test whether the duplication has converged.
+   *
+   * It has when the deviation is below `TOLERANCE`. A `NaN` deviation counts
+   * as converged, so a `NaN` argument flows into the result instead of looping
+   * forever.
+   *
+   * @param deviation Largest relative deviation of the arguments from their
+   * mean.
    */
   function _Converged(deviation: number): boolean {
     return !(deviation >= TOLERANCE);
   }
 
+  /**
+   * Relative deviation from the mean below which the duplication stops.
+   */
   const TOLERANCE: number = 1e-3;
 }

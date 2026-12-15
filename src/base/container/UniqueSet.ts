@@ -16,10 +16,7 @@ import { SetContainer } from "./SetContainer";
 /**
  * Base class for sets that keep at most one element per equivalent key.
  *
- * @template Key Key type
- * @template Source Derived type extending this {@link UniqueSet}
- * @template IteratorT Iterator type
- * @template ReverseT Reverse iterator type
+ * @template Source Derived set type.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
@@ -33,7 +30,12 @@ export abstract class UniqueSet<
         ACCESSOR
     --------------------------------------------------------- */
   /**
-   * @inheritDoc
+   * Count the elements with a key equivalent to `key`.
+   *
+   * Takes the time of `find()`.
+   *
+   * @param key Key to search for.
+   * @returns 1 when such an element exists, 0 otherwise.
    */
   public count(key: Key): number {
     return this.find(key).equals(this.end()) ? 0 : 1;
@@ -43,28 +45,52 @@ export abstract class UniqueSet<
         INSERT
     --------------------------------------------------------- */
   /**
-   * Insert the supplied element.
+   * Insert an element unless one with an equivalent key exists.
    *
-   * @param key Key to insert.
-   * @returns {@link Pair} of an iterator to the newly inserted element and `true`, if the specified *key* doesn't exist, otherwise {@link Pair} of iterator to ordinary element and `false`.
+   * A tree or flat set inserts the element at its sorted position. A hash set
+   * appends it to the end of the traversal order. Takes `O(log N)` time in
+   * tree sets, linear time in flat sets, and average constant, worst-case
+   * linear time in hash sets.
+   *
+   * Iterators of tree and hash sets stay valid, but a rehash invalidates the
+   * bucket iterators whose element moves to another bucket. In a flat set,
+   * the elements from the insertion position on move one position toward the
+   * end, so the iterators there refer to other elements.
+   *
+   * @param key Element to insert.
+   * @returns A pair of an iterator to the element with the key and `true`
+   * when the insertion took place, or an iterator to the element with an
+   * equivalent key and `false`.
    */
   public insert(key: Key): Pair<IteratorT, boolean>;
 
   /**
-   * Insert an element using the supplied position as a hint.
+   * Insert an element, placing it before `hint` when the order allows.
    *
-   * @param hint Suggested position for the insertion.
+   * A tree or flat set inserts before `hint` when the key sorts strictly
+   * between the predecessor of `hint` and `hint`, and otherwise inserts as
+   * `insert(key)` does. A hash set inserts before `hint` in traversal order.
+   * The call takes the time of `insert(key)`. A C++ `set` takes amortized
+   * constant time when the element goes just before the hint.
+   *
+   * @param hint Position before which to insert the element.
    * @param key Element to insert.
-   * @returns An iterator to the inserted element or to the existing element
-   * with an equivalent key.
+   * @returns An iterator to the inserted element, or to the element with an
+   * equivalent key that prevented the insertion.
+   * @throws {@link InvalidArgument} when the set inserts at a `hint` that
+   * belongs to another set or was erased from a tree or hash set.
    */
   public insert(hint: IteratorT, key: Key): IteratorT;
 
   /**
-   * Insert the elements in the half-open input range.
+   * Insert the elements of `[first, last)`.
    *
-   * @param first Start of the input range.
-   * @param last Exclusive end of the input range.
+   * Inserts each element as `insert(key)` does, skipping each key equivalent
+   * to one already present. A flat set takes `O(M (N + M))` time for M
+   * elements, where C++ `flat_set` takes `O(N + M log M)`.
+   *
+   * @param first Start of the range.
+   * @param last End of the range.
    */
   public insert<
     InputIterator extends Readonly<IForwardIterator<Key, InputIterator>>,
@@ -81,6 +107,12 @@ export abstract class UniqueSet<
     )(...args);
   }
 
+  /**
+   * Insert the elements of `[first, last)` one by one, as `insert(key)` does.
+   *
+   * @param first Start of the range.
+   * @param last End of the range.
+   */
   protected _Insert_by_range<
     InputIterator extends Readonly<IForwardIterator<Key, InputIterator>>,
   >(first: InputIterator, last: InputIterator): void {
@@ -92,20 +124,34 @@ export abstract class UniqueSet<
         ERASE
     --------------------------------------------------------- */
   /**
-   * Remove the element equivalent to the supplied key. A matching element must
-   * exist.
+   * Erase the element with a key equivalent to `key` and return `key`.
+   *
+   * C++ returns a node handle that owns the erased element, and an empty
+   * handle when no element matches. This overload returns the argument, not
+   * the erased element, while `UniqueMap.extract(key)` returns the erased
+   * entry. Takes the time of `erase(key)`.
    *
    * @param key Key to search for.
-   * @returns The supplied key.
+   * @returns `key`.
+   * @throws {@link OutOfRange} when no element has a key equivalent to `key`.
    */
   public extract(key: Key): Key;
 
   /**
-   * Remove the matching element at the iterator position.
+   * Erase the element at `it` and return `it`.
    *
-   * @param it Iterator to the element to remove.
-   * @returns The removed iterator, or the end iterator when there is no
-   * matching element.
+   * C++ returns a node handle that owns the erased element. This overload
+   * returns `end()` without erasing when `it` is `end()` or when no element
+   * of the set has a key equivalent to the value of `it`, while
+   * `UniqueMap.extract(pos)` checks only for `end()`. A bucket iterator
+   * extracts its element. Takes the time of `erase(pos)`.
+   *
+   * @param it Iterator to the element to erase.
+   * @returns The iterator to the erased element, or `end()`. In a flat set,
+   * the returned position holds the element that followed the erased one.
+   * @throws {@link InvalidArgument} when `it` belongs to another tree or hash
+   * set or was already erased from one, and this set holds an element with
+   * an equivalent key.
    */
   public extract(it: IteratorT): IteratorT;
 
@@ -115,6 +161,13 @@ export abstract class UniqueSet<
     else return this._Extract_by_val(param);
   }
 
+  /**
+   * Erase the element with a key equivalent to `key`.
+   *
+   * @param key Key to search for.
+   * @returns `key`.
+   * @throws {@link OutOfRange} when no element has a key equivalent to `key`.
+   */
   private _Extract_by_val(key: Key): Key {
     const it: IteratorT = this.find(key);
     if (it.equals(this.end()))
@@ -124,6 +177,15 @@ export abstract class UniqueSet<
     return key;
   }
 
+  /**
+   * Erase the element at `it`, unless `it` is `end()` or its key is absent.
+   *
+   * @param it Iterator to the element to erase, not a bucket iterator.
+   * @returns `it`, or `end()` when nothing was erased.
+   * @throws {@link InvalidArgument} when `it` belongs to another tree or hash
+   * set or was already erased from one, and this set holds an element with
+   * an equivalent key.
+   */
   private _Extract_by_iterator(it: IteratorT): IteratorT {
     if (it.equals(this.end()) || !this.has(it.value)) return this.end();
 
@@ -131,6 +193,12 @@ export abstract class UniqueSet<
     return it;
   }
 
+  /**
+   * Erase the element with a key equivalent to `key`, if any.
+   *
+   * @param key Key to search for.
+   * @returns 1 when an element was erased, 0 otherwise.
+   */
   protected _Erase_by_val(key: Key): number {
     const it: IteratorT = this.find(key);
     if (it.equals(this.end())) return 0;
@@ -143,7 +211,14 @@ export abstract class UniqueSet<
         UTILITY
     --------------------------------------------------------- */
   /**
-   * @inheritDoc
+   * Move the elements of `source` whose keys are absent from this set.
+   *
+   * Each element whose key is equivalent to one in this set stays in
+   * `source`. C++ relinks the moved nodes, so their iterators stay valid and
+   * refer into this set. Here each moved element is inserted anew and erased
+   * from `source`, so its old iterators are invalidated.
+   *
+   * @param source Set to move the elements from.
    */
   public merge(source: Source): void {
     for (let it: IteratorT = source.begin(); !it.equals(source.end()); ) {
@@ -156,13 +231,13 @@ export abstract class UniqueSet<
 }
 
 /**
- * Type utilities for UniqueSet.
+ * Types of {@link UniqueSet}.
  */
 export namespace UniqueSet {
   /**
-   * Iterator over the elements of `UniqueSet`.
+   * Iterator over the elements of a unique set.
    *
-   * @author Jenogho Nam <http://samchon.org>
+   * @author Jeongho Nam <http://samchon.org>
    */
   export type Iterator<
     Key,
@@ -172,9 +247,9 @@ export namespace UniqueSet {
   > = SetContainer.Iterator<Key, true, SourceT, IteratorT, ReverseT>;
 
   /**
-   * Iterator for reverse traversal of `UniqueSet`.
+   * Reverse iterator over the elements of a unique set.
    *
-   * @author Jenogho Nam <http://samchon.org>
+   * @author Jeongho Nam <http://samchon.org>
    */
   export type ReverseIterator<
     Key,

@@ -10,11 +10,11 @@ import { Writeonly } from "../internal/functional/Writeonly";
 import { IForwardIterator } from "../iterator/IForwardIterator";
 
 /**
- * Assign successive results of `gen()` to the range in traversal order.
+ * Assign the results of successive `gen()` calls to `[first, last)` in order.
  *
  * @param first Start of the range.
- * @param last Exclusive end of the range.
- * @param gen Function invoked once for each assigned element.
+ * @param last End of the range.
+ * @param gen Function called once per element.
  */
 export function generate<
   ForwardIterator extends Writeonly<

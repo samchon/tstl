@@ -7,8 +7,15 @@
 //================================================================
 
 /**
- * Return the nonnegative greatest common divisor of two integers. The result
- * is zero when both operands are zero.
+ * Compute the greatest common divisor of two integers.
+ *
+ * Both operands must be finite. The call never returns when `y` is not `0`
+ * and either operand is `NaN` or infinite.
+ *
+ * @param x First integer.
+ * @param y Second integer.
+ * @returns The nonnegative greatest common divisor, `0` when both operands are
+ * `0`.
  */
 export function gcd(x: number, y: number): number {
   y = y.valueOf(); // `Number` to `number`

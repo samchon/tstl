@@ -11,12 +11,12 @@ import { end } from "../../iterator/end";
 import { IForwardContainer } from "../container/IForwardContainer";
 
 /**
- * Count the elements equal to `val`.
+ * Count the elements of `range` equal to `val`.
  *
- * @param range Input range.
- * @param val The value to count.
+ * Elements compare with {@link equal_to}.
  *
- * @returns The number of matching elements.
+ * @param range Range to search.
+ * @param val Value to count.
  */
 export function count<Range extends Array<any> | IForwardContainer<any>>(
   range: Range,

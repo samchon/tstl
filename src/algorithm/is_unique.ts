@@ -12,13 +12,14 @@ import { General } from "../internal/functional/General";
 import { IForwardIterator } from "../iterator/IForwardIterator";
 
 /**
- * Test whether the range has no adjacent equivalent elements.
+ * Test whether no two adjacent elements of `[first, last)` are equal.
+ *
+ * The C++ standard library has no such function.
  *
  * @param first Start of the range.
- * @param last Exclusive end of the range.
- * @param pred Predicate for equivalence. Defaults to {@link equal_to}.
- *
- * @returns Whether there is no adjacent equivalent pair.
+ * @param last End of the range.
+ * @param pred Equivalence relation: returns `true` when the arguments are
+ * equal. Defaults to {@link equal_to}.
  */
 export function is_unique<
   InputIterator extends General<

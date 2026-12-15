@@ -8,10 +8,15 @@
 import { _Get_root } from "../internal/_Get_root";
 
 /**
- * Return the stable numeric identifier associated with this object.
+ * Get the identifier of an object, assigning one on the first call.
  *
- * @param obj Object whose identifier is needed.
- * @returns The object's identifier.
+ * The first call for an object takes the next value of a counter kept on the
+ * global object and stores it in a non-enumerable property of the object, so
+ * the object must be extensible. Later calls return the same identifier.
+ * Object identifiers are positive and grow in assignment order.
+ *
+ * @param obj Object to identify.
+ * @returns The object's identifier, `0` for `null` and `-1` for `undefined`.
  */
 export function get_uid(obj: object | null | undefined): number {
   // NO UID EXISTS, THEN ISSUE ONE.
@@ -32,6 +37,12 @@ export function get_uid(obj: object | null | undefined): number {
   else return 0;
 }
 
+/**
+ * Object carrying the identifier that {@link get_uid} assigned.
+ */
 interface IObject {
+  /**
+   * Function returning the assigned identifier.
+   */
   readonly __get_m_iUID: () => number;
 }

@@ -10,14 +10,24 @@ import { MathUtil } from "../../internal/numeric/MathUtil";
 import { _Bessel_jy } from "../../internal/numeric/_Bessel_jy";
 
 /**
- * Evaluate the cylindrical Neumann function, also called the Bessel function
- * of the second kind, `Yν(x)`.
+ * Evaluate the cylindrical Neumann function `Y_v(x)`.
  *
- * @param v Order of the Bessel function.
- * @param x Positive real argument.
+ * The Neumann function is the Bessel function of the second kind. A negative
+ * integer `v` uses `Y_(-n) = (-1)^n Y_n`, and a negative fractional one
+ * `Y_(-u) = sin(uπ) J_u + cos(uπ) Y_u`. TSTL throws for `x <= 0`: C++ reports
+ * a domain error for `x < 0` and accepts `x = 0`, where `Y_v` is infinite.
+ *
+ * For a finite `x`, the result is `-Infinity` for `v = Infinity`, and `NaN`
+ * when the evaluation would take more than `1e6` recurrence steps: for
+ * `|v| >= 1e6 + 1/2` when `x < 2`, and for `|v| - x >= 1e6 - 1/2` otherwise.
+ * C++ leaves `v >= 128` implementation-defined.
+ *
+ * @param v Order.
+ * @param x Argument, positive.
  * @throws {@link InvalidArgument} when `x <= 0`.
- *
- * @reference https://en.wikipedia.org/wiki/Bessel_function#Bessel_functions_of_the_second_kind:_Y.CE.B1
+ * @see https://en.wikipedia.org/wiki/Bessel_function#Bessel_functions_of_the_second_kind:_Y.CE.B1
+ * @see https://dlmf.nist.gov/10.4.E1
+ * @see https://dlmf.nist.gov/10.2.E3
  */
 export function cyl_neumann(v: number, x: number): number {
   if (x <= 0)

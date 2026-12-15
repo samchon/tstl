@@ -11,6 +11,23 @@ import { IRandomAccessIterator } from "../../iterator/IRandomAccessIterator";
 import { Comparator } from "../functional/Comparator";
 import { General } from "../functional/General";
 
+/**
+ * Partition `[left, right)` of the range at `first` into three parts.
+ *
+ * The pivot is the value at the middle index. Elements that precede the pivot
+ * move to `[left, lower)`, and elements that the pivot precedes move to
+ * `[upper, right)`. The remaining elements end in `[lower, upper)`, which holds
+ * at least the pivot. A non-strict comparator such as `<=` also places the
+ * elements equivalent to the pivot there. The relative order within each part
+ * is not preserved.
+ *
+ * @param first Start of the range that the indices refer to.
+ * @param left Index of the first element to partition.
+ * @param right Index after the last element to partition.
+ * @param comp Strict weak ordering: returns `true` when the first argument
+ * precedes the second.
+ * @returns The bounds `lower` and `upper` of the middle part.
+ */
 export function _Partition<
   Iterator extends General<
     IRandomAccessIterator<IPointer.ValueType<Iterator>, Iterator>

@@ -17,7 +17,15 @@ import { Entry } from "../../utility/Entry";
 import { IPair } from "../../utility/IPair";
 
 /**
- * Ordered map with unique keys, stored in a sorted array.
+ * Ordered map with unique keys in a sorted array, like C++23 `std::flat_map`.
+ *
+ * Unlike `std::flat_map`, which keeps keys and mapped values in two
+ * containers, it stores the entries in one array. Lookup takes `O(log N)`
+ * time; insertion and erasure of one entry take linear time. An iterator
+ * holds an index, so after an insertion or erasure, each iterator at or after
+ * the changed position refers to another entry.
+ *
+ * @template T Type of the mapped values.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
@@ -34,42 +42,56 @@ export class FlatMap<Key, T> extends UniqueTreeMap<
    * @internal
    */
   protected declare data_: MapElementVector<Key, T, true, FlatMap<Key, T>>;
+  /**
+   * Strict weak ordering of the keys.
+   */
   private key_comp_!: Comparator<Key>;
 
   /* ---------------------------------------------------------
         CONSTURCTORS
     --------------------------------------------------------- */
   /**
-   * Create an empty FlatMap.
+   * Create an empty map.
    *
-   * @param comp Strict ordering predicate. Return `true` when the first
-   * argument precedes the second. Defaults to {@link less}.
+   * @param comp Strict weak ordering: returns `true` when the first argument
+   * precedes the second. Defaults to {@link less}.
    */
   public constructor(comp?: Comparator<Key>);
 
   /**
-   * Create a FlatMap from the supplied elements using the given ordering.
+   * Create a map of the entries in `items`.
    *
-   * @param items Initial elements in traversal order.
-   * @param comp Strict ordering predicate. Return `true` when the first
-   * argument precedes the second. Defaults to {@link less}.
+   * Inserts the entries in order, skipping an entry whose key appeared
+   * earlier. Takes `O(N^2)` time in the worst case, where C++ takes
+   * `O(N log N)`.
+   *
+   * @param items Entries to insert.
+   * @param comp Strict weak ordering: returns `true` when the first argument
+   * precedes the second. Defaults to {@link less}.
    */
   public constructor(items: IPair<Key, T>[], comp?: Comparator<Key>);
 
   /**
-   * Create a FlatMap from an existing instance.
+   * Create a copy of `obj`.
    *
-   * @param obj Source object to copy.
+   * The copy takes the ordering of `obj`. Takes `O(N log N)` time, where C++
+   * takes linear time.
+   *
+   * @param obj Map to copy.
    */
   public constructor(obj: FlatMap<Key, T>);
 
   /**
-   * Create a FlatMap from the elements in `[first, last)`.
+   * Create a map of the entries in `[first, last)`.
    *
-   * @param first Start of the input range.
-   * @param last Exclusive end of the input range.
-   * @param comp Strict ordering predicate. Return `true` when the first
-   * argument precedes the second. Defaults to {@link less}.
+   * Inserts the entries in order, skipping an entry whose key appeared
+   * earlier. Takes `O(N^2)` time in the worst case, where C++ takes
+   * `O(N log N)`.
+   *
+   * @param first Start of the range.
+   * @param last End of the range.
+   * @param comp Strict weak ordering: returns `true` when the first argument
+   * precedes the second. Defaults to {@link less}.
    */
   public constructor(
     first: Readonly<IForwardIterator<IPair<Key, T>>>,
@@ -92,7 +114,11 @@ export class FlatMap<Key, T> extends UniqueTreeMap<
   }
 
   /**
-   * @inheritDoc
+   * Exchange the entries and orderings of this map and `obj`.
+   *
+   * Iterators stay valid and then belong to the other map.
+   *
+   * @param obj Map to exchange with.
    */
   public swap(obj: FlatMap<Key, T>): void {
     // SWAP CONTENTS
@@ -107,21 +133,31 @@ export class FlatMap<Key, T> extends UniqueTreeMap<
         ACCESSORS
     --------------------------------------------------------- */
   /**
-   * @inheritDoc
+   * Get an iterator to the entry at `index`.
+   *
+   * Not in C++23 `std::flat_map`, where `begin() + index` does the same. The
+   * index is not checked.
+   *
+   * @param index Position in `[0, size()]`; `size()` gives `end()`.
    */
   public nth(index: number): FlatMap.Iterator<Key, T> {
     return this.data_.nth(index);
   }
 
   /**
-   * @inheritDoc
+   * Get the strict weak ordering of the keys.
    */
   public key_comp(): Comparator<Key> {
     return this.key_comp_;
   }
 
   /**
-   * @inheritDoc
+   * Find the first entry whose key does not precede `key`.
+   *
+   * Takes `O(log N)` time.
+   *
+   * @param key Key to search for.
+   * @returns Iterator to the entry, or `end()` when every key precedes `key`.
    */
   public lower_bound(key: Key): FlatMap.Iterator<Key, T> {
     return lower_bound(
@@ -133,7 +169,12 @@ export class FlatMap<Key, T> extends UniqueTreeMap<
   }
 
   /**
-   * @inheritDoc
+   * Find the first entry whose key follows `key`.
+   *
+   * Takes `O(log N)` time.
+   *
+   * @param key Key to search for.
+   * @returns Iterator to the entry, or `end()` when no key follows `key`.
    */
   public upper_bound(key: Key): FlatMap.Iterator<Key, T> {
     return upper_bound(
@@ -144,6 +185,12 @@ export class FlatMap<Key, T> extends UniqueTreeMap<
     );
   }
 
+  /**
+   * Wrap `key` in an entry that `value_comp()` can compare.
+   *
+   * @param key Key to wrap.
+   * @returns Object whose `first` is `key`, without a mapped value.
+   */
   private _Capsule_key(key: Key): Entry<Key, T> {
     // LOWER_BOUND() TAKES AN ENTRY, BUT VALUE_COMP() READS ONLY ITS KEY
     return { first: key } as Entry<Key, T>;
@@ -153,8 +200,20 @@ export class FlatMap<Key, T> extends UniqueTreeMap<
         POST-PROCESS
     --------------------------------------------------------- */
   // THE RELEASED DECLARATIONS TYPE THE UNUSED PARAMETERS AS {}
+  /**
+   * Do nothing, as the sorted array is the only index.
+   *
+   * @param _first Start of the inserted range; unused.
+   * @param _last End of the inserted range; unused.
+   */
   protected _Handle_insert(_first: {}, _last: {}): void {}
 
+  /**
+   * Do nothing, as the sorted array is the only index.
+   *
+   * @param _first Start of the erased range; unused.
+   * @param _last End of the erased range; unused.
+   */
   protected _Handle_erase(_first: {}, _last: {}): void {}
 }
 
@@ -163,12 +222,18 @@ export class FlatMap<Key, T> extends UniqueTreeMap<
  */
 export namespace FlatMap {
   // HEAD
+  /**
+   * Iterator over the entries of a `FlatMap`.
+   */
   export type Iterator<Key, T> = MapElementVector.Iterator<
     Key,
     T,
     true,
     FlatMap<Key, T>
   >;
+  /**
+   * Reverse iterator over the entries of a `FlatMap`.
+   */
   export type ReverseIterator<Key, T> = MapElementVector.ReverseIterator<
     Key,
     T,
@@ -177,10 +242,19 @@ export namespace FlatMap {
   >;
 
   // BODY
+  /**
+   * Class of the iterators of a `FlatMap`.
+   */
   export const Iterator: typeof MapElementVector.Iterator =
     MapElementVector.Iterator;
+  /**
+   * Class of the reverse iterators of a `FlatMap`.
+   */
   export const ReverseIterator: typeof MapElementVector.ReverseIterator =
     MapElementVector.ReverseIterator;
 
+  /**
+   * Module name that error messages put before the class name.
+   */
   export const __MODULE = "experimental";
 }

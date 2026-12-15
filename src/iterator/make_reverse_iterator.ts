@@ -10,10 +10,11 @@ import { IReversableIterator } from "./IReversableIterator";
 import { IReverseIterator } from "./IReverseIterator";
 
 /**
- * Construct a reverse iterator from its underlying forward position.
+ * Create the reverse iterator whose base is `it`.
  *
- * @param it Forward iterator that supplies a reverse iterator.
- * @returns A reverse iterator with `it` as its base.
+ * The reverse iterator designates the element before `it`.
+ *
+ * @param it Iterator to use as the base.
  */
 export function make_reverse_iterator<
   IteratorT extends IReversableIterator<

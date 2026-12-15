@@ -9,13 +9,13 @@ import { IPointer } from "../functional/IPointer";
 import { IForwardIterator } from "../iterator/IForwardIterator";
 
 /**
- * Invoke `fn` for each element in traversal order.
+ * Apply `fn` to each element of `[first, last)` in order.
  *
+ * @template Func Type of `fn`, whose return value is discarded.
  * @param first Start of the range.
- * @param last Exclusive end of the range.
- * @param fn Function invoked for each element.
- *
- * @returns The function that was applied.
+ * @param last End of the range.
+ * @param fn Function applied to each element.
+ * @returns `fn`.
  */
 export function for_each<
   InputIterator extends Readonly<

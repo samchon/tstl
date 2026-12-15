@@ -12,14 +12,12 @@ import { IForwardIterator } from "../iterator/IForwardIterator";
 import { is_sorted_until } from "./is_sorted_until";
 
 /**
- * Test whether the range is in nondecreasing order under `comp`.
+ * Test whether `[first, last)` is sorted under `comp`.
  *
  * @param first Start of the range.
- * @param last Exclusive end of the range.
- * @param comp Strict ordering predicate. Return `true` when the first argument
+ * @param last End of the range.
+ * @param comp Strict weak ordering: returns `true` when the first argument
  * precedes the second. Defaults to {@link less}.
- *
- * @returns Whether the entire range is sorted.
  */
 export function is_sorted<
   InputIterator extends Readonly<

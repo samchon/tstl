@@ -12,7 +12,12 @@ import { ArrayIteratorBase } from "./ArrayIteratorBase";
 import { ReverseIterator } from "./ReverseIterator";
 
 /**
- * Base reverse iterator for array-backed containers.
+ * Base class of the reverse iterators of the indexed containers.
+ *
+ * @template SourceT Container type that `source()` returns.
+ * @template ArrayT Container type that the base iterator indexes into.
+ * @template ElemT Supertype of `T` that the source container's insertion
+ * accepts.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
@@ -52,7 +57,11 @@ export abstract class ArrayReverseIteratorBase<
         CONSTRUCTORS
     --------------------------------------------------------- */
   /**
-   * @inheritDoc
+   * Get the reverse iterator `n` positions away in the reverse order.
+   *
+   * @param n Signed offset in the reverse order; a negative one moves toward
+   * `rbegin()`.
+   * @returns A reverse iterator whose base is `base().advance(-n)`.
    */
   public advance(n: number): ReverseT {
     return this._Create_neighbor(this.base().advance(-n));
@@ -62,21 +71,26 @@ export abstract class ArrayReverseIteratorBase<
         ACCESSORS
     --------------------------------------------------------- */
   /**
-   * @inheritDoc
+   * Get the index of the designated element, one less than `base().index()`.
    */
   public index(): number {
     return this.base_.index();
   }
 
   /**
-   * @inheritDoc
+   * Get the designated element.
+   *
+   * The read is unchecked, as in C++.
    */
   public get value(): T {
     return this.base_.value;
   }
 
   /**
-   * @inheritDoc
+   * Replace the designated element.
+   *
+   * @param val New value of the element.
+   * @throws {@link OutOfRange} when `index()` is outside `[0, size())`.
    */
   public set value(val: T) {
     this.base_.value = val;

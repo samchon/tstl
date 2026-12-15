@@ -7,14 +7,19 @@
 import { MathUtil } from "../../internal/numeric/MathUtil";
 
 /**
- * Evaluate the gamma function for the real argument `x`.
+ * Evaluate the gamma function `Γ(x)`.
  *
- * @param x Real argument to the gamma function.
- * @returns `Γ(x)`: exact for the integers up to 23, `±Infinity` at signed
- * zero, `NaN` at the negative integers, and `Infinity` past the overflow
- * point near `171.62`.
+ * The integers up to `23` give the exact factorial. Other arguments from
+ * `1/2` use the Lanczos approximation, after `Γ(x) = (x - 1) Γ(x - 1)`
+ * reduces an `x > 2` into `(1, 2]`. Arguments below `1/2` use the reflection
+ * formula.
  *
- * @reference https://en.wikipedia.org/wiki/Gamma_function, https://rosettacode.org/wiki/Gamma_function#JavaScript
+ * @param x Argument.
+ * @returns `Γ(x)`: `±Infinity` at `±0`, `NaN` at the negative integers and at
+ * `-Infinity`, and `Infinity` past the overflow point near `171.62`.
+ * @see https://en.wikipedia.org/wiki/Gamma_function
+ * @see https://rosettacode.org/wiki/Gamma_function#JavaScript
+ * @see https://dlmf.nist.gov/5.5.E3
  */
 export function tgamma(x: number): number {
   if (x === 0) return 1 / x;
@@ -41,7 +46,10 @@ export function tgamma(x: number): number {
 }
 
 /**
- * Lanczos approximation with `g = 7` and nine coefficients, for `x >= 1/2`.
+ * Evaluate `Γ(x)` by the Lanczos approximation with `g = 7` and nine terms.
+ *
+ * @param x Argument, at least `1/2`.
+ * @see https://en.wikipedia.org/wiki/Lanczos_approximation
  */
 function _Lanczos(x: number): number {
   x -= 1;
@@ -54,16 +62,26 @@ function _Lanczos(x: number): number {
   return Math.sqrt(2 * Math.PI) * half * (half * Math.exp(-t)) * a;
 }
 
+/**
+ * Coefficients of the Lanczos approximation for `g = 7`.
+ */
 const P: number[] = [
   0.99999999999980993, 676.5203681218851, -1259.1392167224028,
   771.32342877765313, -176.61502916214059, 12.507343278686905,
   -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7,
 ];
 
+/**
+ * Parameter `g` of the Lanczos approximation.
+ */
 const G: number = 7;
 
-/** Largest integer whose gamma, `22!`, the product computes exactly. */
+/**
+ * Largest integer whose gamma, `22!`, the product computes exactly.
+ */
 const EXACT_LIMIT: number = 23;
 
-/** Point past which `Γ(x)` exceeds the largest double. */
+/**
+ * Point past which `Γ(x)` exceeds the largest double.
+ */
 const OVERFLOW_LIMIT: number = 171.6243769563027;

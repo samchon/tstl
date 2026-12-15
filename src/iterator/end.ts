@@ -9,10 +9,12 @@ import { Vector } from "../container/Vector";
 import { IForwardContainer } from "../ranges/container/IForwardContainer";
 
 /**
- * Get the past-the-end iterator for an array or container.
+ * Get the past-the-end iterator of an array or container.
+ *
+ * Wraps a native array with {@link Vector.wrap}, so writes through iterators
+ * derived from it change the array.
  *
  * @param container Array or container to traverse.
- * @returns The exclusive end of the range.
  */
 export function end<Container extends Array<any> | IForwardContainer<any>>(
   container: Container,

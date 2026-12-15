@@ -11,14 +11,11 @@ import { IPair } from "../../utility/IPair";
 import { MapContainer } from "./MapContainer";
 
 /**
- * Map interface whose keys are traversed in comparator order.
+ * Interface of the maps that keep their entries in key order.
  *
- * @template Key Key type
- * @template T Mapped type
- * @template Unique Whether duplicated key is blocked or not
- * @template Source Derived type extending this {@link ITreeMap}
- * @template IteratorT Iterator type
- * @template ReverseT Reverse iterator type
+ * @template T Type of the mapped values.
+ * @template Unique `true` when the map keeps at most one entry per key.
+ * @template Source Type of the implementing map.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
@@ -53,11 +50,14 @@ export interface ITreeMap<
       IPair<Key, T>
     > {}
 
+/**
+ * Iterator types of `ITreeMap`.
+ */
 export namespace ITreeMap {
   /**
-   * Iterator over the elements of `ITreeMap`.
+   * Iterator over the entries of an `ITreeMap`.
    *
-   * @author Jenogho Nam <http://samchon.org>
+   * @author Jeongho Nam <http://samchon.org>
    */
   export type Iterator<
     Key,
@@ -76,9 +76,9 @@ export namespace ITreeMap {
   > = MapContainer.Iterator<Key, T, Unique, Source, IteratorT, ReverseT>;
 
   /**
-   * Iterator for reverse traversal of `ITreeMap`.
+   * Reverse iterator over the entries of an `ITreeMap`.
    *
-   * @author Jenogho Nam <http://samchon.org>
+   * @author Jeongho Nam <http://samchon.org>
    */
   export type ReverseIterator<
     Key,

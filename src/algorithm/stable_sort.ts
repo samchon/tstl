@@ -12,12 +12,14 @@ import { General } from "../internal/functional/General";
 import { IRandomAccessIterator } from "../iterator/IRandomAccessIterator";
 
 /**
- * Sort the range in place under `comp`, preserving the relative order of
- * equivalent elements.
+ * Sort `[first, last)` in place, keeping the order of equivalent elements.
+ *
+ * Performs O(N log N) comparisons with O(N) extra storage, where N is the
+ * length of the range.
  *
  * @param first Start of the range.
- * @param last Exclusive end of the range.
- * @param comp Strict ordering predicate. Return `true` when the first argument
+ * @param last End of the range.
+ * @param comp Strict weak ordering: returns `true` when the first argument
  * precedes the second. Defaults to {@link less}.
  */
 export function stable_sort<

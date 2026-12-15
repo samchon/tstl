@@ -12,16 +12,22 @@ import { distance } from "../iterator/distance";
 import { randint } from "./randint";
 
 /**
- * Select up to `n` elements without replacement and write them in input order.
- * The destination must be outside the input range. Runs in linear time with
- * constant extra storage.
+ * Copy `n` randomly selected elements of `[first, last)` to the output.
+ *
+ * Selects min(n, N) elements without replacement, where N is the length of the
+ * range, with every subset of that size equally likely. The selected elements
+ * keep their input order. A fractional `n` rounds up, and a nonpositive `n`
+ * selects nothing. The output range must not overlap the input.
+ *
+ * Draws from `Math.random`, where C++ takes a uniform random bit generator.
  *
  * @param first Start of the range.
- * @param last Exclusive end of the range.
- * @param output Iterator to the start of the destination.
- * @param n Maximum number of elements to select.
- *
- * @returns The iterator immediately after the last value written.
+ * @param last End of the range.
+ * @param output Start of the output range.
+ * @param n Number of elements to select.
+ * @returns The end of the output range.
+ * @see Knuth, The Art of Computer Programming, Vol. 2, section 3.4.2,
+ * Algorithm S.
  */
 export function sample<
   InputIterator extends Readonly<

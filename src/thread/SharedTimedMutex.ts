@@ -13,16 +13,38 @@ import { AccessType } from "../internal/thread/AccessType";
 import { sleep_for } from "./sleep_for";
 
 /**
- * Asynchronous mutex that supports timeouts in both exclusive and shared
- * modes.
+ * Mutex with exclusive and shared modes and timed acquisition.
+ *
+ * Port of C++ `std::shared_timed_mutex`. Requests are granted in arrival
+ * order. A waiting exclusive request makes every later shared request wait.
+ * Consecutive shared requests at the head of the queue acquire together.
+ *
+ * The mutex records no owner. Any caller can release a held lock, where C++
+ * requires the owning thread. A lock request from a caller that already holds
+ * the lock waits like any other request, where C++ leaves it undefined.
+ *
+ * A timed request waits on a `setTimeout()` timer, so a nonpositive timeout
+ * fails only after one timer turn. A request that times out leaves the queue.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
 export class SharedTimedMutex implements ISharedTimedLockable {
+  /**
+   * Object whose class name the error messages report.
+   */
   private source_: ILockable;
+  /**
+   * Holders followed by waiters, in arrival order.
+   */
   private queue_: List<IResolver>;
 
+  /**
+   * Number of exclusive requests that hold or wait.
+   */
   private writing_: number;
+  /**
+   * Number of shared requests that hold or wait.
+   */
   private reading_: number;
 
   /* ---------------------------------------------------------
@@ -34,6 +56,10 @@ export class SharedTimedMutex implements ISharedTimedLockable {
   public constructor();
 
   /**
+   * Create an unlocked mutex that names `source` in its error messages.
+   *
+   * @param source Mutex that delegates to this one.
+   *
    * @internal
    */
   public constructor(source: ILockable);
@@ -46,6 +72,12 @@ export class SharedTimedMutex implements ISharedTimedLockable {
     this.reading_ = 0;
   }
 
+  /**
+   * Get the mode of the oldest request in the queue.
+   *
+   * @returns The mode of the head of the queue, or `null` when the queue is
+   * empty.
+   */
   private _Current_access_type(): AccessType | null {
     return this.queue_.empty() ? null : this.queue_.front().accessType;
   }
@@ -237,6 +269,12 @@ export class SharedTimedMutex implements ISharedTimedLockable {
   /* ---------------------------------------------------------
         RELEASE
     --------------------------------------------------------- */
+  /**
+   * Grant the waiting requests that now head the queue.
+   *
+   * Grants the run of shared requests at the head of the queue, or the single
+   * exclusive request at the head.
+   */
   private _Release(): void {
     // STEP TO THE NEXT LOCKS
     const current: AccessType | null = this._Current_access_type();
@@ -260,8 +298,13 @@ export class SharedTimedMutex implements ISharedTimedLockable {
   }
 
   /**
-   * Pop a waiter whose timeout elapsed. Its caller then returns failure, after
-   * the waiters this releases.
+   * Remove a waiting request whose timeout elapsed.
+   *
+   * When the preceding entry holds the lock, grant the requests at the head of
+   * the queue again, so shared requests that waited only for the removed one
+   * acquire the lock.
+   *
+   * @param it Position of the request in the queue.
    */
   private _Cancel(it: List.Iterator<IResolver>): void {
     // CLEAR THE HANDLER TO AVOID THE `this._Release()`
@@ -275,10 +318,16 @@ export class SharedTimedMutex implements ISharedTimedLockable {
   }
 }
 
+/**
+ * Queue entry of one lock request.
+ */
 interface IResolver {
   /**
-   * Grants the waiting lock; `null` once granted.
+   * Function that grants the waiting request; `null` once it holds the lock.
    */
   handler: ((success: boolean) => void) | null;
+  /**
+   * Mode of the request.
+   */
   accessType: AccessType;
 }

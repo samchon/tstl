@@ -8,24 +8,28 @@
 import { ILockable } from "./ILockable";
 
 /**
- * Exclusive-lock interface with bounded acquisition attempts.
+ * Exclusive lock with timed acquisition, whose operations return promises.
+ *
+ * Corresponds to the C++ *TimedLockable* requirements.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
 export interface ITimedLockable extends ILockable {
   /**
-   * Attempt to acquire the exclusive lock before the timeout elapses.
+   * Try to acquire the exclusive lock, waiting at most `ms` milliseconds.
    *
-   * @param ms Maximum time to wait, in milliseconds.
-   * @returns `true` when the exclusive lock was acquired.
+   * @param ms Maximum wait in milliseconds.
+   * @returns Promise resolving to `true` when the lock is acquired in time, or
+   * `false` when the time elapses first.
    */
   try_lock_for(ms: number): Promise<boolean>;
 
   /**
-   * Attempt to acquire the exclusive lock by the given deadline.
+   * Try to acquire the exclusive lock, waiting until `at` at most.
    *
-   * @param at Wall-clock deadline.
-   * @returns `true` when the exclusive lock was acquired.
+   * @param at Deadline on the system clock.
+   * @returns Promise resolving to `true` when the lock is acquired in time, or
+   * `false` when the deadline passes first.
    */
   try_lock_until(at: Date): Promise<boolean>;
 }

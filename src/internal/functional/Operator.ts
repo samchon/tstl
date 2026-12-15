@@ -8,6 +8,9 @@
 import { IPointer } from "../../functional/IPointer";
 import { IForwardIterator } from "../../iterator/IForwardIterator";
 
+/**
+ * Binary operation combining values of two iterators into the first's type.
+ */
 export type Operator<
   Iterator1 extends Readonly<
     IForwardIterator<IPointer.ValueType<Iterator1>, Iterator1>

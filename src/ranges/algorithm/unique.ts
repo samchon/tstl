@@ -13,14 +13,16 @@ import { end } from "../../iterator/end";
 import { IForwardContainer } from "../container/IForwardContainer";
 
 /**
- * Compact consecutive equivalent elements in place, keeping the first element
- * of each run. Erase the trailing range separately if the container should
- * shrink.
+ * Remove all but the first of each run of equal elements in `range`.
  *
- * @param range Range modified in place.
- * @param pred Predicate for equivalence. Defaults to {@link equal_to}.
+ * Each element compares with the last element kept, as `pred(kept, element)`.
+ * The kept elements move to the front in their original order. `range` keeps
+ * its size; erase from the returned position to its end to shrink it.
  *
- * @returns The new logical end of the compacted range.
+ * @param range Range to modify.
+ * @param pred Equivalence relation: returns `true` when the arguments are
+ * equal. Defaults to {@link equal_to}.
+ * @returns The end of the kept elements.
  */
 export function unique<Range extends Array<any> | IForwardContainer<any>>(
   range: Range,

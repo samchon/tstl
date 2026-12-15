@@ -11,7 +11,11 @@ import { Hasher } from "../functional/Hasher";
 import { HashBuckets } from "./HashBuckets";
 
 /**
- * Associates set element iterators with buckets by hashing their values.
+ * Buckets that index the iterators of a hash set by element hash.
+ *
+ * @template Unique `true` when equivalent keys are unique, `false` when the
+ * set permits them.
+ * @template Source Set that owns the buckets.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
@@ -20,18 +24,25 @@ export class SetHashBuckets<
   Unique extends boolean,
   Source extends IHashSet<Key, Unique, Source>,
 > extends HashBuckets<Key, IHashSet.Iterator<Key, Unique, Source>> {
+  /**
+   * Set that owns the buckets.
+   */
   private source_: IHashSet<Key, Unique, Source>;
+  /**
+   * Equivalence relation of the keys.
+   */
   private readonly key_eq_: Comparator<Key>;
 
   /* ---------------------------------------------------------
         CONSTRUCTORS
     --------------------------------------------------------- */
   /**
-   * Initialize a SetHashBuckets from the supplied arguments.
+   * Create 10 empty buckets for a set.
    *
-   * @param source Source set container
-   * @param hasher Hash function
-   * @param pred Equality function
+   * @param source Set that owns the buckets.
+   * @param hasher Hash function of the keys.
+   * @param pred Equivalence relation: returns `true` when the arguments are
+   * equal.
    */
   public constructor(
     source: IHashSet<Key, Unique, Source>,
@@ -45,6 +56,11 @@ export class SetHashBuckets<
   }
 
   /**
+   * Exchange the owning sets of two tables, after the sets exchanged tables.
+   *
+   * @param x First bucket table.
+   * @param y Second bucket table.
+   *
    * @internal
    */
   public static _Swap_source<
@@ -61,10 +77,22 @@ export class SetHashBuckets<
   /* ---------------------------------------------------------
         FINDERS
     --------------------------------------------------------- */
+  /**
+   * Get the equivalence relation of the keys.
+   */
   public key_eq(): Comparator<Key> {
     return this.key_eq_;
   }
 
+  /**
+   * Find the first element of the bucket of `val` with a key equivalent to it.
+   *
+   * Takes time linear in the size of the bucket.
+   *
+   * @param val Key to search for.
+   * @returns An iterator to the element, or the set's `end()` when there is
+   * none.
+   */
   public find(val: Key): IHashSet.Iterator<Key, Unique, Source> {
     const index: number = this.index(val);
     const bucket: IHashSet.Iterator<Key, Unique, Source>[] = this.at(index);
@@ -75,6 +103,11 @@ export class SetHashBuckets<
   }
 }
 
+/**
+ * Get the key of a set element: the element itself.
+ *
+ * @param elem Iterator to the element.
+ */
 function fetcher<
   Key,
   Unique extends boolean,

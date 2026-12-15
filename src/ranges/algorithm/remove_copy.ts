@@ -13,13 +13,15 @@ import { end } from "../../iterator/end";
 import { IForwardContainer } from "../container/IForwardContainer";
 
 /**
- * Copy elements that are unequal to `val`, preserving their order.
+ * Copy the elements of `range` not equal to `val` to the output.
  *
- * @param range Input range.
- * @param output Iterator to the start of the destination.
- * @param val Value to exclude.
+ * Elements compare with {@link equal_to}. The output range must not overlap
+ * the input.
  *
- * @returns The iterator immediately after the last value written.
+ * @param range Range to copy from.
+ * @param output Start of the output range.
+ * @param val Value of the elements to skip.
+ * @returns The end of the output range.
  */
 export function remove_copy<
   Range extends Array<any> | IForwardContainer<any>,

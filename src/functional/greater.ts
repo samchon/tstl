@@ -8,12 +8,14 @@
 import { less_equal } from "./less_equal";
 
 /**
- * Test whether `x` is neither less than nor equal to `y` according to the
- * library's default comparisons.
+ * Test whether `x` follows `y`.
  *
- * @param x Left-hand operand.
- * @param y Right-hand operand.
- * @returns Whether both the less-than and equality tests return `false`.
+ * Returns `!less_equal(x, y)`, by {@link less_equal}, instead of comparing
+ * `y` with `x`. For unordered values it departs from C++ `std::greater`:
+ * `greater(NaN, 1)` is `true`, where `NaN > 1` is `false`.
+ *
+ * @param x Left operand.
+ * @param y Right operand.
  */
 export function greater<T>(x: T, y: T): boolean {
   return !less_equal(x, y);

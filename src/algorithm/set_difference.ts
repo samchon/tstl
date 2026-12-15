@@ -13,18 +13,20 @@ import { IForwardIterator } from "../iterator/IForwardIterator";
 import { copy } from "./copy";
 
 /**
- * Write the elements of the first sorted range left after removing one match
- * for each equivalent element in the second.
+ * Copy the elements of the first sorted range missing from the second.
+ *
+ * Both ranges must be sorted under `comp`. For a value equivalent to m elements
+ * of the first range and n of the second, the last max(m - n, 0) of those m
+ * elements are copied. The output is sorted and must not overlap either input.
  *
  * @param first1 Start of the first sorted range.
- * @param last1 Exclusive end of the first sorted range.
+ * @param last1 End of the first sorted range.
  * @param first2 Start of the second sorted range.
- * @param last2 Exclusive end of the second sorted range.
- * @param output Iterator to the start of the destination.
- * @param comp Strict ordering predicate. Return `true` when the first argument
+ * @param last2 End of the second sorted range.
+ * @param output Start of the output range.
+ * @param comp Strict weak ordering: returns `true` when the first argument
  * precedes the second. Defaults to {@link less}.
- *
- * @returns The iterator immediately after the last value written.
+ * @returns The end of the output range.
  */
 export function set_difference<
   InputIterator1 extends Readonly<

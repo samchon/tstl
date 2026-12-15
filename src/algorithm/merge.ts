@@ -13,19 +13,20 @@ import { IForwardIterator } from "../iterator/IForwardIterator";
 import { copy } from "./copy";
 
 /**
- * Stably merge two sorted ranges into an output range. Equivalent elements
- * from the first range precede those from the second. The destination must not
- * overlap either input range.
+ * Merge sorted `[first1, last1)` and `[first2, last2)` into the output range.
+ *
+ * Both ranges must be sorted under `comp`. The merge is stable. Equivalent
+ * elements of the first range precede those of the second. The output range
+ * must not overlap either input range.
  *
  * @param first1 Start of the first sorted range.
- * @param last1 Exclusive end of the first sorted range.
+ * @param last1 End of the first sorted range.
  * @param first2 Start of the second sorted range.
- * @param last2 Exclusive end of the second sorted range.
- * @param output Iterator to the start of the destination.
- * @param comp Strict ordering predicate. Return `true` when the first argument
+ * @param last2 End of the second sorted range.
+ * @param output Start of the output range.
+ * @param comp Strict weak ordering: returns `true` when the first argument
  * precedes the second. Defaults to {@link less}.
- *
- * @returns The iterator immediately after the last value written.
+ * @returns End of the output range.
  */
 export function merge<
   InputIterator1 extends Readonly<

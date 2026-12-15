@@ -8,8 +8,9 @@
 import { _Is_iterator_type } from "./_Is_iterator_type";
 
 /**
- * Test whether a value is an iterator of a container, and not a key that
- * happens to be an iterator of another container.
+ * Test whether a value is an iterator of a given container.
+ *
+ * A key that is an iterator of another container fails the test.
  *
  * @param container Container to test against.
  * @param value Key or iterator.

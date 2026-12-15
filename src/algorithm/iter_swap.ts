@@ -10,10 +10,10 @@ import { General } from "../internal/functional/General";
 import { IForwardIterator } from "../iterator/IForwardIterator";
 
 /**
- * Exchange the values referenced by the two iterators.
+ * Swap the values that `x` and `y` point to.
  *
- * @param x Forward iterator to swap its value.
- * @param y Forward iterator to swap its value.
+ * @param x Iterator to the first value.
+ * @param y Iterator to the second value.
  */
 export function iter_swap<
   ForwardIterator1 extends General<

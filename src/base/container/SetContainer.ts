@@ -18,13 +18,15 @@ import { Container } from "./Container";
 import { IContainer } from "./IContainer";
 
 /**
- * Base class for containers that store keys as their elements.
+ * Base class for sets, whose elements are their own keys.
  *
- * @template Key Key type
- * @template Unique Whether duplicated key is blocked or not
- * @template Source Derived type extending this {@link SetContainer}
- * @template IteratorT Iterator type
- * @template ReverseT Reverse iterator type
+ * Tree and hash sets keep their elements in a doubly linked list, so an
+ * iterator stays valid until its element is erased. Flat sets keep them in a
+ * sorted array, and their iterators are positions in it.
+ *
+ * @template Unique `true` when equivalent keys are unique, `false` when the
+ * set permits them.
+ * @template SourceT Derived set type.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
@@ -50,13 +52,19 @@ export abstract class SetContainer<
   extends Container<Key, SourceT, IteratorT, ReverseT, Key>
   implements IAssociativeContainer<Key, Key, SourceT, IteratorT, ReverseT, Key>
 {
+  /**
+   * Element storage, in traversal order.
+   */
   protected data_: ILinearContainerBase<Key, SourceT, IteratorT, ReverseT>;
 
   /* ---------------------------------------------------------
         CONSTURCTORS
     --------------------------------------------------------- */
   /**
-   * Create an empty SetContainer.
+   * Create an empty set.
+   *
+   * @param factory Creates the element storage for the set under
+   * construction.
    */
   protected constructor(
     factory: (
@@ -72,7 +80,13 @@ export abstract class SetContainer<
   }
 
   /**
-   * @inheritDoc
+   * Replace the elements with those of `[first, last)`.
+   *
+   * A unique set skips each element whose key is equivalent to one already
+   * inserted.
+   *
+   * @param first Start of the range.
+   * @param last End of the range.
    */
   public assign<
     InputIterator extends Readonly<IForwardIterator<Key, InputIterator>>,
@@ -83,7 +97,7 @@ export abstract class SetContainer<
   }
 
   /**
-   * @inheritDoc
+   * Erase every element.
    */
   public clear(): void {
     // TO BE ABSTRACT
@@ -98,19 +112,29 @@ export abstract class SetContainer<
         ITERATOR
     --------------------------------------------------------- */
   /**
-   * @inheritDoc
+   * Find an element with a key equivalent to `key`.
+   *
+   * Takes `O(log N)` time in tree and flat sets, and average constant,
+   * worst-case linear time in hash sets.
+   *
+   * @param key Key to search for.
+   * @returns An iterator to the first such element in traversal order, or
+   * `end()` when there is none.
    */
   public abstract find(key: Key): IteratorT;
 
   /**
-   * @inheritDoc
+   * Get an iterator to the first element.
+   *
+   * @returns An iterator to the first element, or `end()` when the set is
+   * empty.
    */
   public begin(): IteratorT {
     return this.data_.begin();
   }
 
   /**
-   * @inheritDoc
+   * Get the iterator past the last element.
    */
   public end(): IteratorT {
     return this.data_.end();
@@ -120,19 +144,25 @@ export abstract class SetContainer<
         ELEMENTS
     --------------------------------------------------------- */
   /**
-   * @inheritDoc
+   * Test whether an element has a key equivalent to `key`.
+   *
+   * C++20 names this `contains()`. Takes the time of `find()`.
+   *
+   * @param key Key to search for.
    */
   public has(key: Key): boolean {
     return !this.find(key).equals(this.end());
   }
 
   /**
-   * @inheritDoc
+   * Count the elements with a key equivalent to `key`.
+   *
+   * @param key Key to search for.
    */
   public abstract count(key: Key): number;
 
   /**
-   * @inheritDoc
+   * Get the number of elements.
    */
   public size(): number {
     return this.data_.size();
@@ -148,7 +178,13 @@ export abstract class SetContainer<
         INSERT
     --------------------------------------------------------- */
   /**
-   * @inheritDoc
+   * Insert elements and return the new size.
+   *
+   * C++ sets have no `push`; this one inserts `items` as `insert(first, last)`
+   * does.
+   *
+   * @param items Elements to insert.
+   * @returns The number of elements after the insertion.
    */
   public push(...items: Key[]): number {
     if (items.length === 0) return this.size();
@@ -166,10 +202,53 @@ export abstract class SetContainer<
     return this.size();
   }
 
+  /**
+   * Insert an element.
+   *
+   * A unique set inserts nothing when an element with an equivalent key
+   * exists. A multiset inserts the element after the elements with
+   * equivalent keys.
+   *
+   * Takes `O(log N)` time in tree sets, linear time in flat sets, and average
+   * constant, worst-case linear time in hash sets.
+   *
+   * Iterators of tree and hash sets stay valid, but a rehash invalidates the
+   * bucket iterators whose element moves to another bucket. In a flat set,
+   * the elements from the insertion position on move one position toward the
+   * end, so the iterators there refer to other elements.
+   *
+   * @param key Element to insert.
+   * @returns In a unique set, a pair of an iterator to the element with the
+   * key and whether the insertion took place. In a multiset, an iterator to
+   * the inserted element.
+   */
   public insert(
     key: Key,
   ): SetContainer.InsertRet<Key, Unique, SourceT, IteratorT, ReverseT>;
+  /**
+   * Insert an element, placing it before `hint` when the order allows.
+   *
+   * The call takes the time of `insert(key)`. A C++ `set` takes amortized
+   * constant time when the element goes just before the hint.
+   *
+   * @param hint Position before which to insert the element.
+   * @param key Element to insert.
+   * @returns An iterator to the inserted element, or in a unique set, to the
+   * element with an equivalent key that prevented the insertion.
+   * @throws {@link InvalidArgument} when the set inserts at a `hint` that
+   * belongs to another set or was erased from a tree or hash set.
+   */
   public insert(hint: IteratorT, key: Key): IteratorT;
+  /**
+   * Insert the elements of `[first, last)`.
+   *
+   * Inserts each element as `insert(key)` does, so a flat set takes
+   * `O(M (N + M))` time for M elements, where C++ `flat_set` takes
+   * `O(N + M log M)`.
+   *
+   * @param first Start of the range.
+   * @param last End of the range.
+   */
   public insert<
     InputIterator extends Readonly<IForwardIterator<Key, InputIterator>>,
   >(first: InputIterator, last: InputIterator): void;
@@ -188,10 +267,30 @@ export abstract class SetContainer<
     return undefined;
   }
 
+  /**
+   * Insert an element as `insert(key)` does.
+   *
+   * @param key Element to insert.
+   * @returns The result `insert(key)` returns.
+   */
   protected abstract _Insert_by_key(
     key: Key,
   ): SetContainer.InsertRet<Key, Unique, SourceT, IteratorT, ReverseT>;
+  /**
+   * Insert an element as `insert(hint, key)` does.
+   *
+   * @param hint Position before which to insert the element.
+   * @param key Element to insert.
+   * @returns An iterator to the inserted element, or in a unique set, to the
+   * element with an equivalent key.
+   */
   protected abstract _Insert_by_hint(hint: IteratorT, key: Key): IteratorT;
+  /**
+   * Insert the elements of `[begin, end)` as `insert(first, last)` does.
+   *
+   * @param begin Start of the range.
+   * @param end End of the range.
+   */
   protected abstract _Insert_by_range<
     InputIterator extends Readonly<IForwardIterator<Key, InputIterator>>,
   >(begin: InputIterator, end: InputIterator): void;
@@ -200,17 +299,64 @@ export abstract class SetContainer<
         ERASE
     --------------------------------------------------------- */
   /**
-   * @inheritDoc
+   * Erase the elements with a key equivalent to `key`.
+   *
+   * Takes `O((K + 1) log N)` time in tree sets, for K erased elements, where
+   * C++ takes `O(log N + K)`. Takes linear time in flat sets, and average
+   * `O(K + 1)`, worst-case linear time in hash sets. Only iterators to the
+   * erased elements become invalid, except in a flat set, where each iterator
+   * at or after the first erased position keeps its index and then refers to
+   * another element or the end.
+   *
+   * @param key Key to search for.
+   * @returns The number of erased elements.
    */
   public erase(key: Key): number;
 
   /**
-   * @inheritDoc
+   * Erase the element at `pos`.
+   *
+   * Erasing `end()` does nothing. A bucket iterator erases its element.
+   * Takes `O(log N)` time in tree sets, where C++ takes amortized constant
+   * time. Takes linear time in flat sets, and average constant, worst-case
+   * linear time in hash sets. Only `pos` becomes invalid, except in a flat
+   * set, where each iterator at or after `pos` keeps its index and then
+   * refers to another element or the end.
+   *
+   * @param pos Iterator to the element to erase. An iterator of another set
+   * is taken as a key.
+   * @returns An iterator to the element that followed the erased one in
+   * traversal order, or `end()`.
+   * @throws {@link InvalidArgument} when `pos` was already erased from a tree
+   * or hash set.
+   * @throws {@link OutOfRange} when a flat set gets an iterator before
+   * `begin()`.
    */
   public erase(pos: IteratorT): IteratorT;
 
   /**
-   * @inheritDoc
+   * Erase the elements of `[first, last)`.
+   *
+   * When `first` or `last` is a bucket iterator, the call erases one by one
+   * the elements `first` visits through `next()` before it reaches `last`.
+   * Takes `O(K log N)` time in tree sets, for K erased elements, where C++
+   * takes `O(log N + K)`. Takes linear time in flat sets, and average `O(K)`,
+   * worst-case linear time in hash sets. Only iterators to the erased
+   * elements become invalid, except in a flat set, where each iterator at or
+   * after `first` keeps its index and then refers to another element or the
+   * end.
+   *
+   * @param first Start of the range.
+   * @param last End of the range.
+   * @returns `last`, or in a flat set, the position of `first`, which now
+   * holds the element `last` referred to.
+   * @throws {@link InvalidArgument} when `first`, or in a flat set `last`,
+   * belongs to another set; when `first` was erased from a tree or hash set;
+   * or when a range bounded by a bucket iterator reaches an end before
+   * `last`.
+   * @throws {@link RangeError} when `first` follows `last` in a flat set.
+   * @throws {@link OutOfRange} when a flat set gets an iterator before
+   * `begin()`.
    */
   public erase(first: IteratorT, last: IteratorT): IteratorT;
 
@@ -227,8 +373,29 @@ export abstract class SetContainer<
       : this._Erase_by_val(value);
   }
 
+  /**
+   * Erase the elements with a key equivalent to `key`, as `erase(key)` does.
+   *
+   * @param key Key to search for.
+   * @returns The number of erased elements.
+   */
   protected abstract _Erase_by_val(key: Key): number;
 
+  /**
+   * Erase `[first, last)` from the storage and remove it from the index.
+   *
+   * Erasing from `end()` does nothing.
+   *
+   * @param first Start of the range.
+   * @param last End of the range. Defaults to the element after `first`.
+   * @returns The iterator following the erased elements.
+   * @throws {@link InvalidArgument} when `first`, or in a flat set `last`,
+   * belongs to another set, or when `first` was erased from a tree or hash
+   * set.
+   * @throws {@link RangeError} when `first` follows `last` in a flat set.
+   * @throws {@link OutOfRange} when a flat set gets an iterator before
+   * `begin()`.
+   */
   protected _Erase_by_range(
     first: IteratorT,
     last: IteratorT = first.next(),
@@ -247,34 +414,57 @@ export abstract class SetContainer<
         UTILITY
     --------------------------------------------------------- */
   /**
-   * @inheritDoc
+   * Exchange the elements with those of `obj`.
+   *
+   * The ordering or hashing functions are exchanged too. Iterators keep
+   * referring to their elements, which now belong to the other set.
+   *
+   * @param obj Set to exchange the elements with.
    */
   public abstract swap(obj: SourceT): void;
 
   /**
-   * Insert elements from a separate set and remove the transferred elements
-   * from the source. For unique-key sets, equivalent elements already in the
-   * destination leave the corresponding source elements in place. Multisets
-   * transfer every element. Obtain new destination iterators after transfer.
+   * Move the elements of `source` into this set.
    *
-   * @param source Set whose elements are transferred.
+   * A unique set leaves in `source` each element whose key is equivalent to
+   * one in this set. A multiset moves every element. C++ relinks the moved
+   * nodes, so their iterators stay valid and refer into this set. Here each
+   * moved element is inserted anew and erased from `source`, so its old
+   * iterators are invalidated.
+   *
+   * @param source Set to move the elements from.
    */
   public abstract merge(source: SourceT): void;
 
   /* ---------------------------------------------------------
         POST-PROCESS
     --------------------------------------------------------- */
+  /**
+   * Index the elements of `[first, last)`, just added to the storage.
+   *
+   * @param first Start of the range.
+   * @param last End of the range.
+   */
   protected abstract _Handle_insert(first: IteratorT, last: IteratorT): void;
 
+  /**
+   * Unindex the elements of `[first, last)`, just erased from the storage.
+   *
+   * @param first Start of the range.
+   * @param last End of the range.
+   */
   protected abstract _Handle_erase(first: IteratorT, last: IteratorT): void;
 }
 
 /**
- * Type utilities for SetContainer.
+ * Types of {@link SetContainer}.
  */
 export namespace SetContainer {
   /**
-   * Result type of `SetContainer.insert` for the concrete set.
+   * Result type of `insert(key)`.
+   *
+   * @template Unique `true` for a pair of an iterator and whether the
+   * insertion took place, `false` for an iterator.
    */
   export type InsertRet<
     Key,
@@ -285,9 +475,9 @@ export namespace SetContainer {
   > = Unique extends true ? Pair<IteratorT, boolean> : IteratorT;
 
   /**
-   * Iterator over the elements of `SetContainer`.
+   * Iterator over the elements of a set.
    *
-   * @author Jenogho Nam <http://samchon.org>
+   * @author Jeongho Nam <http://samchon.org>
    */
   export type Iterator<
     Key,
@@ -298,9 +488,9 @@ export namespace SetContainer {
   > = Readonly<IContainer.Iterator<Key, SourceT, IteratorT, ReverseT, Key>>;
 
   /**
-   * Iterator for reverse traversal of `SetContainer`.
+   * Reverse iterator over the elements of a set.
    *
-   * @author Jenogho Nam <http://samchon.org>
+   * @author Jeongho Nam <http://samchon.org>
    */
   export type ReverseIterator<
     Key,

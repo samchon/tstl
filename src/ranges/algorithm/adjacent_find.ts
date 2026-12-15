@@ -13,12 +13,13 @@ import { end } from "../../iterator/end";
 import { IForwardContainer } from "../container/IForwardContainer";
 
 /**
- * Find the first adjacent pair that satisfies `pred`.
+ * Find the first pair of adjacent elements that satisfy `pred`.
  *
  * @param range Range to search.
- * @param pred Predicate for equivalence. Defaults to {@link equal_to}.
- *
- * @returns The first iterator in the matching pair, or the end of the range.
+ * @param pred Equivalence relation: returns `true` when the arguments are
+ * equal. Defaults to {@link equal_to}.
+ * @returns Position of the first element of the first matching pair, or the end
+ * of `range` when no pair matches.
  */
 export function adjacent_find<
   Range extends Array<any> | IForwardContainer<any>,

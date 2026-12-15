@@ -15,13 +15,10 @@ import { ITreeContainer } from "./ITreeContainer";
 import { _Emplacable } from "./_Emplacable";
 
 /**
- * Base tree map that permits multiple entries with equivalent keys.
+ * Base class of the ordered multimaps.
  *
- * @template Key Key type
- * @template T Mapped type
- * @template Source Derived type extending this {@link MultiTreeMap}
- * @template IteratorT Iterator type
- * @template ReverseT Reverse iterator type
+ * @template T Type of the mapped values.
+ * @template Source Type of the derived multimap.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
@@ -53,7 +50,12 @@ export abstract class MultiTreeMap<
         ACCESSORS
     --------------------------------------------------------- */
   /**
-   * @inheritDoc
+   * Find the first entry whose key is equivalent to `key`.
+   *
+   * Takes `O(log N)` time.
+   *
+   * @param key Key to search for.
+   * @returns Iterator to the entry, or `end()` when no key is equivalent.
    */
   public find(key: Key): IteratorT {
     const it: IteratorT = this.lower_bound(key);
@@ -62,7 +64,11 @@ export abstract class MultiTreeMap<
   }
 
   /**
-   * @inheritDoc
+   * Count the entries whose key is equivalent to `key`.
+   *
+   * Takes `O(log N)` time plus time linear in the count.
+   *
+   * @param key Key to search for.
    */
   public count(key: Key): number {
     let it: IteratorT = this.find(key);
@@ -79,34 +85,59 @@ export abstract class MultiTreeMap<
   }
 
   /**
-   * @inheritDoc
+   * Find the first entry whose key does not precede `key`.
+   *
+   * Takes `O(log N)` time.
+   *
+   * @param key Key to search for.
+   * @returns Iterator to the entry, or `end()` when every key precedes `key`.
    */
   public abstract lower_bound(key: Key): IteratorT;
 
   /**
-   * @inheritDoc
+   * Find the first entry whose key follows `key`.
+   *
+   * Takes `O(log N)` time.
+   *
+   * @param key Key to search for.
+   * @returns Iterator to the entry, or `end()` when no key follows `key`.
    */
   public abstract upper_bound(key: Key): IteratorT;
 
   /**
-   * @inheritDoc
+   * Find the range of entries whose key is equivalent to `key`.
+   *
+   * Takes `O(log N)` time.
+   *
+   * @param key Key to search for.
+   * @returns {@link Pair} of `lower_bound(key)` and `upper_bound(key)`; they
+   * are equal when no key is equivalent.
    */
   public equal_range(key: Key): Pair<IteratorT, IteratorT> {
     return new Pair(this.lower_bound(key), this.upper_bound(key));
   }
 
   /**
-   * @inheritDoc
+   * Get the strict weak ordering of the keys.
    */
   public abstract key_comp(): Comparator<Key>;
 
   /**
-   * @inheritDoc
+   * Get the ordering of entries by their keys.
+   *
+   * @returns Function returning `true` when the key of the first entry
+   * precedes the key of the second under `key_comp()`.
    */
   public value_comp(): Comparator<IPair<Key, T>> {
     return (x, y) => this.key_comp()(x.first, y.first);
   }
 
+  /**
+   * Test whether neither key precedes the other under `key_comp()`.
+   *
+   * @param x First key.
+   * @param y Second key.
+   */
   protected _Key_eq(x: Key, y: Key): boolean {
     return !this.key_comp()(x, y) && !this.key_comp()(y, x);
   }
@@ -115,7 +146,17 @@ export abstract class MultiTreeMap<
         INSERT
     --------------------------------------------------------- */
   /**
-   * @inheritDoc
+   * Insert an entry made of `key` and `val`.
+   *
+   * The entry goes after the entries with an equivalent key. Takes `O(log N)`
+   * time in a `TreeMultiMap` and linear time in a `FlatMultiMap`. Insertion
+   * invalidates no iterator of a `TreeMultiMap`. In a `FlatMultiMap`, each
+   * iterator at or after the insertion position keeps its index and then
+   * refers to another entry.
+   *
+   * @param key Key of the new entry.
+   * @param val Mapped value of the new entry.
+   * @returns Iterator to the new entry.
    */
   public emplace(key: Key, val: T): IteratorT {
     // FIND POSITION TO INSERT
@@ -129,7 +170,25 @@ export abstract class MultiTreeMap<
   }
 
   /**
-   * @inheritDoc
+   * Insert an entry made of `key` and `val`, suggesting `hint` as its place.
+   *
+   * When `key` sorts strictly between the predecessor of `hint` and `hint`,
+   * the entry goes before `hint`; otherwise it is inserted as `emplace()`
+   * does. So, unlike C++, which inserts as close to `hint` as possible, an
+   * entry whose key is equivalent to a neighbor of `hint` goes after all
+   * entries with an equivalent key. Takes `O(log N)` time in a
+   * `TreeMultiMap`, also at a correct hint, where C++ takes amortized
+   * constant time; and linear time in a `FlatMultiMap`. Insertion invalidates
+   * no iterator of a `TreeMultiMap`. In a `FlatMultiMap`, each iterator at or
+   * after the insertion position keeps its index and then refers to another
+   * entry.
+   *
+   * @param hint Position the new entry is suggested to precede.
+   * @param key Key of the new entry.
+   * @param val Mapped value of the new entry.
+   * @returns Iterator to the new entry.
+   * @throws {@link InvalidArgument} when the entry goes before a `hint` that
+   * belongs to another multimap or was erased from a `TreeMultiMap`.
    */
   public emplace_hint(hint: IteratorT, key: Key, val: T): IteratorT {
     const elem: Entry<Key, T> = new Entry(key, val);
@@ -143,6 +202,12 @@ export abstract class MultiTreeMap<
     } else return this.emplace(key, val);
   }
 
+  /**
+   * Insert the entries in `[first, last)` one at a time with `emplace()`.
+   *
+   * @param first Start of the range.
+   * @param last End of the range.
+   */
   protected _Insert_by_range<
     InputIterator extends Readonly<
       IForwardIterator<IPair<Key, T>, InputIterator>

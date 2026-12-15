@@ -11,15 +11,14 @@ import { BinaryPredicator } from "../internal/functional/BinaryPredicator";
 import { IForwardIterator } from "../iterator/IForwardIterator";
 
 /**
- * Compare corresponding elements in traversal order.
+ * Test whether `[first1, last1)` equals the same-length range at `first2`.
+ *
+ * Elements compare with {@link equal_to}. The second range must hold at least
+ * as many elements as the first.
  *
  * @param first1 Start of the first range.
- * @param last1 Exclusive end of the first range.
- * @param first2 Start of the second range, which must contain at least as many
- * elements as the first.
- *
- * @returns Whether every element in the first range matches its counterpart in
- * the second.
+ * @param last1 End of the first range.
+ * @param first2 Start of the second range.
  */
 export function equal<
   InputIterator1 extends Readonly<
@@ -35,16 +34,15 @@ export function equal<
 ): boolean;
 
 /**
- * Compare corresponding elements in traversal order.
+ * Test whether `[first1, last1)` equals the same-length range at `first2`.
+ *
+ * The second range must hold at least as many elements as the first.
  *
  * @param first1 Start of the first range.
- * @param last1 Exclusive end of the first range.
- * @param first2 Start of the second range, which must contain at least as many
- * elements as the first.
- * @param pred Predicate for equivalence.
- *
- * @returns Whether every element in the first range matches its counterpart in
- * the second.
+ * @param last1 End of the first range.
+ * @param first2 Start of the second range.
+ * @param pred Equivalence relation: returns `true` when the arguments are
+ * equal.
  */
 export function equal<
   InputIterator1 extends Readonly<

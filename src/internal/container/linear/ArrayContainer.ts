@@ -18,7 +18,16 @@ import { _Assign_arguments } from "./_Assign_arguments";
 import { _Is_repeating } from "./_Is_repeating";
 
 /**
- * Base class for sequences addressed by index and random-access iterator.
+ * Base class of the sequence containers with indexed storage.
+ *
+ * Each iterator holds an index, so no mutation invalidates it: afterward, it
+ * designates the element at its index, or lies past the end. C++ instead
+ * invalidates the iterators that a mutation shifts or reallocates.
+ *
+ * @template SourceT Container type that the iterators report as their source.
+ * @template ArrayT Derived container type, which the iterators index into.
+ * @template ElemT Supertype of `T` that assignment from a range and `push`
+ * accept.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
@@ -58,10 +67,19 @@ export abstract class ArrayContainer<
         CONSTRUCTORS
     --------------------------------------------------------- */
   /**
-   * @inheritDoc
+   * Change the number of elements to `n`.
+   *
+   * Shrinking erases elements from the back. Growing appends `undefined`, or
+   * `false` in a {@link VectorBoolean}, where C++ appends value-initialized
+   * elements.
+   *
+   * @param n New number of elements; a non-negative integer.
    */
   public abstract resize(n: number): void;
 
+  /**
+   * Get the container that the iterators report as their source.
+   */
   protected abstract source(): SourceT;
 
   /* =========================================================
@@ -72,43 +90,62 @@ export abstract class ArrayContainer<
         ITERATORS
     --------------------------------------------------------- */
   /**
-   * @inheritDoc
+   * Get the iterator to the first element.
+   *
+   * @returns An iterator at index 0, which is `end()` when the container is
+   * empty.
    */
   public begin(): IteratorT {
     return this.nth(0);
   }
 
   /**
-   * @inheritDoc
+   * Get the past-the-end iterator, at index `size()`.
    */
   public end(): IteratorT {
     return this.nth(this.size());
   }
 
+  /**
+   * Get the iterator at an index.
+   *
+   * The index is not checked.
+   *
+   * @param index Zero-based index; `size()` gives `end()`.
+   * @returns An iterator at `index`.
+   */
   public abstract nth(index: number): IteratorT;
 
   /* ---------------------------------------------------------
         INDEXES
     --------------------------------------------------------- */
   /**
-   * Read the element at the given zero-based index.
+   * Get the element at an index.
    *
-   * @param index Zero-based position.
-   * @returns The element at the *index*.
-   * @throws {@link OutOfRange} when the *index* is outside `[0, size())`.
+   * @param index Zero-based index.
+   * @returns The element at `index`.
+   * @throws {@link OutOfRange} when `index` is outside `[0, size())`.
    */
   public at(index: number): T {
     this._Check_index(index, "at");
     return this._At(index);
   }
+  /**
+   * Read the element at an index without checking the index.
+   *
+   * @param index Zero-based index in `[0, size())`.
+   * @returns The element at `index`.
+   */
   protected abstract _At(index: number): T;
 
   /**
-   * Read the element at the given index without the bounds check of
-   * {@link at}, as dereferencing an iterator does.
+   * Read the element at an index without checking the index.
    *
-   * @param index Zero-based position.
-   * @returns The element at the *index*, or what the storage holds there.
+   * Dereferencing an iterator reads through this method.
+   *
+   * @param index Zero-based index.
+   * @returns The element at `index`, or what the storage yields for an index
+   * outside `[0, size())`.
    * @internal
    */
   public _Read(index: number): T {
@@ -116,24 +153,33 @@ export abstract class ArrayContainer<
   }
 
   /**
-   * Replace the element at the given zero-based index.
+   * Replace the element at an index.
    *
-   * @param index Zero-based position.
-   * @param val Replacement value.
-   * @throws {@link OutOfRange} when the *index* is outside `[0, size())`.
+   * C++ assigns through the reference that `at` or `operator[]` returns. TSTL
+   * adds `set` instead and checks the index as `at` does.
+   *
+   * @param index Zero-based index.
+   * @param val New value of the element.
+   * @throws {@link OutOfRange} when `index` is outside `[0, size())`.
    */
   public set(index: number, val: T): void {
     this._Check_index(index, "set");
     this._Set(index, val);
   }
+  /**
+   * Write the element at an index without checking the index.
+   *
+   * @param index Zero-based index in `[0, size())`.
+   * @param val New value of the element.
+   */
   protected abstract _Set(index: number, val: T): void;
 
   /**
-   * Reject an index outside `[0, size())`, as `std::vector::at` does.
+   * Throw when an index is outside `[0, size())`, as `std::vector::at` does.
    *
-   * @param index Zero-based position to check.
-   * @param method Name of the public method reporting the error.
-   * @throws {@link OutOfRange} when the *index* is outside `[0, size())`.
+   * @param index Zero-based index to check.
+   * @param method Name of the public method, for the error message.
+   * @throws {@link OutOfRange} when `index` is outside `[0, size())`.
    */
   private _Check_index(index: number, method: string): void {
     if (index < 0)
@@ -148,12 +194,21 @@ export abstract class ArrayContainer<
   }
 
   /**
-   * @inheritDoc
+   * Get the first element.
+   *
+   * The container must be nonempty. The read is unchecked, as in C++: an empty
+   * {@link Vector} or {@link Deque} gives `undefined`.
+   *
+   * @throws {@link OutOfRange} when the container is an empty
+   * {@link VectorBoolean}.
    */
   public front(): T;
 
   /**
-   * @inheritDoc
+   * Replace the first element.
+   *
+   * @param val New value of the first element.
+   * @throws {@link OutOfRange} when the container is empty.
    */
   public front(val: T): void;
 
@@ -165,12 +220,21 @@ export abstract class ArrayContainer<
   }
 
   /**
-   * @inheritDoc
+   * Get the last element.
+   *
+   * The container must be nonempty. The read is unchecked, as in C++: an empty
+   * {@link Vector} or {@link Deque} gives `undefined`.
+   *
+   * @throws {@link OutOfRange} when the container is an empty
+   * {@link VectorBoolean}.
    */
   public back(): T;
 
   /**
-   * @inheritDoc
+   * Replace the last element.
+   *
+   * @param val New value of the last element.
+   * @throws {@link OutOfRange} when the container is empty.
    */
   public back(val: T): void;
 
@@ -190,22 +254,59 @@ export abstract class ArrayContainer<
         INSERT
     --------------------------------------------------------- */
   /**
-   * @inheritDoc
+   * Append an element at the back.
+   *
+   * @param val Element to append.
    */
   public abstract push_back(val: T): void;
 
   /**
-   * @inheritDoc
+   * Insert an element before `pos`.
+   *
+   * A `pos` past the end inserts at the end. Takes amortized time linear in the
+   * number of elements after `pos`. Iterators at or after `pos` keep their
+   * indexes, so they designate other elements afterward.
+   *
+   * @param pos Position to insert before.
+   * @param val Element to insert.
+   * @returns An iterator to the inserted element.
+   * @throws {@link InvalidArgument} when `pos` belongs to another container.
+   * @throws {@link OutOfRange} when `pos` has a negative index.
    */
   public insert(pos: IteratorT, val: T): IteratorT;
 
   /**
-   * @inheritDoc
+   * Insert `n` copies of `val` before `pos`.
+   *
+   * A `pos` past the end inserts at the end. Takes amortized time linear in `n`
+   * plus the number of elements after `pos`. Iterators at or after `pos` keep
+   * their indexes, so they designate other elements afterward.
+   *
+   * @param pos Position to insert before.
+   * @param n Number of copies; a non-negative integer.
+   * @param val Element to insert.
+   * @returns An iterator to the first inserted element, or `pos` when `n` is
+   * 0.
+   * @throws {@link InvalidArgument} when `pos` belongs to another container.
+   * @throws {@link OutOfRange} when `pos` has a negative index.
    */
   public insert(pos: IteratorT, n: number, val: T): IteratorT;
 
   /**
-   * @inheritDoc
+   * Insert the elements of `[first, last)` before `pos`.
+   *
+   * A `pos` past the end inserts at the end. Takes amortized time linear in the
+   * length of the range plus the number of elements after `pos`. Iterators at
+   * or after `pos` keep their indexes, so they designate other elements
+   * afterward.
+   *
+   * @param pos Position to insert before.
+   * @param first Start of the range.
+   * @param last End of the range.
+   * @returns An iterator to the first inserted element, or `pos` when the
+   * range is empty.
+   * @throws {@link InvalidArgument} when `pos` belongs to another container.
+   * @throws {@link OutOfRange} when `pos` has a negative index.
    */
   public insert<
     InputIterator extends Readonly<IForwardIterator<T, InputIterator>>,
@@ -233,8 +334,9 @@ export abstract class ArrayContainer<
   }
 
   /**
-   * Replace the contents by the arguments of an `assign()` overload.
+   * Replace the elements by the arguments of an `assign` overload.
    *
+   * @param args Arguments of the overload.
    * @internal
    */
   protected _Assign_by_arguments(args: _Assign_arguments<T>): void {
@@ -243,8 +345,12 @@ export abstract class ArrayContainer<
   }
 
   /**
-   * Insert by the arguments of an `assign()` overload.
+   * Insert before `pos` by the arguments of an `assign` overload.
    *
+   * @param pos Position to insert before, in `[begin(), end()]`.
+   * @param args Arguments of the overload.
+   * @returns An iterator to the first inserted element, or `pos` when nothing
+   * is inserted.
    * @internal
    */
   protected _Insert_by_arguments(
@@ -256,6 +362,15 @@ export abstract class ArrayContainer<
       : this._Insert_by_range(pos, args[0], args[1]);
   }
 
+  /**
+   * Insert `n` copies of `val` before `position`.
+   *
+   * @param position Position to insert before, in `[begin(), end()]`.
+   * @param n Number of copies; a non-negative integer.
+   * @param val Element to insert.
+   * @returns An iterator to the first inserted element, or `position` when `n`
+   * is 0.
+   */
   protected _Insert_by_repeating_val(
     position: IteratorT,
     n: number,
@@ -267,6 +382,15 @@ export abstract class ArrayContainer<
     return this._Insert_by_range(position, first, last);
   }
 
+  /**
+   * Insert the elements of `[first, last)` before `pos`.
+   *
+   * @param pos Position to insert before, in `[begin(), end()]`.
+   * @param first Start of the range.
+   * @param last End of the range.
+   * @returns An iterator to the first inserted element, or `pos` when the
+   * range is empty.
+   */
   protected abstract _Insert_by_range<
     InputIterator extends Readonly<IForwardIterator<T, InputIterator>>,
   >(pos: IteratorT, first: InputIterator, last: InputIterator): IteratorT;
@@ -275,22 +399,54 @@ export abstract class ArrayContainer<
         ERASE
     --------------------------------------------------------- */
   /**
-   * @inheritDoc
+   * Erase the last element.
+   *
+   * C++ leaves popping an empty container undefined. The iterator to the
+   * erased element then equals `end()`.
+   *
+   * @throws {@link OutOfRange} when the container is empty.
    */
   public pop_back(): void {
     if (this.empty()) throw ErrorGenerator.empty(this.source(), "pop_back");
 
     this._Pop_back();
   }
+  /**
+   * Erase the last element of the nonempty container.
+   */
   protected abstract _Pop_back(): void;
 
   /**
-   * @inheritDoc
+   * Erase the element at `it`.
+   *
+   * An `it` at or past the end erases nothing. Takes time linear in the number
+   * of elements after `it`. Iterators at or after `it` keep their indexes, so
+   * they designate other elements afterward.
+   *
+   * @param it Iterator to the element to erase.
+   * @returns An iterator at the index of `it`: the element that followed the
+   * erased one, or `end()`.
+   * @throws {@link InvalidArgument} when `it` belongs to another container.
+   * @throws {@link OutOfRange} when `it` has a negative index.
    */
   public erase(it: IteratorT): IteratorT;
 
   /**
-   * @inheritDoc
+   * Erase the elements in `[first, last)`.
+   *
+   * A `last` past the end erases to the end, and a `first` at or past the end
+   * erases nothing. Takes time linear in the number of elements from `first`
+   * to the end. Iterators at or after `first` keep their indexes, so they
+   * designate other elements afterward.
+   *
+   * @param first Start of the range.
+   * @param last End of the range.
+   * @returns An iterator at the index of `first`: the element that followed
+   * the erased range, or `end()`.
+   * @throws {@link InvalidArgument} when `first` or `last` belongs to another
+   * container.
+   * @throws {@link OutOfRange} when `first` has a negative index.
+   * @throws {@link RangeError} when `first` has a greater index than `last`.
    */
   public erase(first: IteratorT, last: IteratorT): IteratorT;
 
@@ -318,14 +474,23 @@ export abstract class ArrayContainer<
     return this._Erase_by_range(first, last);
   }
 
+  /**
+   * Erase the elements in `[first, last)` without checking the iterators.
+   *
+   * @param first Start of the range, with an index in `[0, size())`.
+   * @param last End of the range, at or after `first`; an index past the end
+   * stands for `end()`.
+   * @returns An iterator at the index of `first`.
+   */
   protected abstract _Erase_by_range(
     first: IteratorT,
     last: IteratorT,
   ): IteratorT;
 
   /**
-   * Test whether `it` points into this container.
+   * Test whether `it` indexes into this container.
    *
+   * @param it Iterator to test.
    * @internal
    */
   private _Owns(it: IteratorT): boolean {

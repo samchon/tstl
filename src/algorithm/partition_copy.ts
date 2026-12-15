@@ -12,17 +12,17 @@ import { IForwardIterator } from "../iterator/IForwardIterator";
 import { Pair } from "../utility/Pair";
 
 /**
- * Copy matching and nonmatching elements to separate destinations, preserving
- * their order within each destination.
+ * Copy each element of `[first, last)` to one of two outputs by `pred`.
+ *
+ * Each output receives its elements in input order. The output ranges must not
+ * overlap the input.
  *
  * @param first Start of the range.
- * @param last Exclusive end of the range.
- * @param output_true Start of the output for matching elements.
- * @param output_false Start of the output for nonmatching elements.
- * @param pred Predicate selecting the elements in the first partition.
- *
- * @returns A pair containing the end of the matching output and the end of the
- * nonmatching output.
+ * @param last End of the range.
+ * @param output_true Start of the output range for elements satisfying `pred`.
+ * @param output_false Start of the output range for the other elements.
+ * @param pred Predicate selecting the output of each element.
+ * @returns The ends of the two output ranges, in parameter order.
  */
 export function partition_copy<
   InputIterator extends Readonly<

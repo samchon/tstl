@@ -9,11 +9,22 @@ import { ISharedLockable } from "../base/thread/ISharedLockable";
 import { SharedTimedMutex } from "./SharedTimedMutex";
 
 /**
- * Asynchronous mutex with an exclusive mode and a shared mode.
+ * Mutex with an exclusive mode and a shared mode.
+ *
+ * Port of C++ `std::shared_mutex`. Requests are granted in arrival order. A
+ * waiting exclusive request makes every later shared request wait.
+ * Consecutive shared requests at the head of the queue acquire together.
+ *
+ * The mutex records no owner. Any caller can release a held lock, where C++
+ * requires the owning thread. A lock request from a caller that already holds
+ * the lock waits like any other request, where C++ leaves it undefined.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
 export class SharedMutex implements ISharedLockable {
+  /**
+   * Mutex that implements the operations.
+   */
   private mutex_: SharedTimedMutex;
 
   /* ---------------------------------------------------------

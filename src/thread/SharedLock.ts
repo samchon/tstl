@@ -10,26 +10,33 @@ import { ISharedTimedLockable } from "../base/thread/ISharedTimedLockable";
 import { SafeLock } from "../internal/thread/SafeLock";
 
 /**
- * Helpers that run a callback under a shared lock and release it when the
- * callback completes or throws.
+ * Functions that run a callback while holding a shared lock.
+ *
+ * Replaces C++ `std::shared_lock`, an object that owns a lock until its
+ * destruction. Each function acquires the lock, runs the callback and releases
+ * the lock when the callback returns, throws or settles its promise.
  */
 export class SharedLock {}
 
 /**
- * Helpers that run a callback under a shared lock and release it when the
- * callback completes or throws.
+ * Functions that run a callback while holding a shared lock.
+ *
+ * Replaces C++ `std::shared_lock`, an object that owns a lock until its
+ * destruction. Each function acquires the lock, runs the callback and releases
+ * the lock when the callback returns, throws or settles its promise.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
 export namespace SharedLock {
   /**
-   * Wait for a shared lock and run the callback. Release the lock even if the
-   * callback throws.
+   * Acquire a shared lock of `mutex`, run `closure`, then release it.
    *
-   * @param mutex Object that supplies the shared lock.
-   * @param closure Callback to run while holding the lock.
+   * The returned promise resolves after the release. It rejects with the
+   * error of `mutex.lock_shared()`, `closure` or `mutex.unlock_shared()`; an
+   * error of `mutex.unlock_shared()` replaces one of `closure`.
    *
-   * @throws Propagates an error thrown or rejected by the callback.
+   * @param mutex Lock to acquire.
+   * @param closure Callback to run while the lock is held.
    */
   export function lock<
     Mutex extends Pick<ISharedLockable, "lock_shared" | "unlock_shared">,
@@ -42,14 +49,18 @@ export namespace SharedLock {
   }
 
   /**
-   * Run the callback if the shared lock can be acquired immediately. Release
-   * the lock even if the callback throws.
+   * Run `closure` under a shared lock of `mutex` if one is free.
    *
-   * @param mutex Object that supplies the shared lock.
-   * @param closure Callback to run while holding the lock.
-   * @returns `true` if the lock was acquired and the callback completed.
+   * Acquires the lock with `mutex.try_lock_shared()` and releases it after
+   * `closure`. The returned promise rejects with the error of
+   * `mutex.try_lock_shared()`, `closure` or `mutex.unlock_shared()`; an error
+   * of `mutex.unlock_shared()` replaces one of `closure`.
    *
-   * @throws Propagates an error thrown or rejected by the callback.
+   * @param mutex Lock to acquire.
+   * @param closure Callback to run while the lock is held.
+   * @returns Promise resolving to `false` without running `closure` when the
+   * lock is not acquired, or to `true` after `closure` completes and the lock
+   * is released.
    */
   export function try_lock<
     Mutex extends Pick<ISharedLockable, "try_lock_shared" | "unlock_shared">,
@@ -62,15 +73,19 @@ export namespace SharedLock {
   }
 
   /**
-   * Run the callback if the shared lock is acquired before the timeout
-   * elapses. Release the lock even if the callback throws.
+   * Run `closure` under a shared lock of `mutex`, waiting at most `ms`.
    *
-   * @param mutex Object that supplies the shared lock.
-   * @param ms Maximum time to wait, in milliseconds.
-   * @param closure Callback to run while holding the lock.
-   * @returns `true` if the lock was acquired and the callback completed.
+   * Acquires the lock with `mutex.try_lock_shared_for(ms)` and releases it
+   * after `closure`. The returned promise rejects with the error of
+   * `mutex.try_lock_shared_for()`, `closure` or `mutex.unlock_shared()`; an
+   * error of `mutex.unlock_shared()` replaces one of `closure`.
    *
-   * @throws Propagates an error thrown or rejected by the callback.
+   * @param mutex Lock to acquire.
+   * @param ms Maximum wait for the lock in milliseconds.
+   * @param closure Callback to run while the lock is held.
+   * @returns Promise resolving to `false` without running `closure` when the
+   * time elapses first, or to `true` after `closure` completes and the lock is
+   * released.
    */
   export function try_lock_for<
     Mutex extends Pick<
@@ -86,15 +101,19 @@ export namespace SharedLock {
   }
 
   /**
-   * Run the callback if the shared lock is acquired by the deadline. Release
-   * the lock even if the callback throws.
+   * Run `closure` under a shared lock of `mutex`, waiting until `at`.
    *
-   * @param mutex Object that supplies the shared lock.
-   * @param at Wall-clock deadline.
-   * @param closure Callback to run while holding the lock.
-   * @returns `true` if the lock was acquired and the callback completed.
+   * Acquires the lock with `mutex.try_lock_shared_until(at)` and releases it
+   * after `closure`. The returned promise rejects with the error of
+   * `mutex.try_lock_shared_until()`, `closure` or `mutex.unlock_shared()`; an
+   * error of `mutex.unlock_shared()` replaces one of `closure`.
    *
-   * @throws Propagates an error thrown or rejected by the callback.
+   * @param mutex Lock to acquire.
+   * @param at Deadline for the lock on the system clock.
+   * @param closure Callback to run while the lock is held.
+   * @returns Promise resolving to `false` without running `closure` when the
+   * deadline passes first, or to `true` after `closure` completes and the
+   * lock is released.
    */
   export function try_lock_until<
     Mutex extends Pick<
@@ -110,7 +129,7 @@ export namespace SharedLock {
   }
 
   /**
-   * Synchronous or asynchronous callback run while a shared lock is held.
+   * Callback run while the lock is held; a returned promise is awaited.
    */
   type Closure = () => unknown;
 }

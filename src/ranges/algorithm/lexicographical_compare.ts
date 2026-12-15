@@ -14,15 +14,16 @@ import { end } from "../../iterator/end";
 import { IForwardContainer } from "../container/IForwardContainer";
 
 /**
- * Compare two ranges lexicographically. A proper prefix precedes the longer
- * range.
+ * Test whether `range1` lexicographically precedes `range2`.
  *
- * @param range1 First input range.
- * @param range2 Second input range.
- * @param comp Strict ordering predicate. Return `true` when the first argument
+ * The first pair of corresponding elements in which one precedes the other
+ * decides the result. When one range is a prefix of the other, the shorter one
+ * precedes.
+ *
+ * @param range1 First range.
+ * @param range2 Second range.
+ * @param comp Strict weak ordering: returns `true` when the first argument
  * precedes the second. Defaults to {@link less}.
- *
- * @returns Whether the first range precedes the second.
  */
 export function lexicographical_compare<
   Range1 extends Array<any> | IForwardContainer<any>,

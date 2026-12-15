@@ -9,30 +9,44 @@ import { BinaryPredicator } from "../../functional/BinaryPredicator";
 import { Comparator } from "../../functional/Comparator";
 import { UnaryPredicator } from "../../functional/UnaryPredicator";
 
+/**
+ * Operations that the linked lists perform by relinking their nodes.
+ *
+ * @template Source Implementing list type.
+ */
 export interface IListAlgorithm<T, Source> {
   /* ---------------------------------------------------------
         UNIQUE & REMOVE
     --------------------------------------------------------- */
   /**
-   * Remove all but the first element of each run of equivalent elements.
+   * Erase all but the first element of each run of equal elements.
    *
-   * @param binary_pred Predicate for equivalence. Defaults to {@link equal_to}.
+   * Invalidates the iterators to the erased elements. C++20 returns the number
+   * of erased elements; TSTL returns nothing.
+   *
+   * @param binary_pred Equivalence relation: returns `true` when the arguments
+   * are equal. Defaults to {@link equal_to}.
    */
   unique(binary_pred?: BinaryPredicator<T>): void;
 
   /**
-   * Erase all elements equivalent to `val`, preserving the order of the
-   * remaining nodes.
+   * Erase the elements equal to `val`.
+   *
+   * Elements compare by {@link equal_to}. Invalidates the iterators to the
+   * erased elements. C++20 returns the number of erased elements; TSTL
+   * returns nothing.
    *
    * @param val Value to erase.
    */
   remove(val: T): void;
 
   /**
-   * Erase the elements that satisfy `pred`, preserving the order of the
-   * remaining nodes.
+   * Erase the elements that satisfy `pred`.
    *
-   * @param pred Predicate selecting nodes to erase.
+   * Invalidates the iterators to the erased elements. C++20 returns the number
+   * of erased elements; TSTL returns nothing.
+   *
+   * @param pred Predicate: returns `true` for an element to erase.
    */
   remove_if(pred: UnaryPredicator<T>): void;
 
@@ -40,33 +54,44 @@ export interface IListAlgorithm<T, Source> {
         SEQUENCE
     --------------------------------------------------------- */
   /**
-   * Stably merge two sorted containers, emptying the source. Iterators to moved
-   * elements follow them into the destination.
+   * Move the elements of `from` into this list, merging two sorted lists.
    *
-   * @param from Source container to transfer.
-   * @param comp Strict ordering predicate. Return `true` when the first
-   * argument precedes the second. Defaults to {@link less}.
+   * Both lists must be sorted by `comp`. The merge is stable: of equivalent
+   * elements, those of this list come first. Empties `from`, and the
+   * iterators to the moved elements designate them in this list. Merging a
+   * list with itself does nothing.
+   *
+   * @param from List to move the elements from.
+   * @param comp Strict weak ordering: returns `true` when the first argument
+   * precedes the second. Defaults to {@link less}.
    */
   merge(from: Source, comp?: Comparator<T>): void;
 
   /**
-   * Stably sort the elements while preserving their iterators.
+   * Sort the elements stably by relinking their nodes.
    *
-   * @param comp Strict ordering predicate. Return `true` when the first
-   * argument precedes the second. Defaults to {@link less}.
+   * Iterators keep designating the same elements. Takes `O(N log N)`
+   * comparisons.
+   *
+   * @param comp Strict weak ordering: returns `true` when the first argument
+   * precedes the second. Defaults to {@link less}.
    */
   sort(comp?: Comparator<T>): void;
 
   /**
-   * Reverse the sequence by relinking nodes. Existing iterators continue to
-   * designate the same elements.
+   * Reverse the order of the elements by relinking their nodes.
+   *
+   * Iterators keep designating the same elements.
    */
   reverse(): void;
 
   /**
-   * Exchange the contents of the two containers.
+   * Exchange the elements of this list and `obj`.
    *
-   * @param obj Other container whose contents are exchanged with this one.
+   * Takes constant time. Iterators keep designating the same elements, which
+   * then belong to the other list.
+   *
+   * @param obj List to exchange the elements with.
    */
   swap(obj: Source): void;
 }

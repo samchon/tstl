@@ -8,10 +8,9 @@
 import { _Assign_arguments } from "./_Assign_arguments";
 
 /**
- * Arguments of a linear container's constructor overloads.
+ * Arguments of the constructor overloads of a sequence container.
  *
- * @template T Element type
- * @template SourceT Container type the copy constructor accepts
+ * @template SourceT Container type that the copy constructor accepts.
  */
 export type _Linear_arguments<T, SourceT> =
   | []

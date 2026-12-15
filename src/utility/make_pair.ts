@@ -8,12 +8,10 @@
 import { Pair } from "./Pair";
 
 /**
- * Create a `Pair` with the given first and second values.
+ * Create a {@link Pair} from two values.
  *
  * @param first First value.
  * @param second Second value.
- *
- * @returns The new pair.
  */
 export function make_pair<First, Second>(
   first: First,

@@ -11,12 +11,12 @@ import { IForwardIterator } from "./IForwardIterator";
 import { InsertIterator } from "./InsertIterator";
 
 /**
- * Create an output iterator that inserts assigned values at the given
- * position.
+ * Create an iterator that inserts each value assigned to it before `it`.
  *
- * @param container Container receiving the inserted values.
- * @param it Position before which to insert the first value.
- * @returns An insertion iterator for the container.
+ * Successive values keep their assignment order in `container`.
+ *
+ * @param container Container that receives the values.
+ * @param it Position before which the values are inserted.
  */
 export function inserter<
   Container extends IInsert<Iterator>,

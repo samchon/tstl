@@ -8,13 +8,11 @@
 import { InvalidArgument } from "../../exception/InvalidArgument";
 
 /**
- * Validate the modulus of an elliptic integral and evaluate it at any
- * amplitude.
+ * Validate an elliptic modulus and evaluate the integral at any amplitude.
  *
  * `integral` only has to cover `|phi| <= π/2`, from `sin(phi)` and
- * `cos(phi)`; every elliptic integral is odd in `phi`, and gains its complete
- * value twice over each half turn, so
- * `I(mπ + r) = 2m I(π/2) + I(r)`.
+ * `cos(phi)`. Every elliptic integral is odd in `phi` and gains its complete
+ * value twice over each half turn, so `I(mπ + r) = 2m I(π/2) + I(r)`.
  *
  * @param func Name of the public function, for the error message.
  * @param k Elliptic modulus.
@@ -44,6 +42,16 @@ export function _Ellint_post_process(
   return 2 * turns * integral(1, 0) + _Reduced(remainder, integral);
 }
 
+/**
+ * Evaluate the integral at an amplitude in `[-π/2, π/2]`.
+ *
+ * Returns `0` at `phi = 0` without calling `integral`, and passes a cosine of
+ * exactly `0` at `±π/2`.
+ *
+ * @param phi Amplitude in radians, in `[-π/2, π/2]`.
+ * @param integral Integral from `0` to `phi`, given its sine and cosine.
+ * @returns The integral from `0` to `phi`.
+ */
 function _Reduced(
   phi: number,
   integral: (sin: number, cos: number) => number,

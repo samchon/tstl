@@ -8,7 +8,11 @@
 import { IContainer } from "../../../base/container/IContainer";
 
 /**
- * Shared interface for containers addressed by keys.
+ * Interface of associative containers, which look up elements by key.
+ *
+ * @template Key Key of an element: the element itself in a set, its `first`
+ * in a map.
+ * @template Elem Type accepted by insertion and assignment.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
@@ -40,32 +44,30 @@ export interface IAssociativeContainer<
   Elem,
 > extends IContainer<T, SourceT, IteratorT, ReverseIteratorT, Elem> {
   /**
-   * Find an element with an equivalent key.
+   * Find an element with a key equivalent to `key`.
    *
    * @param key Key to search for.
-   * @returns An iterator to a matching element, or the end iterator when the
-   * key is absent.
+   * @returns An iterator to the first such element in traversal order, or
+   * `end()` when there is none.
    */
   find(key: Key): IteratorT;
 
   /**
-   * Test whether the container has an equivalent key.
+   * Test whether an element has a key equivalent to `key`.
    *
    * @param key Key to search for.
-   * @returns Whether a matching key exists.
    */
   has(key: Key): boolean;
 
   /**
-   * Count the elements with an equivalent key.
+   * Count the elements with a key equivalent to `key`.
    *
    * @param key Key to search for.
-   * @returns The number of elements with an equivalent key.
    */
   count(key: Key): number;
 
   /**
-   * Erase the elements with an equivalent key.
+   * Erase the elements with a key equivalent to `key`.
    *
    * @param key Key to search for.
    * @returns The number of erased elements.
@@ -73,12 +75,21 @@ export interface IAssociativeContainer<
   erase(key: Key): number;
 
   /**
-   * @inheritDoc
+   * Erase the element at `pos`.
+   *
+   * @param pos Iterator to the element to erase.
+   * @returns An iterator to the element that followed the erased one, or
+   * `end()`.
    */
   erase(pos: IteratorT): IteratorT;
 
   /**
-   * @inheritDoc
+   * Erase the elements of `[first, last)`.
+   *
+   * @param first Start of the range.
+   * @param last End of the range.
+   * @returns An iterator to the element that followed the erased ones, or
+   * `end()`.
    */
   erase(first: IteratorT, last: IteratorT): IteratorT;
 }
