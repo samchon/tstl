@@ -12,4 +12,4 @@ Compare the emitted `lib/**/*.d.ts` of the base and the change. Every removed or
 
 ## Archive
 
-Run `pnpm pack`. Install the archive in a temporary consumer outside the repository and exercise `require("tstl")` and `import "tstl"` there. Check that the archive holds the README, license, `lib/` and `src/`.
+Run `pnpm pack`. Install the archive in a temporary consumer outside the repository and exercise `require("tstl")` and `import "tstl"` there. Check that the archive holds the README, license, `lib/` and `src/`, and no unit suite, file of `src/internal/test` or file of `lib/api`.
