@@ -40,5 +40,5 @@ export namespace IRandomAccessContainer {
    */
   export type ValueType<
     Container extends Array<any> | IRandomAccessContainer<any>,
-  > = IForwardContainer.ValueType<IteratorType<Container>>;
+  > = IPointer.ValueType<IteratorType<Container>>;
 }

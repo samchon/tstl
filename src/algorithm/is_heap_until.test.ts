@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
 
-import { greater } from "../functional/greater";
 import { begin } from "../iterator/begin";
 import { end } from "../iterator/end";
 import * as ranges from "../ranges/algorithm/is_heap_until";
@@ -18,5 +17,5 @@ void test("returns the first element larger than its parent", () => {
   ];
   for (const [values, index] of cases)
     assert.equal(is_heap_until(begin(values), end(values)).index(), index, String(values));
-  assert.equal(ranges.is_heap_until([1, 2, 0], greater).index(), 2);
+  assert.equal(ranges.is_heap_until([1, 2, 0], (x: number, y: number) => x > y).index(), 2);
 });

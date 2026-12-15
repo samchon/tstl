@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
 
-import { greater } from "../functional/greater";
 import { SeededRandom } from "../internal/test/SeededRandom";
 import { begin } from "../iterator/begin";
 import { end } from "../iterator/end";
@@ -19,6 +18,6 @@ void test("arranges any input into a max-heap", () => {
     assert.deepEqual(values.slice().sort((x, y) => x - y), sorted);
   }
   const min_heap: number[] = [3, 1, 2];
-  ranges.make_heap(min_heap, greater);
+  ranges.make_heap(min_heap, (x: number, y: number) => x > y);
   assert.equal(min_heap[0], 1);
 });
