@@ -1,9 +1,7 @@
 name: build
 on:
-  workflow_call:
-    outputs:
-      artifact-id:
-        value: ${{ jobs.build.outputs.artifact-id }}
+  pull_request:
+  push:
 
 permissions:
   contents: read
@@ -18,8 +16,6 @@ env:
 jobs:
   build:
     runs-on: ubuntu-latest
-    outputs:
-      artifact-id: ${{ steps.upload.outputs.artifact-id }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: pnpm/action-setup@0ebf47130e4866e96fce0953f49152a61190b271 # v6.0.9
@@ -29,9 +25,6 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        id: upload
-        with:
-          name: tstl-lib-${{ github.run_attempt }}
-          path: packages/tstl/lib
-          if-no-files-found: error
+      # Type-checks the suites with the package and lints every source.
+      - run: pnpm lint
+      - run: pnpm test:entry
