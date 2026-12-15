@@ -31,9 +31,11 @@ export class TimedSingleton<T, Args extends any[] = []> {
    * @returns The cached or newly constructed value.
    */
   public get(...args: Args): T {
-    if (Date.now() >= this.expired_at_) {
-      this.expired_at_ = Date.now() + this.interval_;
+    const now: number = Date.now();
+    if (now >= this.expired_at_) {
+      // A THROWING FACTORY LEAVES THE CACHE EXPIRED, SO THE NEXT CALL RETRIES
       this.value_ = this.closure_(...args);
+      this.expired_at_ = now + this.interval_;
     }
     return this.value_;
   }

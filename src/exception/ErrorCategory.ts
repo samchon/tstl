@@ -75,7 +75,12 @@ export abstract class ErrorCategory {
       const val_code: number = args[0];
       const cond: ErrorCondition = args[1];
 
-      return equal_to(this.default_error_condition(val_code), cond);
+      // CONDITIONS ARE EQUAL BY CATEGORY AND VALUE, NOT BY REFERENCE
+      const own: ErrorCondition = this.default_error_condition(val_code);
+      return (
+        equal_to(own.category(), cond.category()) &&
+        own.value() === cond.value()
+      );
     } else {
       const code: ErrorCode = args[0];
       const valcond: number = args[1];

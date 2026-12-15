@@ -105,7 +105,7 @@ export namespace ErrorGenerator {
     method: string,
     key: Key,
   ): OutOfRange {
-    throw new OutOfRange(
+    return new OutOfRange(
       `Error on ${get_class_name(
         instance,
       )}.${method}(): unable to find the matched key -> ${key}`,

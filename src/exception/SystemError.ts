@@ -38,17 +38,13 @@ export class SystemError extends RuntimeError {
   public constructor(val: number, category: ErrorCategory, message?: string);
 
   public constructor(...args: any[]) {
-    super("");
-
+    // AN OMITTED MESSAGE STAYS THE EMPTY STRING
     if (args.length >= 2 && typeof args[0].valueOf() === "number") {
-      const val: number = args[0];
-      const category: ErrorCategory = args[1];
-
-      this.code_ = new ErrorCode(val, category);
-      this.message = args[2];
+      super(args[2] ?? "");
+      this.code_ = new ErrorCode(args[0], args[1]);
     } else {
+      super(args[1] ?? "");
       this.code_ = args[0];
-      this.message = args[1];
     }
   }
 
