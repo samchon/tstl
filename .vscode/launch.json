@@ -4,24 +4,20 @@
     {
       "type": "node",
       "request": "launch",
-      "name": "TypeScript tests",
-      "cwd": "${workspaceFolder}/test",
-      "runtimeArgs": [
-        "-r",
-        "ts-node/register"
-      ],
-      "program": "${workspaceFolder}/test/src/test/index.ts"
+      "name": "Unit tests of the open file",
+      "program": "${workspaceFolder}/node_modules/vitest/vitest.mjs",
+      "args": ["run", "${relativeFile}"],
+      "autoAttachChildProcesses": true,
+      "smartStep": true,
+      "console": "integratedTerminal"
     },
     {
       "type": "node",
       "request": "launch",
-      "name": "Compiled tests",
-      "cwd": "${workspaceFolder}/test",
-      "program": "${workspaceFolder}/test/lib/test/index.js",
-      "sourceMaps": true,
-      "outFiles": [
-        "${workspaceFolder}/test/lib/**/*.js"
-      ]
+      "name": "Benchmarks",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["benchmark"],
+      "console": "integratedTerminal"
     }
   ]
 }

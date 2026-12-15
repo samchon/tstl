@@ -220,3 +220,22 @@ void test("writes through a reverse iterator to the element it reads", () => {
   it.value = 9;
   assert.deepEqual([it.value, list.toJSON()], [9, [1, 9, 3]]);
 });
+
+void test("sorts an empty and a one-element list into usable lists", () => {
+  const empty: List<number> = new List();
+  empty.sort();
+  assert.ok(empty.begin().equals(empty.end()));
+  empty.push_back(2);
+  empty.push_front(1);
+  assert.deepEqual([empty.toJSON(), empty.size()], [[1, 2], 2]);
+  assert.equal(empty.end().prev().prev(), empty.begin());
+
+  const single: List<number> = new List([5]);
+  const node: List.Iterator<number> = single.begin();
+  single.sort();
+  assert.deepEqual([single.begin(), single.end().prev()], [node, node]);
+  single.push_back(6);
+  single.insert(single.begin(), 4);
+  assert.deepEqual(single.toJSON(), [4, 5, 6]);
+  assert.equal(single.end().prev().prev().prev(), single.begin());
+});

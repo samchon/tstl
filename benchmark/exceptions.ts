@@ -1,15 +1,23 @@
-import { ForwardList, List, Semaphore, SharedMutex, Vector, advance, assoc_laguerre, assoc_legendre, cyl_bessel_i, cyl_bessel_j, cyl_bessel_k, cyl_neumann, ellint_3, experimental, hermite } from "tstl";
+import {
+  ForwardList,
+  List,
+  Semaphore,
+  SharedMutex,
+  Vector,
+  advance,
+  assoc_laguerre,
+  assoc_legendre,
+  cyl_bessel_i,
+  cyl_bessel_j,
+  cyl_bessel_k,
+  cyl_neumann,
+  ellint_3,
+  experimental,
+  hermite,
+} from "../src/index";
 
-async function except(proc: Procedure): Promise<string> {
-  try {
-    await proc();
-  } catch (exp) {
-    if (exp instanceof Error) return ` ${exp.name} | ${exp.message} `;
-  }
-  return " NULL | NULL ";
-}
-
-export async function main(): Promise<string> {
+/** Tabulate the name and message of each refusal the library throws. */
+export async function exceptions(): Promise<string> {
   let ret: string =
     "# Exceptions\n" + " name | message \n" + "------|---------\n";
 
@@ -141,4 +149,13 @@ export async function main(): Promise<string> {
 
   return ret;
 }
-type Procedure = () => void | Promise<void>;
+
+async function except(proc: Procedure): Promise<string> {
+  try {
+    await proc();
+  } catch (exp) {
+    if (exp instanceof Error) return ` ${exp.name} | ${exp.message} `;
+  }
+  return " NULL | NULL ";
+}
+type Procedure = () => unknown;

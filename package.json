@@ -31,10 +31,12 @@
   "devDependencies": {
     "@ttsc/evidence": "^0.40.1",
     "@ttsc/lint": "^0.40.1",
+    "@ttsc/unplugin": "^0.40.1",
     "@types/node": "^24.10.1",
     "@vitest/coverage-v8": "^5.1.2",
     "rimraf": "^6.0.1",
     "rolldown": "^1.5.0",
+    "tinyglobby": "^0.2.17",
     "ttsc": "^0.40.1",
     "typedoc": "^0.28.20",
     "typescript": "^7.0.2",

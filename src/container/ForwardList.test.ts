@@ -196,3 +196,21 @@ void test("validates splice positions and keeps both lists on refusal", () => {
   assert.deepEqual([list.toJSON(), list.size()], [[1, 2, 3], 3]);
   assert.deepEqual([other.toJSON(), other.size()], [[4, 5], 2]);
 });
+
+void test("sorts an empty and a one-element list into usable lists", () => {
+  const empty: ForwardList<number> = new ForwardList();
+  empty.sort();
+  assert.ok(empty.begin().equals(empty.end()));
+  empty.push_front(1);
+  empty.insert_after(empty.begin(), 2);
+  assert.deepEqual([empty.toJSON(), empty.size()], [[1, 2], 2]);
+
+  const single: ForwardList<number> = new ForwardList([5]);
+  const node: ForwardList.Iterator<number> = single.begin();
+  single.sort();
+  assert.equal(single.before_begin().next(), node);
+  assert.ok(node.next().equals(single.end()));
+  single.insert_after(node, 6);
+  single.push_front(4);
+  assert.deepEqual([single.toJSON(), single.size()], [[4, 5, 6], 3]);
+});
