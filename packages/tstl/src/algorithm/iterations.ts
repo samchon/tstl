@@ -310,7 +310,8 @@ export function find_if<
  * @param last Exclusive end of the range.
  * @param pred Predicate to test each element.
  *
- * @return The first matching iterator, or the end of the range.
+ * @return The first iterator whose element fails `pred`, or the end of the
+ * range.
  */
 export function find_if_not<
   InputIterator extends Readonly<

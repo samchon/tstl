@@ -62,7 +62,8 @@ export namespace BackInsertIterator {
     Source extends IPushBack<infer T> ? T : unknown;
 
   /**
-   * Extract the container type from the supplied iterator type.
+   * Resolve the destination container type, mapping a native array to the
+   * {@link Vector} that wraps it.
    */
   export type SourceType<Source extends Array<any> | IPushBack<any>> =
     Source extends Array<infer T> ? Vector<T> : Source;

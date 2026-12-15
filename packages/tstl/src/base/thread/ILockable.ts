@@ -27,7 +27,8 @@ export interface ILockable {
   /**
    * Release the exclusive lock so another caller can acquire it.
    *
-   * @throws {@link DomainError} if the mutex is unlocked.
+   * @throws {@link InvalidArgument} if the TSTL mutex is not exclusively
+   * locked.
    */
   unlock(): Promise<void>;
 }

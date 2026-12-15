@@ -18,7 +18,7 @@ import { MathUtil } from "../../internal/numeric/MathUtil";
  * @param phi Amplitude in radians.
  * @throws {@link InvalidArgument} when `|k| > 1`.
  *
- * @reference https://en.wikipedia.org/wiki/Elliptic_integral#Complete_elliptic_integral_of_the_first_kind
+ * @reference https://en.wikipedia.org/wiki/Elliptic_integral#Incomplete_elliptic_integral_of_the_first_kind
  */
 export function ellint_1(k: number, phi: number): number {
   // FORMULA OF INTEGRAL
@@ -34,7 +34,7 @@ export function ellint_1(k: number, phi: number): number {
  * @param k Elliptic modulus in `[-1, 1]`.
  * @throws {@link InvalidArgument} when `|k| > 1`.
  *
- * @reference https://en.wikipedia.org/wiki/Elliptic_integral#Elliptic_integral_of_the_first_kind
+ * @reference https://en.wikipedia.org/wiki/Elliptic_integral#Complete_elliptic_integral_of_the_first_kind
  */
 export function comp_ellint_1(k: number): number {
   return ellint_1(k, Math.PI / 2);
@@ -82,7 +82,7 @@ export function comp_ellint_2(k: number): number {
  * @param phi Amplitude in radians.
  * @throws {@link InvalidArgument} when `|k| > 1` or `v > 1 / sin²(phi)`.
  *
- * @reference https://en.wikipedia.org/wiki/Elliptic_integral#Complete_elliptic_integral_of_the_third_kind
+ * @reference https://en.wikipedia.org/wiki/Elliptic_integral#Incomplete_elliptic_integral_of_the_third_kind
  */
 export function ellint_3(k: number, v: number, phi: number): number {
   // SPECIAL VALIDATIONS ONLY FOR SERIES-3
@@ -102,7 +102,7 @@ export function ellint_3(k: number, v: number, phi: number): number {
  * @param n Characteristic of the complete integral.
  * @throws {@link InvalidArgument} when `|k| > 1` or `n > 1`.
  *
- * @reference https://en.wikipedia.org/wiki/Elliptic_integral#Incomplete_elliptic_integral_of_the_third_kind
+ * @reference https://en.wikipedia.org/wiki/Elliptic_integral#Complete_elliptic_integral_of_the_third_kind
  */
 export function comp_ellint_3(k: number, n: number): number {
   return ellint_3(k, n, Math.PI / 2);

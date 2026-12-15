@@ -111,7 +111,8 @@ export class MutableSingleton<T, Args extends any[] = []> {
   }
 
   /**
-   * Check whether the singleton currently has a cached value.
+   * Check whether the singleton has a cached value. Waits for any in-progress
+   * load, reload, set, or clear to finish first.
    *
    * @returns Whether a successful load or explicit set has cached a value.
    */

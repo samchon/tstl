@@ -9,8 +9,9 @@ import { IComparable } from "./IComparable";
 import { get_uid } from "./uid";
 
 /**
- * Test whether `x` equals `y` using `x.equals(y)` when available, or strict
- * equality otherwise.
+ * Test whether `x` equals `y`. Both operands are first converted with
+ * `valueOf()`; then `x.equals(y)` is used when available, or strict equality
+ * otherwise.
  *
  * @param x Left-hand operand.
  * @param y Right-hand operand.
@@ -43,9 +44,10 @@ export function not_equal_to<T>(x: T, y: T): boolean {
 }
 
 /**
- * Test whether `x` precedes `y`. Use `x.less(y)` when available. Other
- * objects are ordered by their internal identifiers, and primitive values use
- * JavaScript's `<` operator.
+ * Test whether `x` precedes `y`. Both operands are first converted with
+ * `valueOf()`. Then `x.less(y)` is used when available, other objects are
+ * ordered by their internal identifiers, and primitive values use JavaScript's
+ * `<` operator.
  *
  * @param x Left-hand operand.
  * @param y Right-hand operand.

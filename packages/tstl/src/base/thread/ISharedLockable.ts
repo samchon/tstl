@@ -17,8 +17,8 @@ export interface ISharedLockable extends ILockable {
         WRITE LOCK
     --------------------------------------------------------- */
   /**
-   * Acquire the exclusive lock once all current exclusive and shared holders
-   * have released it.
+   * Acquire the exclusive lock after all current holders and earlier queued
+   * requests have been served.
    */
   lock(): Promise<void>;
 
@@ -32,7 +32,7 @@ export interface ISharedLockable extends ILockable {
   /**
    * Release the exclusive lock and allow a waiting caller to proceed.
    *
-   * @throws {@link DomainError} if there is no exclusive acquisition.
+   * @throws {@link InvalidArgument} if there is no exclusive acquisition.
    */
   unlock(): Promise<void>;
 
@@ -53,6 +53,8 @@ export interface ISharedLockable extends ILockable {
 
   /**
    * Release one shared acquisition.
+   *
+   * @throws {@link InvalidArgument} if there is no shared acquisition.
    */
   unlock_shared(): Promise<void>;
 }

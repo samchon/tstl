@@ -223,7 +223,8 @@ export function find_if<Range extends Array<any> | IForwardContainer<any>>(
  * @param range Range to search.
  * @param pred Predicate to test each element.
  *
- * @return The first matching iterator, or the end of the range.
+ * @return The first iterator whose element fails `pred`, or the end of the
+ * range.
  */
 export function find_if_not<Range extends Array<any> | IForwardContainer<any>>(
   range: Range,

@@ -117,7 +117,7 @@ export class StringUtil
      * delimiters, trim whitespace.
      *
      * @param str String to trim.
-     * @param args Additional strings to remove from the edge.
+     * @param args Strings to remove from the edge. Defaults to whitespace when omitted.
      *
      * @return A copy of the string with matching leading text removed.
      */
@@ -156,7 +156,7 @@ export class StringUtil
      * delimiters, trim whitespace.
      *
      * @param str String to trim.
-     * @param args Additional strings to remove from the edge.
+     * @param args Strings to remove from the edge. Defaults to whitespace when omitted.
      *
      * @return A copy of the string with matching trailing text removed.
      */

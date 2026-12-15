@@ -60,9 +60,10 @@ export interface IHashSet<
   end(): IHashSet.Iterator<Key, Unique, Source>;
 
   /**
-   * Get the traversal position immediately after the last element in a valid,
-   * nonempty bucket. The intervening traversal can visit elements from other
-   * buckets.
+   * Get the successor, in container traversal order, of the element most
+   * recently stored in a valid, nonempty bucket. Bucket storage order need
+   * not match traversal order, so `[begin(index), end(index))` is not
+   * guaranteed to be a valid range.
    *
    * @param index Index of a nonempty bucket.
    * @return The successor of the bucket's last stored element.

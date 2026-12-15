@@ -123,7 +123,11 @@ export class PriorityQueue<T> extends AdaptorContainer<
         ELEMENTS I/O
     --------------------------------------------------------- */
   /**
-   * @inheritDoc
+   * Insert each element into the heap in argument order, preserving the
+   * priority order.
+   *
+   * @param elems Elements to insert.
+   * @return The size after inserting.
    */
   public push(...elems: T[]): number {
     for (const elem of elems) {

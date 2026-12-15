@@ -10,20 +10,20 @@ import { ITimedLockable } from "../base/thread/ITimedLockable";
 import { SafeLock } from "../internal/thread/SafeLock";
 
 /**
- * Helpers that run a callback under a exclusive lock and release it when the
+ * Helpers that run a callback under an exclusive lock and release it when the
  * callback completes or throws.
  */
 export class UniqueLock {}
 
 /**
- * Helpers that run a callback under a exclusive lock and release it when the
+ * Helpers that run a callback under an exclusive lock and release it when the
  * callback completes or throws.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
 export namespace UniqueLock {
   /**
-   * Wait for a exclusive lock and run the callback. Release the lock even if
+   * Wait for an exclusive lock and run the callback. Release the lock even if
    * the callback throws.
    *
    * @param mutex Object that supplies the exclusive lock.
