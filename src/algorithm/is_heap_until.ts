@@ -16,6 +16,8 @@ import { distance } from "../iterator/distance";
 /**
  * Find the end of the longest prefix of `[first, last)` that is a heap.
  *
+ * With the default {@link less}, the heap is a max-heap.
+ *
  * @param first Start of the range.
  * @param last End of the range.
  * @param comp Strict weak ordering: returns `true` when the first argument

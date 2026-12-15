@@ -15,6 +15,8 @@ import { IRandomAccessContainer } from "../container/IRandomAccessContainer";
 /**
  * Find the end of the longest prefix of `range` that is a heap.
  *
+ * With the default {@link less}, the heap is a max-heap.
+ *
  * @param range Range to test.
  * @param comp Strict weak ordering: returns `true` when the first argument
  * precedes the second. Defaults to {@link less}.

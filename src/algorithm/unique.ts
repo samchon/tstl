@@ -15,8 +15,10 @@ import { IForwardIterator } from "../iterator/IForwardIterator";
  * Remove all but the first of each run of equal elements in `[first, last)`.
  *
  * Each element compares with the last element kept, as `pred(kept, element)`.
- * The kept elements move to the front in their original order. The container
- * keeps its size; erase from the returned position to `last` to shrink it.
+ * The kept elements move to the front in their original order. The elements
+ * from the returned position to `last` keep their former values, which C++
+ * leaves unspecified. The container keeps its size; erase from the returned
+ * position to `last` to shrink it.
  *
  * @param first Start of the range.
  * @param last End of the range.

@@ -14,8 +14,7 @@ import { IComparable } from "./IComparable";
  * method, such as `Object.create(null)`, makes the call throw a native
  * `TypeError`. Then `x.equals(y)` decides when `x` is an object with an
  * `equals` method, and strict equality `===` decides otherwise, so `NaN`
- * equals nothing. The object and method tests use `instanceof`, so an object
- * or method from another realm falls to `===`.
+ * equals nothing.
  *
  * @param x Left operand.
  * @param y Right operand.

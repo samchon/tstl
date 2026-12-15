@@ -17,7 +17,8 @@ import { pop_heap } from "./pop_heap";
 /**
  * Sort the heap `[first, last)` in place.
  *
- * The range must be a heap under `comp`.
+ * The range must be a heap under `comp`. Equivalent elements may change their
+ * relative order.
  *
  * Performs `O(N log N)` comparisons, where N is the length of the range.
  *

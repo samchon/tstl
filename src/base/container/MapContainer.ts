@@ -237,8 +237,9 @@ export abstract class MapContainer<
   /**
    * Insert an entry made of `key` and `val`.
    *
-   * A unique-key map inserts nothing when an equivalent key is present. Takes
-   * `O(log N)` time in a tree map, linear time in a flat map, and average
+   * A unique-key map inserts nothing when an equivalent key is present. A
+   * multimap inserts the entry after the entries with an equivalent key.
+   * Takes `O(log N)` time in a tree map, linear time in a flat map, and average
    * constant, worst-case linear time in a `HashMap`. A `HashMultiMap` takes
    * average time linear in the number of entries with an equivalent key,
    * where C++ takes average constant time. Iterators stay valid, except the
@@ -425,10 +426,10 @@ export abstract class MapContainer<
    * @throws {@link InvalidArgument} when `begin`, or in a flat map `end`,
    * belongs to another map; when `begin` was erased from a tree or hash map;
    * or when a range bounded by a bucket iterator reaches an end before `end`.
-   * @throws {@link RangeError} when `begin` follows `end` in a flat map,
-   * unless `begin` lies before `begin()`.
+   * @throws {@link RangeError} when `begin` follows `end` in a flat map that
+   * owns both, unless `begin` lies before `begin()`.
    * @throws {@link OutOfRange} when `begin` of a flat map lies before
-   * `begin()`.
+   * `begin()`, and the map owns `begin` and `end`.
    */
   public erase(begin: IteratorT, end: IteratorT): IteratorT;
 
@@ -464,10 +465,10 @@ export abstract class MapContainer<
    * @throws {@link InvalidArgument} when `first`, or in a flat map `last`,
    * belongs to another map, or when `first` was erased from a tree or hash
    * map.
-   * @throws {@link RangeError} when `first` follows `last` in a flat map,
-   * unless `first` lies before `begin()`.
+   * @throws {@link RangeError} when `first` follows `last` in a flat map that
+   * owns both, unless `first` lies before `begin()`.
    * @throws {@link OutOfRange} when `first` of a flat map lies before
-   * `begin()`.
+   * `begin()`, and the map owns `first` and `last`.
    */
   protected _Erase_by_range(
     first: IteratorT,
@@ -504,10 +505,12 @@ export abstract class MapContainer<
    * a multimap takes every entry. A multimap must not merge itself: the call
    * then empties a hash or flat multimap and never returns in a tree
    * multimap. This map inserts each entry anew and erases it from `source`,
-   * so iterators to the transferred entries become invalid. C++ tree and hash
-   * maps relink the nodes instead, so those iterators refer into this map;
-   * C++ flat maps have no `merge()`. Costs one insertion per entry of
-   * `source`.
+   * so iterators to the transferred entries become invalid. C++ tree maps
+   * relink the nodes instead, so those iterators refer into this map. C++
+   * hash maps also relink them, but invalidate those iterators, and C++ flat
+   * maps have no `merge()`. A multimap costs one insertion per entry of
+   * `source`. A unique-key map costs one lookup per entry of `source`, plus
+   * one insertion and one erasure per transferred entry.
    *
    * @param source Map whose entries are transferred.
    */

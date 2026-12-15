@@ -104,9 +104,10 @@ export class MutableSingleton<T, Args extends any[] = []> {
   /**
    * Get the value, loading it with `args` when none is stored.
    *
-   * Concurrent calls on a singleton without a value call the factory once and
-   * the others receive its value. When the factory rejects, that call rejects
-   * with the error and the next waiting call loads again.
+   * Waits for the loads and writes requested earlier. Concurrent calls on a
+   * singleton without a value call the factory once and the others receive
+   * its value. When the factory rejects, that call rejects with the error and
+   * the next waiting call loads again.
    *
    * @param args Arguments for the factory; ignored while a value is stored.
    * @returns Promise resolving to the stored or loaded value.

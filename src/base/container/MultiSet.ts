@@ -147,9 +147,10 @@ export abstract class MultiSet<
    * itself empties it, and merging a tree multiset into itself never
    * returns. This set inserts each element as `insert(key)` does and clears
    * `source`, so iterators to the transferred elements become invalid. C++
-   * `multiset` and `unordered_multiset` relink the nodes instead, so those
-   * iterators refer into this set; C++ `flat_multiset` has no `merge()`.
-   * Costs one insertion per element of `source`.
+   * `multiset` relinks the nodes instead, so those iterators refer into this
+   * set. C++ `unordered_multiset` also relinks them, but invalidates those
+   * iterators, and C++ `flat_multiset` has no `merge()`. Costs one insertion
+   * per element of `source`.
    *
    * @param source Set whose elements are transferred.
    */

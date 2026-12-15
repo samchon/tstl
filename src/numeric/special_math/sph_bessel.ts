@@ -12,11 +12,7 @@ import { cyl_bessel_j } from "./cyl_bessel_j";
  *
  * Computes `sqrt(π / (2x)) J_(n+1/2)(x)` by {@link cyl_bessel_j}, so the
  * result is `NaN` or inaccurate where that function is for order `n + 1/2`.
- * It is also `0`, or loses significant digits, where `J_(n+1/2)(x)` underflows
- * but `j_n(x)` does not: `sph_bessel(1, 1e-250)` is `0`, where `j_1(1e-250)`
- * is `3.33e-251`. Below `x = π / (2 Number.MAX_VALUE)`, about `8.7e-309`, the
- * factor overflows and the result is `Infinity` or `NaN`. C++ leaves
- * `n >= 128` implementation-defined.
+ * C++ leaves `n >= 128` implementation-defined.
  *
  * C++ takes an unsigned `n`. TSTL neither rounds nor checks it, so a negative
  * or fractional `n` goes into the same formula: `sph_bessel(-1, 1)` is

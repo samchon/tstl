@@ -392,10 +392,10 @@ export abstract class SetContainer<
    * belongs to another set; when `first` was erased from a tree or hash set;
    * or when a range bounded by a bucket iterator reaches an end before
    * `last`.
-   * @throws {@link RangeError} when `first` follows `last` in a flat set,
-   * unless `first` lies before `begin()`.
+   * @throws {@link RangeError} when `first` follows `last` in a flat set that
+   * owns both, unless `first` lies before `begin()`.
    * @throws {@link OutOfRange} when `first` of a flat set lies before
-   * `begin()`.
+   * `begin()`, and the set owns `first` and `last`.
    */
   public erase(first: IteratorT, last: IteratorT): IteratorT;
 
@@ -431,10 +431,10 @@ export abstract class SetContainer<
    * @throws {@link InvalidArgument} when `first`, or in a flat set `last`,
    * belongs to another set, or when `first` was erased from a tree or hash
    * set.
-   * @throws {@link RangeError} when `first` follows `last` in a flat set,
-   * unless `first` lies before `begin()`.
+   * @throws {@link RangeError} when `first` follows `last` in a flat set that
+   * owns both, unless `first` lies before `begin()`.
    * @throws {@link OutOfRange} when `first` of a flat set lies before
-   * `begin()`.
+   * `begin()`, and the set owns `first` and `last`.
    */
   protected _Erase_by_range(
     first: IteratorT,
@@ -472,9 +472,12 @@ export abstract class SetContainer<
    * merge itself: the call then empties a hash or flat multiset and never
    * returns in a tree multiset. This set inserts each element anew and
    * erases it from `source`, so iterators to the transferred elements become
-   * invalid. C++ tree and hash sets relink the nodes instead, so those
-   * iterators refer into this set; C++ flat sets have no `merge()`. Costs one
-   * insertion per element of `source`.
+   * invalid. C++ tree sets relink the nodes instead, so those iterators refer
+   * into this set. C++ hash sets also relink them, but invalidate those
+   * iterators, and C++ flat sets have no `merge()`. A multiset costs one
+   * insertion per element of `source`. A unique set costs one lookup per
+   * element of `source`, plus one insertion and one erasure per transferred
+   * element.
    *
    * @param source Set whose elements are transferred.
    */

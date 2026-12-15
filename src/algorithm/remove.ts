@@ -15,8 +15,9 @@ import { remove_if } from "./remove_if";
  * Remove the elements of `[first, last)` equal to `val`.
  *
  * Elements compare with {@link equal_to}. The kept elements move to the front
- * in their original order. The container keeps its size; erase from the
- * returned position to `last` to shrink it.
+ * in their original order. The elements from the returned position to `last`
+ * keep their former values, which C++ leaves unspecified. The container keeps
+ * its size; erase from the returned position to `last` to shrink it.
  *
  * @param first Start of the range.
  * @param last End of the range.

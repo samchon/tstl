@@ -16,9 +16,11 @@ import { IForwardContainer } from "../container/IForwardContainer";
  * Remove all but the first of each run of equal elements in `range`.
  *
  * Each element compares with the last element kept, as `pred(kept, element)`.
- * The kept elements move to the front in their original order. `range` keeps
- * its size; erase from the returned position to its end to shrink it.
- * `std::ranges::unique` also returns the end of the range.
+ * The kept elements move to the front in their original order. The elements
+ * from the returned position to the end of `range` keep their former values,
+ * which C++ leaves unspecified. `range` keeps its size; erase from the
+ * returned position to its end to shrink it. `std::ranges::unique` also
+ * returns the end of the range.
  *
  * @param range Range to modify.
  * @param pred Equivalence relation: returns `true` when the arguments are

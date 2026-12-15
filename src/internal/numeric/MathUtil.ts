@@ -44,8 +44,7 @@ export namespace MathUtil {
    * Computed as `sin_pi(x + 1/2)`. Rounding `x + 1/2` adds to the result an
    * absolute error of up to `π/2` units in the last place of `x + 1/2`, so the
    * relative error grows near the half-integers: `cos_pi(1/2 - 2^-54)` is `0`,
-   * where `cos(πx)` is `1.74e-16`. For `x >= 2^52` and `x < -2^52` the result
-   * is `0` instead of `±1`.
+   * where `cos(πx)` is `1.74e-16`.
    *
    * @param x Argument.
    * @returns `cos(πx)`, exactly zero at the half-integers, `NaN` for an

@@ -50,10 +50,6 @@ export abstract class UniqueMap<
    *
    * TSTL's name for C++ `at()`. Takes the time of `find()`.
    *
-   * The exception message holds an absent `key` as a string, so an absent
-   * key without a string form, such as a symbol or an object made by
-   * `Object.create(null)`, throws a native `TypeError` instead.
-   *
    * @param key Key to search for.
    * @throws {@link OutOfRange} when no key is equivalent to `key`.
    */
@@ -100,11 +96,13 @@ export abstract class UniqueMap<
   /**
    * Insert an entry made of `key` and `value` unless the key is present.
    *
-   * Takes `O(log N)` time in a tree map, linear time in a flat map, and
-   * average constant, worst-case linear time in a hash map. Iterators stay
-   * valid, except the bucket iterators whose entry a rehash moves to another
-   * bucket, and except in a flat map, where each iterator at or after the
-   * insertion position keeps its index and then refers to another entry.
+   * A tree or flat map inserts the entry at its sorted position. A hash map
+   * appends it to the end of the traversal order. Takes `O(log N)` time in a
+   * tree map, linear time in a flat map, and average constant, worst-case
+   * linear time in a hash map. Iterators stay valid, except the bucket
+   * iterators whose entry a rehash moves to another bucket, and except in a
+   * flat map, where each iterator at or after the insertion position keeps
+   * its index and then refers to another entry.
    *
    * @param key Key of the new entry.
    * @param value Mapped value of the new entry.
@@ -298,10 +296,6 @@ export abstract class UniqueMap<
    * returns the erased {@link Entry} and throws instead. Takes the time and
    * invalidates the iterators of `erase(key)`.
    *
-   * The exception message holds an absent `key` as a string, so an absent
-   * key without a string form, such as a symbol or an object made by
-   * `Object.create(null)`, throws a native `TypeError` instead.
-   *
    * @param key Key to search for.
    * @returns The erased entry.
    * @throws {@link OutOfRange} when no key is equivalent to `key`.
@@ -319,21 +313,13 @@ export abstract class UniqueMap<
    * undefined, and a flat map's iterator past the end erases nothing and comes
    * back as is. Takes the time and invalidates the iterators of `erase(pos)`.
    *
-   * An iterator of a map with another iterator class, such as a `FlatMap`
-   * iterator given to a `TreeMap`, is taken as a key: the call does what
-   * `extract(key)` does and returns the erased {@link Entry}, not an
-   * iterator. Under {@link less}, such an iterator compares equivalent to keys
-   * unrelated to it, every number key among them, so a tree or flat map can
-   * then extract one of those entries.
-   *
    * @param pos Iterator to the entry, or a bucket iterator of a hash map.
    * @returns The erased entry's own iterator, or `end()` when `pos` points to
    * the end.
    * @throws {@link InvalidArgument} when `pos` belongs to another map with the
    * same iterator class, or was already erased from a tree or hash map.
    * @throws {@link OutOfRange} when a flat map gets an iterator before
-   * `begin()`, or when `pos` is taken as a key and no key is equivalent to
-   * it.
+   * `begin()`.
    */
   public extract(pos: Iterator): Iterator;
 
@@ -345,10 +331,6 @@ export abstract class UniqueMap<
 
   /**
    * Erase the entry whose key is equivalent to `key`, and return it.
-   *
-   * The exception message holds an absent `key` as a string, so an absent
-   * key without a string form, such as a symbol or an object made by
-   * `Object.create(null)`, throws a native `TypeError` instead.
    *
    * @param key Key to search for.
    * @returns The erased entry.
@@ -405,10 +387,11 @@ export abstract class UniqueMap<
    * Entries whose key this map already has stay in `source`, so merging this
    * map into itself changes nothing. This map inserts each entry anew and
    * erases it from `source`, so iterators to the transferred entries become
-   * invalid. C++ `map` and `unordered_map` relink the nodes instead, so those
-   * iterators refer into this map; C++ `flat_map` has no `merge()`. Costs one
-   * lookup per entry of `source`, plus one insertion and one erasure per
-   * transferred entry.
+   * invalid. C++ `map` relinks the nodes instead, so those iterators refer
+   * into this map. C++ `unordered_map` also relinks them, but invalidates
+   * those iterators, and C++ `flat_map` has no `merge()`. Costs one lookup
+   * per entry of `source`, plus one insertion and one erasure per transferred
+   * entry.
    *
    * @param source Map whose entries are transferred.
    */

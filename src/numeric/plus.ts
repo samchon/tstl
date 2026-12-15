@@ -11,8 +11,7 @@ import { IComputable } from "./IComputable";
  * Add two values.
  *
  * Returns `x.plus(y)` when `x` has a `plus` method, and `x + y` otherwise,
- * which concatenates strings. The method test uses `instanceof`, so a method
- * from another realm is not called.
+ * which concatenates strings.
  *
  * @param x Left operand.
  * @param y Right operand.

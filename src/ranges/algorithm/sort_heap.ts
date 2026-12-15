@@ -15,8 +15,8 @@ import { IRandomAccessContainer } from "../container/IRandomAccessContainer";
 /**
  * Sort the heap `range` in place.
  *
- * The range must be a heap under `comp`. `std::ranges::sort_heap` returns the
- * end of the range.
+ * The range must be a heap under `comp`. Equivalent elements may change their
+ * relative order. `std::ranges::sort_heap` returns the end of the range.
  *
  * Performs `O(N log N)` comparisons, where N is the length of `range`.
  *

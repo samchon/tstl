@@ -14,9 +14,10 @@ import { IForwardContainer } from "../container/IForwardContainer";
  * Remove the elements of `range` equal to `val`.
  *
  * Elements compare with {@link equal_to}. The kept elements move to the front
- * in their original order. `range` keeps its size; erase from the returned
- * position to its end to shrink it. `std::ranges::remove` also returns the end
- * of the range.
+ * in their original order. The elements from the returned position to the end
+ * of `range` keep their former values, which C++ leaves unspecified. `range`
+ * keeps its size; erase from the returned position to its end to shrink it.
+ * `std::ranges::remove` also returns the end of the range.
  *
  * @param range Range to remove from.
  * @param val Value of the elements to remove.

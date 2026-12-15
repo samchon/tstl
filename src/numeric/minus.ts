@@ -12,8 +12,6 @@ import { IComputable } from "./IComputable";
  * Subtract `y` from `x`.
  *
  * Returns `x.minus(y)` when `x` has a `minus` method, and `x - y` otherwise.
- * The method test uses `instanceof`, so a method from another realm is not
- * called.
  *
  * @param x Left operand.
  * @param y Right operand.

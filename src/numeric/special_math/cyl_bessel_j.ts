@@ -25,9 +25,7 @@ import { _Bessel_jy } from "../../internal/numeric/_Bessel_jy";
  * otherwise. Where `n² >= |x| / 4`, a continued fraction that stops after
  * `1e6` terms makes the result inaccurate once `|x| - |n|` exceeds about
  * `1e6`: `cyl_bessel_j(553, 1.2e6)` is `-4.63e-4`, where `J_553(1.2e6)` is
- * `-6.45e-4`. At `x = Number.MIN_VALUE`, a fractional `n` gives `0` or `NaN`:
- * `cyl_bessel_j(0.25, Number.MIN_VALUE)` is `0`, where `J_0.25` is about
- * `1.4e-81` there. C++ leaves `n >= 128` implementation-defined.
+ * `-6.45e-4`. C++ leaves `n >= 128` implementation-defined.
  *
  * C++ returns `NaN` for every `NaN` argument. TSTL throws for a `NaN` `n` with
  * `x < 0` and returns `0` for it with `x = Infinity`, and returns `0` for a

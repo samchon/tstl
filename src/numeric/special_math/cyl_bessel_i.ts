@@ -20,8 +20,7 @@ import { _Bessel_ik } from "../../internal/numeric/_Bessel_ik";
  * `NaN` for a `NaN` order.
  *
  * For a finite `x`, the result is `0` for `n = Infinity`, and `NaN` for any
- * other `|n| >= 1e6 + 1/2`. At `x = Number.MIN_VALUE`, a fractional `n` gives
- * `0` or `NaN`. C++ leaves `n >= 128` implementation-defined.
+ * other `|n| >= 1e6 + 1/2`. C++ leaves `n >= 128` implementation-defined.
  *
  * C++ returns `NaN` for every `NaN` argument. TSTL throws for a `NaN` `n` with
  * `x < 0` and returns `Infinity` for it with `x = Infinity`, and returns `0`

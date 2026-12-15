@@ -138,10 +138,6 @@ export abstract class UniqueSet<
    * element, while `UniqueMap.extract(key)` returns the erased entry. Takes
    * the time and invalidates the iterators of `erase(key)`.
    *
-   * The exception message holds an absent `key` as a string, so an absent
-   * key without a string form, such as a symbol or an object made by
-   * `Object.create(null)`, throws a native `TypeError` instead.
-   *
    * @param key Key to search for.
    * @returns `key`.
    * @throws {@link OutOfRange} when no element has a key equivalent to `key`.
@@ -157,14 +153,8 @@ export abstract class UniqueSet<
    * undefined, or when no element of the set has a key equivalent to the
    * value of `it`, while `UniqueMap.extract(pos)` checks only for `end()`.
    * A flat set throws a native `TypeError` when `it` is the `end()` of
-   * another set, or lies before `begin()` or past the end of this set. Takes
-   * the time and invalidates the iterators of `erase(pos)`.
-   *
-   * An iterator of a set with another iterator class, such as a `FlatSet`
-   * iterator given to a `TreeSet`, is taken as a key: the call does what
-   * `extract(key)` does and returns that iterator. Under {@link less}, such
-   * an iterator compares equivalent to keys unrelated to it, every number key
-   * among them, so a tree or flat set can then erase one of those elements.
+   * another flat set, or lies before `begin()` or past the end of this set.
+   * Takes the time and invalidates the iterators of `erase(pos)`.
    *
    * @param it Iterator to the element, or a bucket iterator of a hash set.
    * @returns The erased element's own iterator, or `end()`. In a flat set,
@@ -172,9 +162,8 @@ export abstract class UniqueSet<
    * @throws {@link InvalidArgument} when this set holds an element with a
    * key equivalent to the value of `it`, and `it` belongs to another set with
    * the same iterator class or was already erased from a tree or hash set.
-   * @throws {@link OutOfRange} when `it` is the `end()` of another tree or
-   * hash set, or when `it` is taken as a key and no element has a key
-   * equivalent to it.
+   * @throws {@link OutOfRange} when a tree or hash set gets the `end()` of
+   * another set with the same iterator class.
    */
   public extract(it: IteratorT): IteratorT;
 
@@ -186,10 +175,6 @@ export abstract class UniqueSet<
 
   /**
    * Erase the element with a key equivalent to `key`.
-   *
-   * The exception message holds an absent `key` as a string, so an absent
-   * key without a string form, such as a symbol or an object made by
-   * `Object.create(null)`, throws a native `TypeError` instead.
    *
    * @param key Key to search for.
    * @returns `key`.
@@ -212,8 +197,8 @@ export abstract class UniqueSet<
    * @throws {@link InvalidArgument} when this set holds an element with a
    * key equivalent to the value of `it`, and `it` belongs to another set or
    * was already erased from a tree or hash set.
-   * @throws {@link OutOfRange} when `it` is the `end()` of another tree or
-   * hash set.
+   * @throws {@link OutOfRange} when a tree or hash set gets the `end()` of
+   * another set.
    */
   private _Extract_by_iterator(it: IteratorT): IteratorT {
     if (it.equals(this.end()) || !this.has(it.value)) return this.end();
@@ -245,10 +230,11 @@ export abstract class UniqueSet<
    * Each element whose key is equivalent to one in this set stays in
    * `source`, so merging this set into itself changes nothing. This set
    * inserts each element anew and erases it from `source`, so iterators to
-   * the transferred elements become invalid. C++ `set` and `unordered_set`
-   * relink the nodes instead, so those iterators refer into this set; C++
-   * `flat_set` has no `merge()`. Costs one lookup per element of `source`,
-   * plus one insertion and one erasure per transferred element.
+   * the transferred elements become invalid. C++ `set` relinks the nodes
+   * instead, so those iterators refer into this set. C++ `unordered_set` also
+   * relinks them, but invalidates those iterators, and C++ `flat_set` has no
+   * `merge()`. Costs one lookup per element of `source`, plus one insertion
+   * and one erasure per transferred element.
    *
    * @param source Set whose elements are transferred.
    */

@@ -146,7 +146,7 @@ export interface IHashContainer<
    * `ceil(size() / max_load_factor())` and 10, so it can be less than the
    * current one. The call rebuilds the buckets even when the count does not
    * change. Unlike C++, it invalidates no iterator except bucket iterators.
-   * Takes average time linear in `size()` plus the new bucket count.
+   * Takes average time linear in `size()` plus the old and new bucket counts.
    *
    * @param n Minimum number of buckets.
    */

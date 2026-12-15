@@ -12,8 +12,7 @@ import { IComputable } from "./IComputable";
  * Compute the remainder of dividing `x` by `y`.
  *
  * The counterpart of C++ `std::modulus`. Returns `x.modules(y)` when `x` has a
- * `modules` method, and `x % y` otherwise, whose sign follows `x`. The method
- * test uses `instanceof`, so a method from another realm is not called.
+ * `modules` method, and `x % y` otherwise, whose sign follows `x`.
  *
  * @param x Dividend.
  * @param y Divisor.

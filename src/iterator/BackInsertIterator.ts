@@ -13,8 +13,8 @@ import { InsertIteratorBase } from "../internal/iterator/InsertIteratorBase";
 /**
  * Output iterator that appends each value assigned to it with `push_back()`.
  *
- * Port of C++ `std::back_insert_iterator`. Assigning to `value` appends, and
- * `next()` returns the same iterator.
+ * Port of C++ `std::back_insert_iterator`. `next()` returns the same
+ * iterator.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */

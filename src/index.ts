@@ -1,7 +1,10 @@
 //================================================================
 
 /**
- * TypeScript implementations of STL containers, iterators, and algorithms.
+ * TypeScript port of the C++ standard library.
+ *
+ * Provides its containers, iterators, algorithms, functional objects,
+ * threads, exceptions and utilities.
  *
  * @packageDocumentation
  * @module std

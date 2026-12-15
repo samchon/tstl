@@ -12,8 +12,7 @@ import { INegatable } from "./INegatable";
  *
  * {@link plus}, {@link minus}, {@link multiplies}, {@link divides},
  * {@link modules} and {@link negate} call the matching method of their first
- * argument when it has one. The method test uses `instanceof`, so they skip a
- * method from another realm.
+ * argument when it has one.
  *
  * @template Param Type of the right operand.
  * @template Ret Type of each result.

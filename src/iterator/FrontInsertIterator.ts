@@ -12,9 +12,8 @@ import { InsertIteratorBase } from "../internal/iterator/InsertIteratorBase";
 /**
  * Output iterator that prepends each value assigned to it with `push_front()`.
  *
- * Port of C++ `std::front_insert_iterator`. Assigning to `value` prepends, so
- * successive values end up in reverse order, and `next()` returns the same
- * iterator.
+ * Port of C++ `std::front_insert_iterator`. Successive values end up in
+ * reverse order. `next()` returns the same iterator.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */

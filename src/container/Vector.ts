@@ -111,7 +111,8 @@ export class Vector<T>
   /**
    * Create a vector that stores its elements in `data` without copying.
    *
-   * Mutating either the array or the vector mutates the other.
+   * Until `swap` exchanges the storage, mutating either the array or the vector
+   * mutates the other.
    *
    * @param data Array to store the elements in.
    */

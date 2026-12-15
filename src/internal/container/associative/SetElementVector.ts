@@ -197,10 +197,10 @@ export namespace SetElementVector {
       >
   {
     /**
-     * Create the reverse iterator of a neighboring position.
+     * Create a reverse iterator over `base`.
      *
-     * @param base Iterator to the neighboring position.
-     * @returns The reverse iterator of `base`.
+     * @param base Iterator after the element to read.
+     * @returns The new reverse iterator.
      */
     protected _Create_neighbor(
       base: Iterator<Key, Unique, Source>,

@@ -34,13 +34,15 @@ export abstract class MultiMap<
   /**
    * Insert an entry made of `key` and `value`.
    *
-   * The entry goes after the entries with an equivalent key. Takes `O(log N)`
-   * time in a tree map and linear time in a flat map. In a hash map, it takes
-   * average time linear in the number of entries with an equivalent key,
-   * where C++ takes average constant time. Iterators stay valid, except the
-   * bucket iterators whose entry a rehash moves to another bucket, and except
-   * in a flat map, where each iterator at or after the insertion position
-   * keeps its index and then refers to another entry.
+   * The entry goes after the entries with an equivalent key. A tree or flat
+   * map inserts it at its sorted position. A hash map appends an entry
+   * without an equivalent key to the end of the traversal order. Takes
+   * `O(log N)` time in a tree map and linear time in a flat map. In a hash
+   * map, it takes average time linear in the number of entries with an
+   * equivalent key, where C++ takes average constant time. Iterators stay
+   * valid, except the bucket iterators whose entry a rehash moves to another
+   * bucket, and except in a flat map, where each iterator at or after the
+   * insertion position keeps its index and then refers to another entry.
    *
    * @param key Key of the new entry.
    * @param value Mapped value of the new entry.
@@ -179,9 +181,10 @@ export abstract class MultiMap<
    * itself empties it, and merging a tree multimap into itself never
    * returns. This map inserts each entry as `emplace()` does and clears
    * `source`, so iterators to the transferred entries become invalid. C++
-   * `multimap` and `unordered_multimap` relink the nodes instead, so those
-   * iterators refer into this map; C++ `flat_multimap` has no `merge()`.
-   * Costs one insertion per entry of `source`.
+   * `multimap` relinks the nodes instead, so those iterators refer into this
+   * map. C++ `unordered_multimap` also relinks them, but invalidates those
+   * iterators, and C++ `flat_multimap` has no `merge()`. Costs one insertion
+   * per entry of `source`.
    *
    * @param source Map whose entries are transferred.
    */

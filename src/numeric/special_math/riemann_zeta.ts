@@ -16,11 +16,6 @@ import { tgamma } from "./tgamma";
  * Negative ones use the functional equation, which also gives exact zeros at
  * the negative even integers.
  *
- * Near zero from below, rounding `1 - arg` costs relative accuracy of up to
- * `1.1e-16 / |arg|`: `riemann_zeta(-1e-15)` is `-0.450`, where `ζ(-1e-15)` is
- * `-0.500`. For `-2^-53 <= arg < 0` the result is `Infinity`, and `NaN` at
- * `-Number.MIN_VALUE`.
- *
  * @param arg Argument.
  * @returns `ζ(arg)`: `Infinity` at `1`, `1` at `Infinity` and `NaN` at
  * `-Infinity`.
