@@ -9,7 +9,8 @@
 /**
  * Test whether a value is an instance of a container's iterator class.
  *
- * An iterator of another container of the same class passes the test.
+ * An iterator of another container passes the test when the two share an
+ * iterator class, as tree and hash maps do.
  *
  * @param end End iterator of the container.
  * @param value Key or iterator.

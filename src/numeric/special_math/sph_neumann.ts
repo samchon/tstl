@@ -11,8 +11,8 @@ import { cyl_neumann } from "./cyl_neumann";
  * Evaluate the spherical Neumann function `y_n(x)`.
  *
  * Computes `sqrt(π / (2x)) Y_(n+1/2)(x)` by {@link cyl_neumann}, so the
- * result is `NaN` where that function gives `NaN` for order `n + 1/2`. C++
- * leaves `n >= 128` implementation-defined.
+ * result is `NaN` or inaccurate where that function is for order `n + 1/2`.
+ * C++ leaves `n >= 128` implementation-defined.
  *
  * C++ takes an unsigned `n`. TSTL neither rounds nor checks it, so a negative
  * or fractional `n` goes into the same formula: `sph_neumann(-1, 1)` is

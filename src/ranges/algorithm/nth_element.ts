@@ -21,8 +21,8 @@ import { IRandomAccessContainer } from "../container/IRandomAccessContainer";
  * `range`, the range is unchanged. `std::ranges::nth_element` returns the end
  * of the range.
  *
- * Performs `O(N)` comparisons on average and `O(N log N)` in the worst case,
- * where N is the length of `range`.
+ * Performs `O(N)` comparisons on average and `O(N log N)` with `O(N)` extra
+ * storage in the worst case, where N is the length of `range`.
  *
  * @param range Range to rearrange.
  * @param nth Position in `range` whose sorted element to select.

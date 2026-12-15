@@ -252,8 +252,9 @@ export abstract class SetContainer<
    * @returns An iterator to the inserted element, or in a unique set, to the
    * element with an equivalent key that prevented the insertion.
    * @throws {@link InvalidArgument} when the set is to insert the element
-   * just before a `hint` that belongs to another set or was erased from a
-   * tree or hash set.
+   * just before a position that belongs to another set or was erased from a
+   * tree or hash set: `hint`, or in a hash multiset the end of the run of
+   * equivalent keys that `hint` splits.
    */
   public insert(hint: IteratorT, key: Key): IteratorT;
   /**
@@ -347,7 +348,8 @@ export abstract class SetContainer<
    * `erase(key)` does and returns the number of erased elements, not an
    * iterator. Under {@link less}, such an iterator compares equivalent to
    * keys unrelated to it, every number key among them, so a tree or flat set
-   * then erases those elements.
+   * then erases one of those elements, and a multiset the run of them that
+   * `find()` reaches.
    *
    * @param pos Iterator to the element, or a bucket iterator of a hash set.
    * @returns An iterator to the element that followed the erased one in

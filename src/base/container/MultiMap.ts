@@ -65,8 +65,9 @@ export abstract class MultiMap<
    * @param val Mapped value of the new entry.
    * @returns Iterator to the new entry.
    * @throws {@link InvalidArgument} when the map is to insert the entry just
-   * before a `hint` that belongs to another map or was erased from a tree or
-   * hash map.
+   * before a position that belongs to another map or was erased from a tree
+   * or hash map: `hint`, or in a hash multimap the end of the run of
+   * equivalent keys that `hint` splits.
    */
   public abstract emplace_hint(hint: Iterator, key: Key, val: T): Iterator;
 
@@ -90,8 +91,9 @@ export abstract class MultiMap<
    * @param pair Key and mapped value of the new entry.
    * @returns Iterator to the new entry.
    * @throws {@link InvalidArgument} when the map is to insert the entry just
-   * before a `hint` that belongs to another map or was erased from a tree or
-   * hash map.
+   * before a position that belongs to another map or was erased from a tree
+   * or hash map: `hint`, or in a hash multimap the end of the run of
+   * equivalent keys that `hint` splits.
    */
   public insert(hint: Iterator, pair: IPair<Key, T>): Iterator;
 

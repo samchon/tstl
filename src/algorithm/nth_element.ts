@@ -21,8 +21,8 @@ import { stable_sort } from "./stable_sort";
  * within each of the two parts is unspecified. When `nth` equals `last`, the
  * range is unchanged.
  *
- * Performs `O(N)` comparisons on average and `O(N log N)` in the worst case,
- * where N is the length of the range.
+ * Performs `O(N)` comparisons on average and `O(N log N)` with `O(N)` extra
+ * storage in the worst case, where N is the length of the range.
  *
  * @param first Start of the range.
  * @param nth Position whose sorted element to select.

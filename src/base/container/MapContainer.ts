@@ -271,8 +271,9 @@ export abstract class MapContainer<
    * @returns Iterator to the new entry, or in a unique-key map to the entry
    * with an equivalent key.
    * @throws {@link InvalidArgument} when the map is to insert the entry just
-   * before a `hint` that belongs to another map or was erased from a tree or
-   * hash map.
+   * before a position that belongs to another map or was erased from a tree
+   * or hash map: `hint`, or in a hash multimap the end of the run of
+   * equivalent keys that `hint` splits.
    */
   public abstract emplace_hint(hint: IteratorT, key: Key, val: T): IteratorT;
 
@@ -300,8 +301,9 @@ export abstract class MapContainer<
    * @returns Iterator to the new entry, or in a unique-key map to the entry
    * with an equivalent key.
    * @throws {@link InvalidArgument} when the map is to insert the entry just
-   * before a `hint` that belongs to another map or was erased from a tree or
-   * hash map.
+   * before a position that belongs to another map or was erased from a tree
+   * or hash map: `hint`, or in a hash multimap the end of the run of
+   * equivalent keys that `hint` splits.
    */
   public insert(hint: IteratorT, pair: IPair<Key, T>): IteratorT;
   /**
@@ -379,7 +381,8 @@ export abstract class MapContainer<
    * `erase(key)` does and returns the number of erased entries, not an
    * iterator. Under {@link less}, such an iterator compares equivalent to
    * keys unrelated to it, every number key among them, so a tree or flat map
-   * then erases those entries.
+   * then erases one of those entries, and a multimap the run of them that
+   * `find()` reaches.
    *
    * @param it Iterator to the entry, or a bucket iterator of a hash map.
    * @returns Iterator to the entry that followed the erased one in traversal

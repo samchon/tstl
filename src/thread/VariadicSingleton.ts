@@ -13,7 +13,7 @@ import { Singleton } from "./Singleton";
 /**
  * Lazily constructed values, one for each distinct argument list.
  *
- * @author Jeongho Nam - https://github.comm/samchon
+ * @author Jeongho Nam - https://github.com/samchon
  */
 export class VariadicSingleton<T, Args extends any[]> {
   /**

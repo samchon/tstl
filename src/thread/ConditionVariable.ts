@@ -65,6 +65,8 @@ export class ConditionVariable {
    * The wait runs on a `setTimeout()` timer. A nonpositive, infinite or `NaN`
    * `ms` ends it on the next timer turn, and so does an `ms` above `2^31 - 1`
    * in Node.js, where browsers wrap such an `ms` to a signed 32-bit integer.
+   * In browsers too, an `ms` that takes `Date.now() + ms` past `8.64e15`, the
+   * end of the `Date` range, ends the wait on the next timer turn.
    *
    * @param ms Maximum wait in milliseconds, from `0` to `2^31 - 1`.
    * @returns Promise resolving to `true` when notified, or `false` on timeout.
@@ -81,6 +83,8 @@ export class ConditionVariable {
    * The wait runs on a `setTimeout()` timer. A nonpositive, infinite or `NaN`
    * `ms` ends it on the next timer turn, and so does an `ms` above `2^31 - 1`
    * in Node.js, where browsers wrap such an `ms` to a signed 32-bit integer.
+   * In browsers too, an `ms` that takes `Date.now() + ms` past `8.64e15`, the
+   * end of the `Date` range, ends the wait on the next timer turn.
    *
    * The call converts `ms` to a deadline on the system clock, so a change of
    * the clock takes effect when a notification restarts the wait, where C++

@@ -46,8 +46,8 @@ export class List<T>
   /**
    * Pointer to this list, shared by its nodes to report their source.
    *
-   * `swap` exchanges the targets of the pointers, so the nodes follow their
-   * elements.
+   * `swap` exchanges the pointers and their targets, so each node reports the
+   * list that now holds it.
    */
   private ptr_: IPointer<List<T>>;
 
@@ -61,6 +61,9 @@ export class List<T>
 
   /**
    * Create a list holding a copy of an array.
+   *
+   * Passes the elements to `push` as call arguments, so it throws a native
+   * `RangeError` when they outnumber the engine's limit on call arguments.
    *
    * @param items Elements in order.
    */

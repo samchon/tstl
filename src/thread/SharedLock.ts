@@ -49,7 +49,7 @@ export namespace SharedLock {
   }
 
   /**
-   * Run `closure` under a shared lock of `mutex` if one is free.
+   * Run `closure` under a shared lock of `mutex` acquired without waiting.
    *
    * Acquires the lock with `mutex.try_lock_shared()` and releases it after
    * `closure`. The returned promise rejects with the error of

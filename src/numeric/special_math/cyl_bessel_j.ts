@@ -22,7 +22,10 @@ import { _Bessel_jy } from "../../internal/numeric/_Bessel_jy";
  * For a finite `x`, the result is `0` for `n = Infinity`, and `NaN` when the
  * evaluation would take more than `1e6` recurrence steps: for
  * `|n| >= 1e6 + 1/2` when `|x| < 2`, and for `|n| - |x| >= 1e6 - 1/2`
- * otherwise. C++ leaves `n >= 128` implementation-defined.
+ * otherwise. Where `n² >= |x| / 4`, a continued fraction that stops after
+ * `1e6` terms makes the result inaccurate once `|x| - |n|` exceeds about
+ * `1e6`: `cyl_bessel_j(553, 1.2e6)` is `-4.63e-4`, where `J_553(1.2e6)` is
+ * `-6.45e-4`. C++ leaves `n >= 128` implementation-defined.
  *
  * C++ returns `NaN` for every `NaN` argument. TSTL throws for a `NaN` `n` with
  * `x < 0` and returns `0` for it with `x = Infinity`, and returns `0` for a

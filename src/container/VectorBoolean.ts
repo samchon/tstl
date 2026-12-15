@@ -75,6 +75,9 @@ export class VectorBoolean
   /**
    * Create a vector of booleans holding a copy of an array.
    *
+   * Passes the elements to `push` as call arguments, so it throws a native
+   * `RangeError` when they outnumber the engine's limit on call arguments.
+   *
    * @param array Elements in order.
    */
   public constructor(array: boolean[]);

@@ -12,9 +12,9 @@ import { _Recurrence } from "../../internal/numeric/_Recurrence";
 /**
  * Evaluate the associated Legendre function `P_n^m(x)`.
  *
- * Fractional `n` and `m` are rounded down. The result is `0` when `m > n`,
- * and `NaN` when the rounded `n` exceeds `1e6`; C++ leaves `n >= 128`
- * implementation-defined.
+ * Fractional `n` and `m` are rounded down. The result is `NaN` when the
+ * rounded `n` exceeds `1e6`, and otherwise `0` when `m > n`; C++ leaves
+ * `n >= 128` implementation-defined.
  *
  * The result includes the Condon-Shortley phase `(-1)^m`, as the Ferrers
  * function of DLMF 14.6.1 does. C++17 [sf.cmath.assoc.legendre] defines

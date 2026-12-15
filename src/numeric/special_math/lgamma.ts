@@ -56,6 +56,8 @@ function _Stirling(x: number): number {
 }
 
 /**
- * Argument magnitude beyond which `log(tgamma(x))` is not used.
+ * Argument magnitude beyond which `log(tgamma(x))` is avoided.
+ *
+ * Only the negative integers still use it beyond this magnitude.
  */
 const STIRLING_LIMIT: number = 170;

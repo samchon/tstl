@@ -15,7 +15,7 @@ import { IPair } from "./IPair";
  * Element of a map: a read-only key and a mapped value.
  *
  * Corresponds to the C++ `std::pair<const Key, T>` of a map. Comparison and
- * hashing consider only the key.
+ * hashing consider only the key, where C++ compares both members.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */

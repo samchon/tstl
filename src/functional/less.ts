@@ -15,7 +15,8 @@ import { get_uid } from "./get_uid";
  * their `valueOf()`. Then `x.less(y)` decides when `x` is an object with a
  * `less` method. Other objects are ordered by their {@link get_uid}
  * identifiers, which follow the order in which the objects first received
- * one. Primitives are compared by the `<` operator.
+ * one; a non-extensible object that has none yet makes the call throw a
+ * native `TypeError`. Primitives are compared by the `<` operator.
  *
  * @param x Left operand.
  * @param y Right operand.

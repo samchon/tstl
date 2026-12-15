@@ -50,7 +50,7 @@ export namespace UniqueLock {
   }
 
   /**
-   * Run `closure` under the exclusive lock of `mutex` if it is free.
+   * Run `closure` under the exclusive lock of `mutex` acquired without waiting.
    *
    * Acquires the lock with `mutex.try_lock()` and releases it after
    * `closure`. The returned promise rejects with the error of

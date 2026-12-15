@@ -11,9 +11,10 @@ import { _Get_root } from "../internal/_Get_root";
  * Get the identifier of an object, assigning one on the first call.
  *
  * The first call for an object takes the next value of a counter kept on the
- * global object and stores it in a non-enumerable property of the object, so
- * the object must be extensible. Later calls return the same identifier.
- * Object identifiers are positive and grow in assignment order.
+ * global object and stores it in a non-enumerable property of the object.
+ * Later calls return the same identifier. Object identifiers are positive and
+ * grow in assignment order. A first call for an object that is not extensible
+ * throws a native `TypeError`.
  *
  * @param obj Object to identify.
  * @returns The object's identifier; `0` for `null` and for an object that is

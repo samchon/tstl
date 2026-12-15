@@ -409,9 +409,9 @@ export class HashMultiMap<Key, T>
    * @param key Key of the new entry.
    * @param val Mapped value of the new entry.
    * @returns Iterator to the new entry.
-   * @throws {@link InvalidArgument} when the key is new and the multimap is
-   * to insert the entry just before a `hint` that belongs to another
-   * multimap or was erased.
+   * @throws {@link InvalidArgument} when the key is new and the position the
+   * entry is to precede, `hint` or the end of the run of equivalent keys that
+   * `hint` splits, belongs to another multimap or was erased.
    */
   public emplace_hint(
     hint: HashMultiMap.Iterator<Key, T>,

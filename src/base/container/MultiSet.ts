@@ -75,8 +75,9 @@ export abstract class MultiSet<
    * @param key Element to insert.
    * @returns An iterator to the inserted element.
    * @throws {@link InvalidArgument} when the set is to insert the element
-   * just before a `hint` that belongs to another set or was erased from a
-   * tree or hash set.
+   * just before a position that belongs to another set or was erased from a
+   * tree or hash set: `hint`, or in a hash multiset the end of the run of
+   * equivalent keys that `hint` splits.
    */
   public insert(hint: IteratorT, key: Key): IteratorT;
 

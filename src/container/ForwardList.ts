@@ -58,8 +58,8 @@ export class ForwardList<T>
   /**
    * Pointer to this list, shared by its nodes to report their source.
    *
-   * `swap` exchanges the targets of the pointers, so the nodes follow their
-   * elements.
+   * `swap` exchanges the pointers and their targets, so each node reports the
+   * list that now holds it.
    */
   private ptr_: IPointer<ForwardList<T>>;
   /**
@@ -587,8 +587,9 @@ export class ForwardList<T>
    *
    * The iterators to the moved element designate it in this list. Does
    * nothing when `pos` is `before` or the moved element. It also does nothing
-   * when `before` is the last element, where C++ leaves it undefined. When
-   * `before` is `end()`, it throws a native `TypeError`.
+   * when `before` is the last element or the `before_begin()` of an empty
+   * `from`, where C++ leaves both undefined. When `before` is `end()`, it
+   * throws a native `TypeError`.
    *
    * @param pos Position to insert after: `before_begin()` or an iterator to an
    * element of this list.
@@ -769,7 +770,8 @@ export namespace ForwardList {
    * Forward iterator of {@link ForwardList}.
    *
    * Each iterator is a node of the list. It stays valid until its element is
-   * erased, including across `splice_after`, `sort`, `reverse` and `swap`.
+   * erased, including across `splice_after`, `merge`, `sort`, `reverse` and
+   * `swap`.
    *
    * @author Jeongho Nam - https://github.com/samchon
    */

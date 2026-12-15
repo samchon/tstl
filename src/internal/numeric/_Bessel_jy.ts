@@ -15,7 +15,9 @@ import { _Temme_gamma } from "./_Temme_gamma";
  *
  * The order splits into `v = mu + nl`, with `|mu| <= 1/2` when `x < 2` and
  * `0 <= mu <= x - 1/2` otherwise. A continued fraction (Lentz's method) gives
- * `J'_v / J_v`, and downward recurrence carries it to `mu`. `Y_mu` and
+ * `J'_v / J_v`; it stops after `MathUtil.MAX_ITERATIONS` terms, short of
+ * convergence once `x - v` exceeds about that count. Downward recurrence
+ * carries it to `mu`. `Y_mu` and
  * `Y_(mu+1)` come from Temme's series when `x < 2` and from Steed's complex
  * continued fraction otherwise. The Wronskian normalizes `J`, and upward
  * recurrence, which is stable for `Y`, returns to `v`. Below
