@@ -1,10 +1,14 @@
 ---
 name: prompting
-description: Creates and reviews TSTL repository instructions and task-specific agent skills.
+description: Writes documents and agent instructions, and organizes skills.
 ---
 
 # Prompting
 
-Keep session-wide rules and skill triggers in `AGENTS.md`. Put each repeatable workflow in the matching `.agents/skills/<name>/SKILL.md`, with a short description that identifies when to use it.
+Change `AGENTS.md` or a skill only on the user's explicit order; otherwise propose the change. A skill holds practice for every task, so a change shaped to one task misleads later tasks.
 
-State checkable rules and explain their reasons when they affect unfamiliar cases. Put each rule in one place, verify the commands and links, and keep supporting references only when a specific workflow needs them.
+| Read | For |
+| --- | --- |
+| [Documentation](documentation.md) | Write a document, comment, issue or pull request |
+| [Instruction writing](instructions.md) | Write or revise agent instructions |
+| [Skill structure](structure.md) | Organize entry files, skills or their links |
