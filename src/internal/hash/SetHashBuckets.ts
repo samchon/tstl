@@ -66,7 +66,7 @@ export class SetHashBuckets<
   }
 
   public find(val: Key): IHashSet.Iterator<Key, Unique, Source> {
-    const index: number = this.hash_function()(val) % this.length();
+    const index: number = this.index(val);
     const bucket: IHashSet.Iterator<Key, Unique, Source>[] = this.at(index);
 
     for (const it of bucket) if (this.key_eq_(it.value, val)) return it;

@@ -247,7 +247,7 @@ export class HashSet<Key>
    * @inheritDoc
    */
   public bucket(key: Key): number {
-    return this.hash_function()(key) % this.buckets_.length();
+    return this.buckets_.index(key);
   }
 
   /**

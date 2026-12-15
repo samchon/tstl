@@ -48,10 +48,10 @@ export class HashBuckets<Key, Elem> {
     for (let i: number = 0; i < length; ++i) data.push([]);
 
     for (const row of this.data_)
-      for (const elem of row) {
-        const index: number = this.hasher_(this.fetcher_(elem)) % data.length;
-        data[index].push(elem);
-      }
+      for (const elem of row)
+        data[
+          _Bucket_index(this.hasher_(this.fetcher_(elem)), data.length)
+        ].push(elem);
     this.data_ = data;
     // Update locations only after all hashes for the new table succeeded.
     for (const bucket of data)
@@ -59,10 +59,9 @@ export class HashBuckets<Key, Elem> {
   }
 
   public reserve(length: number): void {
-    if (length > this.capacity()) {
-      length = Math.floor(length / this.max_load_factor_);
-      this.rehash(length);
-    }
+    // Round up: rounding down would leave room for fewer than length elements.
+    if (length > this.capacity())
+      this.rehash(Math.ceil(length / this.max_load_factor_));
   }
 
   private initialize(): void {
@@ -82,6 +81,19 @@ export class HashBuckets<Key, Elem> {
 
   public at(index: number): Elem[] {
     return this.data_[index];
+  }
+
+  /**
+   * Get the index of the bucket a key belongs to.
+   *
+   * A hasher may return any number, negative or fractional, so the hash is
+   * truncated and wrapped into the range of bucket indexes.
+   *
+   * @param key Key to locate.
+   * @returns Index of the key's bucket.
+   */
+  public index(key: Key): number {
+    return _Bucket_index(this.hasher_(key), this.data_.length);
   }
 
   public load_factor(): number {
@@ -108,7 +120,7 @@ export class HashBuckets<Key, Elem> {
     const capacity: number = this.capacity();
     if (this.bucket_by_element_.size + 1 > capacity) this.reserve(capacity * 2);
 
-    const bucket = this.data_[hash % this.length()];
+    const bucket = this.data_[_Bucket_index(hash, this.length())];
     bucket.push(val);
     this.bucket_by_element_.set(val, bucket);
   }
@@ -119,6 +131,11 @@ export class HashBuckets<Key, Elem> {
     bucket.splice(bucket.indexOf(val), 1);
     this.bucket_by_element_.delete(val);
   }
+}
+
+function _Bucket_index(hash: number, length: number): number {
+  const index: number = Math.trunc(hash) % length;
+  return index < 0 ? index + length : index;
 }
 
 const MIN_BUCKET_COUNT = 10;

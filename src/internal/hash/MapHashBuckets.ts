@@ -68,7 +68,7 @@ export class MapHashBuckets<
   }
 
   public find(key: Key): IHashMap.Iterator<Key, T, Unique, Source> {
-    const index: number = this.hash_function()(key) % this.length();
+    const index: number = this.index(key);
     const bucket: IHashMap.Iterator<Key, T, Unique, Source>[] = this.at(index);
 
     for (const it of bucket) if (this.key_eq_(it.first, key)) return it;
