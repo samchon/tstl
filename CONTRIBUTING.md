@@ -27,50 +27,43 @@ I always welcome your suggestion. When you publishing a suggestion, then please 
 ## Contributing Code
 ### Test your code
 
-Use the pnpm version pinned in `package.json`. The root test command builds
-the library and runs the TypeScript tests and the ESM smoke test.
+Use the pnpm version pinned in `package.json`. The root test command runs
+every unit suite.
 
 ```powershell
 pnpm install --frozen-lockfile
+pnpm lint
 pnpm test
 ```
 
-Use `pnpm build` to build the library, `pnpm benchmark` to run benchmarks,
-and `pnpm api` to generate API documentation in `lib/api`. The VS Code test
-configurations run against the built library.
+`pnpm lint` type-checks and lints the source, tests and benchmarks. Use
+`pnpm test:coverage` for the coverage report, `pnpm build` to build the
+library, `pnpm test:entry` to check its built entry points, `pnpm benchmark`
+to run benchmarks and `pnpm api` to generate API documentation in `lib/api`.
+The VS Code launch configuration runs the unit suite of the open file.
 
 ### Adding a Test
-If you want to add a testing-logic, then goto the `test/src/test` directory. It's the directory containing the test-automation module. Declare some functions starting from the prefix `test_`. Then, they will be called after the next testing.
-
-Note that, the special functions starting from the prefix `test_` must be `export`ed. They also must return one of them:
-  - `void`
-  - `Promise<void>`
-
-When you detect an error, then throw exception such below:
+Each unit suite sits beside its source as `<owner>.test.ts`, such as
+`src/container/Vector.test.ts` for `src/container/Vector.ts`. Write each case
+with Vitest's `test` and `node:assert/strict`, and import the code under test
+by relative path:
 
 ```typescript
-export function test_my_specific_logic1(): void
-{
-    const vec = new std.Vector<number>();
-    for (let i: number = 0; i < 100; ++i)
-        vec.push_back(Math.random());
+import assert from "node:assert/strict";
+import { test } from "vitest";
 
-    std.sort(vec.begin(), vec.end());
+import { begin } from "../iterator/begin";
+import { end } from "../iterator/end";
+import { sort } from "./sort";
 
-    if (std.is_sorted(vec.begin(), vec.end()) === false)
-        throw new std.DomainError("std.sort doesn't work.");
-}
-
-export async function test_my_specific_logic2(): Promise<void>
-{
-    const t1: Date = new Date();
-    await std.sleep_for(1000);
-
-    const t2: Date = new Date();
-    if (t2.getTime() - t1.getTime() < 1000)
-        throw new std.DomainError("std.sleep_for doesn't work.");
-}
+void test("orders the range ascending", () => {
+  const values: number[] = [3, 1, 2];
+  sort(begin(values), end(values));
+  assert.deepEqual(values, [1, 2, 3]);
+});
 ```
+
+Helpers shared by several suites belong in `src/internal/test/`.
 
 
 
@@ -113,7 +106,7 @@ Thus, when you creating a new class, the make it to follow the [PascalCase] and 
 
 ## Releasing
 
-Set the version in `packages/tstl/package.json` and push a matching tag such
+Set the version in `package.json` and push a matching tag such
 as `v3.0.1`, `v3.0.1-next.0`, or `v3.0.1-rc.0`. The release workflow runs
 the full suite, publishes to the corresponding npm dist-tag, and creates
 GitHub release notes. Configure npm trusted publishing for `samchon/tstl`

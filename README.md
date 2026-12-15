@@ -50,21 +50,14 @@ Below components are list of provided objects in the **TSTL**. If you want to kn
       - [Stack](https://samchon.github.io/tstl/api/classes/std.stack.html)
       - [PriorityQueue](https://samchon.github.io/tstl/api/classes/std.priorityqueue.html)
     - Associative Adaptors
-      - (experimental) [FlatSet](https://github.com/samchon/tstl/blob/master/packages/tstl/src/experimental/container/FlatSet.ts)
-      - (experimental) [FlatMultiSet](https://github.com/samchon/tstl/blob/master/packages/tstl/src/experimental/container/FlatMultiSet.ts)
-      - (experimental) [FlatMap](https://github.com/samchon/tstl/blob/master/packages/tstl/src/experimental/container/FlatMap.ts)
-      - (experimental) [FlatMultiMap](https://github.com/samchon/tstl/blob/master/packages/tstl/src/experimental/container/FlatMultiMap.ts)
+      - (experimental) [FlatSet](https://github.com/samchon/tstl/blob/master/src/experimental/container/FlatSet.ts)
+      - (experimental) [FlatMultiSet](https://github.com/samchon/tstl/blob/master/src/experimental/container/FlatMultiSet.ts)
+      - (experimental) [FlatMap](https://github.com/samchon/tstl/blob/master/src/experimental/container/FlatMap.ts)
+      - (experimental) [FlatMultiMap](https://github.com/samchon/tstl/blob/master/src/experimental/container/FlatMultiMap.ts)
 
 ### Algorithms
 - [`<algorithm>`](http://www.cplusplus.com/reference/algorithm/)
-    - [iterations](https://github.com/samchon/tstl/blob/master/packages/tstl/src/algorithm/iterations.ts)
-    - [modifiers](https://github.com/samchon/tstl/blob/master/packages/tstl/src/algorithm/modifiers.ts)
-    - [partitions](https://github.com/samchon/tstl/blob/master/packages/tstl/src/algorithm/partition.ts)
-    - [sortings](https://github.com/samchon/tstl/blob/master/packages/tstl/src/algorithm/sorting.ts)
-    - [binary searches](https://github.com/samchon/tstl/blob/master/packages/tstl/src/algorithm/binary_search.ts)
-    - [merge and set operations](https://github.com/samchon/tstl/blob/master/packages/tstl/src/algorithm/merge.ts)
-    - [heaps](https://github.com/samchon/tstl/blob/master/packages/tstl/src/algorithm/heap.ts)
-    - [mathematics](https://github.com/samchon/tstl/blob/master/packages/tstl/src/algorithm/mathematics.ts)
+    - [source](https://github.com/samchon/tstl/tree/master/src/algorithm), one file per algorithm: iterations, modifiers, partitions, sortings, binary searches, merge and set operations, heaps and mathematics
 
 ### Functors
   - [`<exception>`](http://www.cplusplus.com/reference/exception/)
@@ -77,10 +70,10 @@ Below components are list of provided objects in the **TSTL**. If you want to kn
   - [`<utility>`](http://www.cplusplus.com/reference/utility/)
     - [Pair](https://samchon.github.io/tstl/api/classes/std.pair.html)
   - [`<numeric>`](https://eel.is/c++draft/numeric.ops)
-    - [IComputable](https://github.com/samchon/tstl/blob/master/packages/tstl/src/numeric/IComputable.ts)
-    - [operations](https://github.com/samchon/tstl/blob/master/packages/tstl/src/numeric/operations.ts)
+    - [IComputable](https://github.com/samchon/tstl/blob/master/src/numeric/IComputable.ts)
+    - [operations](https://github.com/samchon/tstl/tree/master/src/numeric)
     - [special math](https://eel.is/c++draft/sf.cmath)
-  - [`<thread>`](https://github.com/samchon/tstl/tree/master/packages/tstl/src/thread)
+  - [`<thread>`](https://github.com/samchon/tstl/tree/master/src/thread)
     - [ConditionVariable](https://samchon.github.io/tstl/api/classes/std.conditionvariable.html)
     - [Mutex](https://samchon.github.io/tstl/api/classes/std.mutex.html) & [TimedMutex](https://samchon.github.io/tstl/api/classes/std.timedmutex.html)
     - [SharedMutex](https://samchon.github.io/tstl/api/classes/std.sharedmutex.html) & [SharedTimedMutex](https://samchon.github.io/tstl/api/classes/std.sharedtimedmutex.html)
@@ -126,11 +119,12 @@ main();
 
 ## Development
 
-Use the pnpm version pinned in the root manifest. The published library lives in
-`packages/tstl`, and `test` exercises its built entry points.
+Use the pnpm version pinned in the root manifest. The repository root is the
+published library, and each unit suite sits beside its source in `src`.
 
 ```powershell
 pnpm install --frozen-lockfile
+pnpm lint
 pnpm test
 ```
 

@@ -6,17 +6,18 @@ Reproduce a defect at its public entry point. For an added or changed regression
 
 | Cases | Command |
 | --- | --- |
-| Every test and the entry-point check | `pnpm test` from the root |
-| One case after a build | `node test/lib/test <behavior>` from the root, naming `test_<behavior>` without its prefix |
-| Every case but one | `node test/lib/test --exclude <behavior>` |
+| Every unit suite | `pnpm test` |
+| Every unit suite with coverage | `pnpm test:coverage` |
+| Selected suites | `pnpm exec vitest run <path>`, such as `src/container/List.test.ts` or `src/container` |
+| The entry points, after a build | `pnpm test:entry` |
 | Benchmarks | `pnpm benchmark` |
 
-The runner fails when no case matches the selection. Record the selected cases, the behavior they exercise and the results.
+The runner fails when no suite matches the selection. Record the selected suites, the behavior they exercise and the results.
 
 ## CI
 
 | Workflow | Checks |
 | --- | --- |
-| `build.yml` | Builds the package and uploads `packages/tstl/lib`; called by the other workflows |
-| `test.yml` | Runs the tests and the entry-point check against that build on Node 20 and 24, on every push and pull request |
-| `release.yml` | Runs the suite, publishes a pushed version tag to npm and writes the release notes |
+| `build.yml` | Builds the package, type-checks and lints every source and checks the entry points, on every push and pull request |
+| `test.yml` | Builds the package and runs the unit suites with coverage on Node 22 and 24, on every push and pull request |
+| `release.yml` | Builds and tests a pushed version tag, publishes it to npm and writes the release notes |

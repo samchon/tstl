@@ -7,7 +7,7 @@ description: Type-checks, writes and runs TSTL tests and checks.
 
 ## Type checking
 
-`pnpm build` type-checks the package source, and the test build type-checks the tests against the built declarations. Report any file outside both programs as unchecked.
+`pnpm lint` type-checks and lints the package source, the unit suites and the benchmarks in one program. Report any file outside it as unchecked.
 
 ## Checks
 

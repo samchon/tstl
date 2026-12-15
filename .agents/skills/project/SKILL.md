@@ -26,16 +26,21 @@ Everything else may change. Rewrite internal logic when it improves correctness,
 
 Verify compatibility by comparing the emitted declarations of the base and the change, and by exercising both module formats from a packed archive.
 
-## Packages
+## Layout
+
+The repository root is the published `tstl` package.
 
 | Path | Owns |
 | --- | --- |
-| `packages/tstl` | The published `tstl` package: source, build, CommonJS and ESM bundles, declarations and API documentation |
-| `test` | The private `@tstl/test` workspace: tests and benchmarks that import the built package |
+| `src` | The package source, with each unit suite beside its source as `<owner>.test.ts` |
+| `src/internal/test` | Helpers shared by the unit suites |
+| `benchmark` | Benchmarks that run the source |
+| `scripts` | The entry-point check of the built package |
+| `lib` | The build: CommonJS and ESM modules, declarations and API documentation |
 
 `src/internal/` holds code the package uses but does not document. Its declarations can still be public when a public declaration refers to them.
 
-Edit only the root README. The build and `prepack` copy it into `packages/tstl` for npm, so check its links from the published package page.
+The npm package page shows the root README, so check its links from there.
 
 ## Commands
 
@@ -43,11 +48,14 @@ Run each from the repository root.
 
 | Command | Does |
 | --- | --- |
-| `pnpm install --frozen-lockfile` | Reproduce the workspace |
-| `pnpm build` | Compile `packages/tstl` and copy the root README into it |
-| `pnpm test` | Build, then run every test and the entry-point check |
-| `pnpm benchmark` | Build, then run the benchmarks |
+| `pnpm install --frozen-lockfile` | Reproduce the dependencies |
+| `pnpm build` | Compile the package into `lib` |
+| `pnpm lint` | Type-check and lint every source |
+| `pnpm test` | Run every unit suite |
+| `pnpm test:coverage` | Run every unit suite with coverage |
+| `pnpm test:entry` | Check the built entry points |
+| `pnpm benchmark` | Run the benchmarks |
 | `pnpm api` | Generate the API documentation into `lib/api` |
-| `pnpm prettier` | Format the source and tests |
+| `pnpm format` | Format the source, tests and benchmarks |
 
 Releases are tag-driven through `release.yml`. Leave versions, tags and releases to the maintainer.
