@@ -27,8 +27,12 @@ import { IContainer } from "./IContainer";
  *
  * Tree and hash maps keep their entries in a doubly linked list, so an
  * iterator other than a bucket iterator stays valid until its entry is
- * erased. Flat maps keep them in a sorted array, and their iterators are
- * positions in it.
+ * erased. `clear()`, `assign()` and the `merge()` of a multimap, which
+ * clears `source`, leave the iterators they invalidate unmarked, so the
+ * checks that throw {@link InvalidArgument} for an erased iterator miss
+ * them: erasing or inserting through one corrupts its map or throws a
+ * native `TypeError`. Flat maps keep them in a sorted array, and their
+ * iterators are positions in it.
  *
  * @template T Type of the mapped values.
  * @template Unique `true` when the map keeps at most one entry per key.

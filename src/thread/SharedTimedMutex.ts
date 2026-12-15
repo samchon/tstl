@@ -20,15 +20,16 @@ import { sleep_for } from "./sleep_for";
  * Consecutive shared requests at the head of the queue acquire together.
  *
  * The mutex records no owner. Any caller can release a held lock, where C++
- * requires the owning thread. A lock request from a caller that already holds
- * the lock waits like any other request, where C++ leaves it undefined.
+ * requires the owning thread. A request from a caller that already holds a
+ * lock is granted or queued like any other request, where C++ leaves it
+ * undefined.
  *
  * A timed request waits in the queue until a release grants it or a
  * `setTimeout()` timer fires. A nonpositive timeout or past deadline keeps the
  * request queued until the next timer turn, and the call resolves to `true`
  * when a release grants it before then. C++ instead makes a nonpositive
- * timeout act like `try_lock()` or `try_lock_shared()`. A request that times
- * out leaves the queue.
+ * timeout or past deadline act like `try_lock()` or `try_lock_shared()`. A
+ * request that times out leaves the queue.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */

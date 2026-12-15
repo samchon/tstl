@@ -23,7 +23,7 @@ import { sleep_for } from "./sleep_for";
  * `setTimeout()` timer fires. A nonpositive timeout or past deadline keeps the
  * acquisition queued until the next timer turn, and the call resolves to
  * `true` when a release grants it before then. C++ instead makes a
- * nonpositive timeout act like `try_acquire()`.
+ * nonpositive timeout or past deadline act like `try_acquire()`.
  *
  * @template Max Type of the permit count, such as a numeric literal type.
  *

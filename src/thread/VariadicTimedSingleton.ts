@@ -35,7 +35,8 @@ export class VariadicTimedSingleton<T, Args extends any[]> {
   /**
    * Create a singleton whose values expire after `interval` milliseconds.
    *
-   * @param interval Lifetime of a value in milliseconds.
+   * @param interval Lifetime of a value in milliseconds. A `NaN` interval
+   * keeps each value forever.
    * @param closure Factory that constructs the value of an argument list.
    * @param hasher Hash function of argument lists. Defaults to {@link hash} of
    * the elements.

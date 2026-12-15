@@ -22,8 +22,12 @@ import { IContainer } from "./IContainer";
  *
  * Tree and hash sets keep their elements in a doubly linked list, so an
  * iterator other than a bucket iterator stays valid until its element is
- * erased. Flat sets keep them in a sorted array, and their iterators are
- * positions in it.
+ * erased. `clear()`, `assign()` and the `merge()` of a multiset, which
+ * clears `source`, leave the iterators they invalidate unmarked, so the
+ * checks that throw {@link InvalidArgument} for an erased iterator miss
+ * them: erasing or inserting through one corrupts its set or throws a
+ * native `TypeError`. Flat sets keep them in a sorted array, and their
+ * iterators are positions in it.
  *
  * @template Unique `true` when equivalent keys are unique, `false` when the
  * set permits them.

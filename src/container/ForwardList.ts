@@ -38,7 +38,8 @@ import { Vector } from "./Vector";
  * `std::forward_list` has no `size`; TSTL counts the elements, so `size`
  * takes constant time.
  *
- * Only `splice_after` checks its iterator arguments. An iterator of another
+ * Only `splice_after` checks its iterator arguments, and only that they belong
+ * to the right list and that `pos` is not `end()`. An iterator of another
  * list passed to `insert_after` or `erase_after` changes that list but
  * updates the size of this one.
  *

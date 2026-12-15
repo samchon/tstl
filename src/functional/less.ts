@@ -11,8 +11,9 @@ import { get_uid } from "./get_uid";
 /**
  * Test whether `x` precedes `y`.
  *
- * Neither operand may be `null` or `undefined`: both are first replaced by
- * their `valueOf()`. Then `x.less(y)` decides when `x` is an object with a
+ * Both operands are first replaced by their `valueOf()`, so neither may be
+ * `null`, `undefined` or an object without that method, such as
+ * `Object.create(null)`. Then `x.less(y)` decides when `x` is an object with a
  * `less` method. Other objects are ordered by their {@link get_uid}
  * identifiers, which follow the order in which the objects first received
  * one; a non-extensible object that has none yet makes the call throw a

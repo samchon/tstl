@@ -11,14 +11,14 @@ import { ErrorGenerator } from "../exception/ErrorGenerator";
 /**
  * Iterators bound to one bucket of a hash container.
  *
- * A bucket iterator inherits from the element it points to, or from the
- * container's end for the end of the bucket, so it reads as that iterator
- * does. Only `next()`, `prev()` and `equals()` differ: they move within the
- * bucket, circling through its end as a list circles through its own, and
- * compare the elements pointed to. The container's own iterators compare by
- * identity, so `it.equals(local)` is `false` where `local.equals(it)` is
- * `true`. Containers given a bucket iterator work on its element, through
- * `BucketIterator.base`.
+ * A bucket iterator inherits from the iterator of the element it points
+ * to, or from the container's end for the end of the bucket, so it reads as
+ * that iterator does. Only `next()`, `prev()` and `equals()` differ: they
+ * move within the bucket, circling through its end as a list circles through
+ * its own, and compare the elements pointed to. The container's own
+ * iterators compare by identity, so `it.equals(local)` is `false` where
+ * `local.equals(it)` is `true`. Containers given a bucket iterator work on
+ * its element, through `BucketIterator.base`.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */

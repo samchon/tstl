@@ -20,7 +20,10 @@ import { _Ellint_post_process } from "../../internal/numeric/_Ellint_post_proces
  * The result is `NaN` instead of an infinity where the integral diverges: at
  * `|k| = 1` and `|phi| >= π/2` when `-1 <= v <= 0` or `v > 1`, and at
  * `|k| = 1` or `v = 1` for a positive `phi` whose computed `r` is exactly
- * `-π/2`, as for `phi = 3π/2`.
+ * `-π/2`, as for `phi = 3π/2`. At `v = 1 / sin²(phi)`, where the integral
+ * diverges too, the result depends on rounding: it is `5.94` for `k = 0.5`
+ * and `phi = 0.3`, and other amplitudes give `±Infinity` or another finite
+ * value of either sign.
  *
  * Where C++ reports a domain error, for `|k| > 1`, TSTL throws. TSTL also
  * throws for `v > 1 / sin²(phi)`, computed from the given `phi`; C++ states no

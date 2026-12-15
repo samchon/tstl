@@ -317,7 +317,7 @@ export abstract class ArrayContainer<
    * `pos` keep their indexes, so they designate other elements afterward.
    *
    * As in C++, the range must not lie in this container: a {@link Vector} or
-   * {@link Deque} inserting before an element then inserts wrong values
+   * {@link Deque} inserting before an element can then insert wrong values
    * without an error.
    *
    * @param pos Position to insert before.

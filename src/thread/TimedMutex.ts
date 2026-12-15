@@ -21,7 +21,8 @@ import { SharedTimedMutex } from "./SharedTimedMutex";
  * `setTimeout()` timer fires. A nonpositive timeout or past deadline keeps the
  * request queued until the next timer turn, and the call resolves to `true`
  * when a release grants it before then. C++ instead makes a nonpositive
- * timeout act like `try_lock()`. A request that times out leaves the queue.
+ * timeout or past deadline act like `try_lock()`. A request that times out
+ * leaves the queue.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */

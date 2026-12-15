@@ -282,9 +282,9 @@ export class List<T>
    * Move the element at `it` of `from` before `pos`.
    *
    * The iterator `it` keeps designating the element. Moving an element before
-   * itself or before its successor does nothing. Within one list, an `it`
-   * equal to `end()` with `pos` at `begin()` or `end()` also does nothing,
-   * where C++ leaves it undefined.
+   * itself or before its successor does nothing. An `it` equal to `end()` also
+   * does nothing when `from` is empty, or when `from` is this list and `pos` is
+   * its `begin()` or `end()`, where C++ leaves it undefined.
    *
    * @param pos Position to insert before.
    * @param from List holding the element.

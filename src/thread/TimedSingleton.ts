@@ -31,7 +31,8 @@ export class TimedSingleton<T, Args extends any[] = []> {
   /**
    * Create a singleton whose values expire after `interval` milliseconds.
    *
-   * @param interval Lifetime of a value in milliseconds.
+   * @param interval Lifetime of a value in milliseconds. A `NaN` interval
+   * keeps the first value forever.
    * @param closure Factory that constructs the value.
    */
   public constructor(interval: number, closure: (...args: Args) => T) {

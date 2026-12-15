@@ -72,6 +72,9 @@ export abstract class VectorContainer<
    * Iterators keep their indexes, so each then designates the new element at
    * its index, or lies past the end.
    *
+   * As in C++, the range must not lie in this container: every element then
+   * becomes `undefined`.
+   *
    * @param begin Start of the range.
    * @param end End of the range.
    */

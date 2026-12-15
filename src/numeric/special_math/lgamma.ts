@@ -12,7 +12,9 @@ import { tgamma } from "./tgamma";
  *
  * Returns `log(tgamma(x))`. Past `x = 170` Stirling's series gives it, and
  * below `x = -170` the logarithm of the reflection formula, so the result
- * stays finite where `tgamma(x)` overflows or underflows.
+ * stays finite there, where `tgamma(x)` overflows or underflows. For a
+ * positive `x` below about `5.6e-309`, `tgamma(x)` overflows and the result
+ * is `Infinity`, where `ln Γ(x)` is about `-ln x`.
  *
  * C++ `std::lgamma` returns `ln|Γ(x)|`, and `Infinity` at the nonpositive
  * integers and at `±Infinity`. TSTL returns `NaN` where `Γ(x)` is negative,

@@ -28,7 +28,8 @@ import { Pair } from "../utility/Pair";
  * Lookup, insertion and erasure of one entry take average constant and
  * worst-case linear time. Unlike C++, a rehash invalidates no iterator except
  * bucket iterators, so any other iterator stays valid until its entry is
- * erased.
+ * erased. Its iterators are bidirectional, so it also offers `rbegin()` and
+ * `rend()`, where C++ has forward iterators.
  *
  * The hash function must give equivalent keys equal finite hashes, and the
  * hash of a stored key must not change.
@@ -225,8 +226,9 @@ export class HashMap<Key, T>
   /**
    * Get a reverse bucket iterator to the last entry of bucket `index`.
    *
-   * It traverses the bucket backward, over the bucket iterators that
-   * `begin(index)` describes.
+   * Not in C++, whose bucket iterators are forward iterators. It traverses
+   * the bucket backward, over the bucket iterators that `begin(index)`
+   * describes.
    *
    * @param index Index of the bucket.
    * @returns Reverse iterator over `end(index)`.
@@ -244,6 +246,8 @@ export class HashMap<Key, T>
   public rend(): HashMap.ReverseIterator<Key, T>;
   /**
    * Get the reverse bucket iterator before the first entry of bucket `index`.
+   *
+   * Not in C++, whose bucket iterators are forward iterators.
    *
    * @param index Index of the bucket.
    * @returns Reverse iterator over `begin(index)`.

@@ -16,8 +16,9 @@ import { SharedTimedMutex } from "./SharedTimedMutex";
  * Consecutive shared requests at the head of the queue acquire together.
  *
  * The mutex records no owner. Any caller can release a held lock, where C++
- * requires the owning thread. A lock request from a caller that already holds
- * the lock waits like any other request, where C++ leaves it undefined.
+ * requires the owning thread. A request from a caller that already holds a
+ * lock is granted or queued like any other request, where C++ leaves it
+ * undefined.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */

@@ -30,7 +30,8 @@ import { IForwardIterator } from "../iterator/IForwardIterator";
  * constant time, and a hint that splits a run of equivalent keys adds time
  * linear in the rest of that run. Unlike C++, a rehash invalidates no
  * iterator except bucket iterators, so any other iterator stays valid until
- * its element is erased.
+ * its element is erased. Its iterators are bidirectional, so it also offers
+ * `rbegin()` and `rend()`, where C++ has forward iterators.
  *
  * The hash function must give equivalent keys equal finite hashes, and the
  * hash of a stored key must not change.
@@ -65,7 +66,7 @@ export class HashMultiSet<Key>
         CONSTURCTORS
     --------------------------------------------------------- */
   /**
-   * Create an empty set.
+   * Create an empty multiset.
    *
    * @param hash Hash function. Defaults to {@link tstl!hash | hash}.
    * @param equal Equivalence relation: returns `true` when the arguments are
@@ -74,7 +75,7 @@ export class HashMultiSet<Key>
   public constructor(hash?: Hasher<Key>, equal?: BinaryPredicator<Key>);
 
   /**
-   * Create a set from the elements of an array.
+   * Create a multiset from the elements of an array.
    *
    * @param items Elements to insert.
    * @param hash Hash function. Defaults to {@link tstl!hash | hash}.
@@ -88,17 +89,18 @@ export class HashMultiSet<Key>
   );
 
   /**
-   * Create a copy of a set, with its hash function and equivalence relation.
+   * Create a copy of `obj`.
    *
-   * The copy takes the elements of `obj` in traversal order. Unlike C++, it
-   * does not take the maximum load factor of `obj`, but starts with 1.
+   * The copy takes the hash function and equivalence relation of `obj`, and
+   * its elements in traversal order. Unlike C++, it does not take the maximum
+   * load factor of `obj`, but starts with 1.
    *
-   * @param obj Set to copy.
+   * @param obj Multiset to copy.
    */
   public constructor(obj: HashMultiSet<Key>);
 
   /**
-   * Create a set from the elements of `[first, last)`.
+   * Create a multiset from the elements of `[first, last)`.
    *
    * @param first Start of the range.
    * @param last End of the range.
@@ -143,12 +145,12 @@ export class HashMultiSet<Key>
   }
 
   /**
-   * Exchange the elements and buckets of this set and `obj`.
+   * Exchange the elements and buckets of this multiset and `obj`.
    *
    * The hash functions, equivalence relations and maximum load factors are
-   * exchanged too. Iterators stay valid and then belong to the other set.
+   * exchanged too. Iterators stay valid and then belong to the other multiset.
    *
-   * @param obj Set to exchange with.
+   * @param obj Multiset to exchange with.
    */
   public swap(obj: HashMultiSet<Key>): void {
     // SWAP CONTENTS
@@ -233,8 +235,9 @@ export class HashMultiSet<Key>
   /**
    * Get a reverse bucket iterator to the last element of bucket `index`.
    *
-   * It traverses the bucket backward, over the bucket iterators that
-   * `begin(index)` describes.
+   * Not in C++, whose bucket iterators are forward iterators. It traverses
+   * the bucket backward, over the bucket iterators that `begin(index)`
+   * describes.
    *
    * @param index Index of the bucket.
    * @returns Reverse iterator over `end(index)`.
@@ -254,6 +257,8 @@ export class HashMultiSet<Key>
   public rend(): HashMultiSet.ReverseIterator<Key>;
   /**
    * Get the reverse bucket iterator before the first element of bucket `index`.
+   *
+   * Not in C++, whose bucket iterators are forward iterators.
    *
    * @param index Index of the bucket.
    * @returns Reverse iterator over `begin(index)`.

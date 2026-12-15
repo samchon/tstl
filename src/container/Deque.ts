@@ -155,6 +155,9 @@ export class Deque<T>
    * Iterators keep their indexes, so each then designates the new element at
    * its index, or lies past the end.
    *
+   * As in C++, the range must not lie in this deque: every element then
+   * becomes `undefined`.
+   *
    * @param first Start of the range.
    * @param last End of the range.
    */

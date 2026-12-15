@@ -145,6 +145,8 @@ export class VectorBoolean
    *
    * @param first Start of the range.
    * @param last End of the range.
+   * @throws {@link OutOfRange} when a nonempty range lies in this vector, after
+   * erasing every element.
    */
   public assign<
     InputIterator extends Readonly<IForwardIterator<boolean, InputIterator>>,

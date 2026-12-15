@@ -46,7 +46,7 @@ export class FlatMultiSet<Key> extends MultiTreeSet<
         CONSTURCTORS
     --------------------------------------------------------- */
   /**
-   * Create an empty set.
+   * Create an empty multiset.
    *
    * @param comp Strict weak ordering: returns `true` when the first argument
    * precedes the second. Defaults to {@link less}.
@@ -54,7 +54,7 @@ export class FlatMultiSet<Key> extends MultiTreeSet<
   public constructor(comp?: Comparator<Key>);
 
   /**
-   * Create a set from the elements of an array.
+   * Create a multiset from the elements of an array.
    *
    * Takes `O(N^2)` time in the worst case, where C++ takes `O(N log N)`.
    *
@@ -65,16 +65,16 @@ export class FlatMultiSet<Key> extends MultiTreeSet<
   public constructor(items: Key[], comp?: Comparator<Key>);
 
   /**
-   * Create a copy of a set, with its comparator.
+   * Create a copy of a multiset, with its comparator.
    *
    * Takes `O(N log N)` time, where C++ takes linear time.
    *
-   * @param obj Set to copy.
+   * @param obj Multiset to copy.
    */
   public constructor(obj: FlatMultiSet<Key>);
 
   /**
-   * Create a set from the elements of `[first, last)`.
+   * Create a multiset from the elements of `[first, last)`.
    *
    * Takes `O(N^2)` time in the worst case, where C++ takes `O(N log N)`.
    *
@@ -104,11 +104,11 @@ export class FlatMultiSet<Key> extends MultiTreeSet<
   }
 
   /**
-   * Exchange the elements and orderings of this set and `obj`.
+   * Exchange the elements and orderings of this multiset and `obj`.
    *
-   * Iterators stay valid and then belong to the other set.
+   * Iterators stay valid and then belong to the other multiset.
    *
-   * @param obj Set to exchange with.
+   * @param obj Multiset to exchange with.
    */
   public swap(obj: FlatMultiSet<Key>): void {
     // SWAP CONTENTS
