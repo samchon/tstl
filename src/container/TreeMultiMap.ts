@@ -5,14 +5,13 @@
  * @module std
  */
 //================================================================
-import { ITreeContainer } from "../internal/container/associative/ITreeContainer";
 import { MapElementList } from "../internal/container/associative/MapElementList";
 import { MultiTreeMap } from "../internal/container/associative/MultiTreeMap";
+import { _Associative_arguments } from "../internal/container/associative/_Associative_arguments";
+import { _Construct_tree } from "../internal/container/associative/_Construct_tree";
 import { Comparator } from "../internal/functional/Comparator";
-import { Temporary } from "../internal/functional/Temporary";
 import { MultiMapTree } from "../internal/tree/MultiMapTree";
 import { IForwardIterator } from "../iterator/IForwardIterator";
-import { Entry } from "../utility/Entry";
 import { IPair } from "../utility/IPair";
 
 /**
@@ -28,6 +27,12 @@ export class TreeMultiMap<Key, T> extends MultiTreeMap<
   TreeMultiMap.Iterator<Key, T>,
   TreeMultiMap.ReverseIterator<Key, T>
 > {
+  /**
+   * The element storage, as the constructor's factory creates it.
+   *
+   * @internal
+   */
+  protected declare data_: MapElementList<Key, T, false, TreeMultiMap<Key, T>>;
   private tree_!: MultiMapTree<Key, T, TreeMultiMap<Key, T>>;
 
   /* ---------------------------------------------------------
@@ -71,24 +76,19 @@ export class TreeMultiMap<Key, T> extends MultiTreeMap<
     comp?: Comparator<Key>,
   );
 
-  public constructor(...args: any[]) {
-    super((thisArg) => new MapElementList(<Temporary>thisArg) as Temporary);
-
-    ITreeContainer.construct<
-      Key,
-      Entry<Key, T>,
+  public constructor(
+    ...args: _Associative_arguments<
+      IPair<Key, T>,
       TreeMultiMap<Key, T>,
-      TreeMultiMap.Iterator<Key, T>,
-      TreeMultiMap.ReverseIterator<Key, T>,
-      IPair<Key, T>
-    >(
-      this,
-      TreeMultiMap,
-      (comp) => {
-        this.tree_ = new MultiMapTree(this as TreeMultiMap<Key, T>, comp);
-      },
-      ...args,
-    );
+      [comp?: Comparator<Key>]
+    >
+  ) {
+    super((thisArg) => new MapElementList(thisArg));
+
+    const container: TreeMultiMap<Key, T> = this;
+    _Construct_tree(container, TreeMultiMap, args, (comp) => {
+      this.tree_ = new MultiMapTree(container, comp);
+    });
   }
 
   /**
@@ -106,10 +106,7 @@ export class TreeMultiMap<Key, T> extends MultiTreeMap<
   public swap(obj: TreeMultiMap<Key, T>): void {
     // SWAP CONTENTS
     [this.data_, obj.data_] = [obj.data_, this.data_];
-    MapElementList._Swap_associative(
-      this.data_ as Temporary,
-      obj.data_ as Temporary,
-    );
+    MapElementList._Swap_associative(this.data_, obj.data_);
 
     // SWAP RB-TREE
     MultiMapTree._Swap_source(this.tree_, obj.tree_);

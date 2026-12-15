@@ -5,11 +5,11 @@
  * @module std
  */
 //================================================================
-import { ITreeContainer } from "../internal/container/associative/ITreeContainer";
 import { SetElementList } from "../internal/container/associative/SetElementList";
 import { UniqueTreeSet } from "../internal/container/associative/UniqueTreeSet";
+import { _Associative_arguments } from "../internal/container/associative/_Associative_arguments";
+import { _Construct_tree } from "../internal/container/associative/_Construct_tree";
 import { Comparator } from "../internal/functional/Comparator";
-import { Temporary } from "../internal/functional/Temporary";
 import { UniqueSetTree } from "../internal/tree/UniqueSetTree";
 import { IForwardIterator } from "../iterator/IForwardIterator";
 
@@ -24,6 +24,12 @@ export class TreeSet<Key> extends UniqueTreeSet<
   TreeSet.Iterator<Key>,
   TreeSet.ReverseIterator<Key>
 > {
+  /**
+   * The element storage, as the constructor's factory creates it.
+   *
+   * @internal
+   */
+  protected declare data_: SetElementList<Key, true, TreeSet<Key>>;
   private tree_!: UniqueSetTree<Key, TreeSet<Key>>;
 
   /* ---------------------------------------------------------
@@ -67,24 +73,15 @@ export class TreeSet<Key> extends UniqueTreeSet<
     comp?: Comparator<Key>,
   );
 
-  public constructor(...args: any[]) {
-    super((thisArg) => new SetElementList(<Temporary>thisArg) as Temporary);
+  public constructor(
+    ...args: _Associative_arguments<Key, TreeSet<Key>, [comp?: Comparator<Key>]>
+  ) {
+    super((thisArg) => new SetElementList(thisArg));
 
-    ITreeContainer.construct<
-      Key,
-      Key,
-      TreeSet<Key>,
-      TreeSet.Iterator<Key>,
-      TreeSet.ReverseIterator<Key>,
-      Key
-    >(
-      this,
-      TreeSet,
-      (comp) => {
-        this.tree_ = new UniqueSetTree(this as TreeSet<Key>, comp);
-      },
-      ...args,
-    );
+    const container: TreeSet<Key> = this;
+    _Construct_tree(container, TreeSet, args, (comp) => {
+      this.tree_ = new UniqueSetTree(container, comp);
+    });
   }
 
   /**
@@ -102,10 +99,7 @@ export class TreeSet<Key> extends UniqueTreeSet<
   public swap(obj: TreeSet<Key>): void {
     // SWAP CONTENTS
     [this.data_, obj.data_] = [obj.data_, this.data_];
-    SetElementList._Swap_associative(
-      this.data_ as Temporary,
-      obj.data_ as Temporary,
-    );
+    SetElementList._Swap_associative(this.data_, obj.data_);
 
     // SWAP RB-TREE
     UniqueSetTree._Swap_source(this.tree_, obj.tree_);

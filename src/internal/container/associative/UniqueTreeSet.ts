@@ -8,8 +8,8 @@
 import { UniqueSet } from "../../../base/container/UniqueSet";
 import { Pair } from "../../../utility/Pair";
 import { Comparator } from "../../functional/Comparator";
-import { Temporary } from "../../functional/Temporary";
 import { ITreeContainer } from "./ITreeContainer";
+import { _Emplacable } from "./_Emplacable";
 
 /**
  * Base tree set that stores at most one value per equivalent key.
@@ -101,14 +101,7 @@ export abstract class UniqueTreeSet<
   }
 
   protected _Insert_by_hint(hint: IteratorT, key: Key): IteratorT {
-    const validate: boolean = ITreeContainer.emplacable<
-      Key,
-      Key,
-      Source,
-      IteratorT,
-      ReverseT,
-      Key
-    >(this as Temporary, hint, key);
+    const validate: boolean = _Emplacable(this, hint, key);
 
     if (validate) {
       const it: IteratorT = this.data_.insert(hint, key);

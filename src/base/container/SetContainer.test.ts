@@ -9,8 +9,8 @@ import { FlatMultiSet } from "../../experimental/container/FlatMultiSet";
 import { FlatSet } from "../../experimental/container/FlatSet";
 import { SetContainer } from "./SetContainer";
 
-type Set_ = SetContainer<number, boolean, any, any, any>;
-const SETS: Array<new (items: number[]) => Set_> = [
+type Set_<Key = number> = SetContainer<Key, boolean, any, any, any>;
+const SETS: Array<new <Key>(items: Key[]) => Set_<Key>> = [
   HashSet,
   TreeSet,
   FlatSet,
@@ -30,4 +30,15 @@ void test("erases nothing at end(), in every set kind", () => {
     );
     for (const key of [1, 2, 3]) assert.equal(set.count(key), 1);
   }
+});
+
+void test("inserts a null or undefined key at a hint", () => {
+  for (const Container of SETS)
+    for (const key of [null, undefined]) {
+      const set: Set_<null | undefined> = new Container([]);
+
+      assert.ok(set.insert(set.end(), key).equals(set.begin()));
+      assert.equal(set.size(), 1, Container.name);
+      assert.equal(set.begin().value, key);
+    }
 });

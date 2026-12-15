@@ -6,9 +6,11 @@
  */
 //================================================================
 import { IAssociativeContainer } from "../../internal/container/associative/IAssociativeContainer";
+import { _Insert_arguments } from "../../internal/container/associative/_Insert_arguments";
+import { _Is_iterator_of } from "../../internal/container/associative/_Is_iterator_of";
 import { ILinearContainerBase } from "../../internal/container/linear/ILinearContainerBase";
-import { Temporary } from "../../internal/functional/Temporary";
 import { BucketIterator } from "../../internal/hash/BucketIterator";
+import { _Is_iterator_range } from "../../internal/iterator/_Is_iterator_range";
 import { NativeArrayIterator } from "../../internal/iterator/disposable/NativeArrayIterator";
 import { IForwardIterator } from "../../iterator/IForwardIterator";
 import { Pair } from "../../utility/Pair";
@@ -62,7 +64,11 @@ export abstract class SetContainer<
     ) => ILinearContainerBase<Key, SourceT, IteratorT, ReverseT>,
   ) {
     super();
-    this.data_ = factory(<Temporary>this);
+
+    // A CLASS CANNOT STATE THAT ITS INSTANCES ARE OF ITS F-BOUNDED SOURCE TYPE
+    const container: SetContainer<Key, Unique, SourceT, IteratorT, ReverseT> =
+      this;
+    this.data_ = factory(container as SourceT);
   }
 
   /**
@@ -168,14 +174,18 @@ export abstract class SetContainer<
     InputIterator extends Readonly<IForwardIterator<Key, InputIterator>>,
   >(first: InputIterator, last: InputIterator): void;
 
-  public insert(...args: any[]): any {
+  public insert(
+    ...args: _Insert_arguments<Key, IteratorT>
+  ):
+    | SetContainer.InsertRet<Key, Unique, SourceT, IteratorT, ReverseT>
+    | IteratorT
+    | undefined {
     if (args.length === 1) return this._Insert_by_key(args[0]);
-    else if (
-      args[0].next instanceof Function &&
-      args[1].next instanceof Function
-    )
-      return this._Insert_by_range(args[0], args[1]);
-    else return this._Insert_by_hint(args[0], args[1]);
+    else if (!_Is_iterator_range(args))
+      return this._Insert_by_hint(args[0], args[1]);
+
+    this._Insert_by_range(args[0], args[1]);
+    return undefined;
   }
 
   protected abstract _Insert_by_key(
@@ -204,21 +214,17 @@ export abstract class SetContainer<
    */
   public erase(first: IteratorT, last: IteratorT): IteratorT;
 
-  public erase(...args: any[]): any {
-    if (
-      args.length === 1 &&
-      !(
-        args[0] instanceof this.end().constructor &&
-        (args[0] as IteratorT).source() === <any>this
-      )
-    )
-      return this._Erase_by_val(args[0]);
-    else if (args.length === 1)
-      return this._Erase_by_range(BucketIterator.base(args[0]));
-    else
+  public erase(
+    ...args: [key: Key] | [pos: IteratorT] | [first: IteratorT, last: IteratorT]
+  ): number | IteratorT {
+    if (args.length === 2)
       return BucketIterator.erase(args[0], args[1], (first, last) =>
         this._Erase_by_range(first, last),
       );
+    const [value] = args;
+    return _Is_iterator_of(this, value)
+      ? this._Erase_by_range(BucketIterator.base(value))
+      : this._Erase_by_val(value);
   }
 
   protected abstract _Erase_by_val(key: Key): number;

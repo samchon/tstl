@@ -5,6 +5,8 @@
  * @module std.base
  */
 //================================================================
+import { _Insert_arguments } from "../../internal/container/associative/_Insert_arguments";
+import { _Is_iterator_type } from "../../internal/container/associative/_Is_iterator_type";
 import { ErrorGenerator } from "../../internal/exception/ErrorGenerator";
 import { BucketIterator } from "../../internal/hash/BucketIterator";
 import { IForwardIterator } from "../../iterator/IForwardIterator";
@@ -134,8 +136,15 @@ export abstract class UniqueMap<
     >,
   >(first: InputIterator, last: InputIterator): void;
 
-  public insert(...args: any[]): any {
-    return (super.insert as (...args: any[]) => any)(...args);
+  public insert(
+    ...args: _Insert_arguments<IPair<Key, T>, Iterator>
+  ): Pair<Iterator, boolean> | Iterator | undefined {
+    // AN OVERLOAD IMPLEMENTATION IS NOT CALLABLE, SO RESTORE ITS SIGNATURE
+    return (
+      super.insert as (
+        ...args: _Insert_arguments<IPair<Key, T>, Iterator>
+      ) => Pair<Iterator, boolean> | Iterator | undefined
+    )(...args);
   }
 
   protected _Insert_by_range<
@@ -172,7 +181,9 @@ export abstract class UniqueMap<
    */
   public insert_or_assign(hint: Iterator, key: Key, value: T): Iterator;
 
-  public insert_or_assign(...args: any[]): any {
+  public insert_or_assign(
+    ...args: [key: Key, value: T] | [hint: Iterator, key: Key, value: T]
+  ): Pair<Iterator, boolean> | Iterator {
     if (args.length === 2)
       return this._Insert_or_assign_with_key_value(args[0], args[1]);
     return this._Insert_or_assign_with_hint(args[0], args[1], args[2]);
@@ -218,10 +229,10 @@ export abstract class UniqueMap<
    */
   public extract(pos: Iterator): Iterator;
 
-  public extract(param: Key | Iterator): any {
-    if (param instanceof this.end().constructor)
-      return this._Extract_by_iterator(BucketIterator.base(param as Iterator));
-    else return this._Extract_by_key(param as Key);
+  public extract(param: Key | Iterator): Entry<Key, T> | Iterator {
+    if (_Is_iterator_type(this.end(), param))
+      return this._Extract_by_iterator(BucketIterator.base(param));
+    else return this._Extract_by_key(param);
   }
 
   private _Extract_by_key(key: Key): Entry<Key, T> {

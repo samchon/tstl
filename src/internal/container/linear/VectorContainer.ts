@@ -183,17 +183,19 @@ export abstract class VectorContainer<
    * @inheritDoc
    */
   public equals(obj: SourceT): boolean {
-    return this.data_ === ((<any>obj) as this).data_;
+    // ONLY A VECTOR IS ITS OWN SOURCE AND COMPARED, BUT A TYPE PARAMETER
+    // CANNOT STATE THAT
+    return this.data_ === (obj as SourceT & this).data_;
   }
 
   /**
    * @inheritDoc
    */
   public swap(obj: SourceT): void {
-    [this.data_, ((<any>obj) as this).data_] = [
-      ((<any>obj) as this).data_,
-      this.data_,
-    ];
+    // ONLY A VECTOR IS ITS OWN SOURCE AND SWAPPED, AS AN ORDERED CONTAINER
+    // SWAPS ITS ELEMENT VECTORS WHOLE, BUT A TYPE PARAMETER CANNOT STATE THAT
+    const other: SourceT & this = obj as SourceT & this;
+    [this.data_, other.data_] = [other.data_, this.data_];
   }
 
   /**

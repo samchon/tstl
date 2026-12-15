@@ -11,8 +11,8 @@ import { Entry } from "../../../utility/Entry";
 import { IPair } from "../../../utility/IPair";
 import { Pair } from "../../../utility/Pair";
 import { Comparator } from "../../functional/Comparator";
-import { Temporary } from "../../functional/Temporary";
 import { ITreeContainer } from "./ITreeContainer";
+import { _Emplacable } from "./_Emplacable";
 
 /**
  * Base tree map that permits multiple entries with equivalent keys.
@@ -133,14 +133,7 @@ export abstract class MultiTreeMap<
    */
   public emplace_hint(hint: IteratorT, key: Key, val: T): IteratorT {
     const elem: Entry<Key, T> = new Entry(key, val);
-    const validate: boolean = ITreeContainer.emplacable<
-      Key,
-      Entry<Key, T>,
-      Source,
-      IteratorT,
-      ReverseT,
-      IPair<Key, T>
-    >(this as Temporary, hint, elem);
+    const validate: boolean = _Emplacable(this, hint, elem);
 
     if (validate) {
       const it: IteratorT = this.data_.insert(hint, elem);

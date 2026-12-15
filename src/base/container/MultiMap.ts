@@ -5,6 +5,7 @@
  * @module std.base
  */
 //================================================================
+import { _Insert_arguments } from "../../internal/container/associative/_Insert_arguments";
 import { IForwardIterator } from "../../iterator/IForwardIterator";
 import { IPair } from "../../utility/IPair";
 import { MapContainer } from "./MapContainer";
@@ -78,8 +79,15 @@ export abstract class MultiMap<
     >,
   >(first: InputIterator, last: InputIterator): void;
 
-  public insert(...args: any[]): any {
-    return (super.insert as (...args: any[]) => any)(...args);
+  public insert(
+    ...args: _Insert_arguments<IPair<Key, T>, Iterator>
+  ): Iterator | undefined {
+    // AN OVERLOAD IMPLEMENTATION IS NOT CALLABLE, SO RESTORE ITS SIGNATURE
+    return (
+      super.insert as (
+        ...args: _Insert_arguments<IPair<Key, T>, Iterator>
+      ) => Iterator | undefined
+    )(...args);
   }
 
   /* ---------------------------------------------------------

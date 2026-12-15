@@ -7,11 +7,11 @@
 //================================================================
 import { lower_bound } from "../../algorithm/lower_bound";
 import { upper_bound } from "../../algorithm/upper_bound";
-import { ITreeContainer } from "../../internal/container/associative/ITreeContainer";
 import { MapElementVector } from "../../internal/container/associative/MapElementVector";
 import { UniqueTreeMap } from "../../internal/container/associative/UniqueTreeMap";
+import { _Associative_arguments } from "../../internal/container/associative/_Associative_arguments";
+import { _Construct_tree } from "../../internal/container/associative/_Construct_tree";
 import { Comparator } from "../../internal/functional/Comparator";
-import { Temporary } from "../../internal/functional/Temporary";
 import { IForwardIterator } from "../../iterator/IForwardIterator";
 import { Entry } from "../../utility/Entry";
 import { IPair } from "../../utility/IPair";
@@ -28,6 +28,12 @@ export class FlatMap<Key, T> extends UniqueTreeMap<
   FlatMap.Iterator<Key, T>,
   FlatMap.ReverseIterator<Key, T>
 > {
+  /**
+   * The element storage, as the constructor's factory creates it.
+   *
+   * @internal
+   */
+  protected declare data_: MapElementVector<Key, T, true, FlatMap<Key, T>>;
   private key_comp_!: Comparator<Key>;
 
   /* ---------------------------------------------------------
@@ -71,26 +77,18 @@ export class FlatMap<Key, T> extends UniqueTreeMap<
     comp?: Comparator<Key>,
   );
 
-  public constructor(...args: any[]) {
-    // INITIALIZATION
+  public constructor(
+    ...args: _Associative_arguments<
+      IPair<Key, T>,
+      FlatMap<Key, T>,
+      [comp?: Comparator<Key>]
+    >
+  ) {
     super((thisArg) => new MapElementVector(thisArg));
 
-    // OVERLOADINGS
-    ITreeContainer.construct<
-      Key,
-      Entry<Key, T>,
-      FlatMap<Key, T>,
-      FlatMap.Iterator<Key, T>,
-      FlatMap.ReverseIterator<Key, T>,
-      IPair<Key, T>
-    >(
-      this,
-      FlatMap,
-      (comp) => {
-        this.key_comp_ = comp;
-      },
-      ...args,
-    );
+    _Construct_tree(this, FlatMap, args, (comp) => {
+      this.key_comp_ = comp;
+    });
   }
 
   /**
@@ -99,10 +97,7 @@ export class FlatMap<Key, T> extends UniqueTreeMap<
   public swap(obj: FlatMap<Key, T>): void {
     // SWAP CONTENTS
     [this.data_, obj.data_] = [obj.data_, this.data_];
-    MapElementVector._Swap_associative(
-      this.data_ as Temporary,
-      obj.data_ as Temporary,
-    );
+    MapElementVector._Swap_associative(this.data_, obj.data_);
 
     // SWAP COMPARATORS
     [this.key_comp_, obj.key_comp_] = [obj.key_comp_, this.key_comp_];
@@ -115,9 +110,7 @@ export class FlatMap<Key, T> extends UniqueTreeMap<
    * @inheritDoc
    */
   public nth(index: number): FlatMap.Iterator<Key, T> {
-    return (this.data_ as MapElementVector<Key, T, true, FlatMap<Key, T>>).nth(
-      index,
-    );
+    return this.data_.nth(index);
   }
 
   /**
@@ -152,6 +145,7 @@ export class FlatMap<Key, T> extends UniqueTreeMap<
   }
 
   private _Capsule_key(key: Key): Entry<Key, T> {
+    // LOWER_BOUND() TAKES AN ENTRY, BUT VALUE_COMP() READS ONLY ITS KEY
     return { first: key } as Entry<Key, T>;
   }
 

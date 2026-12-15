@@ -5,14 +5,13 @@
  * @module std
  */
 //================================================================
-import { ITreeContainer } from "../internal/container/associative/ITreeContainer";
 import { MapElementList } from "../internal/container/associative/MapElementList";
 import { UniqueTreeMap } from "../internal/container/associative/UniqueTreeMap";
+import { _Associative_arguments } from "../internal/container/associative/_Associative_arguments";
+import { _Construct_tree } from "../internal/container/associative/_Construct_tree";
 import { Comparator } from "../internal/functional/Comparator";
-import { Temporary } from "../internal/functional/Temporary";
 import { UniqueMapTree } from "../internal/tree/UniqueMapTree";
 import { IForwardIterator } from "../iterator/IForwardIterator";
-import { Entry } from "../utility/Entry";
 import { IPair } from "../utility/IPair";
 
 /**
@@ -27,6 +26,12 @@ export class TreeMap<Key, T> extends UniqueTreeMap<
   TreeMap.Iterator<Key, T>,
   TreeMap.ReverseIterator<Key, T>
 > {
+  /**
+   * The element storage, as the constructor's factory creates it.
+   *
+   * @internal
+   */
+  protected declare data_: MapElementList<Key, T, true, TreeMap<Key, T>>;
   private tree_!: UniqueMapTree<Key, T, TreeMap<Key, T>>;
 
   /* ---------------------------------------------------------
@@ -70,26 +75,19 @@ export class TreeMap<Key, T> extends UniqueTreeMap<
     comp?: Comparator<Key>,
   );
 
-  public constructor(...args: any[]) {
-    // INITIALIZATION
-    super((thisArg) => new MapElementList(<Temporary>thisArg) as Temporary);
-
-    // OVERLOADINGS
-    ITreeContainer.construct<
-      Key,
-      Entry<Key, T>,
+  public constructor(
+    ...args: _Associative_arguments<
+      IPair<Key, T>,
       TreeMap<Key, T>,
-      TreeMap.Iterator<Key, T>,
-      TreeMap.ReverseIterator<Key, T>,
-      IPair<Key, T>
-    >(
-      this,
-      TreeMap,
-      (comp) => {
-        this.tree_ = new UniqueMapTree(this as TreeMap<Key, T>, comp);
-      },
-      ...args,
-    );
+      [comp?: Comparator<Key>]
+    >
+  ) {
+    super((thisArg) => new MapElementList(thisArg));
+
+    const container: TreeMap<Key, T> = this;
+    _Construct_tree(container, TreeMap, args, (comp) => {
+      this.tree_ = new UniqueMapTree(container, comp);
+    });
   }
 
   /**
@@ -107,10 +105,7 @@ export class TreeMap<Key, T> extends UniqueTreeMap<
   public swap(obj: TreeMap<Key, T>): void {
     // SWAP CONTENTS
     [this.data_, obj.data_] = [obj.data_, this.data_];
-    MapElementList._Swap_associative(
-      this.data_ as Temporary,
-      obj.data_ as Temporary,
-    );
+    MapElementList._Swap_associative(this.data_, obj.data_);
 
     // SWAP RB-TREE
     UniqueMapTree._Swap_source(this.tree_, obj.tree_);

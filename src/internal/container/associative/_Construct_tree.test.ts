@@ -59,6 +59,21 @@ void test("orders by less unless given a comparator", () => {
   }
 });
 
+void test("takes an undefined comparator as omitted", () => {
+  for (const kind of KINDS) {
+    const items: any[] = [2, 3, 1].map((key) => element(kind, key));
+
+    const empty: any = new kind.Class(undefined);
+    assert.equal(empty.key_comp(), less);
+    empty.push(...items);
+    assert.deepEqual(keys(kind, empty), [1, 2, 3], kind.Class.name);
+
+    const from_array: any = new kind.Class(items, undefined);
+    assert.equal(from_array.key_comp(), less);
+    assert.deepEqual(keys(kind, from_array), [1, 2, 3], kind.Class.name);
+  }
+});
+
 void test("constructs from an array, a range or another container", () => {
   for (const kind of KINDS) {
     const items: any[] = [2, 1, 2].map((key) => element(kind, key));

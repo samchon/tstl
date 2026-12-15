@@ -321,8 +321,11 @@ export abstract class ListContainer<
    * @inheritDoc
    */
   public swap(obj: SourceT): void {
-    [this.begin_, (obj as any).begin_] = [(obj as any).begin_, this.begin_];
-    [this.end_, (obj as any).end_] = [(obj as any).end_, this.end_];
-    [this.size_, (obj as any).size_] = [(obj as any).size_, this.size_];
+    // ONLY A LIST IS ITS OWN SOURCE AND SWAPPED, AS AN ASSOCIATIVE CONTAINER
+    // SWAPS ITS ELEMENT LISTS WHOLE, BUT A TYPE PARAMETER CANNOT STATE THAT
+    const other: SourceT & this = obj as SourceT & this;
+    [this.begin_, other.begin_] = [other.begin_, this.begin_];
+    [this.end_, other.end_] = [other.end_, this.end_];
+    [this.size_, other.size_] = [other.size_, this.size_];
   }
 }

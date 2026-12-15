@@ -5,6 +5,7 @@
  * @module std.base
  */
 //================================================================
+import { _Insert_arguments } from "../../internal/container/associative/_Insert_arguments";
 import { IForwardIterator } from "../../iterator/IForwardIterator";
 import { SetContainer } from "./SetContainer";
 
@@ -55,8 +56,15 @@ export abstract class MultiSet<
     InputIterator extends Readonly<IForwardIterator<Key, InputIterator>>,
   >(begin: InputIterator, end: InputIterator): void;
 
-  public insert(...args: any[]): any {
-    return (super.insert as (...args: any[]) => any)(...args);
+  public insert(
+    ...args: _Insert_arguments<Key, IteratorT>
+  ): IteratorT | undefined {
+    // AN OVERLOAD IMPLEMENTATION IS NOT CALLABLE, SO RESTORE ITS SIGNATURE
+    return (
+      super.insert as (
+        ...args: _Insert_arguments<Key, IteratorT>
+      ) => IteratorT | undefined
+    )(...args);
   }
 
   /* ---------------------------------------------------------

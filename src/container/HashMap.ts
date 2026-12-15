@@ -7,11 +7,11 @@
 //================================================================
 import { IHashMap } from "../base/container/IHashMap";
 import { UniqueMap } from "../base/container/UniqueMap";
-import { IHashContainer } from "../internal/container/associative/IHashContainer";
 import { MapElementList } from "../internal/container/associative/MapElementList";
+import { _Associative_arguments } from "../internal/container/associative/_Associative_arguments";
+import { _Construct_hash } from "../internal/container/associative/_Construct_hash";
 import { BinaryPredicator } from "../internal/functional/BinaryPredicator";
 import { Hasher } from "../internal/functional/Hasher";
-import { Temporary } from "../internal/functional/Temporary";
 import { BucketIterator } from "../internal/hash/BucketIterator";
 import { MapHashBuckets } from "../internal/hash/MapHashBuckets";
 import { IForwardIterator } from "../iterator/IForwardIterator";
@@ -38,6 +38,12 @@ export class HashMap<Key, T>
   >
   implements IHashMap<Key, T, true, HashMap<Key, T>>
 {
+  /**
+   * The element storage, as the constructor's factory creates it.
+   *
+   * @internal
+   */
+  protected declare data_: MapElementList<Key, T, true, HashMap<Key, T>>;
   private buckets_!: MapHashBuckets<Key, T, true, HashMap<Key, T>>;
 
   /* =========================================================
@@ -94,24 +100,19 @@ export class HashMap<Key, T>
     equal?: BinaryPredicator<Key>,
   );
 
-  public constructor(...args: any[]) {
+  public constructor(
+    ...args: _Associative_arguments<
+      IPair<Key, T>,
+      HashMap<Key, T>,
+      [hash?: Hasher<Key>, equal?: BinaryPredicator<Key>]
+    >
+  ) {
     super((thisArg) => new MapElementList(thisArg));
 
-    IHashContainer.construct<
-      Key,
-      Entry<Key, T>,
-      HashMap<Key, T>,
-      HashMap.Iterator<Key, T>,
-      HashMap.ReverseIterator<Key, T>,
-      IPair<Key, T>
-    >(
-      this,
-      HashMap,
-      (hash, pred) => {
-        this.buckets_ = new MapHashBuckets(this as HashMap<Key, T>, hash, pred);
-      },
-      ...args,
-    );
+    const container: HashMap<Key, T> = this;
+    _Construct_hash(container, HashMap, args, (hash, pred) => {
+      this.buckets_ = new MapHashBuckets(container, hash, pred);
+    });
   }
 
   /* ---------------------------------------------------------
@@ -132,10 +133,7 @@ export class HashMap<Key, T>
   public swap(obj: HashMap<Key, T>): void {
     // SWAP CONTENTS
     [this.data_, obj.data_] = [obj.data_, this.data_];
-    MapElementList._Swap_associative(
-      this.data_ as Temporary,
-      obj.data_ as Temporary,
-    );
+    MapElementList._Swap_associative(this.data_, obj.data_);
 
     // SWAP BUCKETS
     MapHashBuckets._Swap_source(this.buckets_, obj.buckets_);
@@ -264,8 +262,10 @@ export class HashMap<Key, T>
    * @inheritDoc
    */
   public max_load_factor(z: number): void;
-  public max_load_factor(z: number | null = null): any {
-    return this.buckets_.max_load_factor(z!);
+  public max_load_factor(z: number | null = null): number | undefined {
+    if (z === null) return this.buckets_.max_load_factor();
+    this.buckets_.max_load_factor(z);
+    return undefined;
   }
 
   /**

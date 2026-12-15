@@ -7,11 +7,11 @@
 //================================================================
 import { lower_bound } from "../../algorithm/lower_bound";
 import { upper_bound } from "../../algorithm/upper_bound";
-import { ITreeContainer } from "../../internal/container/associative/ITreeContainer";
 import { MultiTreeSet } from "../../internal/container/associative/MultiTreeSet";
 import { SetElementVector } from "../../internal/container/associative/SetElementVector";
+import { _Associative_arguments } from "../../internal/container/associative/_Associative_arguments";
+import { _Construct_tree } from "../../internal/container/associative/_Construct_tree";
 import { Comparator } from "../../internal/functional/Comparator";
-import { Temporary } from "../../internal/functional/Temporary";
 import { IForwardIterator } from "../../iterator/IForwardIterator";
 
 /**
@@ -26,6 +26,12 @@ export class FlatMultiSet<Key> extends MultiTreeSet<
   FlatMultiSet.Iterator<Key>,
   FlatMultiSet.ReverseIterator<Key>
 > {
+  /**
+   * The element storage, as the constructor's factory creates it.
+   *
+   * @internal
+   */
+  protected declare data_: SetElementVector<Key, false, FlatMultiSet<Key>>;
   private key_comp_!: Comparator<Key>;
 
   /* ---------------------------------------------------------
@@ -69,26 +75,18 @@ export class FlatMultiSet<Key> extends MultiTreeSet<
     comp?: Comparator<Key>,
   );
 
-  public constructor(...args: any[]) {
-    // INITIALIZATION
-    super((thisArg) => new SetElementVector(thisArg));
-
-    // OVERLOADINGS
-    ITreeContainer.construct<
-      Key,
+  public constructor(
+    ...args: _Associative_arguments<
       Key,
       FlatMultiSet<Key>,
-      FlatMultiSet.Iterator<Key>,
-      FlatMultiSet.ReverseIterator<Key>,
-      Key
-    >(
-      this,
-      FlatMultiSet,
-      (comp) => {
-        this.key_comp_ = comp;
-      },
-      ...args,
-    );
+      [comp?: Comparator<Key>]
+    >
+  ) {
+    super((thisArg) => new SetElementVector(thisArg));
+
+    _Construct_tree(this, FlatMultiSet, args, (comp) => {
+      this.key_comp_ = comp;
+    });
   }
 
   /**
@@ -97,10 +95,7 @@ export class FlatMultiSet<Key> extends MultiTreeSet<
   public swap(obj: FlatMultiSet<Key>): void {
     // SWAP CONTENTS
     [this.data_, obj.data_] = [obj.data_, this.data_];
-    SetElementVector._Swap_associative(
-      this.data_ as Temporary,
-      obj.data_ as Temporary,
-    );
+    SetElementVector._Swap_associative(this.data_, obj.data_);
 
     // SWAP COMPARATORS
     [this.key_comp_, obj.key_comp_] = [obj.key_comp_, this.key_comp_];
@@ -113,9 +108,7 @@ export class FlatMultiSet<Key> extends MultiTreeSet<
    * @inheritDoc
    */
   public nth(index: number): FlatMultiSet.Iterator<Key> {
-    return (this.data_ as SetElementVector<Key, false, FlatMultiSet<Key>>).nth(
-      index,
-    );
+    return this.data_.nth(index);
   }
 
   /**

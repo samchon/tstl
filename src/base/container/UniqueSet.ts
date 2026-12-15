@@ -5,6 +5,8 @@
  * @module std.base
  */
 //================================================================
+import { _Insert_arguments } from "../../internal/container/associative/_Insert_arguments";
+import { _Is_iterator_type } from "../../internal/container/associative/_Is_iterator_type";
 import { ErrorGenerator } from "../../internal/exception/ErrorGenerator";
 import { BucketIterator } from "../../internal/hash/BucketIterator";
 import { IForwardIterator } from "../../iterator/IForwardIterator";
@@ -68,8 +70,15 @@ export abstract class UniqueSet<
     InputIterator extends Readonly<IForwardIterator<Key, InputIterator>>,
   >(first: InputIterator, last: InputIterator): void;
 
-  public insert(...args: any[]): any {
-    return (super.insert as (...args: any[]) => any)(...args);
+  public insert(
+    ...args: _Insert_arguments<Key, IteratorT>
+  ): Pair<IteratorT, boolean> | IteratorT | undefined {
+    // AN OVERLOAD IMPLEMENTATION IS NOT CALLABLE, SO RESTORE ITS SIGNATURE
+    return (
+      super.insert as (
+        ...args: _Insert_arguments<Key, IteratorT>
+      ) => Pair<IteratorT, boolean> | IteratorT | undefined
+    )(...args);
   }
 
   protected _Insert_by_range<
@@ -100,10 +109,10 @@ export abstract class UniqueSet<
    */
   public extract(it: IteratorT): IteratorT;
 
-  public extract(param: Key | IteratorT): any {
-    if (param instanceof this.end().constructor)
-      return this._Extract_by_iterator(BucketIterator.base(param as IteratorT));
-    else return this._Extract_by_val(param as Key);
+  public extract(param: Key | IteratorT): Key | IteratorT {
+    if (_Is_iterator_type(this.end(), param))
+      return this._Extract_by_iterator(BucketIterator.base(param));
+    else return this._Extract_by_val(param);
   }
 
   private _Extract_by_val(key: Key): Key {

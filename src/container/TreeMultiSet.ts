@@ -5,11 +5,11 @@
  * @module std
  */
 //================================================================
-import { ITreeContainer } from "../internal/container/associative/ITreeContainer";
 import { MultiTreeSet } from "../internal/container/associative/MultiTreeSet";
 import { SetElementList } from "../internal/container/associative/SetElementList";
+import { _Associative_arguments } from "../internal/container/associative/_Associative_arguments";
+import { _Construct_tree } from "../internal/container/associative/_Construct_tree";
 import { Comparator } from "../internal/functional/Comparator";
-import { Temporary } from "../internal/functional/Temporary";
 import { MultiSetTree } from "../internal/tree/MultiSetTree";
 import { IForwardIterator } from "../iterator/IForwardIterator";
 
@@ -25,6 +25,12 @@ export class TreeMultiSet<Key> extends MultiTreeSet<
   TreeMultiSet.Iterator<Key>,
   TreeMultiSet.ReverseIterator<Key>
 > {
+  /**
+   * The element storage, as the constructor's factory creates it.
+   *
+   * @internal
+   */
+  protected declare data_: SetElementList<Key, false, TreeMultiSet<Key>>;
   private tree_!: MultiSetTree<Key, TreeMultiSet<Key>>;
 
   /* ---------------------------------------------------------
@@ -68,24 +74,19 @@ export class TreeMultiSet<Key> extends MultiTreeSet<
     comp?: Comparator<Key>,
   );
 
-  public constructor(...args: any[]) {
-    super((thisArg) => new SetElementList(<Temporary>thisArg) as Temporary);
-
-    ITreeContainer.construct<
-      Key,
+  public constructor(
+    ...args: _Associative_arguments<
       Key,
       TreeMultiSet<Key>,
-      TreeMultiSet.Iterator<Key>,
-      TreeMultiSet.ReverseIterator<Key>,
-      Key
-    >(
-      this,
-      TreeMultiSet,
-      (comp) => {
-        this.tree_ = new MultiSetTree(this as TreeMultiSet<Key>, comp);
-      },
-      ...args,
-    );
+      [comp?: Comparator<Key>]
+    >
+  ) {
+    super((thisArg) => new SetElementList(thisArg));
+
+    const container: TreeMultiSet<Key> = this;
+    _Construct_tree(container, TreeMultiSet, args, (comp) => {
+      this.tree_ = new MultiSetTree(container, comp);
+    });
   }
 
   /**
@@ -103,10 +104,7 @@ export class TreeMultiSet<Key> extends MultiTreeSet<
   public swap(obj: TreeMultiSet<Key>): void {
     // SWAP CONTENTS
     [this.data_, obj.data_] = [obj.data_, this.data_];
-    SetElementList._Swap_associative(
-      this.data_ as Temporary,
-      obj.data_ as Temporary,
-    );
+    SetElementList._Swap_associative(this.data_, obj.data_);
 
     // SWAP RB-TREE
     MultiSetTree._Swap_source(this.tree_, obj.tree_);

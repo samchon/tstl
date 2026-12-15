@@ -7,11 +7,11 @@
 //================================================================
 import { IHashSet } from "../base/container/IHashSet";
 import { UniqueSet } from "../base/container/UniqueSet";
-import { IHashContainer } from "../internal/container/associative/IHashContainer";
 import { SetElementList } from "../internal/container/associative/SetElementList";
+import { _Associative_arguments } from "../internal/container/associative/_Associative_arguments";
+import { _Construct_hash } from "../internal/container/associative/_Construct_hash";
 import { BinaryPredicator } from "../internal/functional/BinaryPredicator";
 import { Hasher } from "../internal/functional/Hasher";
-import { Temporary } from "../internal/functional/Temporary";
 import { BucketIterator } from "../internal/hash/BucketIterator";
 import { SetHashBuckets } from "../internal/hash/SetHashBuckets";
 import { IForwardIterator } from "../iterator/IForwardIterator";
@@ -35,6 +35,12 @@ export class HashSet<Key>
   >
   implements IHashSet<Key, true, HashSet<Key>>
 {
+  /**
+   * The element storage, as the constructor's factory creates it.
+   *
+   * @internal
+   */
+  protected declare data_: SetElementList<Key, true, HashSet<Key>>;
   private buckets_!: SetHashBuckets<Key, true, HashSet<Key>>;
 
   /* =========================================================
@@ -91,24 +97,19 @@ export class HashSet<Key>
     equal?: BinaryPredicator<Key>,
   );
 
-  public constructor(...args: any[]) {
-    super((thisArg) => new SetElementList(thisArg));
-
-    IHashContainer.construct<
-      Key,
+  public constructor(
+    ...args: _Associative_arguments<
       Key,
       HashSet<Key>,
-      HashSet.Iterator<Key>,
-      HashSet.ReverseIterator<Key>,
-      Key
-    >(
-      this,
-      HashSet,
-      (hash, pred) => {
-        this.buckets_ = new SetHashBuckets(this, hash, pred);
-      },
-      ...args,
-    );
+      [hash?: Hasher<Key>, equal?: BinaryPredicator<Key>]
+    >
+  ) {
+    super((thisArg) => new SetElementList(thisArg));
+
+    const container: HashSet<Key> = this;
+    _Construct_hash(container, HashSet, args, (hash, pred) => {
+      this.buckets_ = new SetHashBuckets(container, hash, pred);
+    });
   }
 
   /* ---------------------------------------------------------
@@ -129,10 +130,7 @@ export class HashSet<Key>
   public swap(obj: HashSet<Key>): void {
     // SWAP CONTENTS
     [this.data_, obj.data_] = [obj.data_, this.data_];
-    SetElementList._Swap_associative(
-      this.data_ as Temporary,
-      obj.data_ as Temporary,
-    );
+    SetElementList._Swap_associative(this.data_, obj.data_);
 
     // SWAP BUCKETS
     SetHashBuckets._Swap_source(this.buckets_, obj.buckets_);
@@ -256,8 +254,10 @@ export class HashSet<Key>
    * @inheritDoc
    */
   public max_load_factor(z: number): void;
-  public max_load_factor(z: number | null = null): any {
-    return this.buckets_.max_load_factor(z!);
+  public max_load_factor(z: number | null = null): number | undefined {
+    if (z === null) return this.buckets_.max_load_factor();
+    this.buckets_.max_load_factor(z);
+    return undefined;
   }
 
   /**
