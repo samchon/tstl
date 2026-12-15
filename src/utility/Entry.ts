@@ -53,7 +53,9 @@ export class Entry<Key, T>
   }
 
   /**
-   * Test whether this key precedes the key of `obj`, by {@link less}.
+   * Test whether this key precedes the key of `obj`.
+   *
+   * Compares the keys with {@link tstl!less | less}.
    *
    * @param obj Entry to compare.
    */

@@ -21,8 +21,8 @@ export class ErrorCode extends ErrorInstance {
    * Create an error code with value `0` and no category.
    *
    * C++ assigns `std::system_category()`. TSTL leaves the category `null`, so
-   * `message()` and `default_error_condition()` throw a `TypeError` until
-   * `assign()` sets one.
+   * `message()` and `default_error_condition()` throw a native `TypeError`
+   * until `assign()` sets one.
    */
   public constructor();
 
@@ -41,7 +41,7 @@ export class ErrorCode extends ErrorInstance {
   /**
    * Map the error code to an error condition through its category.
    *
-   * Throws a `TypeError` when no category is assigned.
+   * Throws a native `TypeError` when no category is assigned.
    */
   public default_error_condition(): ErrorCondition {
     return this.category_.default_error_condition(this.value_);

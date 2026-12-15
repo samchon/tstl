@@ -18,8 +18,8 @@ import { IForwardIterator } from "../iterator/IForwardIterator";
  * @param first Start of the range.
  * @param n Number of elements to visit.
  * @param fn Function applied to each element.
- * @returns Position after the last visited element, or `first` when `n` is not
- * positive.
+ * @returns Position after the last visited element, or `first` when `n` is
+ * nonpositive.
  */
 export function for_each_n<
   InputIterator extends Readonly<

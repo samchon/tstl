@@ -26,14 +26,14 @@ import { Vector } from "./Vector";
 /**
  * Doubly linked list.
  *
- * Each iterator is a node. Insertion invalidates no iterator, and `splice`,
- * `merge`, `sort`, `reverse` and `swap` relink nodes, so their iterators keep
- * designating the same elements. Erasure invalidates the iterators to the
- * erased elements, and `insert`, `erase` and `splice` throw
- * {@link InvalidArgument} for such an iterator. `clear` and `assign` leave the
- * iterators they invalidate unmarked, so this check misses them: inserting or
- * erasing through such an iterator corrupts the list without an error, leaving
- * `size()` and the elements in disagreement.
+ * Each iterator is a node. Insertion invalidates no iterator. `splice`,
+ * `merge`, `sort` and `reverse` relink nodes, and `swap` exchanges the nodes
+ * of the two lists, so iterators keep designating the same elements. Erasure
+ * invalidates the iterators to the erased elements, and `insert`, `erase` and
+ * `splice` throw {@link InvalidArgument} for such an iterator. `clear` and
+ * `assign` leave the iterators they invalidate unmarked, so this check misses
+ * them: inserting or erasing through such an iterator corrupts the list
+ * without an error, leaving `size()` and the elements in disagreement.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
@@ -185,8 +185,10 @@ export class List<T>
   /**
    * Erase all but the first element of each run of equal elements.
    *
-   * Invalidates the iterators to the erased elements. C++20 returns the number
-   * of erased elements; TSTL returns nothing.
+   * `binary_pred` receives each element and then the retained element before
+   * it, the order the C++ standard states. Invalidates the iterators to the
+   * erased elements. C++20 returns the number of erased elements; TSTL returns
+   * nothing.
    *
    * @param binary_pred Equivalence relation: returns `true` when the arguments
    * are equal. Defaults to {@link equal_to}.
@@ -278,7 +280,8 @@ export class List<T>
    *
    * The iterator `it` keeps designating the element. Moving an element before
    * itself or before its successor does nothing. Within one list, an `it`
-   * equal to `end()` with `pos` at `begin()` or `end()` also does nothing.
+   * equal to `end()` with `pos` at `begin()` or `end()` also does nothing,
+   * where C++ leaves it undefined.
    *
    * @param pos Position to insert before.
    * @param from List holding the element.

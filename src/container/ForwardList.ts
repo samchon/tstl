@@ -487,8 +487,10 @@ export class ForwardList<T>
   /**
    * Erase all but the first element of each run of equal elements.
    *
-   * Invalidates the iterators to the erased elements. C++20 returns the number
-   * of erased elements; TSTL returns nothing.
+   * `binary_pred` receives a retained element and then the element after it,
+   * the reverse of the order the C++ standard states. Invalidates the
+   * iterators to the erased elements. C++20 returns the number of erased
+   * elements; TSTL returns nothing.
    *
    * @param binary_pred Equivalence relation: returns `true` when the arguments
    * are equal. Defaults to {@link equal_to}.
@@ -584,9 +586,9 @@ export class ForwardList<T>
    * Move the element after `before` in `from` to after `pos`.
    *
    * The iterators to the moved element designate it in this list. Does
-   * nothing when `before` is the last element, or when `pos` is `before` or
-   * the moved element. When `before` is `end()`, it throws a native
-   * `TypeError`.
+   * nothing when `pos` is `before` or the moved element. It also does nothing
+   * when `before` is the last element, where C++ leaves it undefined. When
+   * `before` is `end()`, it throws a native `TypeError`.
    *
    * @param pos Position to insert after: `before_begin()` or an iterator to an
    * element of this list.
@@ -608,6 +610,7 @@ export class ForwardList<T>
    * The iterators to the moved elements designate them in this list. Does
    * nothing when the range is empty or `pos` is `first_before`. It also does
    * nothing when `pos` is inside the range, where C++ leaves it undefined.
+   * When `first_before` is `end()`, it throws a native `TypeError`.
    *
    * @param pos Position to insert after: `before_begin()` or an iterator to an
    * element of this list.
@@ -676,10 +679,10 @@ export class ForwardList<T>
         SORT
     --------------------------------------------------------------- */
   /**
-   * Sort the elements.
+   * Sort the elements stably by relinking their nodes.
    *
-   * The sort is stable and takes `O(N log N)` comparisons. It relinks the
-   * nodes, so iterators stay valid and keep designating their elements.
+   * Iterators keep designating the same elements. Takes `O(N log N)`
+   * comparisons.
    *
    * @param comp Strict weak ordering: returns `true` when the first argument
    * precedes the second. Defaults to {@link less}.
@@ -703,10 +706,9 @@ export class ForwardList<T>
   }
 
   /**
-   * Reverse the order of the elements.
+   * Reverse the order of the elements by relinking their nodes.
    *
-   * It relinks the nodes, so iterators stay valid and keep designating their
-   * elements.
+   * Iterators keep designating the same elements.
    */
   public reverse(): void {
     let previous: ForwardList.Iterator<T> = this.end_;
@@ -727,11 +729,12 @@ export class ForwardList<T>
         UTILITIES
     --------------------------------------------------------------- */
   /**
-   * Exchange the elements with another list.
+   * Exchange the elements of this list and `obj`.
    *
-   * Takes constant time. Iterators follow their elements into the other list.
+   * Takes constant time. Iterators keep designating the same elements, which
+   * then belong to the other list.
    *
-   * @param obj List to exchange with.
+   * @param obj List to exchange the elements with.
    */
   public swap(obj: ForwardList<T>): void {
     // SIZE AND NODES

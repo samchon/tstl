@@ -14,7 +14,7 @@ import { IForwardIterator } from "../iterator/IForwardIterator";
  *
  * @param first Start of the range.
  * @param last End of the range.
- * @param pred Predicate selecting the elements of the first part.
+ * @param pred Predicate selecting the elements of the first group.
  */
 export function is_partitioned<
   ForwardIterator extends Readonly<

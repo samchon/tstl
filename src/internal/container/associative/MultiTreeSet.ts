@@ -49,7 +49,7 @@ export abstract class MultiTreeSet<
   /**
    * Count the elements with a key equivalent to `key`.
    *
-   * Takes `O(log N + K)` time for K such elements.
+   * Takes `O(log N + K)` time for `K` such elements.
    *
    * @param key Key to search for.
    */

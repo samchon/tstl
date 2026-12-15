@@ -12,14 +12,14 @@ import { IForwardIterator } from "../iterator/IForwardIterator";
 /**
  * Assign the results of `n` successive `gen()` calls starting at `first`.
  *
- * The range must hold at least `n` elements from `first`. A nonpositive `n`
- * assigns nothing.
+ * `first` must have at least `n` elements from it on, or be an insert
+ * iterator. A nonpositive `n` assigns nothing.
  *
  * @param first Start of the range.
  * @param n Number of elements to assign.
  * @param gen Function called once per element.
- * @returns Position after the last assigned element, or `first` when `n` is not
- * positive.
+ * @returns Position after the last assigned element, or `first` when `n` is
+ * nonpositive.
  */
 export function generate_n<
   ForwardIterator extends Writeonly<

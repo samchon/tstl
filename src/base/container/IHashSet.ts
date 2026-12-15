@@ -10,7 +10,7 @@ import { SetElementList } from "../../internal/container/associative/SetElementL
 import { SetContainer } from "./SetContainer";
 
 /**
- * Interface of hash sets, which group their elements in buckets by key hash.
+ * Interface of the sets that index their elements in hash buckets.
  *
  * @template Unique `true` when equivalent keys are unique, `false` when the
  * set permits them.
@@ -48,19 +48,20 @@ export interface IHashSet<
   /**
    * Get a bucket iterator to the first element of bucket `index`.
    *
-   * A bucket iterator has the type of the set's iterator, where C++ has a
-   * separate `local_iterator`, and reads as the iterator to its element.
-   * Its `next()` and `prev()` move within the bucket, in bucket order. Its
-   * `equals()` compares the elements pointed to, so it returns `true` for
-   * the set's iterator to the same element, while that iterator's `equals()`
-   * returns `false` for the bucket iterator. Once its element leaves the
-   * bucket, by an erasure or a rehash, its `next()` and `prev()` throw
-   * {@link InvalidArgument}. Once a rehash or `clear()` leaves no bucket at
-   * `index`, they throw a native `TypeError` instead, as do those of
-   * `end(index)`.
+   * Where C++ returns a separate `local_iterator`, TSTL returns an iterator
+   * of the set's own type. It reads its element as an ordinary iterator does,
+   * but its `next()` and `prev()` move within the bucket, whose end lies
+   * before its first element and after its last. Its `equals()` compares the
+   * elements pointed to, so it returns `true` for the ordinary iterator to
+   * the same element, and the end of a bucket equals `end()`. An ordinary
+   * iterator's `equals()` returns `false` for a bucket iterator. Once its
+   * element leaves the bucket, by an erasure or a rehash, its `next()` and
+   * `prev()` throw {@link InvalidArgument}. Once a rehash or `clear()` leaves
+   * no bucket at `index`, they throw a native `TypeError` instead, as do
+   * those of `end(index)`.
    *
    * @param index Index of the bucket.
-   * @returns A bucket iterator to the first element of the bucket, or
+   * @returns Bucket iterator to the first element of the bucket, or
    * `end(index)` when the bucket is empty.
    * @throws {@link OutOfRange} when `index` is not an integer in
    * `[0, bucket_count())`.
@@ -75,8 +76,8 @@ export interface IHashSet<
   /**
    * Get the bucket iterator past the last element of bucket `index`.
    *
-   * The returned iterator reads as `end()`. `[begin(index), end(index))`
-   * visits the elements of the bucket.
+   * `[begin(index), end(index))` traverses the elements of the bucket. The
+   * end of a bucket reads as `end()` does.
    *
    * @param index Index of the bucket.
    * @throws {@link OutOfRange} when `index` is not an integer in

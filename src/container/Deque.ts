@@ -22,17 +22,22 @@ import { Pair } from "../utility/Pair";
  * Sequence container with indexed access and insertion at both ends.
  *
  * It stores the elements in rows, at most {@link Deque.ROW_SIZE} native
- * arrays. Insertion and erasure anywhere but the back take time linear in the
- * length of the rows they change, where `std::deque` takes constant time at
- * the front and time linear in the distance to the nearer end elsewhere.
+ * arrays. Insertion anywhere but the back takes amortized time linear in the
+ * length of the rows it changes: when the capacity runs out, it rebuilds the
+ * rows in time linear in the new size. Erasure anywhere but the back takes
+ * time linear in the length of the rows it changes. `std::deque` takes
+ * constant time at the front and time linear in the distance to the nearer
+ * end elsewhere.
  *
  * Each iterator holds an index, so no mutation invalidates it: afterward, it
  * designates the element at its index, or lies past the end. C++ instead
  * invalidates the iterators that a mutation shifts or reallocates.
  *
- * Erasure joins the two rows around the gap by passing one as call arguments,
- * so it throws a native `RangeError`, after erasing, when that row outnumbers
- * the engine's limit on call arguments.
+ * When `erase` spans rows and leaves elements in both the first and the last
+ * row it touches, and those rows total at most `capacity()` divided by
+ * {@link Deque.ROW_SIZE} elements, it joins them by passing the second as
+ * call arguments. It then throws a native `RangeError`, after erasing, when
+ * that row outnumbers the engine's limit on call arguments.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
@@ -136,7 +141,8 @@ export class Deque<T>
   /**
    * Replace the elements with `n` copies of `val`.
    *
-   * Iterators keep their indexes, so they designate the new elements.
+   * Iterators keep their indexes, so each then designates the new element at
+   * its index, or lies past the end.
    *
    * @param n Number of elements; a non-negative integer.
    * @param val Value of each element.
@@ -146,7 +152,8 @@ export class Deque<T>
   /**
    * Replace the elements with those of the range `[first, last)`.
    *
-   * Iterators keep their indexes, so they designate the new elements.
+   * Iterators keep their indexes, so each then designates the new element at
+   * its index, or lies past the end.
    *
    * @param first Start of the range.
    * @param last End of the range.
@@ -244,8 +251,9 @@ export class Deque<T>
    * Exchange the elements of this deque and `obj`.
    *
    * Takes constant time. Iterators stay with their containers and keep their
-   * indexes, so they designate the exchanged elements; C++ iterators instead
-   * follow their elements into the other container.
+   * indexes, so each then designates the exchanged element at its index, or
+   * lies past the end; C++ iterators instead follow their elements into the
+   * other container.
    *
    * @param obj Deque to exchange the elements with.
    */
@@ -291,7 +299,8 @@ export class Deque<T>
   /**
    * Get the iterator at an index.
    *
-   * The index is not checked.
+   * C++ has no `nth`: TSTL adds it as `begin() + index`. The index is not
+   * checked.
    *
    * @param index Zero-based index; `size()` gives `end()`.
    * @returns An iterator at `index`.

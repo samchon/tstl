@@ -109,7 +109,8 @@ export abstract class ArrayContainer<
   /**
    * Get the iterator at an index.
    *
-   * The index is not checked.
+   * C++ has no `nth`: TSTL adds it as `begin() + index`. The index is not
+   * checked.
    *
    * @param index Zero-based index; `size()` gives `end()`.
    * @returns An iterator at `index`.
@@ -145,8 +146,11 @@ export abstract class ArrayContainer<
    * Dereferencing an iterator reads through this method.
    *
    * @param index Zero-based index.
-   * @returns The element at `index`, or what the storage yields for an index
-   * outside `[0, size())`.
+   * @returns The element at `index`. Outside `[0, size())`, `undefined`,
+   * except that a {@link VectorBoolean} gives its last element for an index at
+   * or past the end.
+   * @throws {@link OutOfRange} when the container is a {@link VectorBoolean}
+   * and `index` is negative or the vector is empty.
    * @internal
    */
   public _Read(index: number): T {
@@ -267,11 +271,12 @@ export abstract class ArrayContainer<
   /**
    * Insert an element before `pos`.
    *
-   * A `pos` past the end inserts at the end. Takes amortized time linear in the
-   * number of elements after `pos`, except that a {@link VectorBoolean} takes
-   * time linear in the number of runs after `pos`, times a factor logarithmic
-   * in the number of runs. Iterators at or after `pos` keep their indexes, so
-   * they designate other elements afterward.
+   * A `pos` past the end inserts at the end, where C++ leaves it undefined.
+   * Takes amortized time linear in the number of elements after `pos`, except
+   * that a {@link VectorBoolean} takes time linear in the number of runs after
+   * `pos`, times a factor logarithmic in the number of runs. Iterators at or
+   * after `pos` keep their indexes, so they designate other elements
+   * afterward.
    *
    * @param pos Position to insert before.
    * @param val Element to insert.
@@ -284,12 +289,12 @@ export abstract class ArrayContainer<
   /**
    * Insert `n` copies of `val` before `pos`.
    *
-   * A `pos` past the end inserts at the end. Takes amortized time linear in `n`
-   * plus the number of elements after `pos`, except that a
-   * {@link VectorBoolean} inserts the copies as one run, in time linear in the
-   * number of runs after `pos`, times a factor logarithmic in the number of
-   * runs. Iterators at or after `pos` keep their indexes, so they designate
-   * other elements afterward.
+   * A `pos` past the end inserts at the end, where C++ leaves it undefined.
+   * Takes amortized time linear in `n` plus the number of elements after
+   * `pos`, except that a {@link VectorBoolean} inserts the copies as one run,
+   * in time linear in the number of runs after `pos`, times a factor
+   * logarithmic in the number of runs. Iterators at or after `pos` keep their
+   * indexes, so they designate other elements afterward.
    *
    * @param pos Position to insert before.
    * @param n Number of copies; a non-negative integer.
@@ -304,12 +309,12 @@ export abstract class ArrayContainer<
   /**
    * Insert the elements of `[first, last)` before `pos`.
    *
-   * A `pos` past the end inserts at the end. Takes amortized time linear in the
-   * length of the range plus the number of elements after `pos`, except that a
-   * {@link VectorBoolean} takes time linear in the length of the range plus
-   * the number of runs after `pos`, times a factor logarithmic in the number
-   * of runs. Iterators at or after `pos` keep their indexes, so they designate
-   * other elements afterward.
+   * A `pos` past the end inserts at the end, where C++ leaves it undefined.
+   * Takes amortized time linear in the length of the range plus the number of
+   * elements after `pos`, except that a {@link VectorBoolean} takes time
+   * linear in the length of the range plus the number of runs after `pos`,
+   * times a factor logarithmic in the number of runs. Iterators at or after
+   * `pos` keep their indexes, so they designate other elements afterward.
    *
    * @param pos Position to insert before.
    * @param first Start of the range.
@@ -430,11 +435,12 @@ export abstract class ArrayContainer<
   /**
    * Erase the element at `it`.
    *
-   * An `it` at or past the end erases nothing. Takes time linear in the number
-   * of elements after `it`, except that a {@link VectorBoolean} takes time
-   * linear in the number of runs from `it` to the end, times a factor
-   * logarithmic in the number of runs. Iterators at or after `it` keep their
-   * indexes, so they designate other elements afterward.
+   * An `it` at or past the end erases nothing, where C++ leaves it undefined.
+   * Takes time linear in the number of elements after `it`, except that a
+   * {@link VectorBoolean} takes time linear in the number of runs from `it` to
+   * the end, times a factor logarithmic in the number of runs. Iterators at or
+   * after `it` keep their indexes, so each then designates the element at its
+   * index, or lies past the end.
    *
    * @param it Iterator to the element to erase.
    * @returns `end()` when `it` is at or past the end. Otherwise, an iterator at
@@ -447,12 +453,13 @@ export abstract class ArrayContainer<
   /**
    * Erase the elements in `[first, last)`.
    *
-   * A `last` past the end erases to the end, and a `first` at or past the end
-   * erases nothing. Takes time linear in the number of elements from `first`
-   * to the end, except that a {@link VectorBoolean} takes time linear in the
-   * number of runs from `first` to the end, times a factor logarithmic in the
-   * number of runs. Iterators at or after `first` keep their indexes, so they
-   * designate other elements afterward.
+   * A `last` past the end erases to the end, and a `first` past the end erases
+   * nothing, where C++ leaves both undefined. Takes time linear in the number
+   * of elements from `first` to the end, except that a {@link VectorBoolean}
+   * takes time linear in the number of runs from `first` to the end, times a
+   * factor logarithmic in the number of runs. Iterators at or after `first`
+   * keep their indexes, so each then designates the element at its index, or
+   * lies past the end.
    *
    * @param first Start of the range.
    * @param last End of the range.

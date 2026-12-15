@@ -13,7 +13,7 @@ import { end } from "../../iterator/end";
 import { IForwardContainer } from "../container/IForwardContainer";
 
 /**
- * Copy `range`, writing `new_val` for each element equal to `old_val`.
+ * Copy `range` to the output, replacing elements equal to `old_val`.
  *
  * Elements compare with {@link equal_to}. The output range must not overlap
  * the input. `std::ranges::replace_copy` also returns the end of the input

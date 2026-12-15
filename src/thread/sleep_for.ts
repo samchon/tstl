@@ -9,9 +9,9 @@
 /**
  * Wait for `ms` milliseconds.
  *
- * The wait runs on a `setTimeout()` timer, so an `ms` above `2^31 - 1`,
- * infinite or `NaN` ends it on the next timer turn, as a nonpositive `ms`
- * does.
+ * The wait runs on a `setTimeout()` timer. A nonpositive, infinite or `NaN`
+ * `ms` ends it on the next timer turn, and so does an `ms` above `2^31 - 1` in
+ * Node.js, where browsers wrap such an `ms` modulo `2^32`.
  *
  * @param ms Duration in milliseconds, from `0` to `2^31 - 1`.
  */

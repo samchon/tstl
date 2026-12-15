@@ -112,7 +112,7 @@ export class TreeMultiMap<Key, T> extends MultiTreeMap<
   }
 
   /**
-   * Erase all entries.
+   * Erase every entry.
    */
   public clear(): void {
     super.clear();

@@ -127,7 +127,8 @@ export class VectorBoolean
   /**
    * Replace the elements with `n` copies of `val`.
    *
-   * Iterators keep their indexes, so they designate the new elements.
+   * Iterators keep their indexes, so each then designates the new element at
+   * its index, or lies past the end.
    *
    * @param n Number of elements; a non-negative integer.
    * @param val Value of each element.
@@ -136,7 +137,8 @@ export class VectorBoolean
   /**
    * Replace the elements with those of the range `[first, last)`.
    *
-   * Iterators keep their indexes, so they designate the new elements.
+   * Iterators keep their indexes, so each then designates the new element at
+   * its index, or lies past the end.
    *
    * @param first Start of the range.
    * @param last End of the range.
@@ -186,8 +188,9 @@ export class VectorBoolean
    * Exchange the elements of this vector and `obj`.
    *
    * Takes constant time. Iterators stay with their containers and keep their
-   * indexes, so they designate the exchanged elements; C++ iterators instead
-   * follow their elements into the other container.
+   * indexes, so each then designates the exchanged element at its index, or
+   * lies past the end; C++ iterators instead follow their elements into the
+   * other container.
    *
    * @param obj Vector of booleans to exchange the elements with.
    */
@@ -293,7 +296,8 @@ export class VectorBoolean
   /**
    * Get the iterator at an index.
    *
-   * The index is not checked.
+   * C++ has no `nth`: TSTL adds it as `begin() + index`. The index is not
+   * checked.
    *
    * @param index Zero-based index; `size()` gives `end()`.
    * @returns An iterator at `index`.

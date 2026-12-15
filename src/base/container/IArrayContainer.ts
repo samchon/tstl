@@ -39,7 +39,8 @@ export interface IArrayContainer<
   /**
    * Get the iterator at an index.
    *
-   * The index is not checked.
+   * C++ has no `nth`: TSTL adds it as `begin() + index`. The index is not
+   * checked.
    *
    * @param index Zero-based index; `size()` gives `end()`.
    * @returns An iterator at `index`.

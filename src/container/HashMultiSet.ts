@@ -17,19 +17,21 @@ import { SetHashBuckets } from "../internal/hash/SetHashBuckets";
 import { IForwardIterator } from "../iterator/IForwardIterator";
 
 /**
- * Hash set that permits equivalent keys.
+ * Hash multiset, the counterpart of C++ `std::unordered_multiset`.
  *
- * The hash function must give equivalent keys equal finite hashes, and a
- * stored key's hash must not change.
+ * Elements are kept in a linked list and indexed by hash buckets. Elements
+ * with equivalent keys are adjacent in traversal order: a new element goes
+ * after the last element with an equivalent key, and an element with a new
+ * key goes last, or before the hint of a hint overload unless that would
+ * split a run of equivalent keys, and then after that run. C++ leaves the
+ * order unspecified. Lookup takes average constant and worst-case linear
+ * time. Insertion and erasure of one element take average time linear in
+ * the number of elements with an equivalent key, where C++ takes average
+ * constant time. Unlike C++, a rehash invalidates no iterator except bucket
+ * iterators, so any other iterator stays valid until its element is erased.
  *
- * The elements stay in a doubly linked list in insertion order, except that
- * elements with equivalent keys are adjacent and `insert(hint, key)` may
- * place an element before `hint`. C++ leaves the order unspecified. Lookup
- * takes average constant and worst-case linear time. Insertion and erasure
- * of one element take average time linear in the number of elements with an
- * equivalent key, where C++ takes average constant time. Unlike C++, a
- * rehash invalidates no iterator except bucket iterators, so any other
- * iterator stays valid until its element is erased.
+ * The hash function must give equivalent keys equal finite hashes, and the
+ * hash of a stored key must not change.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
@@ -139,7 +141,12 @@ export class HashMultiSet<Key>
   }
 
   /**
-   * @inheritDoc
+   * Exchange the elements and buckets of this set and `obj`.
+   *
+   * The hash functions, equivalence relations and maximum load factors are
+   * exchanged too. Iterators stay valid and then belong to the other set.
+   *
+   * @param obj Set to exchange with.
    */
   public swap(obj: HashMultiSet<Key>): void {
     // SWAP CONTENTS
@@ -161,7 +168,7 @@ export class HashMultiSet<Key>
   /**
    * Find the first element with a key equivalent to `key`.
    *
-   * Takes average constant, worst-case linear time.
+   * Takes average constant and worst-case linear time.
    *
    * @param key Key to search for.
    * @returns An iterator to the first such element in traversal order, or
@@ -174,8 +181,8 @@ export class HashMultiSet<Key>
   /**
    * Count the elements with a key equivalent to `key`.
    *
-   * Takes time linear in the size of the bucket of `key`: average linear in
-   * the count, worst-case linear in `size()`.
+   * Scans the key's bucket, taking average time linear in the count and
+   * worst-case linear time.
    *
    * @param key Key to search for.
    */
@@ -224,8 +231,11 @@ export class HashMultiSet<Key>
   /**
    * Get a reverse bucket iterator to the last element of bucket `index`.
    *
+   * It traverses the bucket backward, over the bucket iterators that
+   * `begin(index)` describes.
+   *
    * @param index Index of the bucket.
-   * @returns The reverse iterator of `end(index)`.
+   * @returns Reverse iterator over `end(index)`.
    * @throws {@link OutOfRange} when `index` is not an integer in
    * `[0, bucket_count())`.
    */
@@ -241,10 +251,10 @@ export class HashMultiSet<Key>
    */
   public rend(): HashMultiSet.ReverseIterator<Key>;
   /**
-   * Get the reverse bucket iterator past the first element of bucket `index`.
+   * Get the reverse bucket iterator before the first element of bucket `index`.
    *
    * @param index Index of the bucket.
-   * @returns The reverse iterator of `begin(index)`.
+   * @returns Reverse iterator over `begin(index)`.
    * @throws {@link OutOfRange} when `index` is not an integer in
    * `[0, bucket_count())`.
    */
@@ -383,7 +393,10 @@ export class HashMultiSet<Key>
   }
 
   /**
-   * Insert the elements of `[first, last)` after reserving room for them.
+   * Insert the elements of `[first, last)` with `_Insert_by_key()`.
+   *
+   * Copies the range first and reserves buckets for all its elements, so the
+   * bucket count changes at most once.
    *
    * @param first Start of the range.
    * @param last End of the range.

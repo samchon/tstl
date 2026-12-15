@@ -11,7 +11,7 @@ import { Hasher } from "../functional/Hasher";
 import { HashBuckets } from "./HashBuckets";
 
 /**
- * Hash buckets that index the entries of a hash map by key.
+ * Buckets that index the entries of a hash map by key hash.
  *
  * @template T Type of the mapped values.
  * @template Unique `true` when the map keeps at most one entry per key.
@@ -38,7 +38,7 @@ export class MapHashBuckets<
         CONSTRUCTORS
     --------------------------------------------------------- */
   /**
-   * Create empty buckets for `source`.
+   * Create 10 empty buckets for `source`.
    *
    * @param source Map whose entries the buckets index.
    * @param hasher Hash function of the keys.
@@ -56,10 +56,10 @@ export class MapHashBuckets<
   }
 
   /**
-   * Exchange the maps of two bucket sets, after the maps swap their buckets.
+   * Exchange the maps of `x` and `y`, after the maps swap their buckets.
    *
-   * @param x First bucket set.
-   * @param y Second bucket set.
+   * @param x Buckets of the first map.
+   * @param y Buckets of the second map.
    *
    * @internal
    */

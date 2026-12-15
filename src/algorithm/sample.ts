@@ -12,12 +12,12 @@ import { distance } from "../iterator/distance";
 import { randint } from "./randint";
 
 /**
- * Copy `n` randomly selected elements of `[first, last)` to the output.
+ * Copy up to `n` randomly selected elements of `[first, last)` to the output.
  *
- * Selects min(n, N) elements without replacement, where N is the length of the
- * range, with every subset of that size equally likely. The selected elements
- * keep their input order. A fractional `n` rounds up, and a nonpositive `n`
- * selects nothing. The output range must not overlap the input.
+ * Selects `min(n, N)` elements without replacement, where N is the length of
+ * the range, with every subset of that size equally likely. The selected
+ * elements keep their input order. A fractional `n` rounds up, and a
+ * nonpositive `n` selects nothing. The output range must not overlap the input.
  *
  * Draws from `Math.random`, where C++ takes a uniform random bit generator.
  *

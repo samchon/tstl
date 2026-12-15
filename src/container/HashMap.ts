@@ -24,10 +24,11 @@ import { Pair } from "../utility/Pair";
  *
  * Entries are kept in a linked list and indexed by hash buckets. Insertion
  * without a hint appends the new entry to the traversal order; insertion
- * with a hint places it before the hint. Lookup, insertion and erasure of
- * one entry take average constant and worst-case linear time. Unlike C++, a
- * rehash invalidates no iterator except bucket iterators, so any other
- * iterator stays valid until its entry is erased.
+ * with a hint places it before the hint. C++ leaves the order unspecified.
+ * Lookup, insertion and erasure of one entry take average constant and
+ * worst-case linear time. Unlike C++, a rehash invalidates no iterator except
+ * bucket iterators, so any other iterator stays valid until its entry is
+ * erased.
  *
  * The hash function must give equivalent keys equal finite hashes, and the
  * hash of a stored key must not change.
@@ -139,7 +140,7 @@ export class HashMap<Key, T>
         ASSIGN & CLEAR
     --------------------------------------------------------- */
   /**
-   * Erase all entries.
+   * Erase every entry.
    *
    * Also resets the bucket count to 10.
    */
@@ -150,7 +151,7 @@ export class HashMap<Key, T>
   }
 
   /**
-   * Exchange the entries and bucket tables of this map and `obj`.
+   * Exchange the entries and buckets of this map and `obj`.
    *
    * The hash functions, equivalence relations and maximum load factors are
    * exchanged too. Iterators stay valid and then belong to the other map.
@@ -193,24 +194,7 @@ export class HashMap<Key, T>
    */
   public begin(): HashMap.Iterator<Key, T>;
   /**
-   * Get a bucket iterator to the first entry of bucket `index`.
-   *
-   * Where C++ returns a separate `local_iterator`, TSTL returns an iterator
-   * of the map's own type. It reads its entry as an ordinary iterator does,
-   * but `next()` and `prev()` move within the bucket, whose end lies before
-   * its first entry and after its last. Its `equals()` compares the entries
-   * pointed to, so the end of a bucket equals `end()`; an ordinary
-   * iterator's `equals()` returns `false` for a bucket iterator. Once its
-   * entry leaves the bucket by erasure or rehash, its `next()` and `prev()`
-   * throw {@link InvalidArgument}. Once a rehash or `clear()` leaves no
-   * bucket at `index`, they throw a native `TypeError` instead, as do those
-   * of `end(index)`.
-   *
-   * @param index Bucket index in `[0, bucket_count())`.
-   * @returns Bucket iterator to the first entry of the bucket, or to the end
-   * of the bucket when it is empty.
-   * @throws {@link OutOfRange} when `index` is not an integer in
-   * `[0, bucket_count())`.
+   * @inheritDoc
    */
   public begin(index: number): HashMap.Iterator<Key, T>;
   public begin(index: number | null = null): HashMap.Iterator<Key, T> {
@@ -223,14 +207,7 @@ export class HashMap<Key, T>
    */
   public end(): HashMap.Iterator<Key, T>;
   /**
-   * Get the bucket iterator past the last entry of bucket `index`.
-   *
-   * `[begin(index), end(index))` traverses the entries of the bucket. The end
-   * of a bucket reads as `end()` does.
-   *
-   * @param index Bucket index in `[0, bucket_count())`.
-   * @throws {@link OutOfRange} when `index` is not an integer in
-   * `[0, bucket_count())`.
+   * @inheritDoc
    */
   public end(index: number): HashMap.Iterator<Key, T>;
   public end(index: number | null = null): HashMap.Iterator<Key, T> {
@@ -239,7 +216,7 @@ export class HashMap<Key, T>
   }
 
   /**
-   * Get a reverse iterator to the last entry.
+   * Get the reverse iterator to the last entry.
    *
    * @returns Reverse iterator to the last entry, or `rend()` when the map is
    * empty.
@@ -251,7 +228,7 @@ export class HashMap<Key, T>
    * It traverses the bucket backward, over the bucket iterators that
    * `begin(index)` describes.
    *
-   * @param index Bucket index in `[0, bucket_count())`.
+   * @param index Index of the bucket.
    * @returns Reverse iterator over `end(index)`.
    * @throws {@link OutOfRange} when `index` is not an integer in
    * `[0, bucket_count())`.
@@ -262,13 +239,13 @@ export class HashMap<Key, T>
   }
 
   /**
-   * Get the reverse iterator before the first entry.
+   * Get the reverse past-the-end iterator, whose base is `begin()`.
    */
   public rend(): HashMap.ReverseIterator<Key, T>;
   /**
    * Get the reverse bucket iterator before the first entry of bucket `index`.
    *
-   * @param index Bucket index in `[0, bucket_count())`.
+   * @param index Index of the bucket.
    * @returns Reverse iterator over `begin(index)`.
    * @throws {@link OutOfRange} when `index` is not an integer in
    * `[0, bucket_count())`.
@@ -291,7 +268,9 @@ export class HashMap<Key, T>
   /**
    * Count the entries in bucket `index`.
    *
-   * @param index Bucket index in `[0, bucket_count())`.
+   * C++ leaves an index out of range undefined.
+   *
+   * @param index Index of the bucket.
    * @throws {@link OutOfRange} when `index` is not an integer in
    * `[0, bucket_count())`.
    */
@@ -329,18 +308,11 @@ export class HashMap<Key, T>
   }
 
   /**
-   * Get the maximum load factor.
-   *
-   * An insertion that would exceed it grows the bucket table. Defaults to 1.
+   * @inheritDoc
    */
   public max_load_factor(): number;
   /**
-   * Set the maximum load factor.
-   *
-   * Rehashes nothing now; the next insertion that would exceed `z` grows the
-   * bucket table.
-   *
-   * @param z New maximum load factor, a positive number.
+   * @inheritDoc
    */
   public max_load_factor(z: number): void;
   public max_load_factor(z: number | null = null): number | undefined {
@@ -350,29 +322,14 @@ export class HashMap<Key, T>
   }
 
   /**
-   * Rehash so that `n` entries fit within the maximum load factor.
-   *
-   * Does nothing when they already fit. Otherwise rehashes to
-   * `ceil(n / max_load_factor())` buckets, or more as `rehash()` requires.
-   * Unlike C++, the rehash invalidates no iterator except bucket iterators.
-   * Takes average time linear in `size()` plus the new bucket count when it
-   * rehashes.
-   *
-   * @param n Number of entries to fit.
+   * @inheritDoc
    */
   public reserve(n: number): void {
     this.buckets_.reserve(n);
   }
 
   /**
-   * Rebuild the bucket table with at least `n` buckets.
-   *
-   * The new bucket count is the largest of `n`,
-   * `ceil(size() / max_load_factor())` and 10, so the table may shrink.
-   * Unlike C++, it invalidates no iterator except bucket iterators. Takes
-   * average time linear in `size()` plus the new bucket count.
-   *
-   * @param n Requested number of buckets.
+   * @inheritDoc
    */
   public rehash(n: number): void {
     this.buckets_.rehash(n);

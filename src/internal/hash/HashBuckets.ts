@@ -10,8 +10,11 @@ import { Hasher } from "../functional/Hasher";
 /**
  * Buckets that index the elements of a hash container by key hash.
  *
- * An insertion that would exceed the maximum load factor first rehashes to at
- * least twice the number of buckets.
+ * An insertion that would bring the load factor above the maximum first
+ * rehashes to at least twice the number of buckets and at least
+ * `ceil(size / max_load_factor())` buckets, counting the size before the
+ * insertion. The load factor can then end above the maximum, where C++ keeps
+ * `load_factor()` at most `max_load_factor()` after an insertion.
  *
  * @template Key Key of an element.
  * @template Elem Indexed element: the container's iterator to it.
@@ -33,7 +36,7 @@ export class HashBuckets<Key, Elem> {
   private readonly bucket_by_element_ = new Map<Elem, Elem[]>();
 
   /**
-   * Load factor that an insertion may not exceed.
+   * Maximum load factor.
    */
   private max_load_factor_: number;
   /**
@@ -61,7 +64,7 @@ export class HashBuckets<Key, Elem> {
   }
 
   /**
-   * Remove every element and reset the table to 10 empty buckets.
+   * Remove every element and reset the buckets to 10 empty ones.
    */
   public clear(): void {
     this.data_ = [];
@@ -71,11 +74,11 @@ export class HashBuckets<Key, Elem> {
   }
 
   /**
-   * Rebuild the table with at least `length` buckets.
+   * Rebuild the buckets with at least `length` buckets.
    *
-   * The new bucket count is the largest of `length`,
+   * The new bucket count is the largest of `ceil(length)`,
    * `ceil(size / max_load_factor())` and 10. When the hash function throws,
-   * the table stays unchanged.
+   * the buckets stay unchanged.
    *
    * @param length Minimum number of buckets.
    */
@@ -115,7 +118,7 @@ export class HashBuckets<Key, Elem> {
   }
 
   /**
-   * Append 10 empty buckets to the empty table.
+   * Append 10 empty buckets to `data_`, which is empty.
    */
   private initialize(): void {
     for (let i: number = 0; i < MIN_BUCKET_COUNT; ++i) this.data_.push([]);
@@ -132,7 +135,7 @@ export class HashBuckets<Key, Elem> {
   }
 
   /**
-   * Get the number of elements the table holds within the maximum load factor.
+   * Get the number of elements the buckets hold within the maximum load factor.
    *
    * @returns The bucket count times the maximum load factor.
    */
@@ -171,11 +174,11 @@ export class HashBuckets<Key, Elem> {
   }
 
   /**
-   * Get the load factor that an insertion may not exceed.
+   * Get the maximum load factor.
    */
   public max_load_factor(): number;
   /**
-   * Set the load factor that an insertion may not exceed, without rehashing.
+   * Set the maximum load factor, without rehashing.
    *
    * @param z New maximum load factor, a positive number.
    */
@@ -199,8 +202,9 @@ export class HashBuckets<Key, Elem> {
   /**
    * Add an element to the bucket of its key.
    *
-   * Rehashes first when the insertion would exceed the maximum load factor.
-   * When the hash function throws, the table stays unchanged.
+   * Rehashes first, as the class comment describes, when the insertion would
+   * bring the load factor above the maximum. When the hash function throws,
+   * the buckets stay unchanged.
    *
    * @param val Element to add.
    */
@@ -242,7 +246,7 @@ function _Bucket_index(hash: number, length: number): number {
 }
 
 /**
- * Number of buckets of a new or cleared table, and the minimum of a rehash.
+ * Bucket count after construction or `clear()`, and the minimum of a rehash.
  */
 const MIN_BUCKET_COUNT: number = 10;
 /**

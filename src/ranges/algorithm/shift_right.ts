@@ -13,11 +13,10 @@ import { IBidirectionalContainer } from "../container/IBidirectionalContainer";
 /**
  * Shift the elements of `range` toward its end by `n` positions.
  *
- * Moves each element from position `i` to position `i + n`, in order from the
- * back. The first `n` elements keep their former values. When `n` is 0 or at
- * least the length of the range, the range is unchanged.
- *
- * C++23 `std::ranges::shift_right` accepts a forward range. C++23
+ * Moves the elements of the first `size - n` positions to the last
+ * `size - n` positions in order. The first `n` elements keep their former
+ * values. When `n` is 0 or at least the length of the range, the range is
+ * unchanged. C++23 `std::ranges::shift_right` accepts a forward range. C++23
  * `std::ranges::shift_right` returns the subrange of the shifted elements.
  *
  * @param range Range to shift.

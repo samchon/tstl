@@ -11,7 +11,7 @@ import { Writeonly } from "../internal/functional/Writeonly";
 import { IForwardIterator } from "../iterator/IForwardIterator";
 
 /**
- * Copy `[first, last)`, writing `new_val` for each element satisfying `pred`.
+ * Copy `[first, last)` to the output, replacing elements satisfying `pred`.
  *
  * The output range must not overlap the input.
  *

@@ -8,10 +8,10 @@
 import { ISharedLockable } from "./ISharedLockable";
 
 /**
- * Lock with exclusive and shared modes and timed acquisition.
+ * Timed lock with exclusive and shared modes, whose operations return promises.
  *
  * Corresponds to the C++ *SharedTimedLockable* requirements together with
- * *TimedLockable*. Each operation returns a promise.
+ * *TimedLockable*.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
@@ -22,9 +22,9 @@ export interface ISharedTimedLockable extends ISharedLockable {
   /**
    * Try to acquire the exclusive lock, waiting at most `ms` milliseconds.
    *
-   * The wait runs on a `setTimeout()` timer, so an `ms` above `2^31 - 1`,
-   * infinite or `NaN` ends it on the next timer turn, as a nonpositive `ms`
-   * does.
+   * The wait runs on a `setTimeout()` timer. A nonpositive, infinite or `NaN`
+   * `ms` ends it on the next timer turn, and so does an `ms` above `2^31 - 1`
+   * in Node.js, where browsers wrap such an `ms` modulo `2^32`.
    *
    * @param ms Maximum wait in milliseconds, from `0` to `2^31 - 1`.
    * @returns Promise resolving to `true` when the lock is acquired in time, or
@@ -35,9 +35,11 @@ export interface ISharedTimedLockable extends ISharedLockable {
   /**
    * Try to acquire the exclusive lock, waiting until `at` at most.
    *
-   * The wait runs on a `setTimeout()` timer, so an `at` more than `2^31 - 1`
-   * ms after the call, or an invalid `Date`, ends it on the next timer turn,
-   * as a past `at` does.
+   * The wait runs on a `setTimeout()` timer for the delay from the call to
+   * `at`, so a later change of the system clock does not move the deadline,
+   * where C++ follows the change. A past `at` or an invalid `Date` ends the
+   * wait on the next timer turn, and so does an `at` more than `2^31 - 1` ms
+   * after the call in Node.js, where browsers wrap that delay modulo `2^32`.
    *
    * @param at Deadline on the system clock, at most `2^31 - 1` ms after the
    * call.
@@ -52,9 +54,9 @@ export interface ISharedTimedLockable extends ISharedLockable {
   /**
    * Try to acquire a shared lock, waiting at most `ms` milliseconds.
    *
-   * The wait runs on a `setTimeout()` timer, so an `ms` above `2^31 - 1`,
-   * infinite or `NaN` ends it on the next timer turn, as a nonpositive `ms`
-   * does.
+   * The wait runs on a `setTimeout()` timer. A nonpositive, infinite or `NaN`
+   * `ms` ends it on the next timer turn, and so does an `ms` above `2^31 - 1`
+   * in Node.js, where browsers wrap such an `ms` modulo `2^32`.
    *
    * @param ms Maximum wait in milliseconds, from `0` to `2^31 - 1`.
    * @returns Promise resolving to `true` when the lock is acquired in time, or
@@ -65,9 +67,11 @@ export interface ISharedTimedLockable extends ISharedLockable {
   /**
    * Try to acquire a shared lock, waiting until `at` at most.
    *
-   * The wait runs on a `setTimeout()` timer, so an `at` more than `2^31 - 1`
-   * ms after the call, or an invalid `Date`, ends it on the next timer turn,
-   * as a past `at` does.
+   * The wait runs on a `setTimeout()` timer for the delay from the call to
+   * `at`, so a later change of the system clock does not move the deadline,
+   * where C++ follows the change. A past `at` or an invalid `Date` ends the
+   * wait on the next timer turn, and so does an `at` more than `2^31 - 1` ms
+   * after the call in Node.js, where browsers wrap that delay modulo `2^32`.
    *
    * @param at Deadline on the system clock, at most `2^31 - 1` ms after the
    * call.

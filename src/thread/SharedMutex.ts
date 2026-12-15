@@ -9,7 +9,7 @@ import { ISharedLockable } from "../base/thread/ISharedLockable";
 import { SharedTimedMutex } from "./SharedTimedMutex";
 
 /**
- * Mutex with an exclusive mode and a shared mode.
+ * Mutex with exclusive and shared modes.
  *
  * Port of C++ `std::shared_mutex`. Requests are granted in arrival order. A
  * waiting exclusive request makes every later shared request wait.

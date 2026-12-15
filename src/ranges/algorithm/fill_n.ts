@@ -19,7 +19,7 @@ import { IForwardContainer } from "../container/IForwardContainer";
  * @param n Number of elements to assign.
  * @param value Value to assign.
  * @returns Position after the last assigned element, or the start of `range`
- * when `n` is not positive.
+ * when `n` is nonpositive.
  */
 export function fill_n<Range extends Array<any> | IForwardContainer<any>>(
   range: Range,

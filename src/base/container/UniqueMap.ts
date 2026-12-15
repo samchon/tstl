@@ -96,8 +96,8 @@ export abstract class UniqueMap<
   /**
    * Insert an entry made of `key` and `value` unless the key is present.
    *
-   * Takes `O(log N)` time in a tree map, average constant and worst-case
-   * linear time in a hash map, and linear time in a flat map. Iterators stay
+   * Takes `O(log N)` time in a tree map, linear time in a flat map, and
+   * average constant, worst-case linear time in a hash map. Iterators stay
    * valid, except the bucket iterators whose entry a rehash moves to another
    * bucket, and except in a flat map, where each iterator at or after the
    * insertion position keeps its index and then refers to another entry.
@@ -374,12 +374,12 @@ export abstract class UniqueMap<
    * Transfer the entries of `source` whose keys this map lacks.
    *
    * Entries whose key this map already has stay in `source`, so merging this
-   * map into itself changes nothing. This map inserts copies of the entries
-   * and erases them from `source`, so iterators to the transferred entries
-   * become invalid. C++ `map` and `unordered_map` relink the nodes instead,
-   * so those iterators refer into this map; C++ `flat_map` has no `merge()`.
-   * Costs one lookup per entry of `source`, plus one insertion and one
-   * erasure per transferred entry.
+   * map into itself changes nothing. This map inserts each entry anew and
+   * erases it from `source`, so iterators to the transferred entries become
+   * invalid. C++ `map` and `unordered_map` relink the nodes instead, so those
+   * iterators refer into this map; C++ `flat_map` has no `merge()`. Costs one
+   * lookup per entry of `source`, plus one insertion and one erasure per
+   * transferred entry.
    *
    * @param source Map whose entries are transferred.
    */

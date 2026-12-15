@@ -80,7 +80,13 @@ export abstract class ArrayReverseIteratorBase<
   /**
    * Get the designated element.
    *
-   * The read is unchecked, as in C++.
+   * The index is not checked. For an `index()` outside `[0, size())`, where
+   * C++ leaves the read undefined, it gives `undefined`, except that a
+   * {@link VectorBoolean} gives its last element for an `index()` at or past
+   * the end. `rend()` has `index()` -1.
+   *
+   * @throws {@link OutOfRange} when the container is a {@link VectorBoolean}
+   * and `index()` is negative or the vector is empty.
    */
   public get value(): T {
     return this.base_.value;

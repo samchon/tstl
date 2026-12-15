@@ -57,18 +57,18 @@ export class SetElementVector<
   }
 
   /**
-   * Get an iterator to the element at position `index`.
+   * Get an iterator at `index`.
    *
-   * @param index Position in `[0, size()]`.
-   * @returns An iterator to the element at `index`, or `end()` when `index`
-   * is `size()`.
+   * The index is not checked.
+   *
+   * @param index Position in `[0, size()]`; `size()` gives `end()`.
    */
   public nth(index: number): SetElementVector.Iterator<Key, Unique, Source> {
     return new SetElementVector.Iterator(this, index);
   }
 
   /**
-   * Exchange the owning sets of two arrays, after the sets exchanged arrays.
+   * Exchange the owning sets of two arrays, after the sets swap their arrays.
    *
    * @param x First array.
    * @param y Second array.

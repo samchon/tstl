@@ -15,10 +15,8 @@ import { IForwardContainer } from "../container/IForwardContainer";
  *
  * Moves each element from position `i + n` to position `i`, in order. The last
  * `n` elements keep their former values. When `n` is 0 or at least the length
- * of the range, the range is unchanged.
- *
- * C++23 `std::ranges::shift_left` returns the subrange of the shifted
- * elements.
+ * of the range, the range is unchanged. C++23 `std::ranges::shift_left`
+ * returns the subrange of the shifted elements.
  *
  * @param range Range to shift.
  * @param n Number of positions to shift, nonnegative.

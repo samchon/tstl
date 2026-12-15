@@ -15,12 +15,12 @@ import { Comparator } from "../../internal/functional/Comparator";
 import { IForwardIterator } from "../../iterator/IForwardIterator";
 
 /**
- * Ordered set that permits equivalent keys, stored in a sorted array.
+ * Ordered multiset in a sorted array, like C++23 `std::flat_multiset`.
  *
- * Equivalent keys stay in insertion order. Lookups take `O(log N)` time, and
- * insertions and erasures take linear time. An iterator is a position in the
- * array: an insertion or erasure moves the elements after its position, so
- * the iterators there refer to other elements.
+ * Elements with equivalent keys stay in insertion order. Lookup takes
+ * `O(log N)` time; insertion and erasure of one element take linear time. An
+ * iterator holds an index, so after an insertion or erasure, each iterator
+ * at or after the changed position refers to another element.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
@@ -103,12 +103,11 @@ export class FlatMultiSet<Key> extends MultiTreeSet<
   }
 
   /**
-   * Exchange the elements and the comparator with those of `obj`.
+   * Exchange the elements and orderings of this set and `obj`.
    *
-   * Iterators keep referring to their positions, which now belong to the
-   * other set.
+   * Iterators stay valid and then belong to the other set.
    *
-   * @param obj Set to exchange the elements with.
+   * @param obj Set to exchange with.
    */
   public swap(obj: FlatMultiSet<Key>): void {
     // SWAP CONTENTS
@@ -172,18 +171,18 @@ export class FlatMultiSet<Key> extends MultiTreeSet<
     --------------------------------------------------------- */
   // THE RELEASED DECLARATIONS TYPE THE UNUSED PARAMETERS AS {}
   /**
-   * Do nothing: the sorted array needs no separate index.
+   * Do nothing, as the sorted array is the only index.
    *
-   * @param _first Start of the inserted range.
-   * @param _last End of the inserted range.
+   * @param _first Start of the inserted range; unused.
+   * @param _last End of the inserted range; unused.
    */
   protected _Handle_insert(_first: {}, _last: {}): void {}
 
   /**
-   * Do nothing: the sorted array needs no separate index.
+   * Do nothing, as the sorted array is the only index.
    *
-   * @param _first Start of the erased range.
-   * @param _last End of the erased range.
+   * @param _first Start of the erased range; unused.
+   * @param _last End of the erased range; unused.
    */
   protected _Handle_erase(_first: {}, _last: {}): void {}
 }
@@ -223,7 +222,7 @@ export namespace FlatMultiSet {
     SetElementVector.ReverseIterator;
 
   /**
-   * Name of the namespace that exports {@link FlatMultiSet}.
+   * Module name that error messages put before the class name.
    */
   export const __MODULE = "experimental";
 }

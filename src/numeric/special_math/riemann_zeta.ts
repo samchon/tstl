@@ -34,7 +34,8 @@ export function riemann_zeta(arg: number): number {
  * Evaluate `ζ(s)` for `s >= 0` by Borwein's algorithm 2.
  *
  * Sums the alternating series for `(1 - 2^(1-s)) ζ(s)` over `n = 30` terms,
- * whose error falls below `3 / (3 + √8)^n`, then divides by `1 - 2^(1-s)`.
+ * whose error falls, for `s >= 1/2`, below `3 / (3 + √8)^n`, then divides
+ * by `1 - 2^(1-s)`.
  *
  * @param s Argument, nonnegative.
  * @see P. Borwein, "An efficient algorithm for the Riemann zeta function",
@@ -56,7 +57,7 @@ function _Borwein(s: number): number {
  * Evaluate `ζ(s)` for `s < 0` by the functional equation.
  *
  * Computes `2^s π^(s-1) sin(πs/2) Γ(1-s) ζ(1-s)`, through logarithms once
- * `Γ(1-s)` would overflow.
+ * `1 - s` reaches `GAMMA_LIMIT`, below the point where `Γ(1-s)` overflows.
  *
  * @param s Argument, negative.
  * @see https://eel.is/c++draft/sf.cmath.riemann.zeta
@@ -109,6 +110,8 @@ function _Borwein_coefficients(n: number): number[] {
 const D: number[] = _Borwein_coefficients(30);
 
 /**
- * Argument below which `Γ` stays finite.
+ * Argument of `Γ` from which the functional equation uses logarithms.
+ *
+ * It lies below the point where `Γ` overflows.
  */
 const GAMMA_LIMIT: number = 170;

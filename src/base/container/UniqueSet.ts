@@ -48,14 +48,14 @@ export abstract class UniqueSet<
    * Insert an element unless one with an equivalent key exists.
    *
    * A tree or flat set inserts the element at its sorted position. A hash set
-   * appends it to the end of the traversal order. Takes `O(log N)` time in
-   * tree sets, linear time in flat sets, and average constant, worst-case
-   * linear time in hash sets.
+   * appends it to the end of the traversal order. Takes `O(log N)` time in a
+   * tree set, linear time in a flat set, and average constant, worst-case
+   * linear time in a hash set.
    *
-   * Iterators of tree and hash sets stay valid, but a rehash invalidates the
-   * bucket iterators whose element moves to another bucket. In a flat set,
-   * the elements from the insertion position on move one position toward the
-   * end, so the iterators there refer to other elements.
+   * Iterators stay valid, except the bucket iterators whose element a rehash
+   * moves to another bucket, and except in a flat set, where each iterator at
+   * or after the insertion position keeps its index and then refers to
+   * another element.
    *
    * @param key Element to insert.
    * @returns A pair of an iterator to the element with the key and `true`
@@ -73,7 +73,10 @@ export abstract class UniqueSet<
    * `hint` must be an iterator of this set that was not erased; otherwise the
    * call can also throw {@link OutOfRange} or a native `TypeError`. The call
    * takes the time of `insert(key)`. A C++ `set` takes amortized constant
-   * time when the element goes just before the hint.
+   * time when the element goes just before the hint. Iterators stay valid,
+   * except the bucket iterators whose element a rehash moves to another
+   * bucket, and except in a flat set, where each iterator at or after the
+   * insertion position keeps its index and then refers to another element.
    *
    * @param hint Position before which to insert the element.
    * @param key Element to insert.
@@ -131,9 +134,9 @@ export abstract class UniqueSet<
    *
    * C++ `set` and `unordered_set` return a node handle that owns the erased
    * element, and an empty handle when no element matches; C++ `flat_set` has
-   * no `extract(key)`. This overload returns the argument, not
-   * the erased element, while `UniqueMap.extract(key)` returns the erased
-   * entry. Takes the time of `erase(key)`.
+   * no `extract(key)`. This overload returns the argument, not the erased
+   * element, while `UniqueMap.extract(key)` returns the erased entry. Takes
+   * the time and invalidates the iterators of `erase(key)`.
    *
    * @param key Key to search for.
    * @returns `key`.
@@ -145,13 +148,13 @@ export abstract class UniqueSet<
    * Erase the element at `it` and return `it`.
    *
    * C++ `set` and `unordered_set` return a node handle that owns the erased
-   * element, and C++ `flat_set` has no `extract(pos)`. This overload
-   * returns `end()` without erasing when `it` is `end()` or when no element
-   * of the set has a key equivalent to the value of `it`, while
-   * `UniqueMap.extract(pos)` checks only for `end()`. A bucket iterator
-   * extracts its element. Takes the time of `erase(pos)`.
+   * element, and C++ `flat_set` has no `extract(pos)`. This overload returns
+   * `end()` without erasing when `it` is `end()` or when no element of the
+   * set has a key equivalent to the value of `it`, while
+   * `UniqueMap.extract(pos)` checks only for `end()`. Takes the time and
+   * invalidates the iterators of `erase(pos)`.
    *
-   * @param it Iterator to the element to erase.
+   * @param it Iterator to the element, or a bucket iterator of a hash set.
    * @returns The iterator to the erased element, or `end()`. In a flat set,
    * the returned position holds the element that followed the erased one.
    * @throws {@link InvalidArgument} when this set holds an element with a

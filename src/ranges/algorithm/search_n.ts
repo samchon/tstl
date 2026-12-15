@@ -13,14 +13,14 @@ import { end } from "../../iterator/end";
 import { IForwardContainer } from "../container/IForwardContainer";
 
 /**
- * Find the first run of `count` consecutive elements equal to `val`.
+ * Find the first run of `count` elements of `range` matching `val`.
  *
  * Each element compares as `pred(element, val)`. `std::ranges::search_n` also
  * returns the end of the match.
  *
  * @param range Range to search.
  * @param count Length of the run.
- * @param val Value every element of the run equals.
+ * @param val Value every element of the run matches.
  * @param pred Binary predicate: returns `true` when the arguments match.
  * Defaults to {@link equal_to}.
  * @returns Start of the first run, the start of `range` when `count` is

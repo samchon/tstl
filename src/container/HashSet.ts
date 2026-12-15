@@ -18,17 +18,18 @@ import { IForwardIterator } from "../iterator/IForwardIterator";
 import { Pair } from "../utility/Pair";
 
 /**
- * Hash set with unique keys.
+ * Hash set with unique keys, the counterpart of C++ `std::unordered_set`.
  *
- * The hash function must give equivalent keys equal finite hashes, and a
- * stored key's hash must not change.
+ * Elements are kept in a linked list and indexed by hash buckets. Insertion
+ * without a hint appends the new element to the traversal order; insertion
+ * with a hint places it before the hint. C++ leaves the order unspecified.
+ * Lookup, insertion and erasure of one element take average constant and
+ * worst-case linear time. Unlike C++, a rehash invalidates no iterator except
+ * bucket iterators, so any other iterator stays valid until its element is
+ * erased.
  *
- * The elements stay in a doubly linked list in insertion order, except that
- * `insert(hint, key)` places an element before `hint`. C++ leaves the order
- * unspecified. Lookup, insertion and erasure of one element take average
- * constant and worst-case linear time. Unlike C++, a rehash invalidates no
- * iterator except bucket iterators, so any other iterator stays valid until
- * its element is erased.
+ * The hash function must give equivalent keys equal finite hashes, and the
+ * hash of a stored key must not change.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
@@ -142,7 +143,12 @@ export class HashSet<Key>
   }
 
   /**
-   * @inheritDoc
+   * Exchange the elements and buckets of this set and `obj`.
+   *
+   * The hash functions, equivalence relations and maximum load factors are
+   * exchanged too. Iterators stay valid and then belong to the other set.
+   *
+   * @param obj Set to exchange with.
    */
   public swap(obj: HashSet<Key>): void {
     // SWAP CONTENTS
@@ -164,7 +170,7 @@ export class HashSet<Key>
   /**
    * Find the element with a key equivalent to `key`.
    *
-   * Takes average constant, worst-case linear time.
+   * Takes average constant and worst-case linear time.
    *
    * @param key Key to search for.
    * @returns An iterator to the element, or `end()` when there is none.
@@ -206,8 +212,11 @@ export class HashSet<Key>
   /**
    * Get a reverse bucket iterator to the last element of bucket `index`.
    *
+   * It traverses the bucket backward, over the bucket iterators that
+   * `begin(index)` describes.
+   *
    * @param index Index of the bucket.
-   * @returns The reverse iterator of `end(index)`.
+   * @returns Reverse iterator over `end(index)`.
    * @throws {@link OutOfRange} when `index` is not an integer in
    * `[0, bucket_count())`.
    */
@@ -221,10 +230,10 @@ export class HashSet<Key>
    */
   public rend(): HashSet.ReverseIterator<Key>;
   /**
-   * Get the reverse bucket iterator past the first element of bucket `index`.
+   * Get the reverse bucket iterator before the first element of bucket `index`.
    *
    * @param index Index of the bucket.
-   * @returns The reverse iterator of `begin(index)`.
+   * @returns Reverse iterator over `begin(index)`.
    * @throws {@link OutOfRange} when `index` is not an integer in
    * `[0, bucket_count())`.
    */

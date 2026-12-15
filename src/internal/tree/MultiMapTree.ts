@@ -15,8 +15,8 @@ import { XTreeNode } from "./XTreeNode";
 /**
  * Red-black tree that indexes the entries of a tree multimap.
  *
- * Nodes with equivalent keys are ordered by the unique ids of their
- * iterators, which grow in insertion order.
+ * Nodes with equivalent keys are ordered by the `get_uid` of their
+ * iterators, issued at insertion, so they keep insertion order.
  *
  * @template T Type of the mapped values.
  * @template Source Multimap whose entries the tree indexes.
@@ -60,8 +60,8 @@ export class MultiMapTree<
   /**
    * Add the entry at `val` to the tree.
    *
-   * Assigns the iterator its unique id first, so that it sorts after the
-   * entries with an equivalent key already in the tree.
+   * Issues the iterator's `get_uid` first, so that it sorts after the entries
+   * with an equivalent key already in the tree.
    *
    * @param val Iterator to the new entry.
    */
@@ -82,7 +82,8 @@ export class MultiMapTree<
    *
    * @param key Key to search for.
    * @param equal_mover Picks the child to visit after a node with an
-   * equivalent key.
+   * equivalent key: the left one finds the first such node, the right one
+   * the last.
    * @returns The last node with an equivalent key on the search path, or the
    * last node visited when there is none; `null` for an empty tree.
    */

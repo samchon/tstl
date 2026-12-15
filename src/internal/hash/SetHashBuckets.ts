@@ -11,11 +11,11 @@ import { Hasher } from "../functional/Hasher";
 import { HashBuckets } from "./HashBuckets";
 
 /**
- * Buckets that index the iterators of a hash set by element hash.
+ * Buckets that index the elements of a hash set by key hash.
  *
  * @template Unique `true` when equivalent keys are unique, `false` when the
  * set permits them.
- * @template Source Set that owns the buckets.
+ * @template Source Set whose elements the buckets index.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
@@ -25,7 +25,7 @@ export class SetHashBuckets<
   Source extends IHashSet<Key, Unique, Source>,
 > extends HashBuckets<Key, IHashSet.Iterator<Key, Unique, Source>> {
   /**
-   * Set that owns the buckets.
+   * Set whose elements the buckets index.
    */
   private source_: IHashSet<Key, Unique, Source>;
   /**
@@ -37,12 +37,11 @@ export class SetHashBuckets<
         CONSTRUCTORS
     --------------------------------------------------------- */
   /**
-   * Create 10 empty buckets for a set.
+   * Create 10 empty buckets for `source`.
    *
-   * @param source Set that owns the buckets.
+   * @param source Set whose elements the buckets index.
    * @param hasher Hash function of the keys.
-   * @param pred Equivalence relation: returns `true` when the arguments are
-   * equal.
+   * @param pred Equivalence relation of the keys.
    */
   public constructor(
     source: IHashSet<Key, Unique, Source>,
@@ -56,10 +55,10 @@ export class SetHashBuckets<
   }
 
   /**
-   * Exchange the owning sets of two tables, after the sets exchanged tables.
+   * Exchange the sets of `x` and `y`, after the sets swap their buckets.
    *
-   * @param x First bucket table.
-   * @param y Second bucket table.
+   * @param x Buckets of the first set.
+   * @param y Buckets of the second set.
    *
    * @internal
    */
@@ -85,13 +84,13 @@ export class SetHashBuckets<
   }
 
   /**
-   * Find the first element of the bucket of `val` with a key equivalent to it.
+   * Find the first element of the key's bucket that is equivalent to `val`.
    *
-   * Takes time linear in the size of the bucket.
+   * Takes average constant and worst-case linear time.
    *
    * @param val Key to search for.
-   * @returns An iterator to the element, or the set's `end()` when there is
-   * none.
+   * @returns Iterator to the element, or the set's `end()` when no key is
+   * equivalent.
    */
   public find(val: Key): IHashSet.Iterator<Key, Unique, Source> {
     const index: number = this.index(val);

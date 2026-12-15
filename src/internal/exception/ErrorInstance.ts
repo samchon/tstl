@@ -88,7 +88,7 @@ export abstract class ErrorInstance {
   /**
    * Get the message that the category gives for the value.
    *
-   * Throws a `TypeError` when no category is assigned.
+   * Throws a native `TypeError` when no category is assigned.
    */
   public message(): string {
     return this.category_.message(this.value_);

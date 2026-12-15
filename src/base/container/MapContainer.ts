@@ -25,6 +25,11 @@ import { IContainer } from "./IContainer";
  * Insertion copies the key and mapped value of an {@link IPair} into a new
  * {@link Entry}, whose `first` is the key and `second` the mapped value.
  *
+ * Tree and hash maps keep their entries in a doubly linked list, so an
+ * iterator other than a bucket iterator stays valid until its entry is
+ * erased. Flat maps keep them in a sorted array, and their iterators are
+ * positions in it.
+ *
  * @template T Type of the mapped values.
  * @template Unique `true` when the map keeps at most one entry per key.
  * @template Source Type of the derived map.
@@ -98,8 +103,10 @@ export abstract class MapContainer<
   /**
    * Replace the entries with those in `[first, last)`.
    *
-   * Inserts the range as the range overload of `insert()` does, so a
-   * unique-key map keeps the first entry of each key.
+   * Not in C++. Erases every entry, then inserts the range as
+   * `insert(first, last)` does, so a unique-key map keeps the first entry of
+   * each key. In a flat map, `[first, last)` must not be a nonempty range of
+   * this map, whose entries the call erases before reading them.
    *
    * @param first Start of the range.
    * @param last End of the range.
@@ -115,7 +122,7 @@ export abstract class MapContainer<
   }
 
   /**
-   * Erase all entries.
+   * Erase every entry.
    */
   public clear(): void {
     // TO BE ABSTRACT
@@ -181,7 +188,7 @@ export abstract class MapContainer<
   public abstract count(key: Key): number;
 
   /**
-   * Count the entries.
+   * Get the number of entries.
    */
   public size(): number {
     return this.data_.size();
@@ -200,8 +207,8 @@ export abstract class MapContainer<
    * Insert entries and return the new size.
    *
    * Not in C++; it mirrors `Array.prototype.push()`. Inserts the entries in
-   * order as `insert()` does, so a unique-key map skips an entry whose key is
-   * already present.
+   * order as `insert(pair)` does, so a unique-key map skips an entry whose
+   * key is already present.
    *
    * @param items Entries to insert.
    * @returns The number of entries after the insertion.
@@ -344,11 +351,11 @@ export abstract class MapContainer<
    *
    * Takes `O((K + 1) log N)` time in a tree map, for `K` erased entries,
    * where C++ takes `O(log N + K)`. Takes linear time in a flat map, average
-   * constant, worst-case linear time in a `HashMap`, and average
-   * `O(K^2 + 1)` time in a `HashMultiMap`, where C++ takes average
-   * `O(K + 1)`. Only iterators to the erased entries become invalid, except
-   * in a flat map, where each iterator at or after the first erased position
-   * keeps its index and then refers to another entry or the end.
+   * constant, worst-case linear time in a `HashMap`, and average `O(K^2 + 1)`
+   * time in a `HashMultiMap`, where C++ takes average `O(K + 1)`. Only
+   * iterators to the erased entries become invalid, except in a flat map,
+   * where each iterator at or after the first erased position keeps its index
+   * and then refers to another entry or the end.
    *
    * @param key Key to search for.
    * @returns The number of erased entries.
@@ -442,6 +449,12 @@ export abstract class MapContainer<
    * @param first Start of the range; not a bucket iterator.
    * @param last End of the range. Defaults to the successor of `first`.
    * @returns Iterator to the entry that followed the range, or `end()`.
+   * @throws {@link InvalidArgument} when `first`, or in a flat map `last`,
+   * belongs to another map, or when `first` was erased from a tree or hash
+   * map.
+   * @throws {@link RangeError} when `first` follows `last` in a flat map.
+   * @throws {@link OutOfRange} when a flat map gets an iterator before
+   * `begin()`.
    */
   protected _Erase_by_range(
     first: IteratorT,
@@ -461,7 +474,13 @@ export abstract class MapContainer<
         UTILITY
     --------------------------------------------------------- */
   /**
-   * @inheritDoc
+   * Exchange the entries of this map and `obj`.
+   *
+   * The orderings, or the hash functions, equivalence relations and maximum
+   * load factors, are exchanged too. Iterators stay valid and then belong to
+   * the other map.
+   *
+   * @param obj Map to exchange with.
    */
   public abstract swap(obj: Source): void;
 
@@ -471,11 +490,11 @@ export abstract class MapContainer<
    * A unique-key map leaves in `source` each entry whose key it already has;
    * a multimap takes every entry. A multimap must not merge itself: the call
    * then empties a hash or flat multimap and never returns in a tree
-   * multimap. This map inserts copies of the entries and erases them from
-   * `source`, so iterators to the transferred entries become invalid. C++
-   * tree and hash maps relink the nodes instead, so those iterators refer
-   * into this map; C++ flat maps have no `merge()`. Costs one insertion per
-   * entry of `source`.
+   * multimap. This map inserts each entry anew and erases it from `source`,
+   * so iterators to the transferred entries become invalid. C++ tree and hash
+   * maps relink the nodes instead, so those iterators refer into this map;
+   * C++ flat maps have no `merge()`. Costs one insertion per entry of
+   * `source`.
    *
    * @param source Map whose entries are transferred.
    */

@@ -20,7 +20,7 @@ export class ErrorCondition extends ErrorInstance {
    * Create an error condition with value `0` and no category.
    *
    * C++ assigns `std::generic_category()`. TSTL leaves the category `null`, so
-   * `message()` throws a `TypeError` until `assign()` sets one.
+   * `message()` throws a native `TypeError` until `assign()` sets one.
    */
   public constructor();
 

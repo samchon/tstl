@@ -21,7 +21,7 @@ import { IForwardContainer } from "../container/IForwardContainer";
  * @param n Number of elements to visit.
  * @param fn Function applied to each element.
  * @returns Position after the last visited element, or the start of `range`
- * when `n` is not positive.
+ * when `n` is nonpositive.
  */
 export function for_each_n<
   Range extends Array<any> | IForwardContainer<any>,

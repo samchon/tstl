@@ -14,10 +14,13 @@ import { UniqueSetTree } from "../internal/tree/UniqueSetTree";
 import { IForwardIterator } from "../iterator/IForwardIterator";
 
 /**
- * Ordered set with unique keys, indexed by a red-black tree.
+ * Ordered set with unique keys, the counterpart of C++ `std::set`.
  *
- * The elements stay in a doubly linked list in comparator order. An iterator
- * stays valid until its element is erased.
+ * Elements are kept in a linked list in key order and indexed by a red-black
+ * tree. Lookup, insertion and erasure of one element take `O(log N)` time.
+ * Unlike C++, this includes insertion at a correct hint and erasure by
+ * iterator, which C++ does in amortized constant time. Insertion invalidates
+ * no iterator; erasure invalidates only iterators to the erased elements.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
@@ -110,12 +113,11 @@ export class TreeSet<Key> extends UniqueTreeSet<
   }
 
   /**
-   * Exchange the elements and the comparator with those of `obj`.
+   * Exchange the elements and orderings of this set and `obj`.
    *
-   * Iterators keep referring to their elements, which now belong to the
-   * other set.
+   * Iterators stay valid and then belong to the other set.
    *
-   * @param obj Set to exchange the elements with.
+   * @param obj Set to exchange with.
    */
   public swap(obj: TreeSet<Key>): void {
     // SWAP CONTENTS

@@ -14,7 +14,7 @@ import { end } from "../../iterator/end";
 import { IForwardContainer } from "../container/IForwardContainer";
 
 /**
- * Copy `range`, writing `new_val` for each element satisfying `pred`.
+ * Copy `range` to the output, replacing elements satisfying `pred`.
  *
  * The output range must not overlap the input. `std::ranges::replace_copy_if`
  * also returns the end of the input range.

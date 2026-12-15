@@ -24,12 +24,13 @@ import { IPair } from "../utility/IPair";
  * Entries are kept in a linked list and indexed by hash buckets. Entries with
  * equivalent keys are adjacent in traversal order: a new entry goes after the
  * last entry with an equivalent key, and an entry with a new key goes last,
- * or before the hint of a hint overload. Lookup takes average constant and
- * worst-case linear time. Insertion and erasure of one entry take average
- * time linear in the number of entries with an equivalent key, where C++
- * takes average constant time. Unlike C++, a rehash invalidates no iterator
- * except bucket iterators, so any other iterator stays valid until its entry
- * is erased.
+ * or before the hint of a hint overload unless that would split a run of
+ * equivalent keys, and then after that run. C++ leaves the order
+ * unspecified. Lookup takes average constant and worst-case linear time.
+ * Insertion and erasure of one entry take average time linear in the number
+ * of entries with an equivalent key, where C++ takes average constant time.
+ * Unlike C++, a rehash invalidates no iterator except bucket iterators, so
+ * any other iterator stays valid until its entry is erased.
  *
  * The hash function must give equivalent keys equal finite hashes, and the
  * hash of a stored key must not change.
@@ -135,7 +136,7 @@ export class HashMultiMap<Key, T>
         ASSIGN & CLEAR
     --------------------------------------------------------- */
   /**
-   * Erase all entries.
+   * Erase every entry.
    *
    * Also resets the bucket count to 10.
    */
@@ -146,7 +147,7 @@ export class HashMultiMap<Key, T>
   }
 
   /**
-   * Exchange the entries and bucket tables of this multimap and `obj`.
+   * Exchange the entries and buckets of this multimap and `obj`.
    *
    * The hash functions, equivalence relations and maximum load factors are
    * exchanged too. Iterators stay valid and then belong to the other
@@ -212,24 +213,7 @@ export class HashMultiMap<Key, T>
    */
   public begin(): HashMultiMap.Iterator<Key, T>;
   /**
-   * Get a bucket iterator to the first entry of bucket `index`.
-   *
-   * Where C++ returns a separate `local_iterator`, TSTL returns an iterator
-   * of the multimap's own type. It reads its entry as an ordinary iterator
-   * does, but `next()` and `prev()` move within the bucket, whose end lies
-   * before its first entry and after its last. Its `equals()` compares the
-   * entries pointed to, so the end of a bucket equals `end()`; an ordinary
-   * iterator's `equals()` returns `false` for a bucket iterator. Once its
-   * entry leaves the bucket by erasure or rehash, its `next()` and `prev()`
-   * throw {@link InvalidArgument}. Once a rehash or `clear()` leaves no
-   * bucket at `index`, they throw a native `TypeError` instead, as do those
-   * of `end(index)`.
-   *
-   * @param index Bucket index in `[0, bucket_count())`.
-   * @returns Bucket iterator to the first entry of the bucket, or to the end
-   * of the bucket when it is empty.
-   * @throws {@link OutOfRange} when `index` is not an integer in
-   * `[0, bucket_count())`.
+   * @inheritDoc
    */
   public begin(index: number): HashMultiMap.Iterator<Key, T>;
   public begin(index: number | null = null): HashMultiMap.Iterator<Key, T> {
@@ -242,14 +226,7 @@ export class HashMultiMap<Key, T>
    */
   public end(): HashMultiMap.Iterator<Key, T>;
   /**
-   * Get the bucket iterator past the last entry of bucket `index`.
-   *
-   * `[begin(index), end(index))` traverses the entries of the bucket. The end
-   * of a bucket reads as `end()` does.
-   *
-   * @param index Bucket index in `[0, bucket_count())`.
-   * @throws {@link OutOfRange} when `index` is not an integer in
-   * `[0, bucket_count())`.
+   * @inheritDoc
    */
   public end(index: number): HashMultiMap.Iterator<Key, T>;
   public end(index: number | null = null): HashMultiMap.Iterator<Key, T> {
@@ -258,7 +235,7 @@ export class HashMultiMap<Key, T>
   }
 
   /**
-   * Get a reverse iterator to the last entry.
+   * Get the reverse iterator to the last entry.
    *
    * @returns Reverse iterator to the last entry, or `rend()` when the
    * multimap is empty.
@@ -270,7 +247,7 @@ export class HashMultiMap<Key, T>
    * It traverses the bucket backward, over the bucket iterators that
    * `begin(index)` describes.
    *
-   * @param index Bucket index in `[0, bucket_count())`.
+   * @param index Index of the bucket.
    * @returns Reverse iterator over `end(index)`.
    * @throws {@link OutOfRange} when `index` is not an integer in
    * `[0, bucket_count())`.
@@ -283,13 +260,13 @@ export class HashMultiMap<Key, T>
   }
 
   /**
-   * Get the reverse iterator before the first entry.
+   * Get the reverse past-the-end iterator, whose base is `begin()`.
    */
   public rend(): HashMultiMap.ReverseIterator<Key, T>;
   /**
    * Get the reverse bucket iterator before the first entry of bucket `index`.
    *
-   * @param index Bucket index in `[0, bucket_count())`.
+   * @param index Index of the bucket.
    * @returns Reverse iterator over `begin(index)`.
    * @throws {@link OutOfRange} when `index` is not an integer in
    * `[0, bucket_count())`.
@@ -314,7 +291,9 @@ export class HashMultiMap<Key, T>
   /**
    * Count the entries in bucket `index`.
    *
-   * @param index Bucket index in `[0, bucket_count())`.
+   * C++ leaves an index out of range undefined.
+   *
+   * @param index Index of the bucket.
    * @throws {@link OutOfRange} when `index` is not an integer in
    * `[0, bucket_count())`.
    */
@@ -352,18 +331,11 @@ export class HashMultiMap<Key, T>
   }
 
   /**
-   * Get the maximum load factor.
-   *
-   * An insertion that would exceed it grows the bucket table. Defaults to 1.
+   * @inheritDoc
    */
   public max_load_factor(): number;
   /**
-   * Set the maximum load factor.
-   *
-   * Rehashes nothing now; the next insertion that would exceed `z` grows the
-   * bucket table.
-   *
-   * @param z New maximum load factor, a positive number.
+   * @inheritDoc
    */
   public max_load_factor(z: number): void;
   public max_load_factor(z: number | null = null): number | undefined {
@@ -373,29 +345,14 @@ export class HashMultiMap<Key, T>
   }
 
   /**
-   * Rehash so that `n` entries fit within the maximum load factor.
-   *
-   * Does nothing when they already fit. Otherwise rehashes to
-   * `ceil(n / max_load_factor())` buckets, or more as `rehash()` requires.
-   * Unlike C++, the rehash invalidates no iterator except bucket iterators.
-   * Takes average time linear in `size()` plus the new bucket count when it
-   * rehashes.
-   *
-   * @param n Number of entries to fit.
+   * @inheritDoc
    */
   public reserve(n: number): void {
     this.buckets_.reserve(n);
   }
 
   /**
-   * Rebuild the bucket table with at least `n` buckets.
-   *
-   * The new bucket count is the largest of `n`,
-   * `ceil(size() / max_load_factor())` and 10, so the table may shrink.
-   * Unlike C++, it invalidates no iterator except bucket iterators. Takes
-   * average time linear in `size()` plus the new bucket count.
-   *
-   * @param n Requested number of buckets.
+   * @inheritDoc
    */
   public rehash(n: number): void {
     this.buckets_.rehash(n);
@@ -439,10 +396,11 @@ export class HashMultiMap<Key, T>
    *
    * When the key is present, the entry goes after the last entry with an
    * equivalent key, and `hint` is ignored. An entry with a new key goes
-   * before `hint`, or after the run of equivalent keys that `hint` points
-   * into. `hint` must be an iterator of this multimap that was not erased;
-   * otherwise, when the key is new, the call can also throw
-   * {@link OutOfRange}. Takes the time of `emplace()`.
+   * before `hint` in traversal order. When `hint` and its predecessor have
+   * equivalent keys, it goes after their run of equivalent entries instead.
+   * `hint` must be an iterator of this multimap that was not erased; otherwise,
+   * when the key is new, the call can also throw {@link OutOfRange}. Takes the
+   * time of `emplace()`.
    *
    * @param hint Position the new entry is suggested to precede.
    * @param key Key of the new entry.
@@ -473,7 +431,7 @@ export class HashMultiMap<Key, T>
    * Insert the entries in `[first, last)` with `emplace()`.
    *
    * Copies the range first and reserves buckets for all its entries, so the
-   * bucket table grows at most once.
+   * bucket count changes at most once.
    *
    * @param first Start of the range.
    * @param last End of the range.

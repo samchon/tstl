@@ -7,8 +7,8 @@
 /**
  * Exclusive lock whose operations return promises.
  *
- * Corresponds to the C++ *Lockable* requirements. Each operation that blocks
- * in C++ returns a `Promise` that settles when the C++ call would return.
+ * Corresponds to the C++ *Lockable* requirements. An operation that blocks in
+ * C++ returns a promise that settles when the C++ call would return.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */

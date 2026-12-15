@@ -14,11 +14,14 @@ import { MultiSetTree } from "../internal/tree/MultiSetTree";
 import { IForwardIterator } from "../iterator/IForwardIterator";
 
 /**
- * Ordered set that permits equivalent keys, indexed by a red-black tree.
+ * Ordered multiset, the counterpart of C++ `std::multiset`.
  *
- * The elements stay in a doubly linked list in comparator order, with
- * equivalent keys in insertion order. An iterator stays valid until its
- * element is erased.
+ * Elements are kept in a linked list in key order and indexed by a red-black
+ * tree; elements with equivalent keys stay in insertion order. Lookup,
+ * insertion and erasure of one element take `O(log N)` time. Unlike C++,
+ * this includes insertion at a correct hint and erasure by iterator, which
+ * C++ does in amortized constant time. Insertion invalidates no iterator;
+ * erasure invalidates only iterators to the erased elements.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
@@ -113,12 +116,11 @@ export class TreeMultiSet<Key> extends MultiTreeSet<
   }
 
   /**
-   * Exchange the elements and the comparator with those of `obj`.
+   * Exchange the elements and orderings of this set and `obj`.
    *
-   * Iterators keep referring to their elements, which now belong to the
-   * other set.
+   * Iterators stay valid and then belong to the other set.
    *
-   * @param obj Set to exchange the elements with.
+   * @param obj Set to exchange with.
    */
   public swap(obj: TreeMultiSet<Key>): void {
     // SWAP CONTENTS

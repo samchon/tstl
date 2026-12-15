@@ -18,7 +18,7 @@ import { General } from "../functional/General";
  * `topPosition`. `value` is then stored in the hole.
  *
  * @param first Start of the heap.
- * @param topPosition Index above which the hole does not rise.
+ * @param topPosition Index of the root of the subheap that holds the hole.
  * @param position Index of the hole.
  * @param value Value to insert.
  * @param comp Strict weak ordering: returns `true` when the first argument

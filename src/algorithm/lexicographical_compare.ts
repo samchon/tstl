@@ -14,8 +14,8 @@ import { IForwardIterator } from "../iterator/IForwardIterator";
  * Test whether `[first1, last1)` lexicographically precedes `[first2, last2)`.
  *
  * The first pair of corresponding elements in which one precedes the other
- * decides the result. When one range is a prefix of the other, the shorter one
- * precedes.
+ * decides the result. When one range is a proper prefix of the other, the
+ * shorter one precedes.
  *
  * @param first1 Start of the first range.
  * @param last1 End of the first range.

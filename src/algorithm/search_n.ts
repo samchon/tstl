@@ -12,14 +12,14 @@ import { IForwardIterator } from "../iterator/IForwardIterator";
 import { distance } from "../iterator/distance";
 
 /**
- * Find the first run of `count` consecutive elements equal to `val`.
+ * Find the first run of `count` elements of `[first, last)` matching `val`.
  *
  * Each element compares as `pred(element, val)`.
  *
  * @param first Start of the range.
  * @param last End of the range.
  * @param count Length of the run.
- * @param val Value every element of the run equals.
+ * @param val Value every element of the run matches.
  * @param pred Binary predicate: returns `true` when the arguments match.
  * Defaults to {@link equal_to}.
  * @returns Start of the first run, `first` when `count` is nonpositive, or

@@ -13,12 +13,12 @@ import { SetTree } from "./SetTree";
 import { XTreeNode } from "./XTreeNode";
 
 /**
- * Red-black tree that indexes the iterators of a tree multiset.
+ * Red-black tree that indexes the elements of a tree multiset.
  *
- * The tree orders iterators with equivalent keys by their `get_uid`, issued
- * at insertion, so no two iterators in the tree are equivalent.
+ * Nodes with equivalent keys are ordered by the `get_uid` of their
+ * iterators, issued at insertion, so they keep insertion order.
  *
- * @template Source Set that owns the tree.
+ * @template Source Set whose elements the tree indexes.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
@@ -35,9 +35,9 @@ export class MultiSetTree<
         CONSTRUCTOR
     --------------------------------------------------------- */
   /**
-   * Create an empty tree for a set.
+   * Create an empty tree for `source`, ordering the nodes by key, then id.
    *
-   * @param source Set that owns the tree.
+   * @param source Set whose elements the tree indexes.
    * @param comp Strict weak ordering of the keys.
    */
   public constructor(source: Source, comp: Comparator<Key>) {
@@ -56,9 +56,12 @@ export class MultiSetTree<
   }
 
   /**
-   * Issue the iterator's `get_uid`, then insert its node.
+   * Add the element at `val` to the tree.
    *
-   * @param val Iterator to insert.
+   * Issues the iterator's `get_uid` first, so that it sorts after the
+   * elements with an equivalent key already in the tree.
+   *
+   * @param val Iterator to the new element.
    */
   public insert(val: SetElementList.Iterator<Key, false, Source>): void {
     // ISSUE UID BEFORE INSERTION
@@ -70,16 +73,17 @@ export class MultiSetTree<
         FINDERS
     --------------------------------------------------------- */
   /**
-   * Find the node of a key equivalent to `key`, or else the last node visited.
+   * Find the node where a search for `key` ends.
    *
-   * On each equivalent key, the search records the node and goes on to the
-   * child that `equal_mover` picks.
+   * On a node with an equivalent key, the search records it and continues
+   * to the child that `equal_mover` picks.
    *
    * @param key Key to search for.
-   * @param equal_mover Picks the child to visit after an equivalent key: the
-   * left one finds the first such key, the right one the last.
-   * @returns The last recorded node, or else the node under which `key`
-   * would be inserted, or `null` when the tree is empty.
+   * @param equal_mover Picks the child to visit after a node with an
+   * equivalent key: the left one finds the first such node, the right one
+   * the last.
+   * @returns The last node with an equivalent key on the search path, or the
+   * last node visited when there is none; `null` for an empty tree.
    */
   private _Nearest_by_key(
     key: Key,
@@ -122,12 +126,13 @@ export class MultiSetTree<
   }
 
   /**
-   * Find the node of a key equivalent to `val`, or else the last node visited.
+   * Find the node where a search for `val` ends.
+   *
+   * Takes `O(log N)` time.
    *
    * @param val Key to search for.
-   * @returns The node of the first key equivalent to `val` in traversal
-   * order, or else the node under which `val` would be inserted, or `null`
-   * when the tree is empty.
+   * @returns The first node whose key is equivalent to `val` when one exists,
+   * otherwise the last node on the search path; `null` for an empty tree.
    */
   public nearest_by_key(
     val: Key,
@@ -139,6 +144,8 @@ export class MultiSetTree<
 
   /**
    * Find the first element whose key follows `val`.
+   *
+   * Takes `O(log N)` time.
    *
    * @param val Key to search for.
    * @returns An iterator to the element, or the set's `end()` when no key

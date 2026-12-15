@@ -105,10 +105,14 @@ export interface IHashContainer<
   load_factor(): number;
 
   /**
-   * Get the load factor that an insertion may not exceed.
+   * Get the maximum load factor.
    *
-   * An insertion that would exceed it first rehashes to at least twice the
-   * number of buckets. The initial value is 1.
+   * An insertion that would bring the load factor above the maximum first
+   * rehashes to at least twice the number of buckets and at least
+   * `ceil(size() / max_load_factor())` buckets, counting `size()` before the
+   * insertion. The load factor can then end above the maximum, where C++
+   * keeps `load_factor()` at most `max_load_factor()` after an insertion.
+   * Defaults to 1.
    */
   max_load_factor(): number;
 
@@ -116,10 +120,10 @@ export interface IHashContainer<
         SETTERS
     --------------------------------------------------------- */
   /**
-   * Set the load factor that an insertion may not exceed.
+   * Set the maximum load factor.
    *
-   * The call rehashes nothing. The next insertion that would exceed `z`
-   * rehashes.
+   * The call rehashes nothing; insertions rehash as `max_load_factor()`
+   * describes.
    *
    * @param z New maximum load factor, a positive number.
    */
@@ -128,8 +132,8 @@ export interface IHashContainer<
   /**
    * Rehash to hold `n` elements without exceeding the maximum load factor.
    *
-   * Rehashes to at least `ceil(n / max_load_factor())` buckets when `n`
-   * exceeds `bucket_count() * max_load_factor()`, and does nothing otherwise.
+   * Does nothing when `n` elements fit within the maximum load factor, and
+   * otherwise does what `rehash(ceil(n / max_load_factor()))` does.
    *
    * @param n Number of elements to hold.
    */
@@ -138,9 +142,11 @@ export interface IHashContainer<
   /**
    * Rebuild the buckets with at least `n` buckets.
    *
-   * The new bucket count is the largest of `n`,
-   * `ceil(size() / max_load_factor())` and 10. The call rebuilds the buckets
-   * even when the count does not change.
+   * The new bucket count is the largest of `ceil(n)`,
+   * `ceil(size() / max_load_factor())` and 10, so it can be less than the
+   * current one. The call rebuilds the buckets even when the count does not
+   * change. Unlike C++, it invalidates no iterator except bucket iterators.
+   * Takes average time linear in `size()` plus the new bucket count.
    *
    * @param n Minimum number of buckets.
    */

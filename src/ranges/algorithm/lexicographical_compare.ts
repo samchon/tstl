@@ -17,8 +17,8 @@ import { IForwardContainer } from "../container/IForwardContainer";
  * Test whether `range1` lexicographically precedes `range2`.
  *
  * The first pair of corresponding elements in which one precedes the other
- * decides the result. When one range is a prefix of the other, the shorter one
- * precedes.
+ * decides the result. When one range is a proper prefix of the other, the
+ * shorter one precedes.
  *
  * @param range1 First range.
  * @param range2 Second range.

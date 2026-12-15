@@ -33,14 +33,14 @@ export abstract class MultiSet<
    *
    * A tree or flat set inserts the element at its sorted position. A hash set
    * appends an element without an equivalent key to the end of the traversal
-   * order. Takes `O(log N)` time in tree sets and linear time in flat sets.
-   * A hash set takes average time linear in the number of elements with an
-   * equivalent key, where C++ takes average constant time.
+   * order. Takes `O(log N)` time in a tree set and linear time in a flat
+   * set. A hash set takes average time linear in the number of elements with
+   * an equivalent key, where C++ takes average constant time.
    *
-   * Iterators of tree and hash sets stay valid, but a rehash invalidates the
-   * bucket iterators whose element moves to another bucket. In a flat set,
-   * the elements from the insertion position on move one position toward the
-   * end, so the iterators there refer to other elements.
+   * Iterators stay valid, except the bucket iterators whose element a rehash
+   * moves to another bucket, and except in a flat set, where each iterator at
+   * or after the insertion position keeps its index and then refers to
+   * another element.
    *
    * @param key Element to insert.
    * @returns An iterator to the inserted element.
@@ -63,7 +63,11 @@ export abstract class MultiSet<
    * `hint` must be an iterator of this set that was not erased; otherwise the
    * call can also throw {@link OutOfRange} or a native `TypeError`. The call
    * takes the time of `insert(key)`. A C++ `multiset` takes amortized
-   * constant time when the element goes just before the hint.
+   * constant time when the element goes just before the hint. Iterators stay
+   * valid, except the bucket iterators whose element a rehash moves to
+   * another bucket, and except in a flat set, where each iterator at or after
+   * the insertion position keeps its index and then refers to another
+   * element.
    *
    * @param hint Position before which to insert the element.
    * @param key Element to insert.
@@ -77,9 +81,8 @@ export abstract class MultiSet<
   /**
    * Insert the elements of `[begin, end)`.
    *
-   * Inserts each element as `insert(key)` does. A flat set takes
-   * `O(M (N + M))` time for `M` elements, where C++ `flat_multiset` takes
-   * `O(N + M log M)`.
+   * Inserts each element as `insert(key)` does. A flat set takes `O(M (N + M))`
+   * time for `M` elements, where C++ `flat_multiset` takes `O(N + M log M)`.
    *
    * @param begin Start of the range.
    * @param end End of the range.

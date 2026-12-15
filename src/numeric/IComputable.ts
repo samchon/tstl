@@ -11,8 +11,8 @@ import { INegatable } from "./INegatable";
  * Arithmetic methods that the numeric function objects call.
  *
  * {@link plus}, {@link minus}, {@link multiplies}, {@link divides},
- * {@link modules} and {@link negate} call the matching method of their left
- * operand when it has one.
+ * {@link modules} and {@link negate} call the matching method of their first
+ * argument when it has one.
  *
  * @template Param Type of the right operand.
  * @template Ret Type of each result.

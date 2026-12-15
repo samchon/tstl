@@ -66,7 +66,7 @@ export abstract class MultiTreeMap<
   /**
    * Count the entries whose key is equivalent to `key`.
    *
-   * Takes `O(log N)` time plus time linear in the count.
+   * Takes `O(log N + K)` time for `K` such entries.
    *
    * @param key Key to search for.
    */

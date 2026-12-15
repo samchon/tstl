@@ -14,7 +14,9 @@ import { tgamma } from "./tgamma";
  * Computes `tgamma(x) * tgamma(y) / tgamma(x + y)`. When `x` and `y` are
  * positive and that quotient is not a positive finite number, the result is
  * `exp(lgamma(x) + lgamma(y) - lgamma(x + y))` instead, which stays finite
- * where a gamma value overflows.
+ * where a gamma value overflows but loses relative accuracy as `x + y` grows:
+ * `beta(1e20, 1)` is `1`, not `1e-20`. Positive arguments of which one or both
+ * are `Infinity` give `NaN`, where C++ returns `0`.
  *
  * Arguments outside `x > 0, y > 0`, where C++ reports a domain error, give
  * the quotient of gamma values, which may be negative, infinite or `NaN`.

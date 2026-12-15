@@ -420,8 +420,8 @@ export abstract class ListContainer<
   /**
    * Erase the element at `position`.
    *
-   * Erasing `end()` erases nothing. Invalidates the iterators to the erased
-   * element.
+   * Erasing `end()` erases nothing, where C++ leaves it undefined. Invalidates
+   * the iterators to the erased element.
    *
    * @param position Iterator to the element to erase.
    * @returns An iterator to the element that followed the erased one, or
@@ -433,9 +433,9 @@ export abstract class ListContainer<
   /**
    * Erase the elements in `[first, last)`.
    *
-   * A `first` equal to `end()` erases nothing. Only `first` is checked: `last`
-   * must be reachable from `first`. Invalidates the iterators to the erased
-   * elements.
+   * A `first` equal to `end()` erases nothing, where C++ leaves a `last` other
+   * than `end()` undefined. Only `first` is checked: `last` must be reachable
+   * from `first`. Invalidates the iterators to the erased elements.
    *
    * @param first Start of the range.
    * @param last End of the range.

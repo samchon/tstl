@@ -23,12 +23,12 @@ import { sort_heap } from "./sort_heap";
 /**
  * Copy the smallest elements of `[first, last)` in sorted order to the output.
  *
- * Writes the min(N, M) smallest elements to the front of
+ * Writes the `min(N, M)` smallest elements to the front of
  * `[output_first, output_last)`, where N is the length of the input range and
  * M that of the output range. The output range must not overlap the input.
  * `std::partial_sort_copy` requires random-access output iterators.
  *
- * Performs `O(N log M)` comparisons with `O(min(N, M))` extra storage.
+ * Performs `O(N log min(N, M))` comparisons with `O(min(N, M))` extra storage.
  *
  * @param first Start of the input range.
  * @param last End of the input range.

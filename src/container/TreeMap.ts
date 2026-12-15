@@ -113,7 +113,7 @@ export class TreeMap<Key, T> extends UniqueTreeMap<
   }
 
   /**
-   * Erase all entries.
+   * Erase every entry.
    */
   public clear(): void {
     super.clear();

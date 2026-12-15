@@ -15,7 +15,7 @@ import { IForwardContainer } from "../container/IForwardContainer";
  * Test whether the elements that satisfy `pred` precede those that do not.
  *
  * @param range Range to test.
- * @param pred Predicate selecting the elements of the first part.
+ * @param pred Predicate selecting the elements of the first group.
  */
 export function is_partitioned<
   Range extends Array<any> | IForwardContainer<any>,

@@ -21,8 +21,8 @@ import { IForwardContainer } from "../container/IForwardContainer";
  *
  * @param range1 First range.
  * @param range2 Second range.
- * @returns Positions of the first mismatching pair, or the positions where the
- * shorter range ends when none exists.
+ * @returns Positions of the first mismatching pair, or the end of the shorter
+ * range and its counterpart in the other range when none exists.
  */
 export function mismatch<
   Range1 extends Array<any> | IForwardContainer<any>,
@@ -41,8 +41,8 @@ export function mismatch<
  * @param range1 First range.
  * @param range2 Second range.
  * @param pred Binary predicate: returns `true` when the arguments match.
- * @returns Positions of the first mismatching pair, or the positions where the
- * shorter range ends when none exists.
+ * @returns Positions of the first mismatching pair, or the end of the shorter
+ * range and its counterpart in the other range when none exists.
  */
 export function mismatch<
   Range1 extends Array<any> | IForwardContainer<any>,

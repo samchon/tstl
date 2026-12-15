@@ -12,7 +12,7 @@ import { IForwardIterator } from "../iterator/IForwardIterator";
 import { replace_copy_if } from "./replace_copy_if";
 
 /**
- * Copy `[first, last)`, writing `new_val` for each element equal to `old_val`.
+ * Copy `[first, last)` to the output, replacing elements equal to `old_val`.
  *
  * Elements compare with {@link equal_to}. The output range must not overlap
  * the input.
