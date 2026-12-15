@@ -1,0 +1,48 @@
+//================================================================
+
+/**
+ * @packageDocumentation
+ * @module std
+ */
+//================================================================
+import { IPointer } from "../functional/IPointer";
+import { Operator } from "../internal/functional/Operator";
+import { Transformer } from "../internal/functional/Transformer";
+import { Writeonly } from "../internal/functional/Writeonly";
+import { IForwardIterator } from "../iterator/IForwardIterator";
+
+/**
+ * Write the reduction of `unary(init)` and the transformed input preceding
+ * each position. The first output is `unary(init)`. The output can begin at
+ * the input's first position.
+ */
+export function transform_exclusive_scan<
+  InputIterator extends Readonly<
+    IForwardIterator<IPointer.ValueType<InputIterator>, InputIterator>
+  >,
+  OutputIterator extends Writeonly<
+    IForwardIterator<IPointer.ValueType<OutputIterator>, OutputIterator>
+  >,
+>(
+  first: InputIterator,
+  last: InputIterator,
+  output: OutputIterator,
+  init: IPointer.ValueType<InputIterator>,
+  binary: Operator<OutputIterator, OutputIterator>,
+  unary: Transformer<InputIterator, OutputIterator>,
+): OutputIterator {
+  if (first.equals(last)) return output;
+
+  let previous = unary(first.value);
+  let sum = unary(init);
+  output.value = sum;
+  output = output.next();
+
+  for (first = first.next(); !first.equals(last); first = first.next()) {
+    sum = binary(sum, previous);
+    previous = unary(first.value);
+    output.value = sum;
+    output = output.next();
+  }
+  return output;
+}

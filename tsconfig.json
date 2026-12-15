@@ -1,14 +1,11 @@
 {
   "compilerOptions": {
-    "target": "ES5",
+    "target": "ES2015",
     "module": "commonjs",
-    "lib": [
-      "DOM",
-      "ES2015"
-    ],
+    "lib": ["DOM", "ES2015"],
+    "types": ["node"],
     "declaration": true,
     "sourceMap": true,
-    "downlevelIteration": true,
     "strict": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
@@ -16,7 +13,8 @@
     "noFallthroughCasesInSwitch": true,
     "esModuleInterop": true,
     "stripInternal": true,
-    "forceConsistentCasingInFileNames": true
+    "forceConsistentCasingInFileNames": true,
+    "noEmit": true
   },
-  "files": []
+  "include": ["src", "benchmark"]
 }

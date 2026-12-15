@@ -1,17 +1,112 @@
 {
-  "name": "tstl-workspace",
-  "private": true,
+  "name": "tstl",
+  "description": "TypeScript-STL (Standard Template Library, migrated from C++)",
+  "author": {
+    "name": "Jeongho Nam",
+    "email": "samchon.github@gmail.com",
+    "url": "https://github.com/samchon"
+  },
+  "version": "3.0.0",
+  "main": "./lib/index.js",
+  "typings": "./lib/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/index.d.ts",
+      "require": "./lib/index.js",
+      "import": "./lib/index.mjs"
+    }
+  },
   "packageManager": "pnpm@12.18.0",
   "scripts": {
-    "build": "pnpm --filter tstl build",
-    "dev": "pnpm --filter tstl dev",
-    "test": "pnpm run build && pnpm --filter @tstl/test test",
-    "benchmark": "pnpm run build && pnpm --filter @tstl/test benchmark",
-    "api": "pnpm --filter tstl api",
-    "prettier": "prettier --write \"packages/tstl/src/**/*.ts\" \"test/src/**/*.ts\""
+    "build": "rimraf lib && ttsc -p tsconfig.build.json && rolldown -c rolldown.config.ts",
+    "dev": "ttsc -p tsconfig.build.json --watch",
+    "lint": "ttsc --noEmit",
+    "format": "ttsc format",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "test:entry": "node scripts/entry-points.mjs",
+    "benchmark": "ttsx benchmark/index.ts",
+    "api": "typedoc"
   },
   "devDependencies": {
-    "@trivago/prettier-plugin-sort-imports": "^4.3.0",
-    "prettier": "^2.8.8"
-  }
+    "@ttsc/evidence": "^0.40.1",
+    "@ttsc/lint": "^0.40.1",
+    "@types/node": "^24.10.1",
+    "@vitest/coverage-v8": "^5.1.2",
+    "rimraf": "^6.0.1",
+    "rolldown": "^1.5.0",
+    "ttsc": "^0.40.1",
+    "typedoc": "^0.28.20",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  },
+  "homepage": "https://github.com/samchon/tstl",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/samchon/tstl"
+  },
+  "bugs": {
+    "url": "https://github.com/samchon/tstl/issues"
+  },
+  "license": "MIT",
+  "keywords": [
+    "tstl",
+    "typecript",
+    "c++",
+    "cpp",
+    "stl",
+    "standard template library",
+    "algorithm",
+    "container",
+    "exception",
+    "functional",
+    "iterator",
+    "numeric",
+    "ranges",
+    "thread",
+    "utility",
+    "base",
+    "experimental",
+    "internal",
+    "Vector",
+    "Deque",
+    "List",
+    "VectorBoolean",
+    "ForwardList",
+    "Stack",
+    "Queue",
+    "PriorityQueue",
+    "FlatMap",
+    "FlatMultiMap",
+    "FlatMultiSet",
+    "FlatSet",
+    "HashMap",
+    "HashMultiMap",
+    "HashMultiSet",
+    "HashSet",
+    "TreeMap",
+    "TreeMultiMap",
+    "TreeMultiSet",
+    "TreeSet",
+    "ConditionVariable",
+    "Semaphore",
+    "Latch",
+    "Barrier",
+    "FlexBarrier",
+    "Mutex",
+    "TimedMutex",
+    "SharedMutex",
+    "SharedTimedMutex",
+    "SharedLock",
+    "UniqueLock",
+    "Singleton"
+  ],
+  "files": [
+    "LICENSE",
+    "README.md",
+    "lib/",
+    "src/",
+    "!src/**/*.test.ts",
+    "!src/internal/test/"
+  ]
 }
