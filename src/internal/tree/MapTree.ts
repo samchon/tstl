@@ -6,8 +6,6 @@
  */
 //================================================================
 import { ITreeMap } from "../../base/container/ITreeMap";
-import { IPair } from "../../utility/IPair";
-import { Pair } from "../../utility/Pair";
 import { MapElementList } from "../container/associative/MapElementList";
 import { Comparator } from "../functional/Comparator";
 import { XTree } from "./XTree";
@@ -29,8 +27,6 @@ export abstract class MapTree<
   private source_: Source;
 
   private key_compare_: Comparator<Key>;
-  private key_eq_: Comparator<Key>;
-  private value_compare_: Comparator<IPair<Key, T>>;
 
   /* ---------------------------------------------------------
         CONSTRUCTOR
@@ -44,15 +40,6 @@ export abstract class MapTree<
     this.source_ = source;
 
     this.key_compare_ = comp;
-    this.key_eq_ = function (x: Key, y: Key): boolean {
-      return !comp(x, y) && !comp(y, x);
-    };
-    this.value_compare_ = function (
-      x: IPair<Key, T>,
-      y: IPair<Key, T>,
-    ): boolean {
-      return comp(x.first, y.first);
-    };
   }
 
   /**
@@ -80,13 +67,6 @@ export abstract class MapTree<
   /* ---------------------------------------------------------
         FINDERS
     --------------------------------------------------------- */
-  public get_by_key(
-    key: Key,
-  ): XTreeNode<MapElementList.Iterator<Key, T, Unique, Source>> | null {
-    const ret = this.nearest_by_key(key);
-    if (ret === null || !this.key_eq_(key, ret.value.first)) return null;
-    else return ret;
-  }
   public abstract nearest_by_key(
     key: Key,
   ): XTreeNode<MapElementList.Iterator<Key, T, Unique, Source>> | null;
@@ -109,15 +89,6 @@ export abstract class MapTree<
     key: Key,
   ): MapElementList.Iterator<Key, T, Unique, Source>;
 
-  public equal_range(
-    key: Key,
-  ): Pair<
-    MapElementList.Iterator<Key, T, Unique, Source>,
-    MapElementList.Iterator<Key, T, Unique, Source>
-  > {
-    return new Pair(this.lower_bound(key), this.upper_bound(key));
-  }
-
   /* ---------------------------------------------------------
         ACCECSSORS
     --------------------------------------------------------- */
@@ -129,11 +100,4 @@ export abstract class MapTree<
     return this.key_compare_;
   }
 
-  public key_eq(): Comparator<Key> {
-    return this.key_eq_;
-  }
-
-  public value_comp(): Comparator<IPair<Key, T>> {
-    return this.value_compare_;
-  }
 }

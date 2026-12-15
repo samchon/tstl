@@ -6,7 +6,6 @@
  */
 //================================================================
 import { ITreeSet } from "../../base/container/ITreeSet";
-import { Pair } from "../../utility/Pair";
 import { SetElementList } from "../container/associative/SetElementList";
 import { Comparator } from "../functional/Comparator";
 import { XTree } from "./XTree";
@@ -26,7 +25,6 @@ export abstract class SetTree<
   private source_: Source;
 
   private key_comp_: Comparator<Key>;
-  private key_eq_: Comparator<Key>;
 
   /* ---------------------------------------------------------
         CONSTRUCTOR
@@ -40,7 +38,6 @@ export abstract class SetTree<
     this.source_ = set;
 
     this.key_comp_ = comp;
-    this.key_eq_ = (x, y) => !comp(x, y) && !comp(y, x);
   }
 
   /**
@@ -63,13 +60,6 @@ export abstract class SetTree<
   /* ---------------------------------------------------------
         FINDERS
     --------------------------------------------------------- */
-  public get_by_key(
-    val: Key,
-  ): XTreeNode<SetElementList.Iterator<Key, Unique, Source>> | null {
-    const ret = this.nearest_by_key(val);
-    if (ret === null || !this.key_eq_(val, ret.value.value)) return null;
-    else return ret;
-  }
   public abstract nearest_by_key(
     val: Key,
   ): XTreeNode<SetElementList.Iterator<Key, Unique, Source>> | null;
@@ -88,15 +78,6 @@ export abstract class SetTree<
     val: Key,
   ): SetElementList.Iterator<Key, Unique, Source>;
 
-  public equal_range(
-    val: Key,
-  ): Pair<
-    SetElementList.Iterator<Key, Unique, Source>,
-    SetElementList.Iterator<Key, Unique, Source>
-  > {
-    return new Pair(this.lower_bound(val), this.upper_bound(val));
-  }
-
   /* ---------------------------------------------------------
         ACCESSORS
     --------------------------------------------------------- */
@@ -105,13 +86,6 @@ export abstract class SetTree<
   }
 
   public key_comp(): Comparator<Key> {
-    return this.key_comp_;
-  }
-  public key_eq(): Comparator<Key> {
-    return this.key_eq_;
-  }
-
-  public value_comp(): Comparator<Key> {
     return this.key_comp_;
   }
 }

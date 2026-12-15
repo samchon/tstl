@@ -125,8 +125,9 @@ export interface IHashContainer<
   reserve(n: number): void;
 
   /**
-   * Rebuild the hash table using the requested bucket count, subject to the
-   * library minimum.
+   * Rebuild the hash table with at least `n` buckets, and at least enough for
+   * the current elements at the maximum load factor, subject to the library
+   * minimum.
    *
    * @param n Requested number of buckets.
    */

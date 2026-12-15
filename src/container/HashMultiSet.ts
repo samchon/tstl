@@ -12,6 +12,7 @@ import { SetElementList } from "../internal/container/associative/SetElementList
 import { BinaryPredicator } from "../internal/functional/BinaryPredicator";
 import { Hasher } from "../internal/functional/Hasher";
 import { Temporary } from "../internal/functional/Temporary";
+import { BucketIterator } from "../internal/hash/BucketIterator";
 import { SetHashBuckets } from "../internal/hash/SetHashBuckets";
 import { IForwardIterator } from "../iterator/IForwardIterator";
 
@@ -176,7 +177,7 @@ export class HashMultiSet<Key>
   public begin(index: number): HashMultiSet.Iterator<Key>;
   public begin(index: number | null = null): HashMultiSet.Iterator<Key> {
     if (index === null) return super.begin();
-    else return this.buckets_.at(index)[0];
+    else return BucketIterator.create(this.buckets_, index, super.end(), false);
   }
 
   /**
@@ -189,10 +190,7 @@ export class HashMultiSet<Key>
   public end(index: number): HashMultiSet.Iterator<Key>;
   public end(index: number | null = null): HashMultiSet.Iterator<Key> {
     if (index === null) return super.end();
-    else {
-      const bucket = this.buckets_.at(index);
-      return bucket[bucket.length - 1].next();
-    }
+    else return BucketIterator.create(this.buckets_, index, super.end(), true);
   }
 
   /**
@@ -235,7 +233,7 @@ export class HashMultiSet<Key>
    * @inheritDoc
    */
   public bucket_size(n: number): number {
-    return this.buckets_.at(n).length;
+    return BucketIterator.bucket(this.buckets_, n, this, "bucket_size").length;
   }
 
   /**
@@ -282,15 +280,13 @@ export class HashMultiSet<Key>
    * @inheritDoc
    */
   public reserve(n: number): void {
-    this.buckets_.rehash(Math.ceil(n * this.max_load_factor()));
+    this.buckets_.reserve(n);
   }
 
   /**
    * @inheritDoc
    */
   public rehash(n: number): void {
-    if (n <= this.bucket_count()) return;
-
     this.buckets_.rehash(n);
   }
 
@@ -314,7 +310,10 @@ export class HashMultiSet<Key>
     key: Key,
   ): HashMultiSet.Iterator<Key> {
     // INSERT
-    const it = this.data_.insert(this._Group_end(hint, key), key);
+    const it = this.data_.insert(
+      this._Group_end(BucketIterator.base(hint), key),
+      key,
+    );
 
     // POST-PROCESS
     this._Handle_insert(it, it.next());

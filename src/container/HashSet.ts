@@ -12,6 +12,7 @@ import { SetElementList } from "../internal/container/associative/SetElementList
 import { BinaryPredicator } from "../internal/functional/BinaryPredicator";
 import { Hasher } from "../internal/functional/Hasher";
 import { Temporary } from "../internal/functional/Temporary";
+import { BucketIterator } from "../internal/hash/BucketIterator";
 import { SetHashBuckets } from "../internal/hash/SetHashBuckets";
 import { IForwardIterator } from "../iterator/IForwardIterator";
 import { Pair } from "../utility/Pair";
@@ -162,7 +163,7 @@ export class HashSet<Key>
   public begin(index: number): HashSet.Iterator<Key>;
   public begin(index: number | null = null): HashSet.Iterator<Key> {
     if (index === null) return super.begin();
-    else return this.buckets_.at(index)[0];
+    else return BucketIterator.create(this.buckets_, index, super.end(), false);
   }
 
   /**
@@ -175,10 +176,7 @@ export class HashSet<Key>
   public end(index: number): HashSet.Iterator<Key>;
   public end(index: number | null = null): HashSet.Iterator<Key> {
     if (index === null) return super.end();
-    else {
-      const bucket = this.buckets_.at(index);
-      return bucket[bucket.length - 1].next();
-    }
+    else return BucketIterator.create(this.buckets_, index, super.end(), true);
   }
 
   /**
@@ -219,7 +217,7 @@ export class HashSet<Key>
    * @inheritDoc
    */
   public bucket_size(n: number): number {
-    return this.buckets_.at(n).length;
+    return BucketIterator.bucket(this.buckets_, n, this, "bucket_size").length;
   }
 
   /**
@@ -307,7 +305,7 @@ export class HashSet<Key>
     let it: HashSet.Iterator<Key> = this.find(key);
     if (it.equals(this.end()) === true) {
       // INSERT
-      it = this.data_.insert(hint, key);
+      it = this.data_.insert(BucketIterator.base(hint), key);
 
       // POST-PROCESS
       this._Handle_insert(it, it.next());

@@ -6,6 +6,7 @@
  */
 //================================================================
 import { ErrorGenerator } from "../../internal/exception/ErrorGenerator";
+import { BucketIterator } from "../../internal/hash/BucketIterator";
 import { IForwardIterator } from "../../iterator/IForwardIterator";
 import { Pair } from "../../utility/Pair";
 import { SetContainer } from "./SetContainer";
@@ -101,7 +102,7 @@ export abstract class UniqueSet<
 
   public extract(param: Key | IteratorT): any {
     if (param instanceof this.end().constructor)
-      return this._Extract_by_iterator(param as IteratorT);
+      return this._Extract_by_iterator(BucketIterator.base(param as IteratorT));
     else return this._Extract_by_val(param as Key);
   }
 

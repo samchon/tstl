@@ -6,6 +6,7 @@
  */
 //================================================================
 import { ErrorGenerator } from "../../internal/exception/ErrorGenerator";
+import { BucketIterator } from "../../internal/hash/BucketIterator";
 import { IForwardIterator } from "../../iterator/IForwardIterator";
 import { Entry } from "../../utility/Entry";
 import { IPair } from "../../utility/IPair";
@@ -222,7 +223,7 @@ export abstract class UniqueMap<
 
   public extract(param: Key | Iterator): any {
     if (param instanceof this.end().constructor)
-      return this._Extract_by_iterator(param as Iterator);
+      return this._Extract_by_iterator(BucketIterator.base(param as Iterator));
     else return this._Extract_by_key(param as Key);
   }
 

@@ -42,7 +42,12 @@ export class HashBuckets<Key, Elem> {
   }
 
   public rehash(length: number): void {
-    length = Math.max(length, MIN_BUCKET_COUNT);
+    // AT LEAST length BUCKETS, AND ENOUGH FOR THE ELEMENTS AT THE MAXIMUM LOAD
+    length = Math.max(
+      length,
+      Math.ceil(this.bucket_by_element_.size / this.max_load_factor_),
+      MIN_BUCKET_COUNT,
+    );
 
     const data: Elem[][] = [];
     for (let i: number = 0; i < length; ++i) data.push([]);

@@ -12,6 +12,7 @@ import { MapElementList } from "../internal/container/associative/MapElementList
 import { BinaryPredicator } from "../internal/functional/BinaryPredicator";
 import { Hasher } from "../internal/functional/Hasher";
 import { Temporary } from "../internal/functional/Temporary";
+import { BucketIterator } from "../internal/hash/BucketIterator";
 import { MapHashBuckets } from "../internal/hash/MapHashBuckets";
 import { IForwardIterator } from "../iterator/IForwardIterator";
 import { Entry } from "../utility/Entry";
@@ -183,7 +184,7 @@ export class HashMultiMap<Key, T>
   public begin(index: number): HashMultiMap.Iterator<Key, T>;
   public begin(index: number | null = null): HashMultiMap.Iterator<Key, T> {
     if (index === null) return super.begin();
-    else return this.buckets_.at(index)[0];
+    else return BucketIterator.create(this.buckets_, index, super.end(), false);
   }
 
   /**
@@ -196,10 +197,7 @@ export class HashMultiMap<Key, T>
   public end(index: number): HashMultiMap.Iterator<Key, T>;
   public end(index: number | null = null): HashMultiMap.Iterator<Key, T> {
     if (index === null) return super.end();
-    else {
-      const bucket = this.buckets_.at(index);
-      return bucket[bucket.length - 1].next();
-    }
+    else return BucketIterator.create(this.buckets_, index, super.end(), true);
   }
 
   /**
@@ -244,7 +242,12 @@ export class HashMultiMap<Key, T>
    * @inheritDoc
    */
   public bucket_size(index: number): number {
-    return this.buckets_.at(index).length;
+    return BucketIterator.bucket(
+      this.buckets_,
+      index,
+      this,
+      "bucket_size",
+    ).length;
   }
 
   /**
@@ -298,8 +301,6 @@ export class HashMultiMap<Key, T>
    * @inheritDoc
    */
   public rehash(n: number): void {
-    if (n <= this.bucket_count()) return;
-
     this.buckets_.rehash(n);
   }
 
@@ -331,7 +332,7 @@ export class HashMultiMap<Key, T>
   ): HashMultiMap.Iterator<Key, T> {
     // INSERT
     const it = this.data_.insert(
-      this._Group_end(hint, key),
+      this._Group_end(BucketIterator.base(hint), key),
       new Entry(key, val),
     );
 

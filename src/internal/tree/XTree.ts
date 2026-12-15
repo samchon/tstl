@@ -45,10 +45,6 @@ export abstract class XTree<T> {
     ============================================================
         GETTERS
     --------------------------------------------------------- */
-  public root(): XTreeNode<T> | null {
-    return this.root_;
-  }
-
   public get(val: T): XTreeNode<T> | null {
     const ret = this.nearest(val);
     if (ret === null || !this.equal_(val, ret.value)) return null;

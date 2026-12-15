@@ -8,6 +8,7 @@
 import { IAssociativeContainer } from "../../internal/container/associative/IAssociativeContainer";
 import { ILinearContainerBase } from "../../internal/container/linear/ILinearContainerBase";
 import { Temporary } from "../../internal/functional/Temporary";
+import { BucketIterator } from "../../internal/hash/BucketIterator";
 import { NativeArrayIterator } from "../../internal/iterator/disposable/NativeArrayIterator";
 import { IForwardIterator } from "../../iterator/IForwardIterator";
 import { Pair } from "../../utility/Pair";
@@ -212,8 +213,12 @@ export abstract class SetContainer<
       )
     )
       return this._Erase_by_val(args[0]);
-    else if (args.length === 1) return this._Erase_by_range(args[0]);
-    else return this._Erase_by_range(args[0], args[1]);
+    else if (args.length === 1)
+      return this._Erase_by_range(BucketIterator.base(args[0]));
+    else
+      return BucketIterator.erase(args[0], args[1], (first, last) =>
+        this._Erase_by_range(first, last),
+      );
   }
 
   protected abstract _Erase_by_val(key: Key): number;
