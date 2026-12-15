@@ -16,8 +16,7 @@ import { IForwardContainer } from "../container/IForwardContainer";
  *
  * `range2` must hold at least as many elements as `range1` and must not overlap
  * it. `std::ranges::swap_ranges` swaps only as many elements as the shorter
- * range holds. `std::ranges::swap_ranges` also returns the end of the swapped
- * elements in `range1`.
+ * range holds and also returns the end of the swapped elements in `range1`.
  *
  * @param range1 First range.
  * @param range2 Second range.

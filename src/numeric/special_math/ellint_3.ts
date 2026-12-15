@@ -17,6 +17,11 @@ import { _Ellint_post_process } from "../../internal/numeric/_Ellint_post_proces
  * `2m Π(v, k) + Π(v; r, k)`, where the complete integral `Π(v, k)` is its
  * Cauchy principal value for `v > 1`.
  *
+ * The result is `NaN` instead of an infinity where the integral diverges: at
+ * `|k| = 1` and `|phi| >= π/2` when `-1 <= v <= 0` or `v > 1`, and at
+ * `|k| = 1` or `v = 1` for a positive `phi` whose computed `r` is exactly
+ * `-π/2`, as for `phi = 3π/2`.
+ *
  * Where C++ reports a domain error, for `|k| > 1`, TSTL throws. TSTL also
  * throws for `v > 1 / sin²(phi)`, computed from the given `phi`; C++ states no
  * domain for `v`.

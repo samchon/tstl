@@ -28,9 +28,10 @@ import { IPair } from "../utility/IPair";
  * equivalent keys, and then after that run. C++ leaves the order
  * unspecified. Lookup takes average constant and worst-case linear time.
  * Insertion and erasure of one entry take average time linear in the number
- * of entries with an equivalent key, where C++ takes average constant time.
- * Unlike C++, a rehash invalidates no iterator except bucket iterators, so
- * any other iterator stays valid until its entry is erased.
+ * of entries with an equivalent key, where C++ takes average constant time,
+ * and a hint that splits a run of equivalent keys adds time linear in the
+ * rest of that run. Unlike C++, a rehash invalidates no iterator except bucket
+ * iterators, so any other iterator stays valid until its entry is erased.
  *
  * The hash function must give equivalent keys equal finite hashes, and the
  * hash of a stored key must not change.
@@ -400,7 +401,9 @@ export class HashMultiMap<Key, T>
    * equivalent keys, it goes after their run of equivalent entries instead.
    * `hint` must be an iterator of this multimap that was not erased; otherwise,
    * when the key is new, the call can also throw {@link OutOfRange}. Takes the
-   * time of `emplace()`.
+   * time of `emplace()`, plus, for a new key, time linear in the number of
+   * entries from `hint` to the end of a run of equivalent keys that `hint`
+   * splits.
    *
    * @param hint Position the new entry is suggested to precede.
    * @param key Key of the new entry.
@@ -430,8 +433,8 @@ export class HashMultiMap<Key, T>
   /**
    * Insert the entries in `[first, last)` with `emplace()`.
    *
-   * Copies the range first and reserves buckets for all its entries, so the
-   * bucket count changes at most once.
+   * Copies the range first and reserves buckets for all its entries before
+   * inserting them.
    *
    * @param first Start of the range.
    * @param last End of the range.

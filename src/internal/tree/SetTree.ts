@@ -65,7 +65,7 @@ export abstract class SetTree<
   }
 
   /**
-   * Exchange the sets of two trees, after the sets swap their trees.
+   * Exchange the sets of two trees, before the sets swap their trees.
    *
    * @param x First tree.
    * @param y Second tree.

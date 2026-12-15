@@ -56,7 +56,7 @@ export class MapHashBuckets<
   }
 
   /**
-   * Exchange the maps of `x` and `y`, after the maps swap their buckets.
+   * Exchange the maps of `x` and `y`, before the maps swap their buckets.
    *
    * @param x Buckets of the first map.
    * @param y Buckets of the second map.

@@ -24,7 +24,7 @@ import { IPair } from "../../utility/IPair";
  * keys stay in insertion order. Lookup takes `O(log N)` time; insertion and
  * erasure of one entry take linear time. An iterator holds an index, so after
  * an insertion or erasure, each iterator at or after the changed position
- * refers to another entry.
+ * refers to another entry or lies past the end.
  *
  * @template T Type of the mapped values.
  *

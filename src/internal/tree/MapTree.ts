@@ -65,7 +65,7 @@ export abstract class MapTree<
   }
 
   /**
-   * Exchange the maps of two trees, after the maps swap their trees.
+   * Exchange the maps of two trees, before the maps swap their trees.
    *
    * @param x First tree.
    * @param y Second tree.

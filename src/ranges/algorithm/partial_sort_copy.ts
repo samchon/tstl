@@ -16,10 +16,10 @@ import { IForwardContainer } from "../container/IForwardContainer";
  * Copy the smallest elements of `range` in sorted order to `output`.
  *
  * Writes the `min(N, M)` smallest elements to the front of `output`, where N
- * is the length of `range` and M that of `output`. `output` must not overlap
- * `range`. `std::ranges::partial_sort_copy` requires a random-access output
- * range. `std::ranges::partial_sort_copy` also returns the end of the input
- * range.
+ * is the length of `range` and M that of `output`. Equivalent elements may
+ * change their relative order. `output` must not overlap `range`.
+ * `std::ranges::partial_sort_copy` requires a random-access output range and
+ * also returns the end of the input range.
  *
  * Performs `O(N log min(N, M))` comparisons with `O(min(N, M))` extra storage.
  *

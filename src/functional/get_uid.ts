@@ -16,7 +16,9 @@ import { _Get_root } from "../internal/_Get_root";
  * Object identifiers are positive and grow in assignment order.
  *
  * @param obj Object to identify.
- * @returns The object's identifier, `0` for `null` and `-1` for `undefined`.
+ * @returns The object's identifier; `0` for `null` and for an object that is
+ * not an `instanceof Object`, such as `Object.create(null)`; `-1` for
+ * `undefined`.
  */
 export function get_uid(obj: object | null | undefined): number {
   // NO UID EXISTS, THEN ISSUE ONE.

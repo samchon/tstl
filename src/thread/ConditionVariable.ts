@@ -64,7 +64,7 @@ export class ConditionVariable {
    *
    * The wait runs on a `setTimeout()` timer. A nonpositive, infinite or `NaN`
    * `ms` ends it on the next timer turn, and so does an `ms` above `2^31 - 1`
-   * in Node.js, where browsers wrap such an `ms` modulo `2^32`.
+   * in Node.js, where browsers wrap such an `ms` to a signed 32-bit integer.
    *
    * @param ms Maximum wait in milliseconds, from `0` to `2^31 - 1`.
    * @returns Promise resolving to `true` when notified, or `false` on timeout.
@@ -80,7 +80,11 @@ export class ConditionVariable {
    *
    * The wait runs on a `setTimeout()` timer. A nonpositive, infinite or `NaN`
    * `ms` ends it on the next timer turn, and so does an `ms` above `2^31 - 1`
-   * in Node.js, where browsers wrap such an `ms` modulo `2^32`.
+   * in Node.js, where browsers wrap such an `ms` to a signed 32-bit integer.
+   *
+   * The call converts `ms` to a deadline on the system clock, so a change of
+   * the clock takes effect when a notification restarts the wait, where C++
+   * measures `ms` on a steady clock.
    *
    * @param ms Maximum wait in milliseconds, from `0` to `2^31 - 1`.
    * @param predicator Condition that ends the wait.
@@ -106,7 +110,8 @@ export class ConditionVariable {
    * `at`, so a later change of the system clock does not move the deadline,
    * where C++ follows the change. A past `at` or an invalid `Date` ends the
    * wait on the next timer turn, and so does an `at` more than `2^31 - 1` ms
-   * after the call in Node.js, where browsers wrap that delay modulo `2^32`.
+   * after the call in Node.js, where browsers wrap that delay to a signed
+   * 32-bit integer.
    *
    * @param at Deadline on the system clock, at most `2^31 - 1` ms after the
    * call.
@@ -121,11 +126,12 @@ export class ConditionVariable {
    * Evaluates `predicator` before the first wait, after each notification and
    * once more when the deadline passes.
    *
-   * The wait runs on a `setTimeout()` timer for the delay from the call to
-   * `at`, so a later change of the system clock does not move the deadline,
-   * where C++ follows the change. A past `at` or an invalid `Date` ends the
-   * wait on the next timer turn, and so does an `at` more than `2^31 - 1` ms
-   * after the call in Node.js, where browsers wrap that delay modulo `2^32`.
+   * Each wait runs on a `setTimeout()` timer for the delay from its start to
+   * `at`, so a change of the system clock takes effect only when a
+   * notification restarts the wait, where C++ follows every change. A past
+   * `at` or an invalid `Date` ends a wait on the next timer turn, and so does
+   * an `at` more than `2^31 - 1` ms after the start of a wait in Node.js,
+   * where browsers wrap that delay to a signed 32-bit integer.
    *
    * @param at Deadline on the system clock, at most `2^31 - 1` ms after the
    * call.

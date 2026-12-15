@@ -16,8 +16,8 @@ import { IForwardContainer } from "../container/IForwardContainer";
  * Reorder `range` so that elements satisfying `pred` precede the rest.
  *
  * The relative order within each group is unspecified.
- * `std::ranges::partition` accepts a forward range. `std::ranges::partition`
- * also returns the end of the range.
+ * `std::ranges::partition` accepts a forward range and also returns the end of
+ * the range.
  *
  * @param range Range to reorder.
  * @param pred Predicate selecting the elements of the first group.

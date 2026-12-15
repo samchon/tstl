@@ -18,8 +18,8 @@ import { iter_swap } from "./iter_swap";
  * @param first Start of the range.
  * @param middle Position of the element to move to `first`.
  * @param last End of the range.
- * @returns New position of the element originally at `first`, which is
- * `first + (last - middle)`.
+ * @returns `first + (last - middle)`: the new position of the element
+ * originally at `first`, or `last` when `middle` is `first`.
  */
 export function rotate<
   InputIterator extends General<

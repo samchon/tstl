@@ -53,7 +53,9 @@ export abstract class MultiMap<
    *
    * `hint` must be an iterator of this map that was not erased; otherwise the
    * call can also throw {@link OutOfRange} or a native `TypeError`. Takes the
-   * time of `emplace()`. Iterators stay valid, except the bucket iterators
+   * time of `emplace()`, plus, in a hash map given a new key, time linear in
+   * the number of entries from `hint` to the end of a run of equivalent keys
+   * that `hint` splits. Iterators stay valid, except the bucket iterators
    * whose entry a rehash moves to another bucket, and except in a flat map,
    * where each iterator at or after the insertion position keeps its index
    * and then refers to another entry.

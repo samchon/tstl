@@ -12,8 +12,8 @@ import { IForwardIterator } from "../iterator/IForwardIterator";
 /**
  * Assign the results of `n` successive `gen()` calls starting at `first`.
  *
- * `first` must have at least `n` elements from it on, or be an insert
- * iterator. A nonpositive `n` assigns nothing.
+ * The range must hold at least `n` elements from `first`, unless `first` is
+ * an insert iterator. A nonpositive `n` assigns nothing.
  *
  * @param first Start of the range.
  * @param n Number of elements to assign.

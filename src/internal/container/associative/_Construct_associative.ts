@@ -19,8 +19,9 @@ import { _Associative_arguments } from "./_Associative_arguments";
  * @param target Container under construction.
  * @param Source Class of the containers the copy constructor accepts.
  * @param args Arguments of the constructor.
- * @param copy Options of a copied container.
- * @param initialize Set up the empty container with the options.
+ * @param copy Function that gets the options of a copied container.
+ * @param initialize Function that sets up the empty container with the
+ * options.
  */
 export function _Construct_associative<
   Elem,

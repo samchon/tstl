@@ -107,7 +107,7 @@ export class Semaphore<Max extends number = number> {
    *
    * The wait runs on a `setTimeout()` timer. A nonpositive, infinite or `NaN`
    * `ms` ends it on the next timer turn, and so does an `ms` above `2^31 - 1`
-   * in Node.js, where browsers wrap such an `ms` modulo `2^32`.
+   * in Node.js, where browsers wrap such an `ms` to a signed 32-bit integer.
    *
    * @param ms Maximum wait in milliseconds, from `0` to `2^31 - 1`.
    * @returns Promise resolving to `true` when a permit is acquired in time, or
@@ -148,7 +148,8 @@ export class Semaphore<Max extends number = number> {
    * `at`, so a later change of the system clock does not move the deadline,
    * where C++ follows the change. A past `at` or an invalid `Date` ends the
    * wait on the next timer turn, and so does an `at` more than `2^31 - 1` ms
-   * after the call in Node.js, where browsers wrap that delay modulo `2^32`.
+   * after the call in Node.js, where browsers wrap that delay to a signed
+   * 32-bit integer.
    *
    * @param at Deadline on the system clock, at most `2^31 - 1` ms after the
    * call.
@@ -302,7 +303,7 @@ export namespace Semaphore {
      *
      * The wait runs on a `setTimeout()` timer. A nonpositive, infinite or `NaN`
      * `ms` ends it on the next timer turn, and so does an `ms` above `2^31 - 1`
-     * in Node.js, where browsers wrap such an `ms` modulo `2^32`.
+     * in Node.js, where browsers wrap such an `ms` to a signed 32-bit integer.
      *
      * @param ms Maximum wait in milliseconds, from `0` to `2^31 - 1`.
      * @returns Promise resolving to `true` when a permit is acquired in time,
@@ -318,7 +319,8 @@ export namespace Semaphore {
      * `at`, so a later change of the system clock does not move the deadline,
      * where C++ follows the change. A past `at` or an invalid `Date` ends the
      * wait on the next timer turn, and so does an `at` more than `2^31 - 1` ms
-     * after the call in Node.js, where browsers wrap that delay modulo `2^32`.
+     * after the call in Node.js, where browsers wrap that delay to a signed
+     * 32-bit integer.
      *
      * @param at Deadline on the system clock, at most `2^31 - 1` ms after the
      * call.

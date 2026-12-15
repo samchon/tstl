@@ -619,8 +619,8 @@ export class ForwardList<T>
    * @param last End of the range.
    * @throws {@link InvalidArgument} when `pos` belongs to another list, or
    * `first_before` or `last` does not belong to `from`.
-   * @throws {@link OutOfRange} when `pos` is `end()`, or `last` does not follow
-   * `first_before`.
+   * @throws {@link OutOfRange} when `pos` is `end()`, or when `last` does not
+   * follow `first_before` while `pos` neither is nor follows `first_before`.
    */
   public splice_after(
     pos: ForwardList.Iterator<T>,

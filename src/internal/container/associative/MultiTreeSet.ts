@@ -150,7 +150,7 @@ export abstract class MultiTreeSet<
    * Inserts before `hint` when the key sorts strictly between the predecessor
    * of `hint` and `hint`, and as `_Insert_by_key` does otherwise.
    *
-   * @param hint Position before which to insert the element.
+   * @param hint Position the new element is suggested to precede.
    * @param key Element to insert.
    * @returns An iterator to the inserted element.
    */

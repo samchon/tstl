@@ -23,7 +23,7 @@ import { IPair } from "../../utility/IPair";
  * containers, it stores the entries in one array. Lookup takes `O(log N)`
  * time; insertion and erasure of one entry take linear time. An iterator
  * holds an index, so after an insertion or erasure, each iterator at or after
- * the changed position refers to another entry.
+ * the changed position refers to another entry or lies past the end.
  *
  * @template T Type of the mapped values.
  *

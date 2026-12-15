@@ -10,7 +10,8 @@ import { IForwardIterator } from "../../../iterator/IForwardIterator";
 /**
  * Single-pass iterator over a native array, which moves itself on `next`.
  *
- * Containers use it to insert the arguments of `push` as an input range.
+ * Containers use it to insert a native array, such as the arguments of
+ * `push`, as an input range.
  */
 export class NativeArrayIterator<
   T,

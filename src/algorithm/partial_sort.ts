@@ -20,7 +20,8 @@ import { sort_heap } from "./sort_heap";
 /**
  * Sort the smallest elements of `[first, last)` into `[first, middle)`.
  *
- * The order of the elements left in `[middle, last)` is unspecified.
+ * Equivalent elements may change their relative order. The order of the
+ * elements left in `[middle, last)` is unspecified.
  *
  * Performs `O(N log M)` comparisons, where N is the length of `[first, last)`
  * and M that of `[first, middle)`.

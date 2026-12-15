@@ -19,7 +19,8 @@ import { IForwardIterator } from "../../iterator/IForwardIterator";
  *
  * Lookup takes `O(log N)` time; insertion and erasure of one element take
  * linear time. An iterator holds an index, so after an insertion or erasure,
- * each iterator at or after the changed position refers to another element.
+ * each iterator at or after the changed position refers to another element or
+ * lies past the end.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */

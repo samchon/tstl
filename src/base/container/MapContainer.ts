@@ -258,10 +258,12 @@ export abstract class MapContainer<
    * `hint` must be an iterator of this map that was not erased; otherwise the
    * call can also throw {@link OutOfRange} or a native `TypeError`. A
    * unique-key map inserts nothing when an equivalent key is present. Takes
-   * the time of `emplace()`. Iterators stay valid, except the bucket
-   * iterators whose entry a rehash moves to another bucket, and except in a
-   * flat map, where each iterator at or after the insertion position keeps
-   * its index and then refers to another entry.
+   * the time of `emplace()`, plus, in a `HashMultiMap` given a new key, time
+   * linear in the number of entries from `hint` to the end of a run of
+   * equivalent keys that `hint` splits. Iterators stay valid, except the
+   * bucket iterators whose entry a rehash moves to another bucket, and except
+   * in a flat map, where each iterator at or after the insertion position
+   * keeps its index and then refers to another entry.
    *
    * @param hint Position the new entry is suggested to precede.
    * @param key Key of the new entry.

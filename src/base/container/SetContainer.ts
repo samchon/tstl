@@ -238,13 +238,16 @@ export abstract class SetContainer<
    *
    * `hint` must be an iterator of this set that was not erased; otherwise the
    * call can also throw {@link OutOfRange} or a native `TypeError`. The call
-   * takes the time of `insert(key)`. A C++ `set` takes amortized constant
-   * time when the element goes just before the hint. Iterators stay valid,
-   * except the bucket iterators whose element a rehash moves to another
-   * bucket, and except in a flat set, where each iterator at or after the
-   * insertion position keeps its index and then refers to another element.
+   * takes the time of `insert(key)`, plus, in a `HashMultiSet` given a new
+   * key, time linear in the number of elements from `hint` to the end of a run
+   * of equivalent keys that `hint` splits. A C++ `set` takes amortized
+   * constant time when the element goes just before the hint. Iterators stay
+   * valid, except the bucket iterators whose element a rehash moves to
+   * another bucket, and except in a flat set, where each iterator at or after
+   * the insertion position keeps its index and then refers to another
+   * element.
    *
-   * @param hint Position before which to insert the element.
+   * @param hint Position the new element is suggested to precede.
    * @param key Element to insert.
    * @returns An iterator to the inserted element, or in a unique set, to the
    * element with an equivalent key that prevented the insertion.
@@ -293,7 +296,7 @@ export abstract class SetContainer<
   /**
    * Insert an element as `insert(hint, key)` does.
    *
-   * @param hint Position before which to insert the element.
+   * @param hint Position the new element is suggested to precede.
    * @param key Element to insert.
    * @returns An iterator to the inserted element, or in a unique set, to the
    * element with an equivalent key.

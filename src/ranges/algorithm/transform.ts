@@ -40,9 +40,8 @@ export function transform<
  *
  * Applies `op` to the pairs in order. `first` must hold at least as many
  * elements as `range`. `result` may be the start of either input.
- * `std::ranges::transform` stops at the end of the shorter range.
- * `std::ranges::transform` also returns the positions where it stops in both
- * input ranges.
+ * `std::ranges::transform` stops at the end of the shorter range and also
+ * returns the positions where it stops in both input ranges.
  *
  * @param range First range.
  * @param first Second range.

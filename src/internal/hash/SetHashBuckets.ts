@@ -55,7 +55,7 @@ export class SetHashBuckets<
   }
 
   /**
-   * Exchange the sets of `x` and `y`, after the sets swap their buckets.
+   * Exchange the sets of `x` and `y`, before the sets swap their buckets.
    *
    * @param x Buckets of the first set.
    * @param y Buckets of the second set.

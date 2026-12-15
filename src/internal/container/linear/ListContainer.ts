@@ -439,7 +439,7 @@ export abstract class ListContainer<
    *
    * @param first Start of the range.
    * @param last End of the range.
-   * @returns The iterator `last`.
+   * @returns The iterator `last`, or `end()` when `first` is `end()`.
    * @throws {@link InvalidArgument} when `first` belongs to another container
    * or was erased.
    */

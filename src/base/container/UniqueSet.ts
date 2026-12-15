@@ -78,7 +78,7 @@ export abstract class UniqueSet<
    * bucket, and except in a flat set, where each iterator at or after the
    * insertion position keeps its index and then refers to another element.
    *
-   * @param hint Position before which to insert the element.
+   * @param hint Position the new element is suggested to precede.
    * @param key Element to insert.
    * @returns An iterator to the inserted element, or to the element with an
    * equivalent key that prevented the insertion.
@@ -151,7 +151,8 @@ export abstract class UniqueSet<
    * element, and C++ `flat_set` has no `extract(pos)`. This overload returns
    * `end()` without erasing when `it` is `end()` or when no element of the
    * set has a key equivalent to the value of `it`, while
-   * `UniqueMap.extract(pos)` checks only for `end()`. Takes the time and
+   * `UniqueMap.extract(pos)` checks only for `end()`. When `it` is the `end()`
+   * of another set, a flat set throws a native `TypeError`. Takes the time and
    * invalidates the iterators of `erase(pos)`.
    *
    * @param it Iterator to the element, or a bucket iterator of a hash set.
@@ -160,6 +161,8 @@ export abstract class UniqueSet<
    * @throws {@link InvalidArgument} when this set holds an element with a
    * key equivalent to the value of `it`, and `it` belongs to another set or
    * was already erased from a tree or hash set.
+   * @throws {@link OutOfRange} when `it` is the `end()` of another tree or
+   * hash set.
    */
   public extract(it: IteratorT): IteratorT;
 
@@ -193,6 +196,8 @@ export abstract class UniqueSet<
    * @throws {@link InvalidArgument} when this set holds an element with a
    * key equivalent to the value of `it`, and `it` belongs to another set or
    * was already erased from a tree or hash set.
+   * @throws {@link OutOfRange} when `it` is the `end()` of another tree or
+   * hash set.
    */
   private _Extract_by_iterator(it: IteratorT): IteratorT {
     if (it.equals(this.end()) || !this.has(it.value)) return this.end();

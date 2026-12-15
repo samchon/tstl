@@ -14,9 +14,10 @@ import { IForwardIterator } from "./IForwardIterator";
 /**
  * Output iterator that inserts each value assigned to it with `insert()`.
  *
- * Port of C++ `std::insert_iterator`. Each value goes before the current
- * position, so successive values keep their assignment order. `next()`
- * returns the same iterator.
+ * Port of C++ `std::insert_iterator`. In a sequence, each value goes before
+ * the current position, so successive values keep their assignment order. A
+ * set or map takes the position as a hint and places each value by its key.
+ * `next()` returns the same iterator.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
@@ -32,7 +33,9 @@ export class InsertIterator<
    */
   private container_: Container;
   /**
-   * Position before which the next value is inserted.
+   * Position of the next insertion.
+   *
+   * A sequence inserts before it, and a set or map takes it as a hint.
    */
   private it_: Iterator;
 
@@ -40,10 +43,11 @@ export class InsertIterator<
         METHODS
     --------------------------------------------------------- */
   /**
-   * Create an iterator that inserts into `container` before `it`.
+   * Create an iterator that inserts into `container` at `it`.
    *
    * @param container Container that receives the values.
-   * @param it Position before which the values are inserted.
+   * @param it Position before which the values are inserted in a sequence, or
+   * the hint in a set or map.
    */
   public constructor(container: Container, it: Iterator) {
     super();
@@ -53,9 +57,11 @@ export class InsertIterator<
   }
 
   /**
-   * Insert `val` before the current position.
+   * Insert `val` at the current position.
    *
-   * The position then moves to the element after `val`.
+   * A sequence inserts `val` before the position, and a set or map takes the
+   * position as a hint. The position then moves to the element after the one
+   * that `insert()` returns.
    *
    * @param val Value to insert.
    */
@@ -65,7 +71,7 @@ export class InsertIterator<
   }
 
   /**
-   * Test whether both iterators insert before the same position.
+   * Test whether both iterators hold the same position.
    *
    * Compares the positions with {@link equal_to}.
    *

@@ -13,11 +13,12 @@ import { _Temme_gamma } from "./_Temme_gamma";
 /**
  * Evaluate the Bessel functions `J_v(x)` and `Y_v(x)` together.
  *
- * The order splits into `v = mu + nl` with `|mu| <= 1/2`. A continued fraction
- * (Lentz's method) gives `J'_v / J_v`, and downward recurrence carries it to
- * `mu`. `Y_mu` and `Y_(mu+1)` come from Temme's series when `x < 2` and from
- * Steed's complex continued fraction otherwise. The Wronskian normalizes `J`,
- * and upward recurrence, which is stable for `Y`, returns to `v`. Below
+ * The order splits into `v = mu + nl`, with `|mu| <= 1/2` when `x < 2` and
+ * `0 <= mu <= x - 1/2` otherwise. A continued fraction (Lentz's method) gives
+ * `J'_v / J_v`, and downward recurrence carries it to `mu`. `Y_mu` and
+ * `Y_(mu+1)` come from Temme's series when `x < 2` and from Steed's complex
+ * continued fraction otherwise. The Wronskian normalizes `J`, and upward
+ * recurrence, which is stable for `Y`, returns to `v`. Below
  * `BesselSeries.LIMIT` the power series gives `J` instead. When
  * `x >= HANKEL_LIMIT` and `v² < x / 4`, Hankel's asymptotic expansion gives
  * both.
@@ -186,7 +187,7 @@ function _Temme(mu: number, x: number): [number, number] {
 /**
  * Evaluate `p + iq = (J'_mu + iY'_mu) / (J_mu + iY_mu)` by Steed's method.
  *
- * @param mu Order in `[-1/2, 1/2]`.
+ * @param mu Order in `[0, x - 1/2]`.
  * @param x Argument, at least `2`.
  * @returns `[p, q]`.
  */

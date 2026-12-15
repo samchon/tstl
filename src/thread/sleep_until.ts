@@ -15,7 +15,8 @@ import { sleep_for } from "./sleep_for";
  *
  * The wait runs on a `setTimeout()` timer. A past `at` or an invalid `Date`
  * ends it on the next timer turn, and so does an `at` more than `2^31 - 1` ms
- * after the call in Node.js, where browsers wrap that delay modulo `2^32`.
+ * after the call in Node.js, where browsers wrap that delay to a signed
+ * 32-bit integer.
  *
  * @param at Time to wait for, on the system clock, at most `2^31 - 1` ms after
  * the call.
