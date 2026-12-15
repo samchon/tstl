@@ -19,7 +19,7 @@ export namespace SafeLock {
     unlocker: () => Promise<void>,
     lambda: () => unknown,
   ): Promise<boolean> {
-    if ((await locker()) === false) return false;
+    if (!(await locker())) return false;
 
     await _Process(unlocker, lambda);
     return true;

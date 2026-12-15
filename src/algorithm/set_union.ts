@@ -8,7 +8,6 @@
 import { IPointer } from "../functional/IPointer";
 import { less } from "../functional/less";
 import { Comparator } from "../internal/functional/Comparator";
-import { Temporary } from "../internal/functional/Temporary";
 import { Writeonly } from "../internal/functional/Writeonly";
 import { IForwardIterator } from "../iterator/IForwardIterator";
 import { copy } from "./copy";
@@ -46,8 +45,13 @@ export function set_union<
   comp: Comparator<IPointer.ValueType<InputIterator1>> = less,
 ): OutputIterator {
   while (true) {
-    if (first1.equals(last1)) return copy(<Temporary>first2, last2, output);
-    else if (first2.equals(last2)) return copy(first1, last1, output);
+    if (first1.equals(last1)) {
+      // VIEW THE SECOND RANGE BY THE VALUE TYPE IT SHARES WITH THE FIRST
+      const rest: Readonly<
+        IForwardIterator<IPointer.ValueType<InputIterator1>, InputIterator2>
+      > = first2;
+      return copy(rest, last2, output);
+    } else if (first2.equals(last2)) return copy(first1, last1, output);
 
     if (comp(first1.value, first2.value)) {
       output.value = first1.value;

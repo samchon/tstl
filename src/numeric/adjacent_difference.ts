@@ -23,7 +23,11 @@ export function adjacent_difference<
   first: InputIterator,
   last: InputIterator,
   output: OutputIterator,
-  subtracter: Operator<InputIterator, InputIterator> = <any>minus,
+  // THE DEFAULT TAKES SUBTRACTABLE VALUES, AS std::minus DOES
+  subtracter: Operator<InputIterator, InputIterator> = minus as Operator<
+    InputIterator,
+    InputIterator
+  >,
 ): OutputIterator {
   if (first.equals(last)) return output;
 
@@ -36,7 +40,7 @@ export function adjacent_difference<
 
   // COMPUTE OPERATIONS
   for (; !first.equals(last); first = first.next()) {
-    const current = first.value;
+    const current: IPointer.ValueType<InputIterator> = first.value;
     output.value = subtracter(current, before);
     before = current;
     output = output.next();

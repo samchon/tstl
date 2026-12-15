@@ -10,6 +10,7 @@ import { IForwardIterator } from "../../../iterator/IForwardIterator";
 import { ArrayIteratorBase } from "../../iterator/ArrayIteratorBase";
 import { ArrayReverseIteratorBase } from "../../iterator/ArrayReverseIteratorBase";
 import { ArrayContainer } from "./ArrayContainer";
+import { _Assign_arguments } from "./_Assign_arguments";
 
 export abstract class VectorContainer<
   T,
@@ -55,9 +56,8 @@ export abstract class VectorContainer<
     InputIterator extends Readonly<IForwardIterator<T, InputIterator>>,
   >(begin: InputIterator, end: InputIterator): void;
 
-  public assign(first: any, second: any): void {
-    this.clear();
-    this.insert(this.end(), first, second);
+  public assign(...args: _Assign_arguments<T>): void {
+    this._Assign_by_arguments(args);
   }
 
   /**

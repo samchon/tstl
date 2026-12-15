@@ -32,7 +32,7 @@ export function is_sorted_until<
 ): InputIterator {
   if (first.equals(last)) return last;
 
-  for (let next = first.next(); !next.equals(last); next = next.next())
+  for (let next: InputIterator = first.next();!next.equals(last); next = next.next())
     if (comp(next.value, first.value)) return next;
     else first = first.next();
 

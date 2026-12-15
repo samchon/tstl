@@ -16,7 +16,7 @@ import { _Get_root } from "../internal/_Get_root";
 export function get_uid(obj: object | null | undefined): number {
   // NO UID EXISTS, THEN ISSUE ONE.
   if (obj instanceof Object) {
-    if (Object.prototype.hasOwnProperty.call(obj, "__get_m_iUID") === false) {
+    if (!Object.prototype.hasOwnProperty.call(obj, "__get_m_iUID")) {
       const uid: number = ++_Get_root().__s_iUID;
       Object.defineProperty(obj, "__get_m_iUID", {
         value: function (): number {

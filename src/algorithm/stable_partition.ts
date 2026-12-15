@@ -37,16 +37,20 @@ export function stable_partition<
   if (first.equals(last)) return first;
 
   // Compact matching elements in place and save the rejected elements in order.
-  const rejected = [first.value];
-  for (let it = first.next(); !it.equals(last); it = it.next()) {
-    const value = it.value;
+  const rejected: IPointer.ValueType<BidirectionalIterator>[] = [first.value];
+  for (
+    let it: BidirectionalIterator = first.next();
+    !it.equals(last);
+    it = it.next()
+  ) {
+    const value: IPointer.ValueType<BidirectionalIterator> = it.value;
     if (pred(value)) {
       first.value = value;
       first = first.next();
     } else rejected.push(value);
   }
 
-  let output = first;
+  let output: BidirectionalIterator = first;
   for (const value of rejected) {
     output.value = value;
     output = output.next();

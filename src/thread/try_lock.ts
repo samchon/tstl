@@ -18,7 +18,7 @@ export async function try_lock(
   ...items: Pick<ILockable, "try_lock">[]
 ): Promise<number> {
   for (let i: number = 0; i < items.length; ++i)
-    if ((await items[i].try_lock()) === false) return i;
+    if (!(await items[i].try_lock())) return i;
 
   return -1;
 }

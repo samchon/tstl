@@ -50,8 +50,8 @@ export abstract class UniqueMap<
    * @returns The mapped value for the key.
    */
   public get(key: Key): T {
-    const it = this.find(key);
-    if (it.equals(this.end()) === true)
+    const it: Iterator = this.find(key);
+    if (it.equals(this.end()))
       throw ErrorGenerator.key_nout_found(this, "get", key);
 
     return it.second;
@@ -66,7 +66,7 @@ export abstract class UniqueMap<
    * @returns The existing or newly generated value.
    */
   public take(key: Key, generator: () => T): T {
-    const it = this.find(key);
+    const it: Iterator = this.find(key);
     return it.equals(this.end())
       ? this.emplace(key, generator()).first.second
       : it.second;
@@ -152,7 +152,7 @@ export abstract class UniqueMap<
       IForwardIterator<IPair<Key, T>, InputIterator>
     >,
   >(first: InputIterator, last: InputIterator): void {
-    for (let it = first; !it.equals(last); it = it.next())
+    for (let it: InputIterator = first; !it.equals(last); it = it.next())
       this.emplace(it.value.first, it.value.second);
   }
 
@@ -193,8 +193,8 @@ export abstract class UniqueMap<
     key: Key,
     value: T,
   ): Pair<Iterator, boolean> {
-    const ret = this.emplace(key, value);
-    if (ret.second === false) ret.first.second = value;
+    const ret: Pair<Iterator, boolean> = this.emplace(key, value);
+    if (!ret.second) ret.first.second = value;
 
     return ret;
   }
@@ -204,7 +204,7 @@ export abstract class UniqueMap<
     key: Key,
     value: T,
   ): Iterator {
-    const ret = this.emplace_hint(hint, key, value);
+    const ret: Iterator = this.emplace_hint(hint, key, value);
     if (ret.second !== value) ret.second = value;
 
     return ret;
@@ -236,8 +236,8 @@ export abstract class UniqueMap<
   }
 
   private _Extract_by_key(key: Key): Entry<Key, T> {
-    const it = this.find(key);
-    if (it.equals(this.end()) === true)
+    const it: Iterator = this.find(key);
+    if (it.equals(this.end()))
       throw ErrorGenerator.key_nout_found(this, "extract", key);
 
     const ret: Entry<Key, T> = it.value;
@@ -247,15 +247,15 @@ export abstract class UniqueMap<
   }
 
   private _Extract_by_iterator(it: Iterator): Iterator {
-    if (it.equals(this.end()) === true) return this.end();
+    if (it.equals(this.end())) return this.end();
 
     this._Erase_by_range(it);
     return it;
   }
 
   protected _Erase_by_key(key: Key): number {
-    const it = this.find(key);
-    if (it.equals(this.end()) === true) return 0;
+    const it: Iterator = this.find(key);
+    if (it.equals(this.end())) return 0;
 
     this._Erase_by_range(it);
     return 1;
@@ -268,8 +268,8 @@ export abstract class UniqueMap<
    * @inheritDoc
    */
   public merge(source: Source): void {
-    for (let it = source.begin(); !it.equals(source.end()); )
-      if (this.has(it.first) === false) {
+    for (let it: Iterator = source.begin(); !it.equals(source.end()); )
+      if (!this.has(it.first)) {
         this.insert(it.value);
         it = source.erase(it);
       } else it = it.next();

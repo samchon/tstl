@@ -29,7 +29,7 @@ export function count_if<
 ): number {
   let ret: number = 0;
 
-  for (let it = first; !it.equals(last); it = it.next())
+  for (let it: InputIterator = first;!it.equals(last); it = it.next())
     if (pred(it.value)) ++ret;
 
   return ret;

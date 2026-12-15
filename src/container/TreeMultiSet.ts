@@ -177,6 +177,8 @@ export namespace TreeMultiSet {
   >;
 
   // BODY
-  export const Iterator = SetElementList.Iterator;
-  export const ReverseIterator = SetElementList.ReverseIterator;
+  export const Iterator: typeof SetElementList.Iterator =
+    SetElementList.Iterator;
+  export const ReverseIterator: typeof SetElementList.ReverseIterator =
+    SetElementList.ReverseIterator;
 }

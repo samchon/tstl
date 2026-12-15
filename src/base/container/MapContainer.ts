@@ -173,8 +173,14 @@ export abstract class MapContainer<
    */
   public push(...items: IPair<Key, T>[]): number {
     // INSERT BY RANGE
-    const first = new NativeArrayIterator(items, 0);
-    const last = new NativeArrayIterator(items, items.length);
+    const first: NativeArrayIterator<IPair<Key, T>> = new NativeArrayIterator(
+      items,
+      0,
+    );
+    const last: NativeArrayIterator<IPair<Key, T>> = new NativeArrayIterator(
+      items,
+      items.length,
+    );
 
     this.insert(first, last);
 
@@ -243,7 +249,7 @@ export abstract class MapContainer<
       return BucketIterator.erase(args[0], args[1], (first, last) =>
         this._Erase_by_range(first, last),
       );
-    const [value] = args;
+    const [value]: [key: Key] | [it: IteratorT] = args;
     return _Is_iterator_of(this, value)
       ? this._Erase_by_range(BucketIterator.base(value))
       : this._Erase_by_key(value);
@@ -256,7 +262,7 @@ export abstract class MapContainer<
     last: IteratorT = first.next(),
   ): IteratorT {
     // ERASE
-    const it = this.data_.erase(first, last);
+    const it: IteratorT = this.data_.erase(first, last);
     if (first.equals(this.data_.end())) return it; // ERASING END() IS A NO-OP
 
     // POST-PROCESS

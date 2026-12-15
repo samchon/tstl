@@ -12,6 +12,8 @@ import { equal_to } from "../functional/equal_to";
 import { less } from "../functional/less";
 import { IListAlgorithm } from "../internal/container/linear/IListAlgorithm";
 import { ListContainer } from "../internal/container/linear/ListContainer";
+import { _Construct_linear } from "../internal/container/linear/_Construct_linear";
+import { _Linear_arguments } from "../internal/container/linear/_Linear_arguments";
 import { ErrorGenerator } from "../internal/exception/ErrorGenerator";
 import { BinaryPredicator } from "../internal/functional/BinaryPredicator";
 import { Comparator } from "../internal/functional/Comparator";
@@ -76,34 +78,18 @@ export class List<T>
     last: Readonly<IForwardIterator<T>>,
   );
 
-  public constructor(...args: any[]) {
-    //----
-    // DEFAULT CONFIGURATIONS
-    //----
-    // INHERITS
+  public constructor(...args: _Linear_arguments<T, List<T>>) {
     super();
 
     // DECLARE SOURCE POINTER
     this.ptr_ = { value: this };
     List.Iterator._Set_source_ptr(this.end_, this.ptr_);
 
-    //----
-    // BRANCHES
-    //----
-    if (args.length === 0) {
-      // DEFAULT CONSTRUCTOR
-    } else if (args.length === 1 && args[0] instanceof Array) {
-      // INITIALIZER CONSTRUCTOR
-      const array: Array<T> = args[0];
-      this.push(...array);
-    } else if (args.length === 1 && args[0] instanceof List) {
-      // COPY CONSTRUCTOR
-      const container: List<T> = args[0];
-      this.assign(container.begin(), container.end());
-    } else {
-      // ASSIGN CONTRUCTOR
-      this.assign(args[0], args[1]);
-    }
+    _Construct_linear<T, List<T>>(List, args, {
+      items: (items) => this.push(...items),
+      copy: (container) => this.assign(container.begin(), container.end()),
+      assign: (args) => this._Assign_by_arguments(args),
+    });
   }
 
   protected _Create_iterator(
@@ -111,12 +97,7 @@ export class List<T>
     next: List.Iterator<T>,
     val: T,
   ): List.Iterator<T> {
-    return List.Iterator.create(
-      this.ptr_,
-      prev as List.Iterator<T>,
-      next as List.Iterator<T>,
-      val,
-    );
+    return List.Iterator.create(this.ptr_, prev, next, val);
   }
 
   /* ---------------------------------------------------------------
@@ -132,9 +113,9 @@ export class List<T>
    */
   public front(val: T): void;
 
-  public front(val?: T): T | undefined {
-    if (arguments.length === 0) return this.begin_.value;
-    this.begin_.value = val!;
+  public front(...args: [] | [val: T]): T | undefined {
+    if (args.length === 0) return this.begin_.value;
+    this.begin_.value = args[0];
     return undefined;
   }
 
@@ -148,10 +129,10 @@ export class List<T>
    */
   public back(val: T): void;
 
-  public back(val?: T): T | undefined {
-    const it = this.end().prev();
-    if (arguments.length === 0) return it.value;
-    it.value = val!;
+  public back(...args: [] | [val: T]): T | undefined {
+    const it: List.Iterator<T> = this.end().prev();
+    if (args.length === 0) return it.value;
+    it.value = args[0];
     return undefined;
   }
 
@@ -167,10 +148,10 @@ export class List<T>
    * @inheritDoc
    */
   public unique(binary_pred: BinaryPredicator<T> = equal_to): void {
-    let it = this.begin().next();
+    let it: List.Iterator<T> = this.begin().next();
 
     while (!it.equals(this.end())) {
-      if (binary_pred(it.value, it.prev().value) === true) it = this.erase(it);
+      if (binary_pred(it.value, it.prev().value)) it = this.erase(it);
       else it = it.next();
     }
   }
@@ -186,10 +167,10 @@ export class List<T>
    * @inheritDoc
    */
   public remove_if(pred: UnaryPredicator<T>): void {
-    let it = this.begin();
+    let it: List.Iterator<T> = this.begin();
 
     while (!it.equals(this.end())) {
-      if (pred(it.value) === true) it = this.erase(it);
+      if (pred(it.value)) it = this.erase(it);
       else it = it.next();
     }
   }
@@ -201,11 +182,11 @@ export class List<T>
    * @inheritDoc
    */
   public merge(source: List<T>, comp: Comparator<T> = less): void {
-    if (this === <List<T>>source) return;
+    if (this === source) return;
 
-    let it = this.begin();
-    while (source.empty() === false) {
-      const first = source.begin();
+    let it: List.Iterator<T> = this.begin();
+    while (!source.empty()) {
+      const first: List.Iterator<T> = source.begin();
       while (!it.equals(this.end()) && !comp(first.value, it.value))
         it = it.next();
 
@@ -277,16 +258,16 @@ export class List<T>
       throw ErrorGenerator.erased_iterator(obj, "splice");
     if (first.equals(last) || pos.equals(last)) return;
 
-    let count = 0;
-    for (let it = first; !it.equals(last); it = it.next()) {
+    let count: number = 0;
+    for (let it: List.Iterator<T> = first; !it.equals(last); it = it.next()) {
       if (it.equals(pos)) return;
       if (it.equals(obj.end_)) throw ErrorGenerator.iterator_end_value(obj);
       ++count;
     }
 
-    const before_first = first.prev();
-    const tail = last.prev();
-    const before_pos = pos.prev();
+    const before_first: List.Iterator<T> = first.prev();
+    const tail: List.Iterator<T> = last.prev();
+    const before_pos: List.Iterator<T> = pos.prev();
     List.Iterator._Set_next(before_first, last);
     List.Iterator._Set_prev(last, before_first);
     List.Iterator._Set_next(before_pos, first);
@@ -295,7 +276,7 @@ export class List<T>
     List.Iterator._Set_prev(pos, tail);
 
     if (obj !== this) {
-      for (let it = first; !it.equals(pos); it = it.next())
+      for (let it: List.Iterator<T> = first; !it.equals(pos); it = it.next())
         List.Iterator._Set_source_ptr(it, this.ptr_);
       this._Transfer_size(obj, count);
     }
@@ -310,12 +291,16 @@ export class List<T>
    * @inheritDoc
    */
   public sort(comp: Comparator<T> = less): void {
-    const nodes = new Vector<List.Iterator<T>>();
-    for (let it = this.begin_; !it.equals(this.end_); it = it.next())
+    const nodes: Vector<List.Iterator<T>> = new Vector();
+    for (
+      let it: List.Iterator<T> = this.begin_;
+      !it.equals(this.end_);
+      it = it.next()
+    )
       nodes.push_back(it);
     stable_sort(nodes.begin(), nodes.end(), (a, b) => comp(a.value, b.value));
 
-    let previous = this.end_;
+    let previous: List.Iterator<T> = this.end_;
     for (const node of nodes) {
       List.Iterator._Set_next(previous, node);
       List.Iterator._Set_prev(node, previous);
@@ -333,9 +318,9 @@ export class List<T>
     const begin: List.Iterator<T> = this.end_.prev();
     const prev_of_end: List.Iterator<T> = this.begin();
 
-    for (let it = this.begin(); !it.equals(this.end()); ) {
-      const prev = it.prev();
-      const next = it.next();
+    for (let it: List.Iterator<T> = this.begin(); !it.equals(this.end()); ) {
+      const prev: List.Iterator<T> = it.prev();
+      const next: List.Iterator<T> = it.next();
 
       List.Iterator._Set_prev(it, next);
       List.Iterator._Set_next(it, prev);
@@ -401,7 +386,7 @@ export namespace List {
       prev: Iterator<T>,
       next: Iterator<T>,
       value: T,
-    ) {
+    ): Iterator<T> {
       return new Iterator(sourcePtr, prev, next, value);
     }
 

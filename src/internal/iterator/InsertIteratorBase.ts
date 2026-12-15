@@ -23,7 +23,9 @@ export abstract class InsertIteratorBase<
    * @inheritDoc
    */
   public next(): This {
-    return this as any;
+    // A CLASS CANNOT STATE THAT ITS INSTANCES ARE OF ITS F-BOUNDED TYPE
+    const iterator: InsertIteratorBase<T, This> = this;
+    return iterator as This;
   }
 
   /**

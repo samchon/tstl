@@ -33,7 +33,7 @@ export function transform_inclusive_scan<
 ): OutputIterator {
   if (first.equals(last)) return output;
 
-  let sum =
+  let sum: IPointer.ValueType<OutputIterator> =
     init === undefined
       ? unary(first.value)
       : binary(unary(init), unary(first.value));

@@ -10,12 +10,13 @@ import { IContainer } from "../../../base/container/IContainer";
 import { IForwardIterator } from "../../../iterator/IForwardIterator";
 import { advance } from "../../../iterator/advance";
 import { ErrorGenerator } from "../../exception/ErrorGenerator";
-import { Temporary } from "../../functional/Temporary";
 import { ListIterator } from "../../iterator/ListIterator";
 import { ReverseIterator } from "../../iterator/ReverseIterator";
 import { NativeArrayIterator } from "../../iterator/disposable/NativeArrayIterator";
 import { Repeater } from "../../iterator/disposable/Repeater";
 import { ILinearContainerBase } from "./ILinearContainerBase";
+import { _Assign_arguments } from "./_Assign_arguments";
+import { _Is_repeating } from "./_Is_repeating";
 
 /**
  * Base storage for doubly linked sequences and their node iterators.
@@ -74,9 +75,18 @@ export abstract class ListContainer<
     InputIterator extends Readonly<IForwardIterator<T, InputIterator>>,
   >(first: InputIterator, last: InputIterator): void;
 
-  public assign(par1: any, par2: any): void {
+  public assign(...args: _Assign_arguments<T>): void {
+    this._Assign_by_arguments(args);
+  }
+
+  /**
+   * Replace the contents by the arguments of an `assign()` overload.
+   *
+   * @internal
+   */
+  protected _Assign_by_arguments(args: _Assign_arguments<T>): void {
     this.clear();
-    this.insert(this.end(), par1, par2);
+    this._Insert_by_arguments(this.end(), args);
   }
 
   /**
@@ -98,8 +108,14 @@ export abstract class ListContainer<
   public resize(n: number): void {
     const expansion: number = n - this.size();
     if (expansion > 0) this.insert(this.end(), expansion, undefined!);
-    else if (expansion < 0)
-      this.erase(advance(<Temporary>this.end(), expansion), this.end());
+    else if (expansion < 0) {
+      // ADVANCE() MOVES THE GIVEN ITERATOR, WHOSE VALUE TYPE IT CANNOT DERIVE
+      const first: IteratorT = advance<IForwardIterator<T, IteratorT>>(
+        this.end(),
+        expansion,
+      ) as IteratorT;
+      this.erase(first, this.end());
+    }
   }
 
   /* ---------------------------------------------------------
@@ -153,11 +169,8 @@ export abstract class ListContainer<
    * @inheritDoc
    */
   public pop_front(): void {
-    if (this.empty() === true)
-      throw ErrorGenerator.empty(
-        this.end_.source(),
-        "pop_front",
-      );
+    if (this.empty())
+      throw ErrorGenerator.empty(this.end_.source(), "pop_front");
 
     this.erase(this.begin_);
   }
@@ -166,11 +179,8 @@ export abstract class ListContainer<
    * @inheritDoc
    */
   public pop_back(): void {
-    if (this.empty() === true)
-      throw ErrorGenerator.empty(
-        this.end_.source(),
-        "pop_back",
-      );
+    if (this.empty())
+      throw ErrorGenerator.empty(this.end_.source(), "pop_back");
 
     this.erase(this.end_.prev());
   }
@@ -212,7 +222,10 @@ export abstract class ListContainer<
     InputIterator extends Readonly<IForwardIterator<T, InputIterator>>,
   >(position: IteratorT, begin: InputIterator, end: InputIterator): IteratorT;
 
-  public insert(pos: IteratorT, ...args: any[]): IteratorT {
+  public insert(
+    pos: IteratorT,
+    ...args: [val: T] | _Assign_arguments<T>
+  ): IteratorT {
     // VALIDATION
     if (pos.source() !== this.end_.source())
       throw ErrorGenerator.not_my_iterator(this.end_.source(), "insert");
@@ -222,9 +235,21 @@ export abstract class ListContainer<
     // BRANCHES
     if (args.length === 1)
       return this._Insert_by_repeating_val(pos, 1, args[0]);
-    else if (args.length === 2 && typeof args[0] === "number")
-      return this._Insert_by_repeating_val(pos, args[0], args[1]);
-    else return this._Insert_by_range(pos, args[0], args[1]);
+    else return this._Insert_by_arguments(pos, args);
+  }
+
+  /**
+   * Insert by the arguments of an `assign()` overload.
+   *
+   * @internal
+   */
+  protected _Insert_by_arguments(
+    pos: IteratorT,
+    args: _Assign_arguments<T>,
+  ): IteratorT {
+    return _Is_repeating(args)
+      ? this._Insert_by_repeating_val(pos, args[0], args[1])
+      : this._Insert_by_range(pos, args[0], args[1]);
   }
 
   private _Insert_by_repeating_val(
@@ -247,7 +272,7 @@ export abstract class ListContainer<
     let last: IteratorT = before;
     let size: number = 0;
 
-    for (let it = begin; it.equals(end) === false; it = it.next()) {
+    for (let it: InputIterator = begin; !it.equals(end); it = it.next()) {
       const item: IteratorT = this._Create_iterator(last, null!, it.value);
       if (size === 0) first = item;
       else ListIterator._Set_next(last, item);
@@ -260,7 +285,7 @@ export abstract class ListContainer<
     ListIterator._Set_next(before, first);
     ListIterator._Set_next(last, position);
     ListIterator._Set_prev(position, last);
-    if (position.equals(this.begin_) === true) this.begin_ = first;
+    if (position.equals(this.begin_)) this.begin_ = first;
 
     this.size_ += size;
     return first;
@@ -296,7 +321,7 @@ export abstract class ListContainer<
     ListIterator._Set_next(prev, last);
     ListIterator._Set_prev(last, prev);
 
-    for (let it = first; !it.equals(last); it = it.next()) {
+    for (let it: IteratorT = first; !it.equals(last); it = it.next()) {
       it.erased_ = true;
       --this.size_;
     }

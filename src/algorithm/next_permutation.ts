@@ -36,25 +36,25 @@ export function next_permutation<
   last: BidirectionalIterator,
   comp: Comparator<IPointer.ValueType<BidirectionalIterator>> = less,
 ): boolean {
-  if (first.equals(last) === true) return false;
+  if (first.equals(last)) return false;
 
   let previous: BidirectionalIterator = last.prev();
-  if (first.equals(previous) === true) return false;
+  if (first.equals(previous)) return false;
 
   while (true) {
     const x: BidirectionalIterator = previous;
     previous = previous.prev();
 
-    if (comp(previous.value, x.value) === true) {
+    if (comp(previous.value, x.value)) {
       let y: BidirectionalIterator = last.prev();
-      while (comp(previous.value, y.value) === false) y = y.prev();
+      while (!comp(previous.value, y.value)) y = y.prev();
 
       iter_swap(previous, y);
       reverse(x, last);
       return true;
     }
 
-    if (previous.equals(first) === true) {
+    if (previous.equals(first)) {
       reverse(first, last);
       return false;
     }

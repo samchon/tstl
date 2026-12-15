@@ -36,7 +36,7 @@ export function sort<
   last: RandomAccessIterator,
   comp: Comparator<IPointer.ValueType<RandomAccessIterator>> = less,
 ): void {
-  const length = distance(first, last);
+  const length: number = distance(first, last);
   if (length < 2) return;
 
   _Intro_sort(
@@ -67,7 +67,7 @@ function _Intro_sort<
     return;
   }
 
-  const [lower, upper] = _Partition(first, 0, length, comp);
+  const [lower, upper]: [number, number] = _Partition(first, 0, length, comp);
   _Intro_sort(first, first.advance(lower), lower, depth - 1, comp);
   _Intro_sort(first.advance(upper), last, length - upper, depth - 1, comp);
 }

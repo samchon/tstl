@@ -221,7 +221,7 @@ export abstract class SetContainer<
       return BucketIterator.erase(args[0], args[1], (first, last) =>
         this._Erase_by_range(first, last),
       );
-    const [value] = args;
+    const [value]: [key: Key] | [pos: IteratorT] = args;
     return _Is_iterator_of(this, value)
       ? this._Erase_by_range(BucketIterator.base(value))
       : this._Erase_by_val(value);
@@ -234,7 +234,7 @@ export abstract class SetContainer<
     last: IteratorT = first.next(),
   ): IteratorT {
     // ERASE
-    const it = this.data_.erase(first, last);
+    const it: IteratorT = this.data_.erase(first, last);
     if (first.equals(this.data_.end())) return it; // ERASING END() IS A NO-OP
 
     // POST-PROCESS

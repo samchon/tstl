@@ -12,7 +12,11 @@ export function divides<X extends ComputableParam<Y, Ret, "divides">, Y = X, Ret
   x: X,
   y: Y,
 ): Ret {
-  if ((x as Partial<IComputable<Y, Ret>>).divides instanceof Function)
-    return (x as Partial<IComputable<Y, Ret>>).divides!(y);
-  else return <any>(<any>x / <any>y);
+  const computable: Partial<IComputable<Y, Ret>> = x as Partial<
+    IComputable<Y, Ret>
+  >;
+  if (computable.divides instanceof Function) return computable.divides(y);
+
+  // WITHOUT THE METHOD, BOTH OPERANDS ARE NUMBERS
+  return ((x as number) / (y as number)) as Ret;
 }

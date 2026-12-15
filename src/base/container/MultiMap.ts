@@ -96,10 +96,10 @@ export abstract class MultiMap<
   protected abstract _Key_eq(x: Key, y: Key): boolean;
 
   protected _Erase_by_key(key: Key): number {
-    const first = this.find(key);
-    if (first.equals(this.end()) === true) return 0;
+    const first: Iterator = this.find(key);
+    if (first.equals(this.end())) return 0;
 
-    let last = first.next();
+    let last: Iterator = first.next();
     let ret: number = 1;
 
     while (!last.equals(this.end()) && this._Key_eq(key, last.first)) {

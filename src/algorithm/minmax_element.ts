@@ -36,15 +36,15 @@ export function minmax_element<
   let smallest: ForwardIterator = first;
   let largest: ForwardIterator = first;
 
-  let it = first.next();
+  let it: ForwardIterator = first.next();
   if (!it.equals(last)) {
     if (comp(it.value, first.value)) smallest = it;
     else largest = it;
     it = it.next();
   }
   while (!it.equals(last)) {
-    let low = it;
-    let high = it;
+    let low: ForwardIterator = it;
+    let high: ForwardIterator = it;
     it = it.next();
     if (!it.equals(last)) {
       if (comp(it.value, low.value)) low = it;

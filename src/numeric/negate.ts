@@ -8,7 +8,9 @@
 import { INegatable } from "./INegatable";
 
 export function negate<X extends number | INegatable<Ret>, Ret = X>(x: X): Ret {
-  if ((x as INegatable<Ret>).negate instanceof Function)
-    return (x as INegatable<Ret>).negate();
-  else return <any>-(x as number);
+  const negatable: Partial<INegatable<Ret>> = x as Partial<INegatable<Ret>>;
+  if (negatable.negate instanceof Function) return negatable.negate();
+
+  // WITHOUT THE METHOD, THE OPERAND IS A NUMBER
+  return -(x as number) as Ret;
 }

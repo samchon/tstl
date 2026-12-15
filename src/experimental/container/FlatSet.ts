@@ -130,9 +130,10 @@ export class FlatSet<Key> extends UniqueTreeSet<
   /* ---------------------------------------------------------
         POST-PROCESS
     --------------------------------------------------------- */
-  protected _Handle_insert(_first: FlatSet.Iterator<Key>, _last: FlatSet.Iterator<Key>): void {}
+  // THE RELEASED DECLARATIONS TYPE THE UNUSED PARAMETERS AS {}
+  protected _Handle_insert(_first: {}, _last: {}): void {}
 
-  protected _Handle_erase(_first: FlatSet.Iterator<Key>, _last: FlatSet.Iterator<Key>): void {}
+  protected _Handle_erase(_first: {}, _last: {}): void {}
 }
 
 /**
@@ -152,8 +153,10 @@ export namespace FlatSet {
   >;
 
   // BODY
-  export const Iterator = SetElementVector.Iterator;
-  export const ReverseIterator = SetElementVector.ReverseIterator;
+  export const Iterator: typeof SetElementVector.Iterator =
+    SetElementVector.Iterator;
+  export const ReverseIterator: typeof SetElementVector.ReverseIterator =
+    SetElementVector.ReverseIterator;
 
   export const __MODULE = "experimental";
 }

@@ -152,9 +152,10 @@ export class FlatMap<Key, T> extends UniqueTreeMap<
   /* ---------------------------------------------------------
         POST-PROCESS
     --------------------------------------------------------- */
-  protected _Handle_insert(_first: FlatMap.Iterator<Key, T>, _last: FlatMap.Iterator<Key, T>): void {}
+  // THE RELEASED DECLARATIONS TYPE THE UNUSED PARAMETERS AS {}
+  protected _Handle_insert(_first: {}, _last: {}): void {}
 
-  protected _Handle_erase(_first: FlatMap.Iterator<Key, T>, _last: FlatMap.Iterator<Key, T>): void {}
+  protected _Handle_erase(_first: {}, _last: {}): void {}
 }
 
 /**
@@ -176,8 +177,10 @@ export namespace FlatMap {
   >;
 
   // BODY
-  export const Iterator = MapElementVector.Iterator;
-  export const ReverseIterator = MapElementVector.ReverseIterator;
+  export const Iterator: typeof MapElementVector.Iterator =
+    MapElementVector.Iterator;
+  export const ReverseIterator: typeof MapElementVector.ReverseIterator =
+    MapElementVector.ReverseIterator;
 
   export const __MODULE = "experimental";
 }

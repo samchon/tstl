@@ -80,7 +80,7 @@ export function find_end<
   pred: BinaryPredicator<
     IPointer.ValueType<Iterator1>,
     IPointer.ValueType<Iterator2>
-  > = <any>equal_to,
+  > = equal_to<unknown>,
 ): Iterator1 {
   if (first2.equals(last2)) return last1;
 

@@ -10,7 +10,6 @@ import { ISharedTimedLockable } from "../base/thread/ISharedTimedLockable";
 import { List } from "../container/List";
 import { InvalidArgument } from "../exception/InvalidArgument";
 import { AccessType } from "../internal/thread/AccessType";
-import { LockType } from "../internal/thread/LockType";
 import { sleep_for } from "./sleep_for";
 
 /**
@@ -61,9 +60,9 @@ export class SharedTimedMutex implements ISharedTimedLockable {
     return new Promise((resolve) => {
       // CONSTRUCT RESOLVER
       const resolver: IResolver = {
-        handler: this.writing_++ === 0 && this.reading_ === 0 ? null : resolve,
+        handler:
+          this.writing_++ === 0 && this.reading_ === 0 ? null : () => resolve(),
         accessType: AccessType.WRITE,
-        lockType: LockType.HOLD,
       };
       this.queue_.push_back(resolver);
 
@@ -83,7 +82,6 @@ export class SharedTimedMutex implements ISharedTimedLockable {
     this.queue_.push_back({
       handler: null,
       accessType: AccessType.WRITE,
-      lockType: LockType.KNOCK,
     });
 
     // RETURNS
@@ -103,7 +101,6 @@ export class SharedTimedMutex implements ISharedTimedLockable {
           handler:
             this.writing_++ === 0 && this.reading_ === 0 ? null : resolve,
           accessType: AccessType.WRITE,
-          lockType: LockType.KNOCK,
         },
       );
 
@@ -115,6 +112,7 @@ export class SharedTimedMutex implements ISharedTimedLockable {
           if (it.value.handler !== null) {
             --this.writing_;
             this._Cancel(it);
+            resolve(false);
           }
         });
       }
@@ -156,9 +154,8 @@ export class SharedTimedMutex implements ISharedTimedLockable {
   public lock_shared(): Promise<void> {
     return new Promise((resolve) => {
       const resolver: IResolver = {
-        handler: this.writing_ === 0 ? null : resolve,
+        handler: this.writing_ === 0 ? null : () => resolve(),
         accessType: AccessType.READ,
-        lockType: LockType.HOLD,
       };
       this.queue_.push_back(resolver);
 
@@ -177,7 +174,6 @@ export class SharedTimedMutex implements ISharedTimedLockable {
     this.queue_.push_back({
       handler: null,
       accessType: AccessType.READ,
-      lockType: LockType.KNOCK,
     });
     return true;
   }
@@ -193,7 +189,6 @@ export class SharedTimedMutex implements ISharedTimedLockable {
         {
           handler: this.writing_ === 0 ? null : resolve,
           accessType: AccessType.READ,
-          lockType: LockType.KNOCK,
         },
       );
 
@@ -206,6 +201,7 @@ export class SharedTimedMutex implements ISharedTimedLockable {
           if (it.value.handler !== null) {
             --this.reading_;
             this._Cancel(it);
+            resolve(false);
           }
         });
       }
@@ -243,15 +239,15 @@ export class SharedTimedMutex implements ISharedTimedLockable {
     --------------------------------------------------------- */
   private _Release(): void {
     // STEP TO THE NEXT LOCKS
-    const current: AccessType = this._Current_access_type()!;
-    const resolverList: IResolver[] = [];
+    const current: AccessType | null = this._Current_access_type();
+    const handlers: Array<(success: boolean) => void> = [];
 
     for (const resolver of this.queue_) {
       // DIFFERENT ACCESS TYPE COMES?
       if (resolver.accessType !== current) break;
       // COPY AND CLEAR
       else if (resolver.handler !== null) {
-        resolverList.push({ ...resolver });
+        handlers.push(resolver.handler);
         resolver.handler = null;
       }
 
@@ -260,39 +256,29 @@ export class SharedTimedMutex implements ISharedTimedLockable {
     }
 
     // CALL THE HANDLERS
-    for (const resolver of resolverList)
-      if (resolver.lockType === LockType.HOLD) resolver.handler!();
-      else resolver.handler!(true);
+    for (const handler of handlers) handler(true);
   }
 
+  /**
+   * Pop a waiter whose timeout elapsed. Its caller then returns failure, after
+   * the waiters this releases.
+   */
   private _Cancel(it: List.Iterator<IResolver>): void {
-    //----
-    // POP THE RELEASE
-    //----
-    // DO RASE
+    // CLEAR THE HANDLER TO AVOID THE `this._Release()`
     this.queue_.erase(it);
-
-    // EXTRACT HANDLER TO AVOID THE `this._Release()`
-    const handler: (value?: any) => void = it.value.handler!;
     it.value.handler = null;
 
-    //----
-    // POST-PROCESS
-    //----
-    // CHECK THE PREVIOUS RESOLVER
-    const prev: List.Iterator<IResolver> = it.prev();
-
     // RELEASE IF IT IS THE LASTEST RESOLVER
-    if (prev.equals(this.queue_.end()) === false && prev.value.handler === null)
+    const prev: List.Iterator<IResolver> = it.prev();
+    if (!prev.equals(this.queue_.end()) && prev.value.handler === null)
       this._Release();
-
-    // (LAZY) RETURNS FAILURE
-    handler(false);
   }
 }
 
 interface IResolver {
-  handler: ((value?: any) => void) | null;
-  accessType: AccessType; // read or write
-  lockType: LockType; // void or boolean
+  /**
+   * Grants the waiting lock; `null` once granted.
+   */
+  handler: ((success: boolean) => void) | null;
+  accessType: AccessType;
 }

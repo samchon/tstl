@@ -38,7 +38,7 @@ export class Latch {
    * resolves immediately.
    */
   public async wait(): Promise<void> {
-    if (this._Try_wait() === false) await this.cv_.wait();
+    if (!this._Try_wait()) await this.cv_.wait();
   }
 
   /**
@@ -57,7 +57,7 @@ export class Latch {
    * @returns `true` if the latch is complete or completes before the timeout.
    */
   public async wait_for(ms: number): Promise<boolean> {
-    if (this._Try_wait() === true) return true;
+    if (this._Try_wait()) return true;
     else return await this.cv_.wait_for(ms);
   }
 
@@ -68,7 +68,7 @@ export class Latch {
    * @returns `true` if the latch is complete or completes before the deadline.
    */
   public async wait_until(at: Date): Promise<boolean> {
-    if (this._Try_wait() === true) return true;
+    if (this._Try_wait()) return true;
     else return await this.cv_.wait_until(at);
   }
 
@@ -86,7 +86,7 @@ export class Latch {
    */
   public async count_down(n: number = 1): Promise<void> {
     this.count_ -= n;
-    if (this._Try_wait() === true) await this.cv_.notify_all();
+    if (this._Try_wait()) await this.cv_.notify_all();
   }
 
   /**

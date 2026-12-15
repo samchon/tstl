@@ -7,8 +7,10 @@
 //================================================================
 import { IArrayContainer } from "../base/container/IArrayContainer";
 import { ArrayContainer } from "../internal/container/linear/ArrayContainer";
+import { _Assign_arguments } from "../internal/container/linear/_Assign_arguments";
+import { _Construct_linear } from "../internal/container/linear/_Construct_linear";
+import { _Linear_arguments } from "../internal/container/linear/_Linear_arguments";
 import { ErrorGenerator } from "../internal/exception/ErrorGenerator";
-import { Temporary } from "../internal/functional/Temporary";
 import { ArrayIterator } from "../internal/iterator/ArrayIterator";
 import { ArrayReverseIterator } from "../internal/iterator/ArrayReverseIterator";
 import { NativeArrayIterator } from "../internal/iterator/disposable/NativeArrayIterator";
@@ -90,28 +92,21 @@ export class Deque<T>
     last: Readonly<IForwardIterator<T>>,
   );
 
-  public constructor(...args: any[]) {
+  public constructor(...args: _Linear_arguments<T, Deque<T>>) {
     super();
-
-    // CONSTRUCTORS BRANCH
-    if (args.length === 0) {
-      this.clear();
-    }
-    if (args.length === 1 && args[0] instanceof Array) {
-      // INITIALIZER CONSTRUCTOR
-      const array: Array<T> = args[0];
-      const first = new NativeArrayIterator(array, 0);
-      const last = new NativeArrayIterator(array, array.length);
-
-      this.assign(first, last);
-    } else if (args.length === 1 && args[0] instanceof Deque) {
-      // COPY CONSTRUCTOR
-      const container: Deque<T> = args[0];
-      this.assign(container.begin(), container.end());
-    } else if (args.length === 2) {
-      // ASSIGN CONSTRUCTOR
-      this.assign(args[0], args[1]);
-    }
+    _Construct_linear<T, Deque<T>>(Deque, args, {
+      empty: () => this.clear(),
+      items: (items) => {
+        const first: NativeArrayIterator<T> = new NativeArrayIterator(items, 0);
+        const last: NativeArrayIterator<T> = new NativeArrayIterator(
+          items,
+          items.length,
+        );
+        this.assign(first, last);
+      },
+      copy: (container) => this.assign(container.begin(), container.end()),
+      assign: (args) => this._Assign_by_arguments(args),
+    });
   }
 
   /* ---------------------------------------------------------
@@ -129,12 +124,8 @@ export class Deque<T>
     InputIterator extends Readonly<IForwardIterator<T, InputIterator>>,
   >(first: InputIterator, last: InputIterator): void;
 
-  public assign(first: any, second: any): void {
-    // CLEAR PREVIOUS CONTENTS
-    this.clear();
-
-    // INSERT ITEMS
-    this.insert(this.end(), first, second);
+  public assign(...args: _Assign_arguments<T>): void {
+    this._Assign_by_arguments(args);
   }
 
   /**
@@ -346,7 +337,7 @@ export class Deque<T>
    * @inheritDoc
    */
   public pop_front(): void {
-    if (this.empty() === true) throw ErrorGenerator.empty(this, "pop_front");
+    if (this.empty()) throw ErrorGenerator.empty(this, "pop_front");
 
     // EREASE FIRST ELEMENT
     this.matrix_[0].shift();
@@ -378,12 +369,14 @@ export class Deque<T>
     first: InputIterator,
     last: InputIterator,
   ): Deque.Iterator<T> {
-    const size: number = this.size_ + distance(<Temporary>first, last);
+    const size: number =
+      this.size_ +
+      distance<Readonly<IForwardIterator<T, InputIterator>>>(first, last);
     if (size === this.size_)
       // FIRST === LAST
       return pos;
 
-    if (pos.equals(this.end()) === true) {
+    if (pos.equals(this.end())) {
       // EXPAND CAPACITY IF REQUIRED
       this._Try_expand_capacity(size);
 
@@ -519,8 +512,8 @@ export class Deque<T>
     this.size_ -= size;
 
     // ERASING
-    let first_row: T[] = null!;
-    let second_row: T[] = null!;
+    let first_row: T[] | null = null;
+    let second_row: T[] | null = null;
     let i: number = 0;
 
     while (size !== 0) {
@@ -580,8 +573,9 @@ export namespace Deque {
   export type ReverseIterator<T> = ArrayReverseIterator<T, Deque<T>>;
 
   // BODY
-  export const Iterator = ArrayIterator;
-  export const ReverseIterator = ArrayReverseIterator;
+  export const Iterator: typeof ArrayIterator = ArrayIterator;
+  export const ReverseIterator: typeof ArrayReverseIterator =
+    ArrayReverseIterator;
 
   //----
   // CONSTANTS
@@ -617,8 +611,8 @@ export namespace Deque {
 
     public next(): IteratorResult<T> {
       while (this.row_ < this.matrix_.length) {
-        const row = this.matrix_[this.row_];
-        const col = this.col_++;
+        const row: T[] = this.matrix_[this.row_];
+        const col: number = this.col_++;
         if (this.col_ >= row.length) {
           ++this.row_;
           this.col_ = 0;

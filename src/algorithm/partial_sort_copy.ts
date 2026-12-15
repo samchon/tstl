@@ -11,7 +11,6 @@ import { less } from "../functional/less";
 import { _Adjust_heap } from "../internal/algorithm/_Adjust_heap";
 import { Comparator } from "../internal/functional/Comparator";
 import { General } from "../internal/functional/General";
-import { Temporary } from "../internal/functional/Temporary";
 import { IForwardIterator } from "../iterator/IForwardIterator";
 import { distance } from "../iterator/distance";
 import { copy } from "./copy";
@@ -49,7 +48,11 @@ export function partial_sort_copy<
   comp: Comparator<IPointer.ValueType<InputIterator>> = less,
 ): OutputIterator {
   // KEEP THE SMALLEST ELEMENTS IN A HEAP WITH THE LARGEST ON TOP
-  const capacity: number = distance(<Temporary>output_first, output_last);
+  // VIEW THE OUTPUT RANGE BY THE VALUE TYPE IT SHARES WITH THE INPUT
+  const output: Readonly<
+    IForwardIterator<IPointer.ValueType<InputIterator>, OutputIterator>
+  > = output_first;
+  const capacity: number = distance(output, output_last);
   const heap: Vector<IPointer.ValueType<InputIterator>> = new Vector();
   if (capacity === 0) return output_first;
 

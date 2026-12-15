@@ -33,8 +33,8 @@ export function transform_exclusive_scan<
 ): OutputIterator {
   if (first.equals(last)) return output;
 
-  let previous = unary(first.value);
-  let sum = unary(init);
+  let previous: IPointer.ValueType<OutputIterator> = unary(first.value);
+  let sum: IPointer.ValueType<OutputIterator> = unary(init);
   output.value = sum;
   output = output.next();
 

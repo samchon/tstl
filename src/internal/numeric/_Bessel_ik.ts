@@ -40,7 +40,7 @@ export function _Bessel_ik(v: number, x: number): [number, number] {
   const mu: number = v - nl;
   if (x < BesselSeries.LIMIT) {
     // THE WRONSKIAN BELOW CANCELS AS x FALLS: THE SERIES GIVES I THERE
-    const [kmu, k1] = _Temme(mu, x);
+    const [kmu, k1]: [number, number] = _Temme(mu, x);
     return [BesselSeries.evaluate(v, x, 1), _Upward(mu, nl, x, kmu, k1)];
   }
   const xi: number = 1 / x;
@@ -80,7 +80,7 @@ export function _Bessel_ik(v: number, x: number): [number, number] {
 
   // K_mu AND K_(mu+1), SCALED BY e^x WHEN x >= 2
   const scaled: boolean = x >= 2;
-  const [kmu, k1] = scaled ? _Steed(mu, x) : _Temme(mu, x);
+  const [kmu, k1]: [number, number] = scaled ? _Steed(mu, x) : _Temme(mu, x);
   const kmup: number = mu * xi * kmu - k1;
   const imu: number = xi / (f * kmu - kmup);
 
@@ -118,7 +118,8 @@ function _Upward(
  * Temme's series for `K_mu(x)` and `K_(mu+1)(x)`, `|mu| <= 1/2`, `x < 2`.
  */
 function _Temme(mu: number, x: number): [number, number] {
-  const [gam1, gam2, gampl, gammi] = _Temme_gamma(mu);
+  const [gam1, gam2, gampl, gammi]: [number, number, number, number] =
+    _Temme_gamma(mu);
   const mu2: number = mu * mu;
   const half: number = 0.5 * x;
   const pimu: number = Math.PI * mu;

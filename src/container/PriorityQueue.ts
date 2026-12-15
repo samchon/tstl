@@ -11,6 +11,7 @@ import { push_heap } from "../algorithm/push_heap";
 import { less } from "../functional/less";
 import { AdaptorContainer } from "../internal/container/linear/AdaptorContainer";
 import { Comparator } from "../internal/functional/Comparator";
+import { _Is_iterator } from "../internal/iterator/_Is_iterator";
 import { IForwardIterator } from "../iterator/IForwardIterator";
 import { Vector } from "./Vector";
 
@@ -58,50 +59,27 @@ export class PriorityQueue<T> extends AdaptorContainer<
     comp?: Comparator<T>,
   );
 
-  public constructor(...args: any[]) {
+  public constructor(...args: _Arguments<T>) {
     super(new Vector());
 
-    // DECLARE MEMBERS
-    let comp: Comparator<T> = less;
-    let post_process: (() => void) | null = null;
-
-    //----
-    // INITIALIZE MEMBERS AND POST-PROCESS
-    //----
-    // BRANCH - METHOD OVERLOADINGS
-    if (args.length === 1 && args[0] instanceof PriorityQueue) {
-      const obj: PriorityQueue<T> = args[0];
-
-      comp = obj.comp_;
-      post_process = () => {
-        const first = obj.source_.begin();
-        const last = obj.source_.end();
-
-        this.source_.assign(first, last);
-      };
-    } else if (
-      args.length >= 2 &&
-      args[0].next instanceof Function &&
-      args[1].next instanceof Function
-    ) {
-      // FUNCTION TEMPLATE
-      if (args.length === 3) comp = args[2];
-
-      post_process = () => {
-        // RANGE CONSTRUCTOR
-        const first: Readonly<IForwardIterator<T>> = args[0]; // PARAMETER 1
-        const last: Readonly<IForwardIterator<T>> = args[1]; // PARAMETER 2
-
-        this.source_.assign(first, last);
-        make_heap(this.source_.begin(), this.source_.end(), comp);
-      };
-    } else if (args.length === 1) comp = args[0];
-
-    //----
-    // DO PROCESS
-    //----
-    this.comp_ = comp;
-    if (post_process !== null) post_process();
+    // AN UNDEFINED COMPARATOR TAKES THE DEFAULT
+    if (_Is_copy(args)) {
+      const [obj]: [obj: PriorityQueue<T>] = args;
+      this.comp_ = obj.comp_;
+      this.source_.assign(obj.source_.begin(), obj.source_.end());
+    } else if (_Is_range(args)) {
+      const [first, last, comp = less]: [
+        first: Readonly<IForwardIterator<T>>,
+        last: Readonly<IForwardIterator<T>>,
+        comp?: Comparator<T>,
+      ] = args;
+      this.comp_ = comp;
+      this.source_.assign(first, last);
+      make_heap(this.source_.begin(), this.source_.end(), comp);
+    } else {
+      const [comp = less]: [comp?: Comparator<T>] = args;
+      this.comp_ = comp;
+    }
   }
 
   /* ---------------------------------------------------------
@@ -155,4 +133,27 @@ export class PriorityQueue<T> extends AdaptorContainer<
     super.swap(obj);
     [this.comp_, obj.comp_] = [obj.comp_, this.comp_];
   }
+}
+
+type _Arguments<T> =
+  | [comp?: Comparator<T>]
+  | [obj: PriorityQueue<T>]
+  | [
+      first: Readonly<IForwardIterator<T>>,
+      last: Readonly<IForwardIterator<T>>,
+      comp?: Comparator<T>,
+    ];
+
+function _Is_copy<T>(args: _Arguments<T>): args is [obj: PriorityQueue<T>] {
+  return args.length === 1 && args[0] instanceof PriorityQueue;
+}
+
+function _Is_range<T>(
+  args: _Arguments<T>,
+): args is [
+  first: Readonly<IForwardIterator<T>>,
+  last: Readonly<IForwardIterator<T>>,
+  comp?: Comparator<T>,
+] {
+  return args.length >= 2 && _Is_iterator(args[0]) && _Is_iterator(args[1]);
 }

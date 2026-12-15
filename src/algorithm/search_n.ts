@@ -37,9 +37,9 @@ export function search_n<
   if (count <= 0) return first;
   if (count > distance(first, last)) return last;
 
-  let start = first;
-  let matched = 0;
-  for (let it = first; !it.equals(last); it = it.next()) {
+  let start: ForwardIterator = first;
+  let matched: number = 0;
+  for (let it: ForwardIterator = first;!it.equals(last); it = it.next()) {
     if (!pred(it.value, val)) {
       matched = 0;
       continue;

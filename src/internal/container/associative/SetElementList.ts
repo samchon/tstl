@@ -155,7 +155,7 @@ export namespace SetElementList {
       prev: Iterator<Key, Unique, Source>,
       next: Iterator<Key, Unique, Source>,
       val: Key,
-    ) {
+    ): Iterator<Key, Unique, Source> {
       return new Iterator(list, prev, next, val);
     }
 

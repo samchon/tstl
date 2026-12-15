@@ -82,8 +82,8 @@ export abstract class XTree<T> {
         INSERT
     --------------------------------------------------------- */
   public insert(val: T): void {
-    const parent = this.nearest(val);
-    const node = new XTreeNode<T>(val, Color.RED);
+    const parent: XTreeNode<T> | null = this.nearest(val);
+    const node: XTreeNode<T> = new XTreeNode<T>(val, Color.RED);
 
     if (parent === null) this.root_ = node;
     else {
@@ -151,7 +151,9 @@ export abstract class XTree<T> {
       node = pred;
     }
 
-    const child = node.right === null ? node.left : node.right;
+    const child: XTreeNode<T> | null = node.right === null
+      ? node.left
+      : node.right;
     if (this._Fetch_color(node) === Color.BLACK) {
       node.color = this._Fetch_color(child);
       this._Erase_case1(node);
@@ -248,24 +250,26 @@ export abstract class XTree<T> {
         ROTATION
     --------------------------------------------------------- */
   private _Rotate_left(node: XTreeNode<T>): void {
-    const right = node.right;
+    // THE CALLERS ROTATE ONLY AROUND A NODE WITH A RIGHT CHILD
+    const right: XTreeNode<T> = node.right!;
     this._Replace_node(node, right);
 
-    node.right = right!.left;
-    if (right!.left !== null) right!.left!.parent = node;
+    node.right = right.left;
+    if (right.left !== null) right.left.parent = node;
 
-    right!.left = node;
+    right.left = node;
     node.parent = right;
   }
 
   private _Rotate_right(node: XTreeNode<T>): void {
-    const left = node.left;
+    // THE CALLERS ROTATE ONLY AROUND A NODE WITH A LEFT CHILD
+    const left: XTreeNode<T> = node.left!;
     this._Replace_node(node, left);
 
-    node.left = left!.right;
-    if (left!.right !== null) left!.right!.parent = node;
+    node.left = left.right;
+    if (left.right !== null) left.right.parent = node;
 
-    left!.right = node;
+    left.right = node;
     node.parent = left;
   }
 

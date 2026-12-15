@@ -38,6 +38,6 @@ export function cyl_bessel_i(n: number, x: number): number {
   else if (n >= 0 || Number.isInteger(n)) return _Bessel_ik(Math.abs(n), x)[0];
 
   // I_(-v) = I_v + (2/π) sin(vπ) K_v
-  const [i, k] = _Bessel_ik(-n, x);
+  const [i, k]: [number, number] =_Bessel_ik(-n, x);
   return i - (2 / Math.PI) * MathUtil.sin_pi(n) * k;
 }

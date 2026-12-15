@@ -13,7 +13,12 @@ export function multiplies<
   Y = X,
   Ret = X,
 >(x: X, y: Y): Ret {
-  if ((x as Partial<IComputable<Y, Ret>>).multiplies instanceof Function)
-    return (x as Partial<IComputable<Y, Ret>>).multiplies!(y);
-  else return <any>(<any>x * <any>y);
+  const computable: Partial<IComputable<Y, Ret>> = x as Partial<
+    IComputable<Y, Ret>
+  >;
+  if (computable.multiplies instanceof Function)
+    return computable.multiplies(y);
+
+  // WITHOUT THE METHOD, BOTH OPERANDS ARE NUMBERS
+  return ((x as number) * (y as number)) as Ret;
 }

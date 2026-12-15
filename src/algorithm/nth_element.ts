@@ -41,12 +41,12 @@ export function nth_element<
 ): void {
   if (nth.equals(last)) return;
 
-  const target = distance(first, nth);
-  let left = 0;
-  let right = distance(first, last);
-  let remaining_work = 4 * right;
+  const target: number = distance(first, nth);
+  let left: number = 0;
+  let right: number = distance(first, last);
+  let remaining_work: number = 4 * right;
   while (right - left > 1) {
-    const length = right - left;
+    const length: number = right - left;
     remaining_work -= length;
     if (remaining_work < 0) {
       // Bound partitioning work when consecutive pivots shrink the range slowly.
@@ -54,7 +54,12 @@ export function nth_element<
       return;
     }
 
-    const [lower, upper] = _Partition(first, left, right, comp);
+    const [lower, upper]: [number, number] = _Partition(
+      first,
+      left,
+      right,
+      comp,
+    );
     if (target < lower) right = lower;
     else if (target >= upper) left = upper;
     else return;

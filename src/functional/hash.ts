@@ -17,31 +17,30 @@ import { get_uid } from "./get_uid";
 export function hash(...itemList: any[]): number {
   let ret: number = INIT_VALUE;
 
-  for (let item of itemList) {
-    item = item ? item.valueOf() : item;
-    const type: string = typeof item;
+  for (const elem of itemList) {
+    const item: unknown = elem ? elem.valueOf() : elem;
 
-    if (type === "boolean")
+    if (typeof item === "boolean")
       // BOOLEAN -> 1 BYTE
       ret = _Hash_boolean(item, ret);
-    else if (type === "number" || type === "bigint")
+    else if (typeof item === "number" || typeof item === "bigint")
       // NUMBER -> 8 BYTES
       ret = _Hash_number(item, ret);
-    else if (type === "string")
+    else if (typeof item === "string")
       // STRING -> {LENGTH} BYTES
       ret = _Hash_string(item, ret);
-    else if (
-      item instanceof Object &&
-      ((<any>item) as IComparable<{}>).hashCode instanceof Function
-    ) {
-      const hashed: number = ((<any>item) as IComparable<{}>).hashCode();
-      if (itemList.length === 1) return hashed;
-      else {
+    else if (item instanceof Object) {
+      const hashable: Partial<IComparable<unknown>> = item;
+      if (hashable.hashCode instanceof Function) {
+        const hashed: number = hashable.hashCode();
+        if (itemList.length === 1) return hashed;
+
         ret = ret ^ hashed;
         ret *= MULTIPLIER;
-      }
-    } // object | null | undefined
-    else ret = _Hash_number(get_uid(item), ret);
+      } else ret = _Hash_number(get_uid(item), ret);
+    }
+    // NULL, UNDEFINED OR A SYMBOL, WHOSE IDENTIFIER GET_UID() FIXES
+    else ret = _Hash_number(get_uid(item === undefined ? undefined : null), ret);
   }
   return Math.abs(ret);
 }
@@ -53,7 +52,7 @@ function _Hash_boolean(val: boolean, ret: number): number {
   return ret;
 }
 
-function _Hash_number(val: number, ret: number): number {
+function _Hash_number(val: number | bigint, ret: number): number {
   return _Hash_string(val.toString(), ret);
   // // ------------------------------------------
   // //    IN C++

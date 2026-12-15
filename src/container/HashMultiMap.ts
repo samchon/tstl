@@ -158,8 +158,8 @@ export class HashMultiMap<Key, T>
    */
   public count(key: Key): number {
     // FIND MATCHED BUCKET
-    const index = this.bucket(key);
-    const bucket = this.buckets_.at(index);
+    const index: number = this.bucket(key);
+    const bucket: HashMultiMap.Iterator<Key, T>[] = this.buckets_.at(index);
 
     // ITERATE THE BUCKET
     let cnt: number = 0;
@@ -327,7 +327,7 @@ export class HashMultiMap<Key, T>
     val: T,
   ): HashMultiMap.Iterator<Key, T> {
     // INSERT
-    const it = this.data_.insert(
+    const it: HashMultiMap.Iterator<Key, T> = this.data_.insert(
       this._Group_end(BucketIterator.base(hint), key),
       new Entry(key, val),
     );
@@ -345,7 +345,7 @@ export class HashMultiMap<Key, T>
   >(first: InputIterator, last: InputIterator): void {
     // COPY THE INPUT FIRST, SO THE BUCKETS GROW ONCE
     const entries: Array<Entry<Key, T>> = [];
-    for (let it = first; !it.equals(last); it = it.next())
+    for (let it: InputIterator = first;!it.equals(last); it = it.next())
       entries.push(new Entry(it.value.first, it.value.second));
 
     this.reserve(this.size() + entries.length);
@@ -367,9 +367,9 @@ export class HashMultiMap<Key, T>
     hint: HashMultiMap.Iterator<Key, T>,
     key: Key,
   ): HashMultiMap.Iterator<Key, T> {
-    let it = this.find(key);
+    let it: HashMultiMap.Iterator<Key, T> = this.find(key);
     let run: Key = key;
-    if (it.equals(this.end()) === true) {
+    if (it.equals(this.end())) {
       // A NEW KEY MAY GO TO THE HINT, BUT NEVER INSIDE ANOTHER RUN
       if (hint.equals(this.begin()) || hint.equals(this.end())) return hint;
       it = hint;
@@ -433,6 +433,8 @@ export namespace HashMultiMap {
   >;
 
   // BODY
-  export const Iterator = MapElementList.Iterator;
-  export const ReverseIterator = MapElementList.ReverseIterator;
+  export const Iterator: typeof MapElementList.Iterator =
+    MapElementList.Iterator;
+  export const ReverseIterator: typeof MapElementList.ReverseIterator =
+    MapElementList.ReverseIterator;
 }

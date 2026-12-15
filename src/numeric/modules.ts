@@ -12,7 +12,11 @@ export function modules<X extends ComputableParam<Y, Ret, "modules">, Y = X, Ret
   x: X,
   y: Y,
 ): Ret {
-  if ((x as Partial<IComputable<Y, Ret>>).modules instanceof Function)
-    return (x as Partial<IComputable<Y, Ret>>).modules!(y);
-  else return <any>(<any>x % <any>y);
+  const computable: Partial<IComputable<Y, Ret>> = x as Partial<
+    IComputable<Y, Ret>
+  >;
+  if (computable.modules instanceof Function) return computable.modules(y);
+
+  // WITHOUT THE METHOD, BOTH OPERANDS ARE NUMBERS
+  return ((x as number) % (y as number)) as Ret;
 }

@@ -18,4 +18,4 @@ export class Singleton<T, Args extends any[] = []> {
   }
 }
 
-const NOT_MOUNTED_YET = {};
+const NOT_MOUNTED_YET: object = {};

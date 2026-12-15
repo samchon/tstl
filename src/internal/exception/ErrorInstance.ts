@@ -63,7 +63,7 @@ export abstract class ErrorInstance {
    * @returns The assigned category, or `null` at runtime before assignment.
    */
   public category(): ErrorCategory {
-    return this.category_!;
+    return this.category_;
   }
 
   /**
@@ -82,7 +82,7 @@ export abstract class ErrorInstance {
    * @throws `TypeError` when no category has been assigned.
    */
   public message(): string {
-    return this.category_!.message(this.value_);
+    return this.category_.message(this.value_);
   }
 
   /* ---------------------------------------------------------

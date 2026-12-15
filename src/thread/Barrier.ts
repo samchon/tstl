@@ -83,7 +83,7 @@ export class Barrier {
    * Register one arrival and wait for the current phase to complete.
    */
   public async arrive_and_wait(): Promise<void> {
-    const waiting = this.wait();
+    const waiting: Promise<void> = this.wait();
     await this.arrive();
     await waiting;
   }

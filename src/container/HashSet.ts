@@ -285,7 +285,7 @@ export class HashSet<Key>
   protected _Insert_by_key(key: Key): Pair<HashSet.Iterator<Key>, boolean> {
     // TEST WHETHER EXIST
     let it: HashSet.Iterator<Key> = this.find(key);
-    if (it.equals(this.end()) === false) return new Pair(it, false);
+    if (!it.equals(this.end())) return new Pair(it, false);
 
     // INSERT
     this.data_.push(key);
@@ -303,7 +303,7 @@ export class HashSet<Key>
   ): HashSet.Iterator<Key> {
     // FIND DUPLICATED KEY
     let it: HashSet.Iterator<Key> = this.find(key);
-    if (it.equals(this.end()) === true) {
+    if (it.equals(this.end())) {
       // INSERT
       it = this.data_.insert(BucketIterator.base(hint), key);
 
@@ -359,6 +359,8 @@ export namespace HashSet {
   >;
 
   // BODY
-  export const Iterator = SetElementList.Iterator;
-  export const ReverseIterator = SetElementList.ReverseIterator;
+  export const Iterator: typeof SetElementList.Iterator =
+    SetElementList.Iterator;
+  export const ReverseIterator: typeof SetElementList.ReverseIterator =
+    SetElementList.ReverseIterator;
 }

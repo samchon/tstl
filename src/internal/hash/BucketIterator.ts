@@ -147,7 +147,10 @@ export namespace BucketIterator {
     BASES.set(local, pointed);
 
     // THE END OF THE BUCKET SITS BEFORE ITS FIRST AND AFTER ITS LAST ELEMENT
-    const move = (method: string, step: 1 | -1): Elem => {
+    const move: (method: string, step: 1 | -1) => Elem = (
+      method: string,
+      step: 1 | -1,
+    ): Elem => {
       const elements: Elem[] = buckets.at(index);
       const position: number =
         element === null

@@ -183,5 +183,5 @@ export namespace Carlson {
     return !(deviation >= TOLERANCE);
   }
 
-  const TOLERANCE = 1e-3;
+  const TOLERANCE: number = 1e-3;
 }

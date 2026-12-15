@@ -43,7 +43,7 @@ export function _Bessel_jy(v: number, x: number): [number, number] {
   const mu: number = v - nl;
   if (x < BesselSeries.LIMIT) {
     // THE WRONSKIAN BELOW CANCELS AS x FALLS: THE SERIES GIVES J THERE
-    const [ymu, y1] = _Temme(mu, x);
+    const [ymu, y1]: [number, number] = _Temme(mu, x);
     return [BesselSeries.evaluate(v, x, -1), _Upward(mu, nl, x, ymu, y1)];
   }
   const xi: number = 1 / x;
@@ -97,7 +97,7 @@ export function _Bessel_jy(v: number, x: number): [number, number] {
     const ymup: number = mu * xi * ymu - y1;
     jmu = w / (ymup - f * ymu);
   } else {
-    const [p, q] = _Steed(mu, x);
+    const [p, q]: [number, number] = _Steed(mu, x);
     const gamma: number = (p - f) / q;
     jmu = Math.sqrt(w / ((p - f) * gamma + q));
     if (jl < 0) jmu = -jmu;
@@ -134,7 +134,8 @@ function _Upward(
  * Temme's series for `Y_mu(x)` and `Y_(mu+1)(x)`, `|mu| <= 1/2`, `x < 2`.
  */
 function _Temme(mu: number, x: number): [number, number] {
-  const [gam1, gam2, gampl, gammi] = _Temme_gamma(mu);
+  const [gam1, gam2, gampl, gammi]: [number, number, number, number] =
+    _Temme_gamma(mu);
   const mu2: number = mu * mu;
   const half: number = 0.5 * x;
   const pimu: number = Math.PI * mu;

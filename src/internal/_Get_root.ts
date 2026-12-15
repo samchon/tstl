@@ -13,10 +13,15 @@ import { IGlobal } from "./IGlobal";
  */
 export function _Get_root(): IGlobal {
   if (__s_pRoot === null) {
-    __s_pRoot = (is_node() ? global : self) as any;
-    if (__s_pRoot!.__s_iUID === undefined) __s_pRoot!.__s_iUID = 0;
+    const root: Partial<IGlobal> = (is_node()
+      ? global
+      : self) as Partial<IGlobal>;
+    if (root.__s_iUID === undefined) root.__s_iUID = 0;
+
+    // THE GLOBAL OBJECT NOW CARRIES THE COUNTER
+    __s_pRoot = root as IGlobal;
   }
-  return __s_pRoot!;
+  return __s_pRoot;
 }
 
 /**

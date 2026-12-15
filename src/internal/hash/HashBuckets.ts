@@ -121,11 +121,11 @@ export class HashBuckets<Key, Elem> {
         ELEMENTS I/O
     --------------------------------------------------------- */
   public insert(val: Elem): void {
-    const hash = this.hasher_(this.fetcher_(val));
+    const hash: number = this.hasher_(this.fetcher_(val));
     const capacity: number = this.capacity();
     if (this.bucket_by_element_.size + 1 > capacity) this.reserve(capacity * 2);
 
-    const bucket = this.data_[_Bucket_index(hash, this.length())];
+    const bucket: Elem[] = this.data_[_Bucket_index(hash, this.length())];
     bucket.push(val);
     this.bucket_by_element_.set(val, bucket);
   }
@@ -142,7 +142,7 @@ function _Bucket_index(hash: number, length: number): number {
   return index < 0 ? index + length : index;
 }
 
-const MIN_BUCKET_COUNT = 10;
-const DEFAULT_MAX_FACTOR = 1.0;
+const MIN_BUCKET_COUNT: number = 10;
+const DEFAULT_MAX_FACTOR: number = 1.0;
 
 type Fetcher<Key, Elem> = (elem: Elem) => Key;

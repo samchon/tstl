@@ -23,15 +23,25 @@ export function inclusive_scan<
   first: InputIterator,
   last: InputIterator,
   output: OutputIterator,
-  adder: Operator<InputIterator, InputIterator> = <any>plus,
+  // THE DEFAULT TAKES ADDABLE VALUES, AS std::plus DOES
+  adder: Operator<InputIterator, InputIterator> = plus as Operator<
+    InputIterator,
+    InputIterator
+  >,
   init?: IPointer.ValueType<InputIterator>,
 ): OutputIterator {
-  return transform_inclusive_scan(
+  // VIEW THE OUTPUT BY THE VALUE TYPE IT SHARES WITH THE INPUT
+  type Value = IPointer.ValueType<InputIterator>;
+  type Destination = Writeonly<IForwardIterator<Value, OutputIterator>>;
+  const binary: (x: Value, y: Value) => Value = adder;
+
+  // THE SCAN ADVANCES THE GIVEN OUTPUT, SO IT RETURNS ITS TYPE
+  return transform_inclusive_scan<InputIterator, Destination>(
     first,
     last,
-    <any>output,
-    adder,
+    output,
+    binary,
     (val) => val,
     init,
-  );
+  ) as OutputIterator;
 }

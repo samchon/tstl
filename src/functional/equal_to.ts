@@ -18,14 +18,13 @@ import { IComparable } from "./IComparable";
  */
 export function equal_to<T>(x: T, y: T): boolean {
   // CONVERT TO PRIMITIVE TYPE
-  x = x ? ((x as any).valueOf() as T) : x;
-  y = y ? ((y as any).valueOf() as T) : y;
+  x = x ? (x.valueOf() as T) : x;
+  y = y ? (y.valueOf() as T) : y;
 
   // DO COMPARE
-  if (
-    x instanceof Object &&
-    ((<any>x) as IComparable<T>).equals instanceof Function
-  )
-    return ((<any>x) as IComparable<T>).equals(y);
-  else return x === y;
+  if (x instanceof Object) {
+    const comparable: Partial<IComparable<T>> = x as Partial<IComparable<T>>;
+    if (comparable.equals instanceof Function) return comparable.equals(y);
+  }
+  return x === y;
 }

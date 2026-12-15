@@ -25,10 +25,7 @@ export function reverse<
   >,
 >(first: BidirectionalIterator, last: BidirectionalIterator): void {
   // first !== last && first !== --last
-  while (
-    first.equals(last) === false &&
-    first.equals((last = last.prev())) === false
-  ) {
+  while (!first.equals(last) && !first.equals((last = last.prev()))) {
     iter_swap(first, last);
     first = first.next();
   }

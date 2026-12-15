@@ -23,7 +23,11 @@ export function partial_sum<
   first: InputIterator,
   last: InputIterator,
   output: OutputIterator,
-  adder: Operator<InputIterator, InputIterator> = <any>plus,
+  // THE DEFAULT TAKES ADDABLE VALUES, AS std::plus DOES
+  adder: Operator<InputIterator, InputIterator> = plus as Operator<
+    InputIterator,
+    InputIterator
+  >,
 ): OutputIterator {
   if (first.equals(last)) return output;
 

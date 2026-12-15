@@ -295,7 +295,7 @@ export class HashMap<Key, T>
   public emplace(key: Key, val: T): Pair<HashMap.Iterator<Key, T>, boolean> {
     // TEST WHETHER EXIST
     let it: HashMap.Iterator<Key, T> = this.find(key);
-    if (it.equals(this.end()) === false) return new Pair(it, false);
+    if (!it.equals(this.end())) return new Pair(it, false);
 
     // INSERT
     this.data_.push(new Entry(key, val));
@@ -317,7 +317,7 @@ export class HashMap<Key, T>
   ): HashMap.Iterator<Key, T> {
     // FIND DUPLICATED KEY
     let it: HashMap.Iterator<Key, T> = this.find(key);
-    if (it.equals(this.end()) === true) {
+    if (it.equals(this.end())) {
       // INSERT
       it = this.data_.insert(BucketIterator.base(hint), new Entry(key, val));
 
@@ -379,6 +379,8 @@ export namespace HashMap {
   >;
 
   // BODY
-  export const Iterator = MapElementList.Iterator;
-  export const ReverseIterator = MapElementList.ReverseIterator;
+  export const Iterator: typeof MapElementList.Iterator =
+    MapElementList.Iterator;
+  export const ReverseIterator: typeof MapElementList.ReverseIterator =
+    MapElementList.ReverseIterator;
 }

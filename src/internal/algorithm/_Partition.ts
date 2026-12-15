@@ -21,15 +21,17 @@ export function _Partition<
   right: number,
   comp: Comparator<IPointer.ValueType<Iterator>>,
 ): [number, number] {
-  const pivot = first.advance(left + Math.floor((right - left) / 2)).value;
-  let lower = left;
-  let upper = right;
-  let index = left;
+  const pivot: IPointer.ValueType<Iterator> = first.advance(
+    left + Math.floor((right - left) / 2),
+  ).value;
+  let lower: number = left;
+  let upper: number = right;
+  let index: number = left;
   while (index < upper) {
-    const current = first.advance(index);
-    const value = current.value;
-    const before = comp(value, pivot);
-    const after = comp(pivot, value);
+    const current: Iterator = first.advance(index);
+    const value: IPointer.ValueType<Iterator> = current.value;
+    const before: boolean = comp(value, pivot);
+    const after: boolean = comp(pivot, value);
     // Preserve support for comparators that report equivalent elements in both directions.
     if (before === after) ++index;
     else if (before) {

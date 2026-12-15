@@ -65,10 +65,38 @@ export function transform<
   op: BinaryOperatorInferrer<InputIterator1, InputIterator2, OutputIterator>,
 ): OutputIterator;
 
-export function transform(...args: any[]): any {
-  if (args.length === 4) return (_Unary_transform as (...args: any[]) => any)(...args);
-  // args: #5
-  else return (_Binary_transform as (...args: any[]) => any)(...args);
+export function transform<
+  InputIterator1 extends Readonly<
+    IForwardIterator<IPointer.ValueType<InputIterator1>, InputIterator1>
+  >,
+  InputIterator2 extends Readonly<
+    IForwardIterator<IPointer.ValueType<InputIterator2>, InputIterator2>
+  >,
+  OutputIterator extends Writeonly<
+    IForwardIterator<IPointer.ValueType<OutputIterator>, OutputIterator>
+  >,
+>(
+  ...args:
+    | [
+        first: InputIterator1,
+        last: InputIterator1,
+        result: OutputIterator,
+        op: UnaryOperatorInferrer<InputIterator1, OutputIterator>,
+      ]
+    | [
+        first1: InputIterator1,
+        last1: InputIterator1,
+        first2: InputIterator2,
+        result: OutputIterator,
+        op: BinaryOperatorInferrer<
+          InputIterator1,
+          InputIterator2,
+          OutputIterator
+        >,
+      ]
+): OutputIterator {
+  if (args.length === 4) return _Unary_transform(...args);
+  else return _Binary_transform(...args);
 }
 
 type UnaryOperatorInferrer<

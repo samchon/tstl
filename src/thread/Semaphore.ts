@@ -103,8 +103,12 @@ export class Semaphore<Max extends number = number> {
 
         // AUTOMATIC RELEASE AFTER TIMEOUT
         void sleep_for(ms).then(() => {
-          // NOT YET, THEN DO RELEASE
-          if (it.value.handler !== null) this._Cancel(it);
+          // A RELEASE ALREADY POPPED THE LISTENER
+          if (it.erased_ === true) return;
+
+          // POP THE LISTENER AND RETURN FAILURE
+          this.queue_.erase(it);
+          resolve(false);
         });
       }
     });
@@ -156,14 +160,9 @@ export class Semaphore<Max extends number = number> {
     // RELEASE
     //----
     const resolverList: IResolver[] = [];
-    while (this.queue_.empty() === false && resolverList.length < n) {
-      // COPY, A QUEUED RESOLVER ALWAYS HOLDS ITS HANDLER
-      const resolver: IResolver = this.queue_.front();
-      resolverList.push({ ...resolver });
-
-      // DESTRUCT
+    while (!this.queue_.empty() && resolverList.length < n) {
+      resolverList.push(this.queue_.front());
       this.queue_.pop_front();
-      resolver.handler = null;
     }
 
     // COMPUTE REMAINED ACQUIRANCES
@@ -171,20 +170,8 @@ export class Semaphore<Max extends number = number> {
 
     // CALL HANDLERS
     for (const resolver of resolverList)
-      if (resolver.lockType === LockType.HOLD) resolver.handler!();
-      else resolver.handler!(true);
-  }
-
-  private _Cancel(it: List.Iterator<IResolver>): void {
-    // POP THE LISTENER
-    const handler: (value?: any) => void = it.value.handler!;
-
-    // DESTRUCTION
-    it.value.handler = null;
-    this.queue_.erase(it);
-
-    // RETURNS FAILURE
-    handler(false);
+      if (resolver.lockType === LockType.HOLD) resolver.handler();
+      else resolver.handler(true);
   }
 }
 
@@ -251,7 +238,6 @@ export namespace Semaphore {
   }
 }
 
-interface IResolver {
-  handler: ((value?: any) => void) | null;
-  lockType: LockType;
-}
+type IResolver =
+  | { handler: () => void; lockType: LockType.HOLD }
+  | { handler: (success: boolean) => void; lockType: LockType.KNOCK };

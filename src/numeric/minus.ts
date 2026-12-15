@@ -12,7 +12,11 @@ export function minus<X extends ComputableParam<Y, Ret, "minus">, Y = X, Ret = X
   x: X,
   y: Y,
 ): Ret {
-  if ((x as Partial<IComputable<Y, Ret>>).minus instanceof Function)
-    return (x as Partial<IComputable<Y, Ret>>).minus!(y);
-  else return (<any>x - <any>y) as any;
+  const computable: Partial<IComputable<Y, Ret>> = x as Partial<
+    IComputable<Y, Ret>
+  >;
+  if (computable.minus instanceof Function) return computable.minus(y);
+
+  // WITHOUT THE METHOD, BOTH OPERANDS ARE NUMBERS
+  return ((x as number) - (y as number)) as Ret;
 }

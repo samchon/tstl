@@ -35,15 +35,19 @@ export function _Construct_associative<
   initialize: (...options: Options) => void,
 ): void {
   if (_Is_copy(args, Source)) {
-    const [container] = args;
+    const [container]: [container: SourceT] = args;
     initialize(...copy(container));
     target.assign(container.begin(), container.end());
   } else if (_Is_items(args)) {
-    const [items, ...options] = args;
+    const [items, ...options]: [items: Elem[], ...options: Options] = args;
     initialize(...options);
     target.push(...items);
   } else if (_Is_range(args)) {
-    const [first, last, ...options] = args;
+    const [first, last, ...options]: [
+      first: Readonly<IForwardIterator<Elem>>,
+      last: Readonly<IForwardIterator<Elem>>,
+      ...options: Options,
+    ] = args;
     initialize(...options);
     target.assign(first, last);
   } else initialize(...args);

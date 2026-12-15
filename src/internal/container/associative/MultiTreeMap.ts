@@ -148,7 +148,7 @@ export abstract class MultiTreeMap<
       IForwardIterator<IPair<Key, T>, InputIterator>
     >,
   >(first: InputIterator, last: InputIterator): void {
-    for (let it = first; !it.equals(last); it = it.next())
+    for (let it: InputIterator = first;!it.equals(last); it = it.next())
       this.emplace(it.value.first, it.value.second);
   }
 }

@@ -78,7 +78,7 @@ export function mismatch<
   pred: BinaryPredicator<
     IPointer.ValueType<Iterator1>,
     IPointer.ValueType<Iterator2>
-  > = <any>equal_to,
+  > = equal_to<unknown>,
 ): Pair<Iterator1, Iterator2> {
   while (!first1.equals(last1) && pred(first1.value, first2.value)) {
     first1 = first1.next();

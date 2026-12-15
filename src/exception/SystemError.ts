@@ -37,9 +37,13 @@ export class SystemError extends RuntimeError {
    */
   public constructor(val: number, category: ErrorCategory, message?: string);
 
-  public constructor(...args: any[]) {
+  public constructor(
+    ...args:
+      | [code: ErrorCode, message?: string]
+      | [val: number, category: ErrorCategory, message?: string]
+  ) {
     // AN OMITTED MESSAGE STAYS THE EMPTY STRING
-    if (args.length >= 2 && typeof args[0].valueOf() === "number") {
+    if (_Is_value_category(args)) {
       super(args[2] ?? "");
       this.code_ = new ErrorCode(args[0], args[1]);
     } else {
@@ -69,4 +73,12 @@ export class SystemError extends RuntimeError {
       code: this.code_.toJSON(),
     };
   }
+}
+
+function _Is_value_category(
+  args:
+    | [code: ErrorCode, message?: string]
+    | [val: number, category: ErrorCategory, message?: string],
+): args is [val: number, category: ErrorCategory, message?: string] {
+  return args.length >= 2 && typeof args[0].valueOf() === "number";
 }

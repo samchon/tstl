@@ -155,8 +155,8 @@ export class HashMultiSet<Key>
    */
   public count(key: Key): number {
     // FIND MATCHED BUCKET
-    const index = this.bucket(key);
-    const bucket = this.buckets_.at(index);
+    const index: number = this.bucket(key);
+    const bucket: HashMultiSet.Iterator<Key>[] = this.buckets_.at(index);
 
     // ITERATE THE BUCKET
     let cnt: number = 0;
@@ -310,7 +310,7 @@ export class HashMultiSet<Key>
     key: Key,
   ): HashMultiSet.Iterator<Key> {
     // INSERT
-    const it = this.data_.insert(
+    const it: HashMultiSet.Iterator<Key> = this.data_.insert(
       this._Group_end(BucketIterator.base(hint), key),
       key,
     );
@@ -326,7 +326,7 @@ export class HashMultiSet<Key>
   >(first: InputIterator, last: InputIterator): void {
     // COPY THE INPUT FIRST, SO THE BUCKETS GROW ONCE
     const keys: Key[] = [];
-    for (let it = first; !it.equals(last); it = it.next()) keys.push(it.value);
+    for (let it: InputIterator = first;!it.equals(last); it = it.next()) keys.push(it.value);
 
     this.reserve(this.size() + keys.length);
     for (const key of keys) this._Insert_by_key(key);
@@ -347,9 +347,9 @@ export class HashMultiSet<Key>
     hint: HashMultiSet.Iterator<Key>,
     key: Key,
   ): HashMultiSet.Iterator<Key> {
-    let it = this.find(key);
+    let it: HashMultiSet.Iterator<Key> = this.find(key);
     let run: Key = key;
-    if (it.equals(this.end()) === true) {
+    if (it.equals(this.end())) {
       // A NEW KEY MAY GO TO THE HINT, BUT NEVER INSIDE ANOTHER RUN
       if (hint.equals(this.begin()) || hint.equals(this.end())) return hint;
       it = hint;
@@ -408,6 +408,8 @@ export namespace HashMultiSet {
   >;
 
   // BODY
-  export const Iterator = SetElementList.Iterator;
-  export const ReverseIterator = SetElementList.ReverseIterator;
+  export const Iterator: typeof SetElementList.Iterator =
+    SetElementList.Iterator;
+  export const ReverseIterator: typeof SetElementList.ReverseIterator =
+    SetElementList.ReverseIterator;
 }

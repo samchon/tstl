@@ -20,7 +20,7 @@ export function _Initialize<
   first: InputIterator,
   output: OutputIterator,
 ): [InputIterator, OutputIterator, IPointer.ValueType<InputIterator>] {
-  const value = first.value;
+  const value: IPointer.ValueType<InputIterator> = first.value;
   output.value = value;
   return [first.next(), output.next(), value];
 }

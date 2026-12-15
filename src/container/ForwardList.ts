@@ -10,6 +10,10 @@ import { IPointer } from "../functional/IPointer";
 import { equal_to } from "../functional/equal_to";
 import { less } from "../functional/less";
 import { IListAlgorithm } from "../internal/container/linear/IListAlgorithm";
+import { _Assign_arguments } from "../internal/container/linear/_Assign_arguments";
+import { _Construct_linear } from "../internal/container/linear/_Construct_linear";
+import { _Is_repeating } from "../internal/container/linear/_Is_repeating";
+import { _Linear_arguments } from "../internal/container/linear/_Linear_arguments";
 import { IClear } from "../internal/container/partial/IClear";
 import { IDeque } from "../internal/container/partial/IDeque";
 import { IEmpty } from "../internal/container/partial/IEmpty";
@@ -95,21 +99,22 @@ export class ForwardList<T>
     last: Readonly<IForwardIterator<T>>,
   );
 
-  public constructor(...args: any[]) {
+  public constructor(...args: _Linear_arguments<T, ForwardList<T>>) {
     this.ptr_ = { value: this };
 
+    // THE END NODE HAS NO SUCCESSOR
     this.end_ = ForwardList.Iterator.create(this.ptr_, null!);
     this.before_begin_ = ForwardList.Iterator.create(this.ptr_, this.end_);
     this.size_ = 0;
 
-    if (args.length === 1 && args[0] instanceof Array) {
-      const array: Array<T> = args[0];
-      let it = this.before_begin();
-
-      for (const val of array) it = this.insert_after(it, val);
-    } else if (args.length === 1 && args[0] instanceof ForwardList) {
-      this.assign(args[0].begin(), args[0].end());
-    } else if (args.length === 2) this.assign(args[0], args[1]);
+    _Construct_linear<T, ForwardList<T>>(ForwardList, args, {
+      items: (items) => {
+        let it: ForwardList.Iterator<T> = this.before_begin();
+        for (const val of items) it = this.insert_after(it, val);
+      },
+      copy: (container) => this.assign(container.begin(), container.end()),
+      assign: (args) => this._Insert_by_arguments(this.before_begin_, args),
+    });
   }
 
   /* ---------------------------------------------------------------
@@ -134,9 +139,9 @@ export class ForwardList<T>
     InputIterator extends Readonly<IForwardIterator<T, InputIterator>>,
   >(first: InputIterator, last: InputIterator): void;
 
-  public assign(first: any, last: any): void {
+  public assign(...args: _Assign_arguments<T>): void {
     this.clear();
-    this.insert_after(this.before_begin_, first, last);
+    this._Insert_by_arguments(this.before_begin_, args);
   }
 
   /**
@@ -174,11 +179,11 @@ export class ForwardList<T>
    */
   public front(val: T): void;
 
-  public front(val?: T): T | undefined {
+  public front(...args: [] | [val: T]): T | undefined {
     const it: ForwardList.Iterator<T> = this.begin();
 
-    if (arguments.length === 0) return it.value;
-    it.value = val!;
+    if (args.length === 0) return it.value;
+    it.value = args[0];
     return undefined;
   }
 
@@ -272,18 +277,24 @@ export class ForwardList<T>
 
   public insert_after(
     pos: ForwardList.Iterator<T>,
-    ...args: any[]
+    ...args: [val: T] | _Assign_arguments<T>
   ): ForwardList.Iterator<T> {
-    let ret: ForwardList.Iterator<T>;
+    if (args.length === 1) return this._Insert_by_repeating_val(pos, 1, args[0]);
+    else return this._Insert_by_arguments(pos, args);
+  }
 
-    // BRANCHES
-    if (args.length === 1) ret = this._Insert_by_repeating_val(pos, 1, args[0]);
-    else if (typeof args[0] === "number")
-      ret = this._Insert_by_repeating_val(pos, args[0], args[1]);
-    else ret = this._Insert_by_range(pos, args[0], args[1]);
-
-    // RETURNS
-    return ret;
+  /**
+   * Insert by the arguments of an `assign()` overload.
+   *
+   * @internal
+   */
+  private _Insert_by_arguments(
+    pos: ForwardList.Iterator<T>,
+    args: _Assign_arguments<T>,
+  ): ForwardList.Iterator<T> {
+    return _Is_repeating(args)
+      ? this._Insert_by_repeating_val(pos, args[0], args[1])
+      : this._Insert_by_range(pos, args[0], args[1]);
   }
 
   private _Insert_by_repeating_val(
@@ -308,7 +319,11 @@ export class ForwardList<T>
     let count: number = 0;
 
     for (; !first.equals(last); first = first.next()) {
-      const node = ForwardList.Iterator.create(this.ptr_, null!, first.value);
+      const node: ForwardList.Iterator<T> = ForwardList.Iterator.create(
+        this.ptr_,
+        null!,
+        first.value,
+      );
       nodes.push(node);
 
       ++count;
@@ -379,9 +394,9 @@ export class ForwardList<T>
    * @inheritDoc
    */
   public unique(binary_pred: BinaryPredicator<T> = equal_to): void {
-    let it = this.begin();
+    let it: ForwardList.Iterator<T> = this.begin();
     while (!it.equals(this.end())) {
-      const next_it = it.next();
+      const next_it: ForwardList.Iterator<T> = it.next();
       if (next_it.equals(this.end())) break;
 
       if (binary_pred(it.value, next_it.value)) this.erase_after(it);
@@ -400,10 +415,10 @@ export class ForwardList<T>
    * @inheritDoc
    */
   public remove_if(pred: UnaryPredicator<T>): void {
-    let it = this.before_begin();
-    let next = it.next();
+    let it: ForwardList.Iterator<T> = this.before_begin();
+    let next: ForwardList.Iterator<T> = it.next();
     while (!next.equals(this.end())) {
-      if (pred(next.value) === true) next = this.erase_after(it);
+      if (pred(next.value)) next = this.erase_after(it);
       else {
         it = next;
         next = it.next();
@@ -418,11 +433,11 @@ export class ForwardList<T>
    * @inheritDoc
    */
   public merge(from: ForwardList<T>, comp: Comparator<T> = less): void {
-    if (this === <ForwardList<T>>from) return;
+    if (this === from) return;
 
-    let it = this.before_begin();
-    while (from.empty() === false) {
-      const value = from.begin().value;
+    let it: ForwardList.Iterator<T> = this.before_begin();
+    while (!from.empty()) {
+      const value: T = from.begin().value;
       while (!it.next().equals(this.end()) && !comp(value, it.next().value))
         it = it.next();
 
@@ -489,11 +504,11 @@ export class ForwardList<T>
     if (first_before.source() !== from || last.source() !== from)
       throw ErrorGenerator.not_my_iterator(from, "splice_after");
 
-    const first = first_before.next();
+    const first: ForwardList.Iterator<T> = first_before.next();
     if (first.equals(last) || pos.equals(first_before)) return;
 
-    let tail = first;
-    let count = 1;
+    let tail: ForwardList.Iterator<T> = first;
+    let count: number = 1;
     while (!tail.equals(last)) {
       if (tail.equals(pos)) return;
       if (tail.equals(from.end_)) throw ErrorGenerator.iterator_end_value(from);
@@ -502,12 +517,16 @@ export class ForwardList<T>
       ++count;
     }
 
-    const after = pos.next();
+    const after: ForwardList.Iterator<T> = pos.next();
     ForwardList.Iterator._Set_next(first_before, last);
     ForwardList.Iterator._Set_next(pos, first);
     ForwardList.Iterator._Set_next(tail, after);
     if (from !== this) {
-      for (let it = first; !it.equals(after); it = it.next())
+      for (
+        let it: ForwardList.Iterator<T> = first;
+        !it.equals(after);
+        it = it.next()
+      )
         ForwardList.Iterator._Set_source_ptr(it, this.ptr_);
       this.size_ += count;
       from.size_ -= count;
@@ -521,12 +540,16 @@ export class ForwardList<T>
    * @inheritDoc
    */
   public sort(comp: Comparator<T> = less): void {
-    const nodes = new Vector<ForwardList.Iterator<T>>();
-    for (let it = this.begin(); !it.equals(this.end_); it = it.next())
+    const nodes: Vector<ForwardList.Iterator<T>> = new Vector();
+    for (
+      let it: ForwardList.Iterator<T> = this.begin();
+      !it.equals(this.end_);
+      it = it.next()
+    )
       nodes.push_back(it);
     stable_sort(nodes.begin(), nodes.end(), (a, b) => comp(a.value, b.value));
 
-    let previous = this.before_begin_;
+    let previous: ForwardList.Iterator<T> = this.before_begin_;
     for (const node of nodes) {
       ForwardList.Iterator._Set_next(previous, node);
       previous = node;
@@ -538,9 +561,11 @@ export class ForwardList<T>
    * @inheritDoc
    */
   public reverse(): void {
-    let previous = this.end_;
-    for (let it = this.begin(); !it.equals(this.end_); ) {
-      const next = it.next();
+    let previous: ForwardList.Iterator<T> = this.end_;
+    for (let it: ForwardList.Iterator<T> = this.begin(); !it.equals(
+      this.end_,
+    ); ) {
+      const next: ForwardList.Iterator<T> = it.next();
       ForwardList.Iterator._Set_next(it, previous);
       previous = it;
       it = next;
@@ -616,7 +641,7 @@ export namespace ForwardList {
       source: IPointer<ForwardList<T>>,
       next: Iterator<T>,
       value?: T,
-    ) {
+    ): Iterator<T> {
       return new Iterator(source, next, value);
     }
 
@@ -652,9 +677,9 @@ export namespace ForwardList {
       if (this.value_ === undefined) {
         const source: ForwardList<T> = this.source();
 
-        if (this.equals(source.end()) === true)
+        if (this.equals(source.end()))
           throw ErrorGenerator.iterator_end_value(source);
-        else if (this.equals(source.before_begin()) === true)
+        else if (this.equals(source.before_begin()))
           throw ErrorGenerator.iterator_end_value(source, "before_begin");
       }
     }

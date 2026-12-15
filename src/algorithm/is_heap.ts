@@ -34,6 +34,6 @@ export function is_heap<
   last: RandomAccessIterator,
   comp: Comparator<IPointer.ValueType<RandomAccessIterator>> = less,
 ): boolean {
-  const it = is_heap_until(first, last, comp);
+  const it: RandomAccessIterator = is_heap_until(first, last, comp);
   return it.equals(last);
 }

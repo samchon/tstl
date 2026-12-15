@@ -122,7 +122,7 @@ export abstract class MultiTreeSet<
   protected _Insert_by_range<
     InputIterator extends Readonly<IForwardIterator<Key, InputIterator>>,
   >(first: InputIterator, last: InputIterator): void {
-    for (let it = first; !it.equals(last); it = it.next())
+    for (let it: InputIterator = first;!it.equals(last); it = it.next())
       this._Insert_by_key(it.value);
   }
 }

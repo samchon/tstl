@@ -135,7 +135,7 @@ export abstract class ListIterator<
   }
 
   protected _Try_value(): void {
-    if (this.value_ === undefined && this.equals(this.source().end()) === true)
+    if (this.value_ === undefined && this.equals(this.source().end()))
       throw ErrorGenerator.iterator_end_value(this.source());
   }
 
@@ -146,6 +146,8 @@ export abstract class ListIterator<
    * @inheritDoc
    */
   public equals(obj: IteratorT): boolean {
-    return this === <any>obj;
+    const iterator: ListIterator<T, SourceT, IteratorT, ReverseIteratorT, Elem> =
+      this;
+    return iterator === obj;
   }
 }

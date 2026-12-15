@@ -52,12 +52,13 @@ export class MutableSingleton<T, Args extends any[] = []> {
    * @returns The newly loaded value.
    */
   public async reload(...args: Args): Promise<T> {
-    let output: T;
+    // THE LOCKED CLOSURE ASSIGNS IT BEFORE THE LOCK RESOLVES
+    let output!: T;
     await UniqueLock.lock(this.mutex_, async () => {
       output = await this.closure_(...args);
       this.value_ = output;
     });
-    return output!;
+    return output;
   }
 
   /**
@@ -90,7 +91,7 @@ export class MutableSingleton<T, Args extends any[] = []> {
    * @returns The cached or newly loaded value.
    */
   public async get(...args: Args): Promise<T> {
-    let output: T | object = NOT_MOUNTED_YET as any;
+    let output: T | object = NOT_MOUNTED_YET;
     await SharedLock.lock(this.mutex_, async () => {
       output = this.value_;
     });
@@ -128,4 +129,4 @@ export class MutableSingleton<T, Args extends any[] = []> {
 /**
  * @hidden
  */
-const NOT_MOUNTED_YET = {};
+const NOT_MOUNTED_YET: object = {};

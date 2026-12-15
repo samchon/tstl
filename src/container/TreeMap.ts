@@ -180,6 +180,8 @@ export namespace TreeMap {
   >;
 
   // BODY
-  export const Iterator = MapElementList.Iterator;
-  export const ReverseIterator = MapElementList.ReverseIterator;
+  export const Iterator: typeof MapElementList.Iterator =
+    MapElementList.Iterator;
+  export const ReverseIterator: typeof MapElementList.ReverseIterator =
+    MapElementList.ReverseIterator;
 }

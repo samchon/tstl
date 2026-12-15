@@ -38,8 +38,8 @@ export function sample<
 ): OutputIterator {
   if (!(n > 0)) return output;
 
-  let remaining = distance(first, last);
-  let needed = Math.min(Math.ceil(n), remaining);
+  let remaining: number = distance(first, last);
+  let needed: number = Math.min(Math.ceil(n), remaining);
   for (; needed > 0; first = first.next(), --remaining) {
     // Every remaining element has the same chance of filling one of the open slots.
     if (needed === remaining || randint(0, remaining - 1) < needed) {

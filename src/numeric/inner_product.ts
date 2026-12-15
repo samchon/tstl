@@ -24,8 +24,15 @@ export function inner_product<
   last1: InputIterator1,
   first2: InputIterator2,
   value: IPointer.ValueType<InputIterator1>,
-  adder: Operator<InputIterator1, InputIterator1> = <any>plus,
-  multiplier: Operator<InputIterator1, InputIterator2> = <any>multiplies,
+  // THE DEFAULTS TAKE COMPUTABLE VALUES, AS std::plus AND std::multiplies DO
+  adder: Operator<InputIterator1, InputIterator1> = plus as Operator<
+    InputIterator1,
+    InputIterator1
+  >,
+  multiplier: Operator<InputIterator1, InputIterator2> = multiplies as Operator<
+    InputIterator1,
+    InputIterator2
+  >,
 ): IPointer.ValueType<InputIterator1> {
   for (; !first1.equals(last1); first1 = first1.next()) {
     value = adder(value, multiplier(first1.value, first2.value));

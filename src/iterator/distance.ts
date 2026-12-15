@@ -48,6 +48,6 @@ function _Distance_via_index<
   const x: number = first.index();
   const y: number = last.index();
 
-  if ((first as any).base instanceof Function) return x - y;
+  if ("base" in first && first.base instanceof Function) return x - y;
   else return y - x;
 }

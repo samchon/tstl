@@ -24,14 +24,24 @@ export function exclusive_scan<
   last: InputIterator,
   output: OutputIterator,
   init: IPointer.ValueType<InputIterator>,
-  op: Operator<InputIterator, InputIterator> = <any>plus,
+  // THE DEFAULT TAKES ADDABLE VALUES, AS std::plus DOES
+  op: Operator<InputIterator, InputIterator> = plus as Operator<
+    InputIterator,
+    InputIterator
+  >,
 ): OutputIterator {
-  return transform_exclusive_scan(
+  // VIEW THE OUTPUT BY THE VALUE TYPE IT SHARES WITH THE INPUT
+  type Value = IPointer.ValueType<InputIterator>;
+  type Destination = Writeonly<IForwardIterator<Value, OutputIterator>>;
+  const binary: (x: Value, y: Value) => Value = op;
+
+  // THE SCAN ADVANCES THE GIVEN OUTPUT, SO IT RETURNS ITS TYPE
+  return transform_exclusive_scan<InputIterator, Destination>(
     first,
     last,
-    <any>output,
+    output,
     init,
-    op,
+    binary,
     (val) => val,
-  );
+  ) as OutputIterator;
 }

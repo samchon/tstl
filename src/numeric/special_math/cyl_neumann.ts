@@ -32,7 +32,7 @@ export function cyl_neumann(v: number, x: number): number {
     return (v % 2 === 0 ? 1 : -1) * _Bessel_jy(-v, x)[1];
 
   // Y_(-u) = sin(uπ) J_u + cos(uπ) Y_u, WITH u = -v
-  const [j, y] = _Bessel_jy(-v, x);
+  const [j, y]: [number, number] =_Bessel_jy(-v, x);
   const cos: number = MathUtil.cos_pi(v);
   // AT A HALF-INTEGER ORDER THE Y TERM VANISHES, EVEN WHERE Y HAS OVERFLOWED
   return (cos === 0 ? 0 : cos * y) - MathUtil.sin_pi(v) * j;

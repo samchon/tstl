@@ -73,10 +73,10 @@ export abstract class MultiSet<
   protected abstract _Key_eq(x: Key, y: Key): boolean;
 
   protected _Erase_by_val(key: Key): number {
-    const first = this.find(key);
-    if (first.equals(this.end()) === true) return 0;
+    const first: IteratorT = this.find(key);
+    if (first.equals(this.end())) return 0;
 
-    let last = first.next();
+    let last: IteratorT = first.next();
     let ret: number = 1;
 
     while (!last.equals(this.end()) && this._Key_eq(key, last.value)) {

@@ -33,7 +33,7 @@ export function is_unique<
 
   let next: InputIterator = first.next();
   for (; !next.equals(last); next = next.next()) {
-    if (pred(first.value, next.value) === true) return false;
+    if (pred(first.value, next.value)) return false;
     first = first.next();
   }
   return true;

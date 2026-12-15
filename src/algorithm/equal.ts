@@ -77,7 +77,7 @@ export function equal<
   pred: BinaryPredicator<
     IPointer.ValueType<InputIterator1>,
     IPointer.ValueType<InputIterator2>
-  > = equal_to as any,
+  > = equal_to<unknown>,
 ): boolean {
   while (!first1.equals(last1))
     if (!pred(first1.value, first2.value)) return false;

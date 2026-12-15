@@ -116,8 +116,8 @@ export abstract class UniqueSet<
   }
 
   private _Extract_by_val(key: Key): Key {
-    const it = this.find(key);
-    if (it.equals(this.end()) === true)
+    const it: IteratorT = this.find(key);
+    if (it.equals(this.end()))
       throw ErrorGenerator.key_nout_found(this, "extract", key);
 
     this._Erase_by_range(it);
@@ -125,16 +125,15 @@ export abstract class UniqueSet<
   }
 
   private _Extract_by_iterator(it: IteratorT): IteratorT {
-    if (it.equals(this.end()) === true || this.has(it.value) === false)
-      return this.end();
+    if (it.equals(this.end()) || !this.has(it.value)) return this.end();
 
     this._Erase_by_range(it);
     return it;
   }
 
   protected _Erase_by_val(key: Key): number {
-    const it = this.find(key);
-    if (it.equals(this.end()) === true) return 0;
+    const it: IteratorT = this.find(key);
+    if (it.equals(this.end())) return 0;
 
     this._Erase_by_range(it);
     return 1;
@@ -147,8 +146,8 @@ export abstract class UniqueSet<
    * @inheritDoc
    */
   public merge(source: Source): void {
-    for (let it = source.begin(); !it.equals(source.end()); ) {
-      if (this.has(it.value) === false) {
+    for (let it: IteratorT = source.begin(); !it.equals(source.end()); ) {
+      if (!this.has(it.value)) {
         this.insert(it.value);
         it = source.erase(it);
       } else it = it.next();

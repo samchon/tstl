@@ -27,8 +27,8 @@ export function any_of<
   last: InputIterator,
   pred: UnaryPredicator<IPointer.ValueType<InputIterator>>,
 ): boolean {
-  for (let it = first; !it.equals(last); it = it.next())
-    if (pred(it.value) === true) return true;
+  for (let it: InputIterator = first;!it.equals(last); it = it.next())
+    if (pred(it.value)) return true;
 
   return false;
 }

@@ -78,7 +78,7 @@ export class ConditionVariable {
     predicator?: ConditionVariable.Predicator,
   ): Promise<boolean> {
     const at: Date = new Date(Date.now() + ms);
-    return this.wait_until(at, predicator!);
+    return predicator ? this.wait_until(at, predicator) : this.wait_until(at);
   }
 
   /**
@@ -156,7 +156,7 @@ export class ConditionVariable {
     if (this.resolvers_.empty()) return;
 
     // POP THE 1ST RESOLVER
-    const it = this.resolvers_.begin();
+    const it: List.Iterator<IResolver> = this.resolvers_.begin();
     this.resolvers_.erase(it);
 
     // CALL ITS HANDLER
@@ -195,7 +195,6 @@ export namespace ConditionVariable {
   export type Predicator = () => boolean | Promise<boolean>;
 }
 
-interface IResolver {
-  handler: (value?: any) => void;
-  lockType: LockType;
-}
+type IResolver =
+  | { handler: () => void; lockType: LockType.HOLD }
+  | { handler: (success: boolean) => void; lockType: LockType.KNOCK };

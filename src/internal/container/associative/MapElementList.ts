@@ -168,7 +168,7 @@ export namespace MapElementList {
       prev: Iterator<Key, T, Unique, Source>,
       next: Iterator<Key, T, Unique, Source>,
       val: Entry<Key, T>,
-    ) {
+    ): Iterator<Key, T, Unique, Source> {
       return new Iterator(list, prev, next, val);
     }
 

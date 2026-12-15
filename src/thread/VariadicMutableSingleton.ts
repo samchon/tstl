@@ -40,6 +40,7 @@ export class VariadicMutableSingleton<T, Args extends any[]> {
   }
 
   public set(...items: [...Args, T]): Promise<void> {
+    // SLICING DROPS THE TUPLE TYPE
     const args: Args = items.slice(0, items.length - 1) as Args;
     const value: T = items[items.length - 1];
 
@@ -75,7 +76,7 @@ export class VariadicMutableSingleton<T, Args extends any[]> {
     let it: HashMap.Iterator<Args, MutableSingleton<T, Args>> = this.dict_.find(
       args,
     );
-    if (it.equals(this.dict_.end()) === true)
+    if (it.equals(this.dict_.end()))
       it = this.dict_.emplace(args, new MutableSingleton(this.closure_)).first;
     return it.second;
   }

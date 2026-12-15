@@ -7,6 +7,8 @@
 //================================================================
 import { IArrayContainer } from "../base/container/IArrayContainer";
 import { VectorContainer } from "../internal/container/linear/VectorContainer";
+import { _Construct_linear } from "../internal/container/linear/_Construct_linear";
+import { _Linear_arguments } from "../internal/container/linear/_Linear_arguments";
 import { ArrayIterator } from "../internal/iterator/ArrayIterator";
 import { ArrayReverseIterator } from "../internal/iterator/ArrayReverseIterator";
 import { IForwardIterator } from "../iterator/IForwardIterator";
@@ -49,11 +51,6 @@ export class Vector<T>
   public constructor(items: Array<T>);
 
   /**
-   * @internal
-   */
-  public constructor(items: Array<T>, move: true);
-
-  /**
    * Create a Vector from an existing instance.
    *
    * @param obj Source object to copy.
@@ -79,26 +76,23 @@ export class Vector<T>
     last: Readonly<IForwardIterator<T>>,
   );
 
-  public constructor(...args: any[]) {
+  public constructor(...args: _Linear_arguments<T, Vector<T>>) {
     super();
-
-    // CONSTRUCTORS BRANCH
-    if (args.length === 0) {
-      // DEFAULT CONSTRUCTOR
-      this.data_ = [];
-    } else if (args[0] instanceof Array) {
-      // INITIALIZER CONSTRUCTOR
-      const array: Array<T> = args[0];
-      this.data_ = args[1] === true ? array : array.slice();
-    } else if (args.length === 1 && args[0] instanceof Vector) {
-      // COPY CONSTRUCTOR
-      const v: Vector<T> = args[0];
-      this.data_ = v.data_.slice();
-    } else {
-      // ASSIGN CONSTRUCTOR
-      this.data_ = [];
-      this.assign(args[0], args[1]);
-    }
+    _Construct_linear<T, Vector<T>>(Vector, args, {
+      empty: () => {
+        this.data_ = [];
+      },
+      items: (items) => {
+        this.data_ = items.slice();
+      },
+      copy: (container) => {
+        this.data_ = container.data_.slice();
+      },
+      assign: (args) => {
+        this.data_ = [];
+        this._Assign_by_arguments(args);
+      },
+    });
   }
 
   /* ---------------------------------------------------------
@@ -112,7 +106,9 @@ export class Vector<T>
    * @returns A vector backed by `data`.
    */
   public static wrap<T>(data: Array<T>): Vector<T> {
-    return new Vector(data, true);
+    const vector: Vector<T> = new Vector();
+    vector.data_ = data;
+    return vector;
   }
 
   /**
@@ -143,6 +139,7 @@ export namespace Vector {
   export type ReverseIterator<T> = ArrayReverseIterator<T, Vector<T>>;
 
   // BODY
-  export const Iterator = ArrayIterator;
-  export const ReverseIterator = ArrayReverseIterator;
+  export const Iterator: typeof ArrayIterator = ArrayIterator;
+  export const ReverseIterator: typeof ArrayReverseIterator =
+    ArrayReverseIterator;
 }

@@ -70,10 +70,13 @@ export abstract class ErrorCategory {
    */
   public equivalent(code: ErrorCode, val_cond: number): boolean;
 
-  public equivalent(...args: any[]): boolean {
-    if (args[1] instanceof ErrorCondition) {
-      const val_code: number = args[0];
-      const cond: ErrorCondition = args[1];
+  public equivalent(
+    ...args:
+      | [val_code: number, cond: ErrorCondition]
+      | [code: ErrorCode, val_cond: number]
+  ): boolean {
+    if (_Is_code_value(args)) {
+      const [val_code, cond]: [val_code: number, cond: ErrorCondition] = args;
 
       // CONDITIONS ARE EQUAL BY CATEGORY AND VALUE, NOT BY REFERENCE
       const own: ErrorCondition = this.default_error_condition(val_code);
@@ -82,10 +85,19 @@ export abstract class ErrorCategory {
         own.value() === cond.value()
       );
     } else {
-      const code: ErrorCode = args[0];
-      const valcond: number = args[1];
-
-      return equal_to(this, code.category()) && code.value() === valcond;
+      const [code, val_cond]: [code: ErrorCode, val_cond: number] = args;
+      return (
+        equal_to<ErrorCategory>(this, code.category()) &&
+        code.value() === val_cond
+      );
     }
   }
+}
+
+function _Is_code_value(
+  args:
+    | [val_code: number, cond: ErrorCondition]
+    | [code: ErrorCode, val_cond: number],
+): args is [val_code: number, cond: ErrorCondition] {
+  return args[1] instanceof ErrorCondition;
 }

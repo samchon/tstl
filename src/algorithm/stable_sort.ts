@@ -36,13 +36,13 @@ export function stable_sort<
     value: IPointer.ValueType<RandomAccessIterator>;
     index: number;
   }[] = [];
-  for (let it = first; !it.equals(last); it = it.next())
+  for (let it: RandomAccessIterator = first;!it.equals(last); it = it.next())
     entries.push({ value: it.value, index: entries.length });
 
   // Break ties by input position even on engines with an unstable Array.sort.
   entries.sort((x, y) => {
-    const x_before_y = comp(x.value, y.value);
-    const y_before_x = comp(y.value, x.value);
+    const x_before_y: boolean = comp(x.value, y.value);
+    const y_before_x: boolean = comp(y.value, x.value);
     if (x_before_y !== y_before_x) return x_before_y ? -1 : 1;
     return x.index - y.index;
   });

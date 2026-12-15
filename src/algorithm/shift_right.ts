@@ -19,6 +19,6 @@ export function shift_right<
 >(first: ForwardIterator, last: ForwardIterator, n: number): ForwardIterator {
   if (n === 0) return first;
   if (n >= distance(first, last)) return last;
-  const mid = advance(last, -n);
+  const mid: ForwardIterator = advance(last, -n);
   return copy_backward(first, mid, last);
 }

@@ -8,6 +8,9 @@
 import { IArrayContainer } from "../base/container/IArrayContainer";
 import { not_equal_to } from "../functional/not_equal_to";
 import { ArrayContainer } from "../internal/container/linear/ArrayContainer";
+import { _Assign_arguments } from "../internal/container/linear/_Assign_arguments";
+import { _Construct_linear } from "../internal/container/linear/_Construct_linear";
+import { _Linear_arguments } from "../internal/container/linear/_Linear_arguments";
 import { ArrayIterator } from "../internal/iterator/ArrayIterator";
 import { ArrayReverseIterator } from "../internal/iterator/ArrayReverseIterator";
 import { NativeArrayIterator } from "../internal/iterator/disposable/NativeArrayIterator";
@@ -92,24 +95,20 @@ export class VectorBoolean
     last: Readonly<IForwardIterator<boolean>>,
   );
 
-  public constructor(...args: any[]) {
+  public constructor(...args: _Linear_arguments<boolean, VectorBoolean>) {
     super();
-
-    if (args.length === 1 && args[0] instanceof VectorBoolean) {
-      // COPY CONSTRUCTOR
-      const obj: VectorBoolean = args[0];
-
-      this.data_ = new TreeMap(obj.data_.begin(), obj.data_.end());
-      this.size_ = obj.size_;
-    } else if (args.length === 1 && args[0] instanceof Array) {
-      // INITIALIZER
-      this.clear();
-      this.push(...args[0]);
-    } else if (args.length === 2) {
-      // ASSIGNER
-      this.assign(args[0], args[1]);
-    } // DEFAULT CONSTRUCTOR
-    else this.clear();
+    _Construct_linear<boolean, VectorBoolean>(VectorBoolean, args, {
+      empty: () => this.clear(),
+      items: (items) => {
+        this.clear();
+        this.push(...items);
+      },
+      copy: (obj) => {
+        this.data_ = new TreeMap(obj.data_.begin(), obj.data_.end());
+        this.size_ = obj.size_;
+      },
+      assign: (args) => this._Assign_by_arguments(args),
+    });
   }
 
   /* ---------------------------------------------------------
@@ -126,9 +125,8 @@ export class VectorBoolean
     InputIterator extends Readonly<IForwardIterator<boolean, InputIterator>>,
   >(first: InputIterator, last: InputIterator): void;
 
-  public assign(first: any, last: any): void {
-    this.clear();
-    this.insert(this.end(), first, last);
+  public assign(...args: _Assign_arguments<boolean>): void {
+    this._Assign_by_arguments(args);
   }
 
   /**
@@ -179,7 +177,7 @@ export class VectorBoolean
 
   protected _At(index: number): boolean {
     // FIND THE NEAREST NODE OF LEFT
-    const it = this._Find_node(index);
+    const it: TreeMap.Iterator<number, boolean> = this._Find_node(index);
     return it.second; // RETURNS
   }
 
@@ -187,7 +185,7 @@ export class VectorBoolean
     val = !!val; // SIFT
 
     // FIND THE NEAREAST NODE OF LEFT
-    let it = this._Find_node(index);
+    let it: TreeMap.Iterator<number, boolean> = this._Find_node(index);
     if (it.second === val) return; // NO NEED TO CHANGE
 
     //----
@@ -208,8 +206,8 @@ export class VectorBoolean
     if (index === this.size() - 1) return;
 
     // LIST UP NEIGHBORS
-    const prev = it.prev();
-    const next = it.next();
+    const prev: TreeMap.Iterator<number, boolean> = it.prev();
+    const next: TreeMap.Iterator<number, boolean> = it.next();
 
     // ARRANGE LEFT SIDE
     if (not_equal_to(prev, this.data_.end()) && prev.second === it.second)
@@ -217,7 +215,7 @@ export class VectorBoolean
 
     // ARRANGE RIGHT SIDE
     if (
-      next.equals(this.data_.end()) === true ||
+      next.equals(this.data_.end()) ||
       next.first !== index + 1 ||
       next.second !== val
     ) {
@@ -260,8 +258,14 @@ export class VectorBoolean
   public push(...items: boolean[]): number {
     if (items.length === 0) return this.size();
 
-    const first = new NativeArrayIterator(items, 0);
-    const last = new NativeArrayIterator(items, items.length);
+    const first: NativeArrayIterator<boolean> = new NativeArrayIterator(
+      items,
+      0,
+    );
+    const last: NativeArrayIterator<boolean> = new NativeArrayIterator(
+      items,
+      items.length,
+    );
 
     this._Insert_by_range(this.end(), first, last);
     return this.size();
@@ -271,7 +275,7 @@ export class VectorBoolean
    * @inheritDoc
    */
   public push_back(val: boolean): void {
-    const it = this.data_.rbegin();
+    const it: TreeMap.ReverseIterator<number, boolean> = this.data_.rbegin();
     const index: number = this.size_++;
 
     val = !!val; // SIFT
@@ -301,7 +305,7 @@ export class VectorBoolean
     elements.push(new Pair(n, val));
 
     // DO INSERT
-    if (pos.equals(this.end()) === true) return this._Insert_to_end(elements);
+    if (pos.equals(this.end())) return this._Insert_to_end(elements);
     else return this._Insert_to_middle(pos, elements);
   }
 
@@ -315,7 +319,7 @@ export class VectorBoolean
     // RESERVE ELEMENTS -> REPEATED SIZE & VALUE
     const elements: Pair<number, boolean>[] = [];
 
-    for (let it = first; !it.equals(last); it = it.next()) {
+    for (let it: InputIterator = first; !it.equals(last); it = it.next()) {
       if (
         elements.length === 0 ||
         elements[elements.length - 1].second !== it.value
@@ -324,7 +328,7 @@ export class VectorBoolean
       else ++elements[elements.length - 1].first;
     }
 
-    if (pos.equals(this.end()) === true) return this._Insert_to_end(elements);
+    if (pos.equals(this.end())) return this._Insert_to_end(elements);
     else return this._Insert_to_middle(pos, elements);
   }
 
@@ -332,9 +336,14 @@ export class VectorBoolean
     pos: VectorBoolean.Iterator,
     elements: Pair<number, boolean>[],
   ): VectorBoolean.Iterator {
-    const first = this._Find_node(pos.index());
-
-    for (let it = first; !it.equals(this.data_.end()); it = it.next()) {
+    const first: TreeMap.Iterator<number, boolean> = this._Find_node(
+      pos.index(),
+    );
+    for (
+      let it: TreeMap.Iterator<number, boolean> = first;
+      !it.equals(this.data_.end());
+      it = it.next()
+    ) {
       // COMPUTE SIZE TO ENROLL
       const next: TreeMap.Iterator<number, boolean> = it.next();
 
@@ -394,11 +403,11 @@ export class VectorBoolean
   ): VectorBoolean.Iterator {
     const elements: Pair<number, boolean>[] = [];
 
-    if (last.equals(this.end()) === false) {
+    if (!last.equals(this.end())) {
       const last_index: number = Math.min(this.size(), last.index());
 
       for (
-        let it = this._Find_node(last_index);
+        let it: TreeMap.Iterator<number, boolean> = this._Find_node(last_index);
         !it.equals(this.data_.end());
         it = it.next()
       ) {
@@ -436,6 +445,7 @@ export namespace VectorBoolean {
   export type ReverseIterator = ArrayReverseIterator<boolean, VectorBoolean>;
 
   // BODY
-  export const Iterator = ArrayIterator;
-  export const ReverseIterator = ArrayReverseIterator;
+  export const Iterator: typeof ArrayIterator = ArrayIterator;
+  export const ReverseIterator: typeof ArrayReverseIterator =
+    ArrayReverseIterator;
 }

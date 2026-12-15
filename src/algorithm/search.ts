@@ -80,7 +80,7 @@ export function search<
   pred: BinaryPredicator<
     IPointer.ValueType<ForwardIterator1>,
     IPointer.ValueType<ForwardIterator2>
-  > = <any>equal_to,
+  > = equal_to<unknown>,
 ): ForwardIterator1 {
   if (first2.equals(last2)) return first1;
 

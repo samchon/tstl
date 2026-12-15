@@ -34,7 +34,7 @@ export function rotate<
   if (middle.equals(last)) return first;
 
   // Swap until the original right block has moved to the front.
-  let right = middle;
+  let right: InputIterator = middle;
   do {
     iter_swap(first, right);
     first = first.next();
@@ -42,7 +42,7 @@ export function rotate<
     if (first.equals(middle)) middle = right;
   } while (!right.equals(last));
 
-  const result = first;
+  const result: InputIterator = first;
   // Continue rotating the remaining suffix around its updated middle.
   right = middle;
   while (!right.equals(last)) {

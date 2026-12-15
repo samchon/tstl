@@ -8,7 +8,7 @@
 import { IPointer } from "../functional/IPointer";
 import { equal_to } from "../functional/equal_to";
 import { Comparator } from "../internal/functional/Comparator";
-import { Temporary } from "../internal/functional/Temporary";
+import { UnaryPredicator } from "../internal/functional/UnaryPredicator";
 import { IForwardIterator } from "../iterator/IForwardIterator";
 import { advance } from "../iterator/advance";
 import { distance } from "../iterator/distance";
@@ -42,26 +42,29 @@ export function is_permutation<
   first2: ForwardIterator2,
   pred: Comparator<IPointer.ValueType<ForwardIterator1>> = equal_to,
 ): boolean {
-  // find the mismatched
-  const pair: Pair<ForwardIterator1, ForwardIterator2> = <Temporary>(
-    mismatch(first1, last1, <Temporary>first2, pred)
-  );
+  // VIEW THE SECOND RANGE BY THE VALUE TYPE IT SHARES WITH THE FIRST
+  type Iterator2 = Readonly<
+    IForwardIterator<IPointer.ValueType<ForwardIterator1>, ForwardIterator2>
+  >;
+
+  // SKIP THE COMMON PREFIX
+  const pair: Pair<ForwardIterator1, Iterator2> = mismatch<
+    ForwardIterator1,
+    Iterator2
+  >(first1, last1, first2, pred);
   first1 = pair.first;
-  first2 = pair.second;
+  const rest: Iterator2 = pair.second;
 
   if (first1.equals(last1)) return true;
 
-  const last2: ForwardIterator2 = advance(
-    <Temporary>first2,
-    distance(first1, last1),
-  ) as ForwardIterator2;
-
-  for (let it = first1; !it.equals(last1); it = it.next()) {
-    const lambda = (val: IPointer.ValueType<ForwardIterator1>) =>
-      pred(val, it.value);
+  const last2: Iterator2 = advance(rest, distance(first1, last1));
+  for (let it: ForwardIterator1 = first1; !it.equals(last1); it = it.next()) {
+    const lambda: UnaryPredicator<IPointer.ValueType<ForwardIterator1>> = (
+      val,
+    ) => pred(val, it.value);
 
     if (find_if(first1, it, lambda).equals(it)) {
-      const n: number = count_if(<Temporary>first2, <Temporary>last2, lambda);
+      const n: number = count_if<Iterator2>(rest, last2, lambda);
       if (n === 0 || count_if(it, last1, lambda) !== n) return false;
     }
   }

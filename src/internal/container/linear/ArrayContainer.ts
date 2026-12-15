@@ -14,6 +14,8 @@ import { ArrayIteratorBase } from "../../iterator/ArrayIteratorBase";
 import { ArrayReverseIteratorBase } from "../../iterator/ArrayReverseIteratorBase";
 import { Repeater } from "../../iterator/disposable/Repeater";
 import { ILinearContainerBase } from "./ILinearContainerBase";
+import { _Assign_arguments } from "./_Assign_arguments";
+import { _Is_repeating } from "./_Is_repeating";
 
 /**
  * Base class for sequences addressed by index and random-access iterator.
@@ -209,9 +211,12 @@ export abstract class ArrayContainer<
     InputIterator extends Readonly<IForwardIterator<T, InputIterator>>,
   >(pos: IteratorT, first: InputIterator, last: InputIterator): IteratorT;
 
-  public insert(pos: IteratorT, ...args: any[]): IteratorT {
+  public insert(
+    pos: IteratorT,
+    ...args: [val: T] | _Assign_arguments<T>
+  ): IteratorT {
     // VALIDATION
-    if (pos._Get_array() !== <any>this)
+    if (!this._Owns(pos))
       throw ErrorGenerator.not_my_iterator(this.source(), "insert");
     else if (pos.index() < 0)
       throw ErrorGenerator.negative_iterator(
@@ -224,9 +229,31 @@ export abstract class ArrayContainer<
     // BRANCHES
     if (args.length === 1)
       return this._Insert_by_repeating_val(pos, 1, args[0]);
-    else if (args.length === 2 && typeof args[0] === "number")
-      return this._Insert_by_repeating_val(pos, args[0], args[1]);
-    else return this._Insert_by_range(pos, args[0], args[1]);
+    else return this._Insert_by_arguments(pos, args);
+  }
+
+  /**
+   * Replace the contents by the arguments of an `assign()` overload.
+   *
+   * @internal
+   */
+  protected _Assign_by_arguments(args: _Assign_arguments<T>): void {
+    this.clear();
+    this._Insert_by_arguments(this.end(), args);
+  }
+
+  /**
+   * Insert by the arguments of an `assign()` overload.
+   *
+   * @internal
+   */
+  protected _Insert_by_arguments(
+    pos: IteratorT,
+    args: _Assign_arguments<T>,
+  ): IteratorT {
+    return _Is_repeating(args)
+      ? this._Insert_by_repeating_val(pos, args[0], args[1])
+      : this._Insert_by_range(pos, args[0], args[1]);
   }
 
   protected _Insert_by_repeating_val(
@@ -251,8 +278,7 @@ export abstract class ArrayContainer<
    * @inheritDoc
    */
   public pop_back(): void {
-    if (this.empty() === true)
-      throw ErrorGenerator.empty(this.source(), "pop_back");
+    if (this.empty()) throw ErrorGenerator.empty(this.source(), "pop_back");
 
     this._Pop_back();
   }
@@ -270,7 +296,7 @@ export abstract class ArrayContainer<
 
   public erase(first: IteratorT, last: IteratorT = first.next()): IteratorT {
     // VALIDATION
-    if (first._Get_array() !== <any>this || last._Get_array() !== <any>this)
+    if (!this._Owns(first) || !this._Owns(last))
       throw ErrorGenerator.not_my_iterator(this.source(), "erase");
     else if (first.index() < 0)
       throw ErrorGenerator.negative_iterator(
@@ -296,4 +322,15 @@ export abstract class ArrayContainer<
     first: IteratorT,
     last: IteratorT,
   ): IteratorT;
+
+  /**
+   * Test whether `it` points into this container.
+   *
+   * @internal
+   */
+  private _Owns(it: IteratorT): boolean {
+    const array: ArrayContainer<T, SourceT, ArrayT, IteratorT, ReverseT, ElemT> =
+      this;
+    return it._Get_array() === array;
+  }
 }
