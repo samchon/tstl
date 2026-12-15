@@ -26,7 +26,7 @@
     "test:coverage": "vitest run --coverage",
     "test:entry": "node scripts/entry-points.mjs",
     "benchmark": "ttsx benchmark/index.ts",
-    "api": "typedoc"
+    "api": "node --import ./scripts/typedoc-typescript.mjs ./node_modules/typedoc/bin/typedoc"
   },
   "devDependencies": {
     "@ttsc/evidence": "^0.40.1",
@@ -40,6 +40,7 @@
     "ttsc": "^0.40.1",
     "typedoc": "^0.28.20",
     "typescript": "^7.0.2",
+    "typescript-typedoc": "npm:typescript@6.0.3",
     "vitest": "^5.1.2"
   },
   "homepage": "https://github.com/samchon/tstl",
@@ -107,6 +108,7 @@
     "LICENSE",
     "README.md",
     "lib/",
+    "!lib/api/",
     "src/",
     "!src/**/*.test.ts",
     "!src/internal/test/"

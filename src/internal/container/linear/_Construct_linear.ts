@@ -29,7 +29,7 @@ export function _Construct_linear<T, SourceT>(
 ): void {
   if (args.length === 0) handlers.empty?.();
   else if (args.length === 2) handlers.assign(args);
-  else if (_Is_copy(args, Source)) handlers.copy(args[0]);
+  else if (_Is_copy<T, SourceT>(args, Source)) handlers.copy(args[0]);
   else handlers.items(args[0]);
 }
 
