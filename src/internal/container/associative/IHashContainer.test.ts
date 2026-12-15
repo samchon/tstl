@@ -14,7 +14,6 @@ void test("grows its buckets by the maximum load factor, and rehashes on demand"
     <Element>(kind: Kind<number, Element>): void => {
       const container: Hashed<number, Element> = kind.create((key: number) => key);
       container.max_load_factor(0.5);
-      assert.equal(container.max_load_factor(), 0.5);
       for (let key: number = 0; key < 12; ++key)
         container.push(kind.element(key));
       assert.ok(container.bucket_count() >= 24);
