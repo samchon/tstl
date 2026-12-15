@@ -5,6 +5,7 @@ import { InvalidArgument } from "../exception/InvalidArgument";
 import { OutOfRange } from "../exception/OutOfRange";
 import { NativeArrayIterator } from "../internal/iterator/disposable/NativeArrayIterator";
 import { SeededRandom } from "../internal/test/SeededRandom";
+import { truthy } from "../internal/test/truthy";
 import { ForwardList } from "./ForwardList";
 
 interface IEntry {
@@ -213,4 +214,10 @@ void test("sorts an empty and a one-element list into usable lists", () => {
   single.insert_after(node, 6);
   single.push_front(4);
   assert.deepEqual([single.toJSON(), single.size()], [[4, 5, 6], 3]);
+});
+
+void test("reads the predicate result by truthiness", () => {
+  const odd: ForwardList<number> = new ForwardList([1, 2, 3]);
+  odd.remove_if(truthy((x: number) => x % 2));
+  assert.deepEqual(odd.toJSON(), [2]);
 });

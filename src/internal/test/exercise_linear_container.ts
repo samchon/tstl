@@ -12,12 +12,12 @@ import { SeededRandom } from "./SeededRandom";
  * The first half of the run favors growth and the second half favors
  * shrinking, so the container crosses its storage thresholds both ways. Each
  * step checks the returned position, the size, both traversal directions and
- * the stored values.
+ * the stored values. A container with `push_front` also takes `push_front` and
+ * `pop_front`.
  *
  * @param props.container Empty container to exercise.
  * @param props.sample Draws one value to store.
  * @param props.fill Value that `resize` appends.
- * @param props.deque Whether to exercise `push_front` and `pop_front`.
  */
 export function exercise_linear_container<
   T,
@@ -33,7 +33,6 @@ export function exercise_linear_container<
   container: SourceT;
   sample: (random: SeededRandom) => T;
   fill: T;
-  deque: boolean;
   seed: number;
   steps: number;
 }): void {
@@ -162,8 +161,8 @@ export function exercise_linear_container<
       model.length = 0;
     },
   };
-  if (props.deque === true) {
-    const deque: IDeque<T> = container as unknown as IDeque<T>;
+  if (is_deque<T>(container)) {
+    const deque: IDeque<T> = container;
     grow.push_front = () => {
       const value: T = props.sample(random);
       deque.push_front(value);
@@ -188,6 +187,10 @@ export function exercise_linear_container<
     operate();
     verify(container, model, `step ${step}: ${name}`);
   }
+}
+
+function is_deque<T>(container: object): container is IDeque<T> {
+  return "push_front" in container;
 }
 
 function verify<

@@ -5,6 +5,7 @@ import { InvalidArgument } from "../exception/InvalidArgument";
 import { NativeArrayIterator } from "../internal/iterator/disposable/NativeArrayIterator";
 import { SeededRandom } from "../internal/test/SeededRandom";
 import { exercise_linear_container } from "../internal/test/exercise_linear_container";
+import { truthy } from "../internal/test/truthy";
 import { List } from "./List";
 
 interface IEntry {
@@ -19,7 +20,6 @@ void test("matches an array model through random edits", () => {
     container: new List<number | undefined>(),
     sample: (random: SeededRandom) => random.integer(0, 99),
     fill: undefined,
-    deque: true,
     seed: 1,
     steps: 600,
   });
@@ -238,4 +238,13 @@ void test("sorts an empty and a one-element list into usable lists", () => {
   single.insert(single.begin(), 4);
   assert.deepEqual(single.toJSON(), [4, 5, 6]);
   assert.equal(single.end().prev().prev().prev(), single.begin());
+});
+
+void test("reads the predicate results by truthiness", () => {
+  const odd: List<number> = new List([1, 2, 3]);
+  odd.remove_if(truthy((x: number) => x % 2));
+  assert.deepEqual(odd.toJSON(), [2]);
+  const repeated: List<number> = new List([1, 1, 2]);
+  repeated.unique(truthy((x: number, y: number) => (x === y ? 1 : 0)));
+  assert.deepEqual(repeated.toJSON(), [1, 2]);
 });

@@ -2,13 +2,14 @@ import assert from "node:assert/strict";
 import { test } from "vitest";
 
 import { greater } from "../functional/greater";
+import { less } from "../functional/less";
 import { NativeArrayIterator } from "../internal/iterator/disposable/NativeArrayIterator";
 import { SeededRandom } from "../internal/test/SeededRandom";
 import { PriorityQueue } from "./PriorityQueue";
 
 const drain = (queue: PriorityQueue<number>): number[] => {
   const output: number[] = [];
-  while (queue.empty() === false) {
+  while (!queue.empty()) {
     output.push(queue.top());
     queue.pop();
   }
@@ -54,6 +55,23 @@ void test("builds a heap from an unordered range", () => {
     greater,
   );
   assert.deepEqual(drain(ascending), [1, 2, 3, 4, 5]);
+});
+
+void test("takes the default comparator for an explicit undefined", () => {
+  const items: number[] = [1, 3, 2];
+  const queues: PriorityQueue<number>[] = [
+    new PriorityQueue(),
+    new PriorityQueue(undefined),
+    new PriorityQueue(
+      new NativeArrayIterator(items, 0),
+      new NativeArrayIterator(items, items.length),
+      undefined,
+    ),
+  ];
+  assert.deepEqual(
+    queues.map((queue: PriorityQueue<number>) => queue.value_comp()),
+    [less, less, less],
+  );
 });
 
 void test("swaps elements together with their ordering", () => {

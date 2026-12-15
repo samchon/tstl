@@ -16,6 +16,8 @@ const elements: readonly ITtscLintBoundariesElement[] = [
  * no format diagnostics.
  */
 export default {
+  // The unit suites also forbid `any`, which the published declarations keep.
+  extends: "./lint.test.config.ts",
   plugins: { evidence },
   format: {
     // `ttsc format` rewrites by this block; checks stay non-blocking.
@@ -187,6 +189,10 @@ export default {
     "security/detect-unsafe-regex": "error",
 
     // TypeScript: type-aware correctness rules.
+    "typescript/consistent-type-assertions": "error",
+    "typescript/no-unnecessary-type-assertion": "error",
+    "typescript/no-unnecessary-boolean-literal-compare": "error",
+    "typescript/explicit-function-return-type": "error",
     "typescript/adjacent-overload-signatures": "error",
     "typescript/await-thenable": "error",
     "typescript/ban-ts-comment": "error",

@@ -6,8 +6,22 @@ import { TreeSet } from "../../container/TreeSet";
 import { FlatSet } from "../../experimental/container/FlatSet";
 import { UniqueSet } from "./UniqueSet";
 
-const SETS: Array<new (items: number[]) => UniqueSet<number, any, any, any>> =
-  [HashSet, TreeSet, FlatSet];
+/** A unique set of any kind, whose self-referential parameters close over it. */
+interface Set_ extends UniqueSet<number, Set_, Iterator, Reverse> {}
+interface Iterator extends UniqueSet.Iterator<
+  number,
+  Set_,
+  Iterator,
+  Reverse
+> {}
+interface Reverse extends UniqueSet.ReverseIterator<
+  number,
+  Set_,
+  Iterator,
+  Reverse
+> {}
+
+const SETS: Array<new (items: number[]) => Set_> = [HashSet, TreeSet, FlatSet];
 const NAMES = new Map<unknown, string>([
   [HashSet, "std.HashSet"],
   [TreeSet, "std.TreeSet"],

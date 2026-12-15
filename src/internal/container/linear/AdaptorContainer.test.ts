@@ -12,11 +12,11 @@ void test("serves a queue first-in first-out and a stack last-in first-out", () 
   assert.deepEqual([queue.front(), queue.back(), stack.top()], [1, 3, 3]);
 
   const order: number[][] = [[], []];
-  while (queue.empty() === false) {
+  while (!queue.empty()) {
     order[0].push(queue.front());
     queue.pop();
   }
-  while (stack.empty() === false) {
+  while (!stack.empty()) {
     order[1].push(stack.top());
     stack.pop();
   }

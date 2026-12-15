@@ -11,7 +11,6 @@ void test("matches a boolean array model through random edits", () => {
       container: new VectorBoolean(),
       sample: (random: SeededRandom) => random.integer(0, 2) === 0,
       fill: false,
-      deque: false,
       seed,
       steps: 800,
     });

@@ -9,7 +9,26 @@ import { FlatMultiSet } from "../../experimental/container/FlatMultiSet";
 import { FlatSet } from "../../experimental/container/FlatSet";
 import { SetContainer } from "./SetContainer";
 
-type Set_<Key = number> = SetContainer<Key, boolean, any, any, any>;
+/** A set of any kind, whose self-referential parameters close over it. */
+interface Set_<
+  Key = number,
+> extends SetContainer<Key, boolean, Set_<Key>, Iterator<Key>, Reverse<Key>> {}
+interface Iterator<Key>
+  extends SetContainer.Iterator<
+    Key,
+    boolean,
+    Set_<Key>,
+    Iterator<Key>,
+    Reverse<Key>
+  > {}
+interface Reverse<Key>
+  extends SetContainer.ReverseIterator<
+    Key,
+    boolean,
+    Set_<Key>,
+    Iterator<Key>,
+    Reverse<Key>
+  > {}
 const SETS: Array<new <Key>(items: Key[]) => Set_<Key>> = [
   HashSet,
   TreeSet,

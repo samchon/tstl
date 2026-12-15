@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
 
+import { truthy } from "../internal/test/truthy";
 import { begin } from "../iterator/begin";
 import { end } from "../iterator/end";
 import * as ranges from "../ranges/algorithm/next_permutation";
@@ -25,4 +26,17 @@ void test("steps through permutations in lexicographic order", () => {
     false,
   );
   assert.deepEqual(descending, [2, 1]);
+});
+
+void test("reads the comparator result by truthiness", () => {
+  const values: number[] = [1, 2, 3];
+  assert.equal(
+    next_permutation(
+      begin(values),
+      end(values),
+      truthy((x: number, y: number) => (x < y ? 1 : 0)),
+    ),
+    true,
+  );
+  assert.deepEqual(values, [1, 3, 2]);
 });

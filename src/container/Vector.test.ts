@@ -10,7 +10,6 @@ void test("matches an array model through random edits", () => {
     container: new Vector<number | undefined>(),
     sample: (random: SeededRandom) => random.integer(0, 99),
     fill: undefined,
-    deque: false,
     seed: 1,
     steps: 600,
   });

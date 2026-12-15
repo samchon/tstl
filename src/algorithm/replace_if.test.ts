@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
 
+import { truthy } from "../internal/test/truthy";
 import { begin } from "../iterator/begin";
 import { end } from "../iterator/end";
 import * as ranges from "../ranges/algorithm/replace_if";
@@ -12,4 +13,15 @@ void test("replaces every element meeting the predicate", () => {
   assert.deepEqual(values, [1, 0, 3, 0]);
   ranges.replace_if(values, (x: number) => x > 2, 9);
   assert.deepEqual(values, [1, 0, 9, 0]);
+});
+
+void test("reads the predicate result by truthiness", () => {
+  const values: number[] = [1, 2, 3];
+  replace_if(
+    begin(values),
+    end(values),
+    truthy((x: number) => x % 2),
+    0,
+  );
+  assert.deepEqual(values, [0, 2, 0]);
 });

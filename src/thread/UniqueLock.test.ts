@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { afterEach, beforeEach, test, vi } from "vitest";
 
+import { ILockable } from "../base/thread/ILockable";
+import { truthy } from "../internal/test/truthy";
 import { TimedMutex } from "./TimedMutex";
 import { UniqueLock } from "./UniqueLock";
 
@@ -52,4 +54,19 @@ void test("skips the closure when the lock is not acquired in time", async () =>
   assert.equal(await UniqueLock.try_lock_for(mutex, 0, closure), true);
   assert.equal(runs, 3);
   assert.equal(await mutex.try_lock(), true);
+});
+
+void test("reads the attempt by truthiness", async () => {
+  let runs: number = 0;
+  const refused: Pick<ILockable, "try_lock" | "unlock"> = {
+    try_lock: async (): Promise<boolean> => truthy(() => 0)(),
+    unlock: async (): Promise<void> => {},
+  };
+  assert.equal(
+    await UniqueLock.try_lock(refused, () => {
+      ++runs;
+    }),
+    false,
+  );
+  assert.equal(runs, 0);
 });

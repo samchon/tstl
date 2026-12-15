@@ -11,7 +11,6 @@ void test("matches an array model across row and capacity thresholds", () => {
       container: new Deque<number | undefined>(),
       sample: (random: SeededRandom) => random.integer(0, 99),
       fill: undefined,
-      deque: true,
       seed,
       steps: 1_200,
     });

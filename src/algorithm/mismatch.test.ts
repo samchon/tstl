@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
 
+import { truthy } from "../internal/test/truthy";
 import { begin } from "../iterator/begin";
 import { end } from "../iterator/end";
 import * as ranges from "../ranges/algorithm/mismatch";
@@ -27,4 +28,13 @@ void test("returns the first pair of positions that differ", () => {
   assert.deepEqual([longer.first.index(), longer.second.index()], [1, 1]);
   const differs = ranges.mismatch([1, 5], x, (a: number, b: number) => a === b);
   assert.deepEqual([differs.first.index(), differs.second.index()], [1, 1]);
+});
+
+void test("reads the ranges predicate result by truthiness", () => {
+  const found = ranges.mismatch(
+    [1, 2],
+    [1, 3, 4],
+    truthy((a: number, b: number) => (a === b ? 1 : 0)),
+  );
+  assert.deepEqual([found.first.index(), found.second.index()], [1, 1]);
 });

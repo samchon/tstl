@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 
+import { IPair } from "../../utility/IPair";
 import { Pair } from "../../utility/Pair";
 import { NativeArrayIterator } from "../iterator/disposable/NativeArrayIterator";
 import { SeededRandom } from "./SeededRandom";
@@ -22,37 +23,171 @@ import { SeededRandom } from "./SeededRandom";
  * @param props.unique Whether the container rejects equal keys.
  * @param props.ordered Whether the container keeps keys sorted.
  */
-export function exercise_associative_container(props: {
-  create: () => any;
+export function exercise_associative_container(
+  props: Options &
+    (
+      | { map: true; create: () => MapSubject }
+      | { map: false; create: () => SetSubject }
+    ),
+): void {
+  if (props.map)
+    exercise(props, {
+      create: props.create,
+      element: (entry: Entry) => new Pair(entry[0], entry[1]),
+      read: (value: IPair<number, number>) => [value.first, value.second],
+      insert: (container: MapSubject, entry: Entry) =>
+        container.emplace(entry[0], entry[1]),
+      insert_hint: (
+        container: MapSubject,
+        hint: Cursor<IPair<number, number>>,
+        entry: Entry,
+      ) => container.emplace_hint(hint, entry[0], entry[1]),
+    });
+  else
+    exercise(props, {
+      create: props.create,
+      element: (entry: Entry) => entry[0],
+      read: (value: number) => [value, value],
+      insert: (container: SetSubject, entry: Entry) =>
+        container.insert(entry[0]),
+      insert_hint: (
+        container: SetSubject,
+        hint: Cursor<number>,
+        entry: Entry,
+      ) => container.insert(hint, entry[0]),
+    });
+}
+
+interface Options {
   map: boolean;
   unique: boolean;
   ordered: boolean;
   seed: number;
   steps: number;
-}): void {
+}
+
+/** The members of an iterator the exercise reads. */
+interface Cursor<Element> {
+  readonly value: Element;
+  next(): Cursor<Element>;
+  equals(obj: Cursor<Element>): boolean;
+  source(): object;
+}
+
+/** The members of a reverse iterator the exercise reads. */
+interface ReverseCursor<Element> {
+  readonly value: Element;
+  next(): ReverseCursor<Element>;
+  equals(obj: ReverseCursor<Element>): boolean;
+}
+
+/** The members every set and map shares, by their element type. */
+interface Subject<Element> {
+  size(): number;
+  empty(): boolean;
+  begin(): Cursor<Element>;
+  end(): Cursor<Element>;
+  rbegin(): ReverseCursor<Element>;
+  rend(): ReverseCursor<Element>;
+  push(...items: Element[]): number;
+  insert(
+    first: NativeArrayIterator<Element>,
+    last: NativeArrayIterator<Element>,
+  ): void;
+  erase(key: number): number;
+  erase(it: Cursor<Element>): Cursor<Element>;
+  erase(first: Cursor<Element>, last: Cursor<Element>): Cursor<Element>;
+  swap(obj: Subject<Element>): void;
+  merge(source: Subject<Element>): void;
+  clear(): void;
+  count(key: number): number;
+  has(key: number): boolean;
+  find(key: number): Cursor<Element>;
+}
+
+interface SetSubject extends Subject<number> {
+  insert(key: number): Inserted<number>;
+  insert(hint: Cursor<number>, key: number): Cursor<number>;
+  insert(
+    first: NativeArrayIterator<number>,
+    last: NativeArrayIterator<number>,
+  ): void;
+}
+
+interface MapSubject extends Subject<IPair<number, number>> {
+  emplace(key: number, value: number): Inserted<IPair<number, number>>;
+  emplace_hint(
+    hint: Cursor<IPair<number, number>>,
+    key: number,
+    value: number,
+  ): Cursor<IPair<number, number>>;
+}
+
+/** The members of a tree or flat container. */
+interface Ordered<Element> {
+  lower_bound(key: number): Cursor<Element>;
+  upper_bound(key: number): Cursor<Element>;
+  equal_range(key: number): Pair<Cursor<Element>, Cursor<Element>>;
+}
+
+/** The members of a hashed container. */
+interface Hashed {
+  load_factor(): number;
+  max_load_factor(): number;
+}
+
+/** A unique container reports whether it inserted; a multi container cannot refuse. */
+type Inserted<Element> = Cursor<Element> | Pair<Cursor<Element>, boolean>;
+
+/** How the exercise builds, reads and inserts the elements of one kind. */
+interface Kit<Element, Container extends Subject<Element>> {
+  create(): Container;
+  element(entry: Entry): Element;
+  read(value: Element): Entry;
+  insert(container: Container, entry: Entry): Inserted<Element>;
+  insert_hint(
+    container: Container,
+    hint: Cursor<Element>,
+    entry: Entry,
+  ): Cursor<Element>;
+}
+
+function exercise<Element, Container extends Subject<Element>>(
+  props: Options,
+  kit: Kit<Element, Container>,
+): void {
   const random: SeededRandom = new SeededRandom(props.seed);
-  const container: any = props.create();
+  const container: Container = kit.create();
   const model: Entry[] = [];
   const domain: number = 24;
 
-  const element = (entry: Entry): any =>
-    props.map ? new Pair(entry[0], entry[1]) : entry[0];
-  const read = (it: any): Entry =>
-    props.map ? [it.first, it.second] : [it.value, it.value];
+  const ordered: Ordered<Element> | null = is_ordered<Element>(container)
+    ? container
+    : null;
+  const hashed: Hashed | null = is_hashed(container) ? container : null;
+  assert.equal(ordered !== null, props.ordered);
+  assert.equal(hashed !== null, !props.ordered);
+
+  const read = (it: Cursor<Element> | ReverseCursor<Element>): Entry =>
+    kit.read(it.value);
   const make = (value: number): Entry => [
     random.integer(0, domain - 1),
     props.map ? value : -1,
   ];
   const normalize = (entry: Entry): Entry =>
     props.map ? entry : [entry[0], entry[0]];
-  const elements = (source: any): Entry[] => {
+  const elements = (source: Subject<Element>): Entry[] => {
     const output: Entry[] = [];
-    for (let it = source.begin(); !it.equals(source.end()); it = it.next())
+    for (
+      let it: Cursor<Element> = source.begin();
+      !it.equals(source.end());
+      it = it.next()
+    )
       output.push(read(it));
     return output;
   };
-  const position = (index: number): any => {
-    let it: any = container.begin();
+  const position = (index: number): Cursor<Element> => {
+    let it: Cursor<Element> = container.begin();
     for (let i: number = 0; i < index; ++i) it = it.next();
     return it;
   };
@@ -74,7 +209,11 @@ export function exercise_associative_container(props: {
     else model.push(entry);
     return true;
   };
-  const check_inserted = (it: any, entry: Entry, admitted: boolean): void => {
+  const check_inserted = (
+    it: Cursor<Element>,
+    entry: Entry,
+    admitted: boolean,
+  ): void => {
     if (admitted) assert.deepEqual(read(it), normalize(entry));
     else assert.equal(read(it)[0], entry[0]);
   };
@@ -82,28 +221,27 @@ export function exercise_associative_container(props: {
   const operations: Record<string, (step: number) => void> = {
     insert: (step: number) => {
       const entry: Entry = make(step);
-      const ret: any = props.map
-        ? container.emplace(entry[0], entry[1])
-        : container.insert(entry[0]);
+      const ret: Inserted<Element> = kit.insert(container, entry);
       const admitted: boolean = admit(entry);
-      if (props.unique) {
+      assert.equal(ret instanceof Pair, props.unique);
+      if (ret instanceof Pair) {
         assert.equal(ret.second, admitted);
         check_inserted(ret.first, entry, admitted);
       } else check_inserted(ret, entry, admitted);
     },
     insert_hint: (step: number) => {
       const entry: Entry = make(step);
-      const hint: any = position(random.integer(0, container.size()));
-      const it: any = props.map
-        ? container.emplace_hint(hint, entry[0], entry[1])
-        : container.insert(hint, entry[0]);
+      const hint: Cursor<Element> = position(
+        random.integer(0, container.size()),
+      );
+      const it: Cursor<Element> = kit.insert_hint(container, hint, entry);
       check_inserted(it, entry, admit(entry));
     },
     insert_range: (step: number) => {
       const entries: Entry[] = [];
       for (let i: number = random.integer(0, 4); i > 0; --i)
         entries.push(make(step * 10 + i));
-      const items: any[] = entries.map(element);
+      const items: Element[] = entries.map(kit.element);
       if (random.integer(0, 1) === 0)
         container.insert(
           new NativeArrayIterator(items, 0),
@@ -121,25 +259,32 @@ export function exercise_associative_container(props: {
     erase_iterator: () => {
       if (model.length === 0) return;
       const index: number = random.integer(0, model.length - 1);
-      const it: any = position(index);
+      const it: Cursor<Element> = position(index);
       const target: Entry = read(it);
-      const next: any = container.erase(it);
+      const next: Cursor<Element> = container.erase(it);
       if (props.ordered) assert.ok(next.equals(position(index)));
       remove_one(target);
     },
     erase_range: () => {
       const first: number = random.integer(0, model.length);
-      const last: number = random.integer(first, Math.min(model.length, first + 5));
+      const last: number = random.integer(
+        first,
+        Math.min(model.length, first + 5),
+      );
       const targets: Entry[] = [];
-      for (let i: number = first; i < last; ++i) targets.push(read(position(i)));
-      const it: any = container.erase(position(first), position(last));
+      for (let i: number = first; i < last; ++i)
+        targets.push(read(position(i)));
+      const it: Cursor<Element> = container.erase(
+        position(first),
+        position(last),
+      );
       assert.ok(it.equals(position(first)));
       for (const target of targets) remove_one(target);
     },
     swap: (step: number) => {
-      const other: any = props.create();
+      const other: Container = kit.create();
       const entry: Entry = make(step);
-      other.push(element(entry));
+      other.push(kit.element(entry));
       container.swap(other);
       assert.deepEqual(elements(container), [normalize(entry)]);
       assert.equal(container.begin().source(), container);
@@ -147,15 +292,15 @@ export function exercise_associative_container(props: {
       assert.equal(other.size(), 1);
     },
     merge: (step: number) => {
-      const other: any = props.create();
-      other.push(element(make(step * 10)), element(make(step * 10 + 1)));
+      const other: Container = kit.create();
+      other.push(
+        kit.element(make(step * 10)),
+        kit.element(make(step * 10 + 1)),
+      );
       const entries: Entry[] = elements(other);
       container.merge(other);
       const kept: Entry[] = entries.filter((entry: Entry) => !admit(entry));
-      assert.deepEqual(
-        elements(other).sort(compare),
-        kept.sort(compare),
-      );
+      assert.deepEqual(elements(other).sort(compare), kept.sort(compare));
     },
     clear: () => {
       if (random.integer(0, 9) !== 0) return;
@@ -190,10 +335,14 @@ export function exercise_associative_container(props: {
     assert.equal(container.empty(), model.length === 0, label);
     const stored: Entry[] = elements(container);
     const expected: Entry[] = model.map(normalize);
-    if (props.ordered) {
+    if (ordered !== null) {
       assert.deepEqual(stored, expected, label);
       const backward: Entry[] = [];
-      for (let it = container.rbegin(); !it.equals(container.rend()); it = it.next())
+      for (
+        let it: ReverseCursor<Element> = container.rbegin();
+        !it.equals(container.rend());
+        it = it.next()
+      )
         backward.push(read(it));
       assert.deepEqual(backward, [...expected].reverse(), label);
     } else {
@@ -213,27 +362,23 @@ export function exercise_associative_container(props: {
             `${label}: key ${key} is not adjacent`,
           );
       }
-      assert.ok(container.load_factor() <= container.max_load_factor(), label);
     }
+    if (hashed !== null)
+      assert.ok(hashed.load_factor() <= hashed.max_load_factor(), label);
     for (let key: number = -1; key <= domain; ++key) {
       const count: number = model.filter(
         (entry: Entry) => entry[0] === key,
       ).length;
       assert.equal(container.count(key), count, `${label}: count(${key})`);
       assert.equal(container.has(key), count !== 0, label);
-      const found: any = container.find(key);
+      const found: Cursor<Element> = container.find(key);
       if (count === 0) assert.ok(found.equals(container.end()), label);
       else assert.equal(read(found)[0], key, label);
-      if (props.ordered) {
-        assert.ok(
-          container.lower_bound(key).equals(position(lower(key))),
-          label,
-        );
-        assert.ok(
-          container.upper_bound(key).equals(position(upper(key))),
-          label,
-        );
-        const range: Pair<any, any> = container.equal_range(key);
+      if (ordered !== null) {
+        assert.ok(ordered.lower_bound(key).equals(position(lower(key))), label);
+        assert.ok(ordered.upper_bound(key).equals(position(upper(key))), label);
+        const range: Pair<Cursor<Element>, Cursor<Element>> =
+          ordered.equal_range(key);
         assert.ok(range.first.equals(position(lower(key))), label);
         assert.ok(range.second.equals(position(upper(key))), label);
       }
@@ -245,4 +390,12 @@ type Entry = [key: number, value: number];
 
 function compare(x: Entry, y: Entry): number {
   return x[0] - y[0] || x[1] - y[1];
+}
+
+function is_ordered<Element>(container: object): container is Ordered<Element> {
+  return "lower_bound" in container;
+}
+
+function is_hashed(container: object): container is Hashed {
+  return "load_factor" in container;
 }

@@ -10,7 +10,33 @@ import { FlatMultiMap } from "../../experimental/container/FlatMultiMap";
 import { Pair } from "../../utility/Pair";
 import { MapContainer } from "./MapContainer";
 
-type Map_ = MapContainer<number, string, boolean, any, any, any>;
+/** A map of any kind, whose self-referential parameters close over it. */
+interface Map_ extends MapContainer<
+  number,
+  string,
+  boolean,
+  Map_,
+  Iterator,
+  Reverse
+> {}
+interface Iterator
+  extends MapContainer.Iterator<
+    number,
+    string,
+    boolean,
+    Map_,
+    Iterator,
+    Reverse
+  > {}
+interface Reverse
+  extends MapContainer.ReverseIterator<
+    number,
+    string,
+    boolean,
+    Map_,
+    Iterator,
+    Reverse
+  > {}
 const MAPS: Array<[new () => Map_, boolean]> = [
   [HashMap, true],
   [TreeMap, true],

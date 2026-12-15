@@ -7,7 +7,22 @@ import { FlatMap } from "../../experimental/container/FlatMap";
 import { Entry } from "../../utility/Entry";
 import { UniqueMap } from "./UniqueMap";
 
-type Map_ = UniqueMap<number, string, any, any, any>;
+/** A unique map of any kind, whose self-referential parameters close over it. */
+interface Map_ extends UniqueMap<number, string, Map_, Iterator, Reverse> {}
+interface Iterator extends UniqueMap.Iterator<
+  number,
+  string,
+  Map_,
+  Iterator,
+  Reverse
+> {}
+interface Reverse extends UniqueMap.ReverseIterator<
+  number,
+  string,
+  Map_,
+  Iterator,
+  Reverse
+> {}
 const MAPS: Array<new () => Map_> = [HashMap, TreeMap, FlatMap];
 const NAMES = new Map<unknown, string>([
   [HashMap, "std.HashMap"],
