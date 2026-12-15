@@ -143,7 +143,13 @@ void test("swaps contents and keeps every node mapped to its owner", () => {
   const x: ForwardList<number> = new ForwardList([1, 2, 3]);
   const y: ForwardList<number> = new ForwardList([4, 5]);
   x.swap(y);
-  assert.deepEqual([x.toJSON(), y.toJSON()], [[4, 5], [1, 2, 3]]);
+  assert.deepEqual(
+    [x.toJSON(), y.toJSON()],
+    [
+      [4, 5],
+      [1, 2, 3],
+    ],
+  );
   for (const list of [x, y])
     for (let it = list.before_begin(); !it.equals(list.end()); it = it.next())
       assert.equal(it.source(), list);

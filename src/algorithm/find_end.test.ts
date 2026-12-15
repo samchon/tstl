@@ -20,7 +20,9 @@ void test("returns the last occurrence of a subsequence", () => {
   const empty: number[] = [];
   assert.ok(ranges.find_end(values, empty).equals(end(values)));
   assert.equal(
-    ranges.find_end(values, [3, 4], (x: number, y: number) => x + 2 === y).index(),
+    ranges
+      .find_end(values, [3, 4], (x: number, y: number) => x + 2 === y)
+      .index(),
     2,
   );
 });

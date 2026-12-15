@@ -35,7 +35,9 @@ void test("extracts a key, or names the missing one", () => {
     assert.equal(set.has(1), false);
     assert.throws(() => set.extract(1), {
       name: "OutOfRange",
-      message: `Error on ${NAMES.get(Set)}.extract(): unable to find the matched key -> 1`,
+      message: `Error on ${NAMES.get(
+        Set,
+      )}.extract(): unable to find the matched key -> 1`,
     });
   }
 });

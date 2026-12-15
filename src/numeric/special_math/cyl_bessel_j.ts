@@ -38,7 +38,7 @@ export function cyl_bessel_j(n: number, x: number): number {
   else if (Number.isInteger(n)) return _Parity(n) * _Bessel_jy(-n, x)[0];
 
   // J_(-v) = cos(vπ) J_v - sin(vπ) Y_v
-  const [j, y]: [number, number] =_Bessel_jy(-n, x);
+  const [j, y]: [number, number] = _Bessel_jy(-n, x);
   return MathUtil.cos_pi(n) * j + MathUtil.sin_pi(n) * y;
 }
 

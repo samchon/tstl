@@ -377,8 +377,10 @@ function exercise<Element, Container extends Subject<Element>>(
       if (ordered !== null) {
         assert.ok(ordered.lower_bound(key).equals(position(lower(key))), label);
         assert.ok(ordered.upper_bound(key).equals(position(upper(key))), label);
-        const range: Pair<Cursor<Element>, Cursor<Element>> =
-          ordered.equal_range(key);
+        const range: Pair<
+          Cursor<Element>,
+          Cursor<Element>
+        > = ordered.equal_range(key);
         assert.ok(range.first.equals(position(lower(key))), label);
         assert.ok(range.second.equals(position(upper(key))), label);
       }

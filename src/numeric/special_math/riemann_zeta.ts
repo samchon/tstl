@@ -58,11 +58,7 @@ function _Negative(s: number): number {
   const t: number = 1 - s;
   if (t < GAMMA_LIMIT)
     return (
-      Math.pow(2, s) *
-      Math.pow(Math.PI, s - 1) *
-      sin *
-      tgamma(t) *
-      _Borwein(t)
+      Math.pow(2, s) * Math.pow(Math.PI, s - 1) * sin * tgamma(t) * _Borwein(t)
     );
   return (
     Math.sign(sin) *

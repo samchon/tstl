@@ -50,7 +50,9 @@ export function exercise_linear_container<
     for (let i: number = 0; i < count; ++i) output.push(props.sample(random));
     return output;
   };
-  const range = (items: T[]): [NativeArrayIterator<T>, NativeArrayIterator<T>] => [
+  const range = (
+    items: T[],
+  ): [NativeArrayIterator<T>, NativeArrayIterator<T>] => [
     new NativeArrayIterator(items, 0),
     new NativeArrayIterator(items, items.length),
   ];
@@ -210,9 +212,11 @@ function verify<
   assert.deepEqual(container.toJSON(), model, label);
 
   const forward: T[] = [];
-  for (let it = container.begin(); !it.equals(
-    container.end(),
-  ); it = it.next()) {
+  for (
+    let it = container.begin();
+    !it.equals(container.end());
+    it = it.next()
+  ) {
     assert.equal(it.source(), container);
     forward.push(it.value);
   }

@@ -13,9 +13,9 @@ import { IGlobal } from "./IGlobal";
  */
 export function _Get_root(): IGlobal {
   if (__s_pRoot === null) {
-    const root: Partial<IGlobal> = (is_node()
-      ? global
-      : self) as Partial<IGlobal>;
+    const root: Partial<IGlobal> = (
+      is_node() ? global : self
+    ) as Partial<IGlobal>;
     if (root.__s_iUID === undefined) root.__s_iUID = 0;
 
     // THE GLOBAL OBJECT NOW CARRIES THE COUNTER

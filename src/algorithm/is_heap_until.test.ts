@@ -16,6 +16,13 @@ void test("returns the first element larger than its parent", () => {
     [[7], 1],
   ];
   for (const [values, index] of cases)
-    assert.equal(is_heap_until(begin(values), end(values)).index(), index, String(values));
-  assert.equal(ranges.is_heap_until([1, 2, 0], (x: number, y: number) => x > y).index(), 2);
+    assert.equal(
+      is_heap_until(begin(values), end(values)).index(),
+      index,
+      String(values),
+    );
+  assert.equal(
+    ranges.is_heap_until([1, 2, 0], (x: number, y: number) => x > y).index(),
+    2,
+  );
 });

@@ -5,7 +5,9 @@ import { sort } from "../src/ranges/algorithm/sort";
 /** Report the milliseconds each container takes to sort random integers. */
 export async function sorts(): Promise<string> {
   let report: string =
-    "## Sorts \n" + " N | Array | Vector | Deque \n" + "---|-------|--------|-------\n";
+    "## Sorts \n" +
+    " N | Array | Vector | Deque \n" +
+    "---|-------|--------|-------\n";
   for (const n of [1_000, 10_000, 100_000]) {
     const items: number[] = [];
     for (let i: number = 0; i < n; ++i)

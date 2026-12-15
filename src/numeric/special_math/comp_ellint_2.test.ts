@@ -7,7 +7,12 @@ import { comp_ellint_2 } from "./comp_ellint_2";
 
 void test("matches the arithmetic-geometric mean", () => {
   for (const k of [0, 0.3, -0.5, 0.9, 0.999])
-    assert_close(comp_ellint_2(k), agm_ellint(k)[1], { relative: 1e-14 }, `E(${k})`);
+    assert_close(
+      comp_ellint_2(k),
+      agm_ellint(k)[1],
+      { relative: 1e-14 },
+      `E(${k})`,
+    );
   assert_close(comp_ellint_2(1), 1, { relative: 1e-15 }, "E(1)");
 });
 

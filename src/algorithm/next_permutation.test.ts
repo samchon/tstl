@@ -10,7 +10,8 @@ import { next_permutation } from "./next_permutation";
 void test("steps through permutations in lexicographic order", () => {
   const values: number[] = [1, 2, 3];
   const seen: string[] = [values.join("")];
-  while (next_permutation(begin(values), end(values))) seen.push(values.join(""));
+  while (next_permutation(begin(values), end(values)))
+    seen.push(values.join(""));
   assert.deepEqual(seen, ["123", "132", "213", "231", "312", "321"]);
   assert.deepEqual(values, [1, 2, 3]);
 

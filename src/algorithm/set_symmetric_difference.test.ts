@@ -11,12 +11,25 @@ void test("keeps the elements found in exactly one range", () => {
   const y: number[] = [1, 3, 5, 6];
   const output: number[] = new Array<number>(6).fill(0);
   assert.equal(
-    set_symmetric_difference(begin(x), end(x), begin(y), end(y), begin(output)).index(),
+    set_symmetric_difference(
+      begin(x),
+      end(x),
+      begin(y),
+      end(y),
+      begin(output),
+    ).index(),
     4,
   );
   assert.deepEqual(output.slice(0, 4), [1, 2, 3, 6]);
   assert.equal(
-    ranges.set_symmetric_difference([2], [3, 1], begin(output), (a: number, b: number) => a > b).index(),
+    ranges
+      .set_symmetric_difference(
+        [2],
+        [3, 1],
+        begin(output),
+        (a: number, b: number) => a > b,
+      )
+      .index(),
     3,
   );
   assert.deepEqual(output.slice(0, 3), [3, 2, 1]);

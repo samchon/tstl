@@ -43,7 +43,9 @@ void test("reads a mapped value, or names the missing key", () => {
     assert.equal(map.get(2), "b");
     assert.throws(() => map.get(3), {
       name: "OutOfRange",
-      message: `Error on ${NAMES.get(Container)}.get(): unable to find the matched key -> 3`,
+      message: `Error on ${NAMES.get(
+        Container,
+      )}.get(): unable to find the matched key -> 3`,
     });
   }
 });
@@ -88,7 +90,9 @@ void test("extracts an entry by key, or the element of an iterator", () => {
     assert.deepEqual(map.extract(1), new Entry(1, "a"));
     assert.throws(() => map.extract(1), {
       name: "OutOfRange",
-      message: `Error on ${NAMES.get(Container)}.extract(): unable to find the matched key -> 1`,
+      message: `Error on ${NAMES.get(
+        Container,
+      )}.extract(): unable to find the matched key -> 1`,
     });
 
     assert.ok(map.extract(map.end()).equals(map.end()));

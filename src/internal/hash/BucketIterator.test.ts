@@ -90,7 +90,9 @@ function walk<Element, Container extends Bucketed<Element>>(
 
 void test("walks each bucket forward and backward through its own elements only", () => {
   for_each_kind(
-    <Element, Container extends Bucketed<Element>>(kind: Kind<Element, Container>): void => {
+    <Element, Container extends Bucketed<Element>>(
+      kind: Kind<Element, Container>,
+    ): void => {
       const c: Container = fill(kind);
       for (let n: number = 0; n < c.bucket_count(); ++n) {
         const expected: number[] = KEYS.filter((key) => key % 10 === n);
@@ -111,47 +113,57 @@ void test("walks each bucket forward and backward through its own elements only"
 });
 
 void test("names a bucket index out of range", () => {
-  for_each_kind(<Element, Container extends Bucketed<Element>>(kind: Kind<Element, Container>): void => {
-    const c: Container = fill(kind);
-    assert.throws(() => c.begin(-1), {
-      name: "OutOfRange",
-      message: `Error on std.${kind.name}.begin(): parametric index is negative -> (index = -1).`,
-    });
-    assert.throws(() => c.end(10), {
-      name: "OutOfRange",
-      message: `Error on std.${kind.name}.end(): parametric index is equal or greater than size -> (index = 10, size: 10).`,
-    });
-    assert.throws(() => c.bucket_size(10), {
-      message: `Error on std.${kind.name}.bucket_size(): parametric index is equal or greater than size -> (index = 10, size: 10).`,
-    });
-    assert.throws(() => c.rbegin(10), OutOfRange);
-    assert.throws(() => c.rend(-1), OutOfRange);
-  });
+  for_each_kind(
+    <Element, Container extends Bucketed<Element>>(
+      kind: Kind<Element, Container>,
+    ): void => {
+      const c: Container = fill(kind);
+      assert.throws(() => c.begin(-1), {
+        name: "OutOfRange",
+        message: `Error on std.${kind.name}.begin(): parametric index is negative -> (index = -1).`,
+      });
+      assert.throws(() => c.end(10), {
+        name: "OutOfRange",
+        message: `Error on std.${kind.name}.end(): parametric index is equal or greater than size -> (index = 10, size: 10).`,
+      });
+      assert.throws(() => c.bucket_size(10), {
+        message: `Error on std.${kind.name}.bucket_size(): parametric index is equal or greater than size -> (index = 10, size: 10).`,
+      });
+      assert.throws(() => c.rbegin(10), OutOfRange);
+      assert.throws(() => c.rend(-1), OutOfRange);
+    },
+  );
 });
 
 void test("erases the element of a bucket iterator, or a range bounded by them", () => {
-  for_each_kind(<Element, Container extends Bucketed<Element>>(kind: Kind<Element, Container>): void => {
-    const c: Container = fill(kind);
-    c.erase(c.begin(3));
-    assert.deepEqual(walk(kind, c.begin(3), c.end(3)), [13, 23], kind.name);
+  for_each_kind(
+    <Element, Container extends Bucketed<Element>>(
+      kind: Kind<Element, Container>,
+    ): void => {
+      const c: Container = fill(kind);
+      c.erase(c.begin(3));
+      assert.deepEqual(walk(kind, c.begin(3), c.end(3)), [13, 23], kind.name);
 
-    // A GLOBAL LAST ENDS A RANGE STARTED IN A BUCKET
-    assert.ok(c.erase(c.begin(5), c.find(15)).equals(c.find(15)), kind.name);
-    assert.ok(c.erase(c.begin(3), c.end(3)).equals(c.end(3)), kind.name);
-    assert.deepEqual(walk(kind, c.begin(), c.end()), [17, 15, 7], kind.name);
-    assert.equal(c.size(), 3, kind.name);
+      // A GLOBAL LAST ENDS A RANGE STARTED IN A BUCKET
+      assert.ok(c.erase(c.begin(5), c.find(15)).equals(c.find(15)), kind.name);
+      assert.ok(c.erase(c.begin(3), c.end(3)).equals(c.end(3)), kind.name);
+      assert.deepEqual(walk(kind, c.begin(), c.end()), [17, 15, 7], kind.name);
+      assert.equal(c.size(), 3, kind.name);
 
-    assert.throws(() => c.erase(c.begin(7), c.find(15)), {
-      name: InvalidArgument.name,
-      message: `Error on std.${kind.name}.erase(): parametric last is not reachable from first.`,
-    });
-    assert.equal(c.size(), 3, kind.name);
-  });
+      assert.throws(() => c.erase(c.begin(7), c.find(15)), {
+        name: InvalidArgument.name,
+        message: `Error on std.${kind.name}.erase(): parametric last is not reachable from first.`,
+      });
+      assert.equal(c.size(), 3, kind.name);
+    },
+  );
 });
 
 void test("inserts at a bucket iterator hint", () => {
   for_each_kind(
-    <Element, Container extends Bucketed<Element>>(kind: Kind<Element, Container>): void => {
+    <Element, Container extends Bucketed<Element>>(
+      kind: Kind<Element, Container>,
+    ): void => {
       const c: Container = fill(kind);
       kind.hint(c, c.end(3), 33);
       kind.hint(c, c.begin(7), 27);
@@ -169,7 +181,9 @@ void test("inserts at a bucket iterator hint", () => {
 
 void test("extracts the element of a bucket iterator", () => {
   for_each_kind(
-    <Element, Container extends Bucketed<Element>>(kind: Kind<Element, Container>): void => {
+    <Element, Container extends Bucketed<Element>>(
+      kind: Kind<Element, Container>,
+    ): void => {
       if (kind.extract === undefined) return;
       const c: Container = fill(kind);
       kind.extract(c, c.begin(5));
@@ -180,20 +194,24 @@ void test("extracts the element of a bucket iterator", () => {
 });
 
 void test("rejects moving a bucket iterator whose element left its bucket", () => {
-  for_each_kind(<Element, Container extends Bucketed<Element>>(kind: Kind<Element, Container>): void => {
-    const c: Container = fill(kind);
-    const moved: Walker<Element> = c.begin(3).next();
-    const erased: Walker<Element> = c.begin(7).next();
-    c.erase(c.find(7));
-    assert.throws(() => erased.prev(), {
-      name: InvalidArgument.name,
-      message: `Error on std.${kind.name}.Iterator.prev(): the element has left bucket 7, by an erase or a rehash.`,
-    });
+  for_each_kind(
+    <Element, Container extends Bucketed<Element>>(
+      kind: Kind<Element, Container>,
+    ): void => {
+      const c: Container = fill(kind);
+      const moved: Walker<Element> = c.begin(3).next();
+      const erased: Walker<Element> = c.begin(7).next();
+      c.erase(c.find(7));
+      assert.throws(() => erased.prev(), {
+        name: InvalidArgument.name,
+        message: `Error on std.${kind.name}.Iterator.prev(): the element has left bucket 7, by an erase or a rehash.`,
+      });
 
-    c.rehash(20);
-    assert.equal(kind.key(moved.value), 13);
-    assert.throws(() => moved.next(), InvalidArgument);
-  });
+      c.rehash(20);
+      assert.equal(kind.key(moved.value), 13);
+      assert.throws(() => moved.next(), InvalidArgument);
+    },
+  );
 });
 
 /** The members of a bucket iterator the cases read. */

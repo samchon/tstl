@@ -151,9 +151,8 @@ export abstract class XTree<T> {
       node = pred;
     }
 
-    const child: XTreeNode<T> | null = node.right === null
-      ? node.left
-      : node.right;
+    const child: XTreeNode<T> | null =
+      node.right === null ? node.left : node.right;
     if (this._Fetch_color(node) === Color.BLACK) {
       node.color = this._Fetch_color(child);
       this._Erase_case1(node);

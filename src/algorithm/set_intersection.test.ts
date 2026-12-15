@@ -16,7 +16,14 @@ void test("keeps the smaller multiplicity of each common element", () => {
   );
   assert.deepEqual(output.slice(0, 2), [1, 5]);
   assert.equal(
-    ranges.set_intersection([3, 1], [3, 2], begin(output), (a: number, b: number) => a > b).index(),
+    ranges
+      .set_intersection(
+        [3, 1],
+        [3, 2],
+        begin(output),
+        (a: number, b: number) => a > b,
+      )
+      .index(),
     1,
   );
 });

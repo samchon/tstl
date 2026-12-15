@@ -17,7 +17,10 @@ void test("reaches every public module export from the named and default exports
     const exports: Record<string, unknown> = await import(file);
     for (const [key, value] of Object.entries(exports)) {
       if (key === "default") continue;
-      else if (typeof value !== "function" && (typeof value !== "object" || value === null))
+      else if (
+        typeof value !== "function" &&
+        (typeof value !== "object" || value === null)
+      )
         continue;
       const name: string = `${path.relative(__dirname, file)}#${key}`;
       if (!reachable.named.has(value)) omissions.push(`${name} (named)`);
@@ -31,7 +34,10 @@ void test("reaches every public module export from the named and default exports
 function collect(root: object): Set<unknown> {
   const found: Set<unknown> = new Set();
   const visit = (value: unknown): void => {
-    if (typeof value !== "function" && (typeof value !== "object" || value === null))
+    if (
+      typeof value !== "function" &&
+      (typeof value !== "object" || value === null)
+    )
       return;
     else if (found.has(value)) return;
     found.add(value);

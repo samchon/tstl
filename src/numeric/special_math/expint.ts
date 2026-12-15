@@ -53,7 +53,7 @@ function _Ei_asymptotic(x: number): number {
   }
   // HALVE THE EXPONENTIAL, SO THE RESULT OVERFLOWS ONLY WHEN IT MUST
   const half: number = Math.exp(x / 2);
-  return ((half / x) * half) * sum;
+  return (half / x) * half * sum;
 }
 
 /** `E1(t)` for `t > 0`. */

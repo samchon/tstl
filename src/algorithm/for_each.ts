@@ -23,7 +23,8 @@ export function for_each<
   >,
   Func extends (val: IPointer.ValueType<InputIterator>) => any,
 >(first: InputIterator, last: InputIterator, fn: Func): Func {
-  for (let it: InputIterator = first;!it.equals(last); it = it.next()) fn(it.value);
+  for (let it: InputIterator = first; !it.equals(last); it = it.next())
+    fn(it.value);
 
   return fn;
 }

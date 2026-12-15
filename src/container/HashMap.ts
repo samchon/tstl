@@ -218,12 +218,8 @@ export class HashMap<Key, T>
    * @inheritDoc
    */
   public bucket_size(index: number): number {
-    return BucketIterator.bucket(
-      this.buckets_,
-      index,
-      this,
-      "bucket_size",
-    ).length;
+    return BucketIterator.bucket(this.buckets_, index, this, "bucket_size")
+      .length;
   }
 
   /**

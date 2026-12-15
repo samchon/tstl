@@ -146,8 +146,13 @@ export abstract class ListIterator<
    * @inheritDoc
    */
   public equals(obj: IteratorT): boolean {
-    const iterator: ListIterator<T, SourceT, IteratorT, ReverseIteratorT, Elem> =
-      this;
+    const iterator: ListIterator<
+      T,
+      SourceT,
+      IteratorT,
+      ReverseIteratorT,
+      Elem
+    > = this;
     return iterator === obj;
   }
 }

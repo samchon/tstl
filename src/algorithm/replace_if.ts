@@ -28,6 +28,6 @@ export function replace_if<
   pred: UnaryPredicator<IPointer.ValueType<InputIterator>>,
   new_val: IPointer.ValueType<InputIterator>,
 ): void {
-  for (let it: InputIterator = first;!it.equals(last); it = it.next())
+  for (let it: InputIterator = first; !it.equals(last); it = it.next())
     if (pred(it.value)) it.value = new_val;
 }

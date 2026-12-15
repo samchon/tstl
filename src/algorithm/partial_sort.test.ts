@@ -25,7 +25,10 @@ void test("sorts the smallest elements into the front", () => {
 
 void test("stays within N log M comparisons", () => {
   const values: number[] = new SeededRandom(1).integers(1024, 0, 1_000_000);
-  const expected: number[] = values.slice().sort((x, y) => x - y).slice(0, 512);
+  const expected: number[] = values
+    .slice()
+    .sort((x, y) => x - y)
+    .slice(0, 512);
   let comparisons: number = 0;
   partial_sort(
     begin(values),

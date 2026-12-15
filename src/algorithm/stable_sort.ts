@@ -36,7 +36,7 @@ export function stable_sort<
     value: IPointer.ValueType<RandomAccessIterator>;
     index: number;
   }[] = [];
-  for (let it: RandomAccessIterator = first;!it.equals(last); it = it.next())
+  for (let it: RandomAccessIterator = first; !it.equals(last); it = it.next())
     entries.push({ value: it.value, index: entries.length });
 
   // Break ties by input position even on engines with an unstable Array.sort.

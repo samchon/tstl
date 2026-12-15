@@ -236,12 +236,8 @@ export class HashMultiMap<Key, T>
    * @inheritDoc
    */
   public bucket_size(index: number): number {
-    return BucketIterator.bucket(
-      this.buckets_,
-      index,
-      this,
-      "bucket_size",
-    ).length;
+    return BucketIterator.bucket(this.buckets_, index, this, "bucket_size")
+      .length;
   }
 
   /**
@@ -345,7 +341,7 @@ export class HashMultiMap<Key, T>
   >(first: InputIterator, last: InputIterator): void {
     // COPY THE INPUT FIRST, SO THE BUCKETS GROW ONCE
     const entries: Array<Entry<Key, T>> = [];
-    for (let it: InputIterator = first;!it.equals(last); it = it.next())
+    for (let it: InputIterator = first; !it.equals(last); it = it.next())
       entries.push(new Entry(it.value.first, it.value.second));
 
     this.reserve(this.size() + entries.length);
@@ -375,7 +371,8 @@ export class HashMultiMap<Key, T>
       it = hint;
       run = hint.prev().first;
     }
-    while (!it.equals(this.end()) && this._Key_eq(it.first, run)) it = it.next();
+    while (!it.equals(this.end()) && this._Key_eq(it.first, run))
+      it = it.next();
     return it;
   }
   /* ---------------------------------------------------------

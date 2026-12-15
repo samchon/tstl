@@ -83,7 +83,7 @@ export function find_first_of<
   > = equal_to<unknown>,
 ): Iterator1 {
   for (; !first1.equals(last1); first1 = first1.next())
-    for (let it: Iterator2 = first2;!it.equals(last2); it = it.next())
+    for (let it: Iterator2 = first2; !it.equals(last2); it = it.next())
       if (pred(first1.value, it.value)) return first1;
 
   return last1;

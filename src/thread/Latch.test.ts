@@ -33,7 +33,8 @@ void test("releases its waiters once the count reaches zero, and stays open", as
 void test("lets a timed waiter expire before the count reaches zero", async () => {
   const latch: Latch = new Latch(1);
   const expired: Promise<boolean> = latch.wait_for(50);
-  const granted: Promise<boolean> = latch.wait_until(new Date(Date.now() + 100));
+  const deadline: Date = new Date(Date.now() + 100);
+  const granted: Promise<boolean> = latch.wait_until(deadline);
   await vi.advanceTimersByTimeAsync(50);
   assert.equal(await expired, false);
   await latch.count_down();

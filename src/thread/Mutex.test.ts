@@ -24,6 +24,7 @@ void test("grants the lock to one owner at a time, in request order", async () =
 void test("names itself when unlocked while free", async () => {
   await assert.rejects(new Mutex().unlock(), {
     name: "InvalidArgument",
-    message: "Error on std.Mutex.unlock(): this mutex is free on the unique lock.",
+    message:
+      "Error on std.Mutex.unlock(): this mutex is free on the unique lock.",
   });
 });

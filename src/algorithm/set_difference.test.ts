@@ -16,7 +16,14 @@ void test("keeps the elements of the first range the second lacks", () => {
   );
   assert.deepEqual(output.slice(0, 3), [1, 2, 7]);
   assert.equal(
-    ranges.set_difference([3, 1], [3], begin(output), (a: number, b: number) => a > b).index(),
+    ranges
+      .set_difference(
+        [3, 1],
+        [3],
+        begin(output),
+        (a: number, b: number) => a > b,
+      )
+      .index(),
     1,
   );
   assert.equal(output[0], 1);

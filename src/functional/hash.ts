@@ -40,7 +40,8 @@ export function hash(...itemList: any[]): number {
       } else ret = _Hash_number(get_uid(item), ret);
     }
     // NULL, UNDEFINED OR A SYMBOL, WHOSE IDENTIFIER GET_UID() FIXES
-    else ret = _Hash_number(get_uid(item === undefined ? undefined : null), ret);
+    else
+      ret = _Hash_number(get_uid(item === undefined ? undefined : null), ret);
   }
   return Math.abs(ret);
 }

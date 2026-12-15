@@ -16,7 +16,9 @@ void test("keeps the larger multiplicity of each element", () => {
   );
   assert.deepEqual(output.slice(0, 6), [1, 1, 2, 3, 5, 6]);
   assert.equal(
-    ranges.set_union([3, 1], [2], begin(output), (a: number, b: number) => a > b).index(),
+    ranges
+      .set_union([3, 1], [2], begin(output), (a: number, b: number) => a > b)
+      .index(),
     3,
   );
   assert.deepEqual(output.slice(0, 3), [3, 2, 1]);

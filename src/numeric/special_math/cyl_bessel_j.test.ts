@@ -16,8 +16,18 @@ void test("matches the closed forms of the half-integer orders", () => {
     const envelope: number = Math.sqrt(2 / (Math.PI * x));
     // STEED'S METHOD LOSES O(x) ULPS, SO THE ENVELOPE SETS THE SCALE
     const tolerance = { relative: 1e-12, absolute: 1e-12 * envelope };
-    assert_close(cyl_bessel_j(0.5, x), envelope * Math.sin(x), tolerance, `J(0.5, ${x})`);
-    assert_close(cyl_bessel_j(-0.5, x), envelope * Math.cos(x), tolerance, `J(-0.5, ${x})`);
+    assert_close(
+      cyl_bessel_j(0.5, x),
+      envelope * Math.sin(x),
+      tolerance,
+      `J(0.5, ${x})`,
+    );
+    assert_close(
+      cyl_bessel_j(-0.5, x),
+      envelope * Math.cos(x),
+      tolerance,
+      `J(-0.5, ${x})`,
+    );
     assert_close(
       cyl_bessel_j(1.5, x),
       envelope * (Math.sin(x) / x - Math.cos(x)),
@@ -31,10 +41,25 @@ void test("keeps its precision at tiny arguments", () => {
   for (const x of [1e-20, 1e-100, 1e-300]) {
     const envelope: number = Math.sqrt(2 / (Math.PI * x));
     const tolerance = { relative: 1e-13 };
-    assert_close(cyl_bessel_j(0.5, x), envelope * Math.sin(x), tolerance, `J(0.5, ${x})`);
-    assert_close(cyl_bessel_j(-0.5, x), envelope * Math.cos(x), tolerance, `J(-0.5, ${x})`);
+    assert_close(
+      cyl_bessel_j(0.5, x),
+      envelope * Math.sin(x),
+      tolerance,
+      `J(0.5, ${x})`,
+    );
+    assert_close(
+      cyl_bessel_j(-0.5, x),
+      envelope * Math.cos(x),
+      tolerance,
+      `J(-0.5, ${x})`,
+    );
     // sin(x) / x - cos(x) = x² / 3 - O(x⁴)
-    assert_close(cyl_bessel_j(1.5, x), (envelope * x * x) / 3, tolerance, `J(1.5, ${x})`);
+    assert_close(
+      cyl_bessel_j(1.5, x),
+      (envelope * x * x) / 3,
+      tolerance,
+      `J(1.5, ${x})`,
+    );
   }
 });
 
@@ -81,7 +106,12 @@ void test("satisfies the Wronskian with the Neumann function", () => {
       const wronskian: number =
         cyl_bessel_j(v, x) * cyl_neumann(v + 1, x) -
         cyl_bessel_j(v + 1, x) * cyl_neumann(v, x);
-      assert_close(wronskian, -2 / (Math.PI * x), { relative: 1e-12 }, `W(${v}, ${x})`);
+      assert_close(
+        wronskian,
+        -2 / (Math.PI * x),
+        { relative: 1e-12 },
+        `W(${v}, ${x})`,
+      );
     }
 });
 

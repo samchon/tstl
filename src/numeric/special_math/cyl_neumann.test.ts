@@ -11,8 +11,18 @@ void test("matches the closed forms of the half-integer orders", () => {
     const envelope: number = Math.sqrt(2 / (Math.PI * x));
     // STEED'S METHOD LOSES O(x) ULPS, SO THE ENVELOPE SETS THE SCALE
     const tolerance = { relative: 1e-12, absolute: 1e-12 * envelope };
-    assert_close(cyl_neumann(0.5, x), -envelope * Math.cos(x), tolerance, `Y(0.5, ${x})`);
-    assert_close(cyl_neumann(-0.5, x), envelope * Math.sin(x), tolerance, `Y(-0.5, ${x})`);
+    assert_close(
+      cyl_neumann(0.5, x),
+      -envelope * Math.cos(x),
+      tolerance,
+      `Y(0.5, ${x})`,
+    );
+    assert_close(
+      cyl_neumann(-0.5, x),
+      envelope * Math.sin(x),
+      tolerance,
+      `Y(-0.5, ${x})`,
+    );
     assert_close(
       cyl_neumann(1.5, x),
       -envelope * (Math.cos(x) / x + Math.sin(x)),
@@ -26,10 +36,25 @@ void test("keeps its precision at tiny arguments", () => {
   for (const x of [1e-20, 1e-100, 1e-300]) {
     const envelope: number = Math.sqrt(2 / (Math.PI * x));
     const tolerance = { relative: 1e-13 };
-    assert_close(cyl_neumann(0.5, x), -envelope * Math.cos(x), tolerance, `Y(0.5, ${x})`);
-    assert_close(cyl_neumann(-0.5, x), envelope * Math.sin(x), tolerance, `Y(-0.5, ${x})`);
+    assert_close(
+      cyl_neumann(0.5, x),
+      -envelope * Math.cos(x),
+      tolerance,
+      `Y(0.5, ${x})`,
+    );
+    assert_close(
+      cyl_neumann(-0.5, x),
+      envelope * Math.sin(x),
+      tolerance,
+      `Y(-0.5, ${x})`,
+    );
     // Y_1(x) = -2 / (πx) + O(x log x)
-    assert_close(cyl_neumann(1, x), -2 / (Math.PI * x), tolerance, `Y(1, ${x})`);
+    assert_close(
+      cyl_neumann(1, x),
+      -2 / (Math.PI * x),
+      tolerance,
+      `Y(1, ${x})`,
+    );
   }
 });
 

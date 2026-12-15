@@ -11,7 +11,12 @@ void test("copies the smallest elements sorted into the output", () => {
   const source: number[] = [5, 1, 4, 2, 3];
   const short: number[] = [0, 0];
   assert.equal(
-    partial_sort_copy(begin(source), end(source), begin(short), end(short)).index(),
+    partial_sort_copy(
+      begin(source),
+      end(source),
+      begin(short),
+      end(short),
+    ).index(),
     2,
   );
   assert.deepEqual(short, [1, 2]);
@@ -23,7 +28,12 @@ void test("copies the smallest elements sorted into the output", () => {
   assert.deepEqual(short, [5, 4]);
   const none: number[] = [];
   assert.equal(
-    partial_sort_copy(begin(source), end(source), begin(none), end(none)).index(),
+    partial_sort_copy(
+      begin(source),
+      end(source),
+      begin(none),
+      end(none),
+    ).index(),
     0,
   );
 });
@@ -39,6 +49,12 @@ void test("stays within N log M comparisons", () => {
     end(output),
     (x: number, y: number) => (++comparisons, x < y),
   );
-  assert.deepEqual(output, source.slice().sort((x, y) => x - y).slice(0, 8));
+  assert.deepEqual(
+    output,
+    source
+      .slice()
+      .sort((x, y) => x - y)
+      .slice(0, 8),
+  );
   assert.ok(comparisons <= 2 * 1024 * (Math.log2(8) + 1), String(comparisons));
 });

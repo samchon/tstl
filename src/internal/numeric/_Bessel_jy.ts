@@ -149,8 +149,7 @@ function _Temme(mu: number, x: number): [number, number] {
   let p: number = exp / (gampl * Math.PI);
   let q: number = 1 / (exp * Math.PI * gammi);
   const pimu2: number = 0.5 * pimu;
-  const fact3: number =
-    Math.abs(pimu2) < EPSILON ? 1 : Math.sin(pimu2) / pimu2;
+  const fact3: number = Math.abs(pimu2) < EPSILON ? 1 : Math.sin(pimu2) / pimu2;
   const r: number = Math.PI * pimu2 * fact3 * fact3;
   const square: number = -half * half;
 

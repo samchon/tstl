@@ -326,7 +326,8 @@ export class HashMultiSet<Key>
   >(first: InputIterator, last: InputIterator): void {
     // COPY THE INPUT FIRST, SO THE BUCKETS GROW ONCE
     const keys: Key[] = [];
-    for (let it: InputIterator = first;!it.equals(last); it = it.next()) keys.push(it.value);
+    for (let it: InputIterator = first; !it.equals(last); it = it.next())
+      keys.push(it.value);
 
     this.reserve(this.size() + keys.length);
     for (const key of keys) this._Insert_by_key(key);
@@ -355,7 +356,8 @@ export class HashMultiSet<Key>
       it = hint;
       run = hint.prev().value;
     }
-    while (!it.equals(this.end()) && this._Key_eq(it.value, run)) it = it.next();
+    while (!it.equals(this.end()) && this._Key_eq(it.value, run))
+      it = it.next();
     return it;
   }
   /* ---------------------------------------------------------

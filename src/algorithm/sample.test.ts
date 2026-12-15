@@ -28,7 +28,10 @@ void test("selects a stable subset of the requested size", () => {
     ranges.sample(source, begin(output), 1);
     drawn.add(output[0]);
   }
-  assert.deepEqual([...drawn].sort((x, y) => x - y), source);
+  assert.deepEqual(
+    [...drawn].sort((x, y) => x - y),
+    source,
+  );
   const output: number[] = [0];
   assert.equal(ranges.sample([7], begin(output), 1).index(), 1);
   assert.equal(output[0], 7);

@@ -10,7 +10,12 @@ import { ellint_3 } from "./ellint_3";
 
 void test("reduces to the first kind and to circular forms", () => {
   const tolerance = { relative: 1e-14 };
-  assert_close(ellint_3(0.6, 0, 1.2), ellint_1(0.6, 1.2), tolerance, "Π(0; 1.2, 0.6)");
+  assert_close(
+    ellint_3(0.6, 0, 1.2),
+    ellint_1(0.6, 1.2),
+    tolerance,
+    "Π(0; 1.2, 0.6)",
+  );
 
   // Π(v; phi, 0) = atan(√(1-v) tan phi) / √(1-v) FOR v < 1
   const root: number = Math.sqrt(1 - 0.5);
@@ -38,7 +43,12 @@ void test("matches quadrature at any amplitude", () => {
       phi,
       20_000,
     );
-    assert_close(ellint_3(k, v, phi), expected, { relative: 1e-12 }, `Π(${v}; ${phi}, ${k})`);
+    assert_close(
+      ellint_3(k, v, phi),
+      expected,
+      { relative: 1e-12 },
+      `Π(${v}; ${phi}, ${k})`,
+    );
   }
 });
 
@@ -85,7 +95,12 @@ void test("stays accurate as the characteristic tends to minus infinity", () => 
 void test("tends to the first kind as the characteristic tends to zero", () => {
   // k² sin² / v OVERFLOWS FOR A SUBNORMAL v
   for (const v of [-1e-310, -5e-324])
-    assert_close(ellint_3(0.5, v, 1), ellint_1(0.5, 1), { relative: 1e-14 }, `v = ${v}`);
+    assert_close(
+      ellint_3(0.5, v, 1),
+      ellint_1(0.5, 1),
+      { relative: 1e-14 },
+      `v = ${v}`,
+    );
 });
 
 void test("vanishes at a zero amplitude even with an infinite characteristic", () => {

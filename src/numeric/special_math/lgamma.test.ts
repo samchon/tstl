@@ -23,7 +23,12 @@ void test("takes the logarithm of gamma, beyond where gamma overflows", () => {
 
 void test("covers negative arguments where gamma is positive", () => {
   const tolerance = { relative: 1e-13 };
-  assert_close(lgamma(-1.5), Math.log((4 * Math.sqrt(Math.PI)) / 3), tolerance, "lnΓ(-1.5)");
+  assert_close(
+    lgamma(-1.5),
+    Math.log((4 * Math.sqrt(Math.PI)) / 3),
+    tolerance,
+    "lnΓ(-1.5)",
+  );
 
   // Γ(1/2) = Γ(-201.5) (-201.5)(-200.5)...(-0.5), WHERE tgamma(-201.5) UNDERFLOWS
   let expected: number = 0.5 * Math.log(Math.PI);

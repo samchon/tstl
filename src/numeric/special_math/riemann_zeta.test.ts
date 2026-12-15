@@ -43,10 +43,20 @@ void test("stays accurate where Γ(1 - s) overflows", () => {
   // ζ(1 - 2n) = (-1)^n 2 (2n)! ζ(2n) / ((2π)^(2n) 2n), WITH n = 86, ζ(172) = 1
   let log: number = Math.log(2) - 172 * Math.log(2 * Math.PI) - Math.log(172);
   for (let i: number = 2; i <= 172; ++i) log += Math.log(i);
-  assert_close(riemann_zeta(-171), Math.exp(log), { relative: 1e-12 }, "ζ(-171)");
+  assert_close(
+    riemann_zeta(-171),
+    Math.exp(log),
+    { relative: 1e-12 },
+    "ζ(-171)",
+  );
 });
 
 void test("matches the Boost.Math fixture", () => {
   for (const { args, expected } of special_math_fixture("riemann_zeta"))
-    assert_close(riemann_zeta(args[0]), expected, special_math_fixture.TOLERANCE, `ζ(${args})`);
+    assert_close(
+      riemann_zeta(args[0]),
+      expected,
+      special_math_fixture.TOLERANCE,
+      `ζ(${args})`,
+    );
 });

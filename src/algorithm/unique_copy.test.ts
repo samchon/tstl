@@ -15,7 +15,13 @@ void test("copies the first of each run into a write-only output", () => {
 
   const target: number[] = [0, 0, 0];
   assert.equal(
-    ranges.unique_copy([1, 2, 4], begin(target), (x: number, y: number) => y - x === 1).index(),
+    ranges
+      .unique_copy(
+        [1, 2, 4],
+        begin(target),
+        (x: number, y: number) => y - x === 1,
+      )
+      .index(),
     2,
   );
   assert.deepEqual(target, [1, 4, 0]);

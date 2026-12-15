@@ -43,7 +43,13 @@ void test("can scan in place and writes nothing for an empty range", () => {
   assert.equal(last.index(), 3);
   assert.deepEqual(values, ["[a]", "[a][b]", "[a][b][c]"]);
   assert.equal(
-    transform_inclusive_scan(end(values), end(values), begin(values), concatenate, bracket).index(),
+    transform_inclusive_scan(
+      end(values),
+      end(values),
+      begin(values),
+      concatenate,
+      bracket,
+    ).index(),
     0,
   );
 });

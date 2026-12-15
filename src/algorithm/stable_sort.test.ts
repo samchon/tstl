@@ -18,7 +18,13 @@ void test("keeps equivalent elements in their original order", () => {
   const by_key = (x: Item, y: Item): boolean => x[0] < y[0];
   const deque: Deque<Item> = new Deque<Item>([[9, "<"], ...items, [-1, ">"]]);
   stable_sort(deque.begin().next(), deque.end().prev(), by_key);
-  assert.equal(deque.toJSON().map((item: Item) => item[1]).join(""), "<ebdfac>");
+  assert.equal(
+    deque
+      .toJSON()
+      .map((item: Item) => item[1])
+      .join(""),
+    "<ebdfac>",
+  );
   ranges.stable_sort(items, (x: Item, y: Item) => by_key(y, x));
   assert.equal(items.map((item: Item) => item[1]).join(""), "acbdfe");
   const numbers: number[] = [3, 1, 2];

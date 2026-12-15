@@ -44,7 +44,13 @@ void test("pops a last run of one element and keeps empty runs out", () => {
   assert.deepEqual(vector.toJSON(), [false, false, false]);
 
   // AN EMPTY RUN INSIDE THE VECTOR OVERWROTE ITS SUCCESSORS AT ONCE
-  const runs: VectorBoolean = new VectorBoolean([true, true, true, false, true]);
+  const runs: VectorBoolean = new VectorBoolean([
+    true,
+    true,
+    true,
+    false,
+    true,
+  ]);
   runs.insert(runs.begin().advance(2), 0, false);
   assert.deepEqual(runs.toJSON(), [true, true, true, false, true]);
 });

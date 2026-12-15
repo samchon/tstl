@@ -10,7 +10,8 @@ import { prev_permutation } from "./prev_permutation";
 void test("steps through permutations in reverse lexicographic order", () => {
   const values: number[] = [3, 2, 1];
   const seen: string[] = [values.join("")];
-  while (prev_permutation(begin(values), end(values))) seen.push(values.join(""));
+  while (prev_permutation(begin(values), end(values)))
+    seen.push(values.join(""));
   assert.deepEqual(seen, ["321", "312", "231", "213", "132", "123"]);
   assert.deepEqual(values, [3, 2, 1]);
   assert.equal(ranges.prev_permutation([]), false);

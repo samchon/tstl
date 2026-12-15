@@ -29,7 +29,6 @@ export function assoc_legendre(n: number, m: number, x: number): number {
     throw new InvalidArgument(
       `Error on std.assoc_legendre(): must be |x| <= 1 -> (x = ${x}).`,
     );
-
   // THE RECURRENCE TAKES n STEPS: A NaN DEGREE, OR ONE THAT NEEDS MORE THAN
   // MAX_ITERATIONS STEPS, THE INFINITE ONE INCLUDED, IS OUT OF REACH
   else if (!(n <= MathUtil.MAX_ITERATIONS)) return NaN;
