@@ -14,9 +14,21 @@ void test("selects a stable subset of the requested size", () => {
     const picked: number[] = output.slice(0, ret.index());
     assert.equal(picked.length, Math.min(n, 6));
     assert.ok(
-      picked.every((x: number, i: number) => i === 0 || picked[i - 1] < x),
+      picked.every(
+        (x: number, i: number) =>
+          source.includes(x) && (i === 0 || picked[i - 1] < x),
+      ),
+      String(picked),
     );
   }
+  // EACH ELEMENT IS MISSED BY 200 SINGLE DRAWS WITH PROBABILITY (5/6)^200
+  const drawn: Set<number> = new Set();
+  for (let i: number = 0; i < 200; ++i) {
+    const output: number[] = [0];
+    ranges.sample(source, begin(output), 1);
+    drawn.add(output[0]);
+  }
+  assert.deepEqual([...drawn].sort((x, y) => x - y), source);
   const output: number[] = [0];
   assert.equal(ranges.sample([7], begin(output), 1).index(), 1);
   assert.equal(output[0], 7);
