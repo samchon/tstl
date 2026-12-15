@@ -223,7 +223,7 @@ function _Hankel(v: number, x: number): [number, number] {
   let p: number = 1;
   let q: number = 0;
   for (let k: number = 1; k < MathUtil.MAX_ITERATIONS; ++k) {
-    // WITH x >= HANKEL_LIMIT AND v짼 < x / 4 EACH RATIO STAYS BELOW ONE UNTIL
+    // WITH x >= HANKEL_LIMIT AND v² < x / 4 EACH RATIO STAYS BELOW ONE UNTIL
     // k = 2x, LONG AFTER THE TERMS FALL UNDER EPSILON: NO DIVERGENCE CHECK
     term = (term * (mu - (2 * k - 1) ** 2)) / (k * 8 * x);
     switch (k % 4) {
