@@ -24,12 +24,13 @@ import { sleep_for } from "./sleep_for";
  * lock is granted or queued like any other request, where C++ leaves it
  * undefined.
  *
- * A timed request waits in the queue until a release grants it or a
- * `setTimeout()` timer fires. A nonpositive timeout or past deadline keeps the
- * request queued until the next timer turn, and the call resolves to `true`
- * when a release grants it before then. C++ instead makes a nonpositive
- * timeout or past deadline act like `try_lock()` or `try_lock_shared()`. A
- * request that times out leaves the queue.
+ * A timed request waits in the queue until it is granted or a `setTimeout()`
+ * timer fires. A nonpositive timeout or past deadline keeps the request queued
+ * until the next timer turn, and the call resolves to `true` when the request
+ * is granted before then. C++ instead makes a nonpositive timeout or past
+ * deadline act like `try_lock()` or `try_lock_shared()`. A request that times
+ * out leaves the queue, and the shared requests that waited only for it
+ * acquire the lock.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */

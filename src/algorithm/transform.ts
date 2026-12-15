@@ -12,7 +12,8 @@ import { IForwardIterator } from "../iterator/IForwardIterator";
 /**
  * Write the result of `op` for each element of `[first, last)` to the output.
  *
- * Applies `op` to the elements in order. `result` may equal `first`.
+ * Applies `op` to the elements in order, which `std::transform` does not
+ * guarantee. `result` may equal `first`.
  *
  * @param first Start of the range.
  * @param last End of the range.
@@ -37,8 +38,9 @@ export function transform<
 /**
  * Combine corresponding elements of two ranges with `op` into the output.
  *
- * Applies `op` to the pairs in order. The second range must hold at least as
- * many elements as `[first1, last1)`. `result` may equal `first1` or `first2`.
+ * Applies `op` to the pairs in order, which `std::transform` does not
+ * guarantee. The second range must hold at least as many elements as
+ * `[first1, last1)`. `result` may equal `first1` or `first2`.
  *
  * @param first1 Start of the first range.
  * @param last1 End of the first range.

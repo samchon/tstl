@@ -50,6 +50,9 @@ export abstract class UniqueMap<
    *
    * TSTL's name for C++ `at()`. Takes the time of `find()`.
    *
+   * The exception message holds an absent `key` as a string, so an absent
+   * symbol key throws a native `TypeError` instead.
+   *
    * @param key Key to search for.
    * @throws {@link OutOfRange} when no key is equivalent to `key`.
    */
@@ -290,6 +293,9 @@ export abstract class UniqueMap<
    * returns the erased {@link Entry} and throws instead. Takes the time and
    * invalidates the iterators of `erase(key)`.
    *
+   * The exception message holds an absent `key` as a string, so an absent
+   * symbol key throws a native `TypeError` instead.
+   *
    * @param key Key to search for.
    * @returns The erased entry.
    * @throws {@link OutOfRange} when no key is equivalent to `key`.
@@ -303,8 +309,8 @@ export abstract class UniqueMap<
    * has no `extract(pos)`; TSTL returns the iterator. In a tree or hash
    * map, it is then an erased iterator that still reads the entry. In a flat
    * map, it keeps its index and then refers to the entry that followed, or
-   * the end. Extracting `end()` erases nothing. Takes the time and
-   * invalidates the iterators of `erase(pos)`.
+   * the end. Extracting `end()` erases nothing, where C++ leaves it
+   * undefined. Takes the time and invalidates the iterators of `erase(pos)`.
    *
    * @param pos Iterator to the entry, or a bucket iterator of a hash map.
    * @returns The erased entry's own iterator, or `end()` when `pos` points to
@@ -322,6 +328,9 @@ export abstract class UniqueMap<
 
   /**
    * Erase the entry whose key is equivalent to `key`, and return it.
+   *
+   * The exception message holds an absent `key` as a string, so an absent
+   * symbol key throws a native `TypeError` instead.
    *
    * @param key Key to search for.
    * @returns The erased entry.

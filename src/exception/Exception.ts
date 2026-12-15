@@ -5,7 +5,7 @@
  */
 //================================================================
 /**
- * Base class of the exceptions that TSTL throws.
+ * Base class of the exception classes of TSTL.
  *
  * Port of C++ `std::exception`, extending the JavaScript `Error`.
  *

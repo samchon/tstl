@@ -12,7 +12,8 @@ import { IComputable } from "./IComputable";
  * Divide `x` by `y`.
  *
  * Returns `x.divides(y)` when `x` has a `divides` method, and `x / y`
- * otherwise.
+ * otherwise. The method test uses `instanceof`, so a method from another
+ * realm is not called.
  *
  * @param x Dividend.
  * @param y Divisor.

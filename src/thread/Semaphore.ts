@@ -175,8 +175,9 @@ export class Semaphore<Max extends number = number> {
    * throws by rejecting the returned promise.
    *
    * @param n Number of permits to release, an integer from `1` to the number
-   * of acquired permits. A `NaN` or fractional `n` passes the checks and
-   * corrupts the count of acquired permits. Defaults to `1`.
+   * of acquired permits. A `NaN` `n`, or a fractional `n` within that range,
+   * passes the checks and corrupts the count of acquired permits. Defaults to
+   * `1`.
    * @throws {@link InvalidArgument} when `n` is less than `1`.
    * @throws {@link OutOfRange} when `n` exceeds the number of acquired permits.
    */

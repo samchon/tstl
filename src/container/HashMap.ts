@@ -231,7 +231,7 @@ export class HashMap<Key, T>
    * describes.
    *
    * @param index Index of the bucket.
-   * @returns Reverse iterator over `end(index)`.
+   * @returns Reverse iterator whose base is `end(index)`.
    * @throws {@link OutOfRange} when `index` is not an integer in
    * `[0, bucket_count())`.
    */
@@ -250,7 +250,7 @@ export class HashMap<Key, T>
    * Not in C++, whose bucket iterators are forward iterators.
    *
    * @param index Index of the bucket.
-   * @returns Reverse iterator over `begin(index)`.
+   * @returns Reverse iterator whose base is `begin(index)`.
    * @throws {@link OutOfRange} when `index` is not an integer in
    * `[0, bucket_count())`.
    */

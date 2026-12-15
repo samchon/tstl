@@ -17,7 +17,9 @@ import { get_uid } from "./get_uid";
  * `less` method. Other objects are ordered by their {@link get_uid}
  * identifiers, which follow the order in which the objects first received
  * one; a non-extensible object that has none yet makes the call throw a
- * native `TypeError`. Primitives are compared by the `<` operator.
+ * native `TypeError`. Primitives are compared by the `<` operator. The object
+ * and method tests use `instanceof`, so an object from another realm is
+ * compared by `<` too, and a `less` method from another realm is ignored.
  *
  * @param x Left operand.
  * @param y Right operand.

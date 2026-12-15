@@ -25,8 +25,8 @@ import { cyl_bessel_j } from "./cyl_bessel_j";
  *
  * @param n Degree, a nonnegative integer.
  * @param x Argument, positive.
- * @throws {@link InvalidArgument} when `x < 0` and `n + 1/2` is not an
- * integer, or when `x = 0` and `n` is not `-1/2`.
+ * @throws {@link InvalidArgument} when `x < 0` and `n + 1/2` is neither an
+ * integer nor infinite, or when `x = 0` and `n` is not `-1/2`.
  * @see https://en.wikipedia.org/wiki/Bessel_function#Spherical_Bessel_functions:_jn.2C_yn
  * @see https://dlmf.nist.gov/10.47.E3
  */

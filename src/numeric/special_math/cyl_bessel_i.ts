@@ -27,8 +27,8 @@ import { _Bessel_ik } from "../../internal/numeric/_Bessel_ik";
  *
  * @param n Order.
  * @param x Argument.
- * @throws {@link InvalidArgument} when `x < 0` and `n` is not an integer, or
- * when `x = 0` and `n` is not `0`.
+ * @throws {@link InvalidArgument} when `x < 0` and `n` is neither an integer
+ * nor infinite, or when `x = 0` and `n` is not `0`.
  * @see https://en.wikipedia.org/wiki/Bessel_function#Modified_Bessel_functions:_I.CE.B1_.2C_K.CE.B1
  * @see https://dlmf.nist.gov/10.27.E2
  */

@@ -11,6 +11,8 @@ import { INegatable } from "./INegatable";
  * Negate a value.
  *
  * Returns `x.negate()` when `x` has a `negate` method, and `-x` otherwise.
+ * The method test uses `instanceof`, so a method from another realm is not
+ * called.
  *
  * @param x Operand.
  */

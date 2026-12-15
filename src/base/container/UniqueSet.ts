@@ -138,6 +138,9 @@ export abstract class UniqueSet<
    * element, while `UniqueMap.extract(key)` returns the erased entry. Takes
    * the time and invalidates the iterators of `erase(key)`.
    *
+   * The exception message holds an absent `key` as a string, so an absent
+   * symbol key throws a native `TypeError` instead.
+   *
    * @param key Key to search for.
    * @returns `key`.
    * @throws {@link OutOfRange} when no element has a key equivalent to `key`.
@@ -149,11 +152,11 @@ export abstract class UniqueSet<
    *
    * C++ `set` and `unordered_set` return a node handle that owns the erased
    * element, and C++ `flat_set` has no `extract(pos)`. This overload returns
-   * `end()` without erasing when `it` is `end()` or when no element of the
-   * set has a key equivalent to the value of `it`, while
-   * `UniqueMap.extract(pos)` checks only for `end()`. When `it` is the `end()`
-   * of another set, a flat set throws a native `TypeError`. Takes the time and
-   * invalidates the iterators of `erase(pos)`.
+   * `end()` without erasing when `it` is `end()`, where C++ leaves it
+   * undefined, or when no element of the set has a key equivalent to the
+   * value of `it`, while `UniqueMap.extract(pos)` checks only for `end()`.
+   * When `it` is the `end()` of another set, a flat set throws a native
+   * `TypeError`. Takes the time and invalidates the iterators of `erase(pos)`.
    *
    * @param it Iterator to the element, or a bucket iterator of a hash set.
    * @returns The iterator to the erased element, or `end()`. In a flat set,
@@ -174,6 +177,9 @@ export abstract class UniqueSet<
 
   /**
    * Erase the element with a key equivalent to `key`.
+   *
+   * The exception message holds an absent `key` as a string, so an absent
+   * symbol key throws a native `TypeError` instead.
    *
    * @param key Key to search for.
    * @returns `key`.

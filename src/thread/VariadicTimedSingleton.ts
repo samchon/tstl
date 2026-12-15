@@ -16,6 +16,9 @@ import { TimedSingleton } from "./TimedSingleton";
  * with its argument list constructs a new one, and the map grows by one entry
  * for each distinct argument list.
  *
+ * Measures the expiration on the system clock through `Date.now()`, so a
+ * change of the clock moves the expiration of a stored value.
+ *
  * @author Jeongho Nam - https://github.com/samchon
  */
 export class VariadicTimedSingleton<T, Args extends any[]> {

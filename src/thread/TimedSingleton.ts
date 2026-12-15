@@ -8,6 +8,9 @@
 /**
  * Lazily constructed value that is constructed again after it expires.
  *
+ * Measures the expiration on the system clock through `Date.now()`, so a
+ * change of the clock moves the expiration of a stored value.
+ *
  * @author Jeongho Nam - https://github.com/samchon
  */
 export class TimedSingleton<T, Args extends any[] = []> {

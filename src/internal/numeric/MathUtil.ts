@@ -48,7 +48,8 @@ export namespace MathUtil {
    * is `0` instead of `±1`.
    *
    * @param x Argument.
-   * @returns `cos(πx)`, exactly zero at the half-integers.
+   * @returns `cos(πx)`, exactly zero at the half-integers, `NaN` for an
+   * infinite `x`.
    */
   export function cos_pi(x: number): number {
     return sin_pi(x + 0.5);

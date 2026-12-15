@@ -18,7 +18,9 @@ import { get_uid } from "./get_uid";
  * its `hashCode()` method when it has one, and otherwise like the number of
  * its {@link get_uid} identifier; a non-extensible object that has none yet
  * makes the call throw a native `TypeError`. `null` and every symbol hash
- * like `0`, and `undefined` like `-1`.
+ * like `0`, and `undefined` like `-1`. The object and method tests use
+ * `instanceof`, so an object from another realm hashes like `0` too, and a
+ * `hashCode` method from another realm is ignored.
  *
  * @param itemList Values to hash.
  * @returns The hash: nonnegative, except that a single argument with a

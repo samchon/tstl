@@ -339,14 +339,14 @@ export abstract class SetContainer<
   /**
    * Erase the element at `pos`.
    *
-   * Erasing `end()` does nothing. Takes `O(log N)` time in a tree set, where
-   * C++ takes amortized constant time. Takes linear time in a flat set,
-   * average constant, worst-case linear time in a `HashSet`, and in a
-   * `HashMultiSet` average time linear in the number of elements with a key
-   * equivalent to that of `pos`, where C++ takes average constant time. Only
-   * `pos` becomes invalid, except in a flat set, where each iterator at or
-   * after `pos` keeps its index and then refers to another element or the
-   * end.
+   * Erasing `end()` erases nothing, where C++ leaves it undefined. Takes
+   * `O(log N)` time in a tree set, where C++ takes amortized constant time.
+   * Takes linear time in a flat set, average constant, worst-case linear time
+   * in a `HashSet`, and in a `HashMultiSet` average time linear in the number
+   * of elements with a key equivalent to that of `pos`, where C++ takes
+   * average constant time. Only iterators to the erased element become
+   * invalid, except in a flat set, where each iterator at or after `pos`
+   * keeps its index and then refers to another element or the end.
    *
    * An iterator of another set is taken as a key: the call erases as
    * `erase(key)` does and returns the number of erased elements, not an

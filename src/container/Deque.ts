@@ -39,6 +39,11 @@ import { Pair } from "../utility/Pair";
  * call arguments. It then throws a native `RangeError`, after erasing, when
  * that row outnumbers the engine's limit on call arguments.
  *
+ * An input range that throws while `insert` or `assign` reads it corrupts the
+ * deque: the rows keep the elements read before the throw, but `size()` does
+ * not count them. An insertion before the end that fits in the capacity also
+ * loses the elements after the position in its row.
+ *
  * @author Jeongho Nam - https://github.com/samchon
  */
 export class Deque<T>

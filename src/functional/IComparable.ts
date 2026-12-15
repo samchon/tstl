@@ -9,7 +9,8 @@
  *
  * {@link equal_to} and {@link less} call the `equals` and `less` methods of
  * their left operand, and {@link hash} the `hashCode` method of each
- * argument, when that value has the method.
+ * argument, when that value has the method. The tests use `instanceof`, so
+ * they skip an object or method from another realm.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */

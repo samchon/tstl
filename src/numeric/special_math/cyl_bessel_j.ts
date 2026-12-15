@@ -33,8 +33,8 @@ import { _Bessel_jy } from "../../internal/numeric/_Bessel_jy";
  *
  * @param n Order.
  * @param x Argument.
- * @throws {@link InvalidArgument} when `x < 0` and `n` is not an integer, or
- * when `x = 0` and `n` is not `0`.
+ * @throws {@link InvalidArgument} when `x < 0` and `n` is neither an integer
+ * nor infinite, or when `x = 0` and `n` is not `0`.
  * @see https://en.wikipedia.org/wiki/Bessel_function#Bessel_functions_of_the_first_kind:_J.CE.B1
  * @see https://dlmf.nist.gov/10.4.E1
  * @see https://dlmf.nist.gov/10.2.E3

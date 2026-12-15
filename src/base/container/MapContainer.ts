@@ -373,13 +373,14 @@ export abstract class MapContainer<
   /**
    * Erase the entry at `it`.
    *
-   * Erasing `end()` erases nothing. Takes `O(log N)` time in a tree map, where
-   * C++ takes amortized constant time. Takes linear time in a flat map,
-   * average constant, worst-case linear time in a `HashMap`, and in a
-   * `HashMultiMap` average time linear in the number of entries with a key
-   * equivalent to that of `it`, where C++ takes average constant time. Only
-   * `it` becomes invalid, except in a flat map, where each iterator at or
-   * after `it` keeps its index and then refers to another entry or the end.
+   * Erasing `end()` erases nothing, where C++ leaves it undefined. Takes
+   * `O(log N)` time in a tree map, where C++ takes amortized constant time.
+   * Takes linear time in a flat map, average constant, worst-case linear time
+   * in a `HashMap`, and in a `HashMultiMap` average time linear in the number
+   * of entries with a key equivalent to that of `it`, where C++ takes average
+   * constant time. Only iterators to the erased entry become invalid, except
+   * in a flat map, where each iterator at or after `it` keeps its index and
+   * then refers to another entry or the end.
    *
    * An iterator of another map is taken as a key: the call erases as
    * `erase(key)` does and returns the number of erased entries, not an
