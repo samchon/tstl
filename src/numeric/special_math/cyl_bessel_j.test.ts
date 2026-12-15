@@ -38,6 +38,33 @@ void test("keeps its precision at tiny arguments", () => {
   }
 });
 
+void test("survives a continued-fraction denominator that rounds to zero", () => {
+  // NEAR x² = 4(v + 1)(v + 2) A DENOMINATOR OF THE CONTINUED FRACTION FOR
+  // J'_v / J_v VANISHES; AT THIS x IT ROUNDS TO EXACTLY ZERO FOR v = 1.5
+  const x: number = 5.916079783099616;
+  const envelope: number = Math.sqrt(2 / (Math.PI * x));
+  assert_close(
+    cyl_bessel_j(1.5, x),
+    envelope * (Math.sin(x) / x - Math.cos(x)),
+    { relative: 1e-13 },
+    `J(1.5, ${x})`,
+  );
+});
+
+void test("survives a downward recurrence that ends at zero", () => {
+  // J_(-1/2) VANISHES AT π/2; AT THIS ROUNDING OF IT THE UNNORMALIZED
+  // RECURRENCE FROM v = 3.5 DOWN TO -1/2 ENDS AT EXACTLY ZERO
+  const x: number = 1.570796326794897;
+  const envelope: number = Math.sqrt(2 / (Math.PI * x));
+  assert_close(
+    cyl_bessel_j(3.5, x),
+    envelope *
+      ((15 / x ** 3 - 6 / x) * Math.sin(x) - (15 / x ** 2 - 1) * Math.cos(x)),
+    { relative: 1e-12 },
+    `J(3.5, ${x})`,
+  );
+});
+
 void test("matches published values at integer orders", () => {
   const tolerance = { relative: 1e-13 };
   assert_close(cyl_bessel_j(0, 1), 0.7651976865579666, tolerance, "J(0, 1)");
