@@ -73,6 +73,8 @@ export abstract class ReverseIterator<
 
   /**
    * Get the designated element.
+   *
+   * @throws {@link OutOfRange} when this iterator is `rend()`.
    */
   public get value(): T {
     return this.base_.value;

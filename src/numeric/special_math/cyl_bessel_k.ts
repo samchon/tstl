@@ -18,6 +18,11 @@ import { _Bessel_ik } from "../../internal/numeric/_Bessel_ik";
  * for any other `|n| >= 1e6 + 1/2`; C++ leaves `n >= 128`
  * implementation-defined.
  *
+ * Near zero the recurrence coefficients overflow. For `|n| >= 1/2` and `x`
+ * below about `max(|n|, 1)` times `1.1e-308`, the result can be `0` or `NaN`
+ * where `K_n(x)` is finite: `cyl_bessel_k(1, 1e-308)` is `0`, where
+ * `K_1(1e-308)` is `1e308`. At `x = Number.MIN_VALUE` every order gives `NaN`.
+ *
  * C++ returns `NaN` for every `NaN` argument. TSTL still throws for a `NaN`
  * `n` with `x <= 0`, returns `0` for it with `x = Infinity`, and returns
  * `Infinity` for a `NaN` `x` with `|n| = Infinity`.

@@ -139,7 +139,8 @@ export abstract class UniqueSet<
    * the time and invalidates the iterators of `erase(key)`.
    *
    * The exception message holds an absent `key` as a string, so an absent
-   * symbol key throws a native `TypeError` instead.
+   * key without a string form, such as a symbol or an object made by
+   * `Object.create(null)`, throws a native `TypeError` instead.
    *
    * @param key Key to search for.
    * @returns `key`.
@@ -155,17 +156,25 @@ export abstract class UniqueSet<
    * `end()` without erasing when `it` is `end()`, where C++ leaves it
    * undefined, or when no element of the set has a key equivalent to the
    * value of `it`, while `UniqueMap.extract(pos)` checks only for `end()`.
-   * When `it` is the `end()` of another set, a flat set throws a native
-   * `TypeError`. Takes the time and invalidates the iterators of `erase(pos)`.
+   * A flat set throws a native `TypeError` when `it` is the `end()` of
+   * another set, or lies before `begin()` or past the end of this set. Takes
+   * the time and invalidates the iterators of `erase(pos)`.
+   *
+   * An iterator of a set with another iterator class, such as a `FlatSet`
+   * iterator given to a `TreeSet`, is taken as a key: the call does what
+   * `extract(key)` does and returns that iterator. Under {@link less}, such
+   * an iterator compares equivalent to keys unrelated to it, every number key
+   * among them, so a tree or flat set can then erase one of those elements.
    *
    * @param it Iterator to the element, or a bucket iterator of a hash set.
-   * @returns The iterator to the erased element, or `end()`. In a flat set,
+   * @returns The erased element's own iterator, or `end()`. In a flat set,
    * the returned position holds the element that followed the erased one.
    * @throws {@link InvalidArgument} when this set holds an element with a
-   * key equivalent to the value of `it`, and `it` belongs to another set or
-   * was already erased from a tree or hash set.
+   * key equivalent to the value of `it`, and `it` belongs to another set with
+   * the same iterator class or was already erased from a tree or hash set.
    * @throws {@link OutOfRange} when `it` is the `end()` of another tree or
-   * hash set.
+   * hash set, or when `it` is taken as a key and no element has a key
+   * equivalent to it.
    */
   public extract(it: IteratorT): IteratorT;
 
@@ -179,7 +188,8 @@ export abstract class UniqueSet<
    * Erase the element with a key equivalent to `key`.
    *
    * The exception message holds an absent `key` as a string, so an absent
-   * symbol key throws a native `TypeError` instead.
+   * key without a string form, such as a symbol or an object made by
+   * `Object.create(null)`, throws a native `TypeError` instead.
    *
    * @param key Key to search for.
    * @returns `key`.

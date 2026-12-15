@@ -16,8 +16,9 @@ import { copy } from "./copy";
  * Shift the elements of `[first, last)` toward `first` by `n` positions.
  *
  * Moves the elements of `[first + n, last)` to `[first, last - n)` in order.
- * The elements left in `[last - n, last)` keep their former values. When `n` is
- * 0 or at least the length of the range, the range is unchanged.
+ * The elements left in `[last - n, last)` keep their former values, which C++
+ * leaves unspecified. When `n` is 0 or at least the length of the range, the
+ * range is unchanged.
  *
  * @param first Start of the range.
  * @param last End of the range.

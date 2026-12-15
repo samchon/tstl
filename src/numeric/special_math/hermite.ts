@@ -13,7 +13,9 @@ import { _Recurrence } from "../../internal/numeric/_Recurrence";
  * Evaluate the physicists' Hermite polynomial `H_n(x)`.
  *
  * Fractional `n` is rounded down. The result is `NaN` when the rounded `n`
- * exceeds `1e6`; C++ leaves `n >= 128` implementation-defined.
+ * exceeds `1e6`, and for a rounded `n` of at least `3` when `|x|` exceeds
+ * `Number.MAX_VALUE / 2`, where `H_n(x)` is `±Infinity`; C++ leaves
+ * `n >= 128` implementation-defined.
  *
  * A `NaN` `x` gives `1` for a rounded `n` of `0`, where C++ returns `NaN`.
  *

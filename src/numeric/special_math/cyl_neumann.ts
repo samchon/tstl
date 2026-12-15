@@ -24,6 +24,12 @@ import { _Bessel_jy } from "../../internal/numeric/_Bessel_jy";
  * the result inaccurate once `x - |v|` exceeds about `1e6`, as in
  * {@link cyl_bessel_j}. C++ leaves `v >= 128` implementation-defined.
  *
+ * Near zero the recurrence coefficients overflow. For `|v| >= 1/2` and `x`
+ * below about `max(|v|, 1)` times `1.1e-308`, the result can be `0`, `-0` or
+ * `NaN` where `Y_v(x)` is finite: `cyl_neumann(1, 1e-308)` is `-0`, where
+ * `Y_1(1e-308)` is `-6.37e307`. At `x = Number.MIN_VALUE` the result is `NaN`
+ * for every order but a negative half-integer one, which gives `0`.
+ *
  * C++ returns `NaN` for every `NaN` argument. TSTL still throws for a `NaN`
  * `v` with `x <= 0`, returns `0` for it with `x = Infinity`, and returns
  * `-Infinity` for a `NaN` `x` with `v = Infinity`.

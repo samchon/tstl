@@ -12,7 +12,7 @@ import { IForwardIterator } from "../iterator/IForwardIterator";
  * Apply `fn` to the `n` elements starting at `first`, in order.
  *
  * The range must hold at least `n` elements from `first`. A nonpositive `n`
- * visits no element.
+ * visits no element, where C++ leaves a negative `n` undefined.
  *
  * @template Func Type of `fn`, whose return value is discarded.
  * @param first Start of the range.

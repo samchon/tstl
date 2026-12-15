@@ -24,7 +24,7 @@ import { General } from "../functional/General";
  *
  * @param first Start of the range that the indices refer to.
  * @param left Index of the first element to partition.
- * @param right Index after the last element to partition.
+ * @param right Index after the last element to partition, greater than `left`.
  * @param comp Strict weak ordering, such as `<`, or its non-strict form, such
  * as `<=`.
  * @returns Bounds `lower` and `upper` of the middle part.

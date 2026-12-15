@@ -57,6 +57,9 @@ export class VariadicMutableSingleton<T, Args extends any[]> {
   /**
    * Store a value for an argument list without calling the factory.
    *
+   * Waits for the reads, loads and writes of the argument list requested
+   * earlier.
+   *
    * @param items Argument list followed by the value to store.
    */
   public set(...items: [...Args, T]): Promise<void> {
@@ -85,12 +88,14 @@ export class VariadicMutableSingleton<T, Args extends any[]> {
   /**
    * Discard the values of every argument list.
    *
-   * Runs without waiting for loads in progress. Those loads still resolve
-   * their callers, but their values are not kept.
+   * Runs without waiting for the loads and writes in progress. Those still
+   * resolve their callers, but their values are not kept.
    */
   public clear(): Promise<void>;
   /**
    * Discard the value of `args`, so the next `get()` with them loads it again.
+   *
+   * Waits for the reads, loads and writes of `args` requested earlier.
    *
    * @param args Argument list whose value to discard.
    */

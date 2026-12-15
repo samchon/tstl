@@ -22,7 +22,8 @@ import { _Is_repeating } from "./_Is_repeating";
  *
  * Each iterator holds an index, so no mutation invalidates it: afterward, it
  * designates the element at its index, or lies past the end. C++ instead
- * invalidates the iterators that a mutation shifts or reallocates.
+ * invalidates the iterators that a mutation shifts or reallocates, and every
+ * iterator of a `std::deque` on insertion.
  *
  * @template SourceT Container type that the iterators report as their source.
  * @template ArrayT Derived container type, which the iterators index into.

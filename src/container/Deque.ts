@@ -31,7 +31,8 @@ import { Pair } from "../utility/Pair";
  *
  * Each iterator holds an index, so no mutation invalidates it: afterward, it
  * designates the element at its index, or lies past the end. C++ instead
- * invalidates the iterators that a mutation shifts or reallocates.
+ * invalidates every iterator of a `std::deque` on insertion, and on erasure
+ * anywhere but at either end.
  *
  * When `erase` spans rows and leaves elements in both the first and the last
  * row it touches, and those rows total at most `capacity()` divided by
@@ -40,9 +41,11 @@ import { Pair } from "../utility/Pair";
  * that row outnumbers the engine's limit on call arguments.
  *
  * An input range that throws while `insert` or `assign` reads it corrupts the
- * deque: the rows keep the elements read before the throw, but `size()` does
- * not count them. An insertion before the end that fits in the capacity also
- * loses the elements after the position in its row.
+ * deque, unless the insertion is before the end and exceeds the capacity,
+ * which builds new rows and leaves the deque unchanged. Otherwise the rows
+ * keep the elements read before the throw, but `size()` does not count them,
+ * and an insertion before the end also loses the elements after the position
+ * in its row.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */

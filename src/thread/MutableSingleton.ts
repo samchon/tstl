@@ -77,6 +77,8 @@ export class MutableSingleton<T, Args extends any[] = []> {
   /**
    * Store `value` without calling the factory.
    *
+   * Waits for the reads, loads and writes requested earlier.
+   *
    * @param value Value to store.
    */
   public async set(value: T): Promise<void> {
@@ -87,6 +89,8 @@ export class MutableSingleton<T, Args extends any[] = []> {
 
   /**
    * Discard the stored value, so the next `get()` loads it again.
+   *
+   * Waits for the reads, loads and writes requested earlier.
    */
   public async clear(): Promise<void> {
     await UniqueLock.lock(this.mutex_, () => {

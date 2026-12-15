@@ -12,7 +12,9 @@
  * A term out of range scales every term down by a power of two, which is exact
  * and keeps their ratios because the recurrence is linear, and the result is
  * scaled back at the end. A result beyond the range of a double therefore
- * comes out as `Infinity` of its true sign, never `NaN` from `∞ - ∞`.
+ * comes out as `Infinity` of its true sign, never `NaN` from `∞ - ∞`. This
+ * needs finite starting terms and coefficients: an infinite one scales the
+ * terms to zero or meets `∞ - ∞`, so the result can be `0` or `NaN`.
  *
  * @param first Term `t_0`.
  * @param second Term `t_1`.

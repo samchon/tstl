@@ -51,7 +51,8 @@ export abstract class UniqueMap<
    * TSTL's name for C++ `at()`. Takes the time of `find()`.
    *
    * The exception message holds an absent `key` as a string, so an absent
-   * symbol key throws a native `TypeError` instead.
+   * key without a string form, such as a symbol or an object made by
+   * `Object.create(null)`, throws a native `TypeError` instead.
    *
    * @param key Key to search for.
    * @throws {@link OutOfRange} when no key is equivalent to `key`.
@@ -115,13 +116,17 @@ export abstract class UniqueMap<
   /**
    * Insert an entry made of `key` and `val`, suggesting `hint` as its place.
    *
+   * A tree or flat map inserts before `hint` when the key sorts strictly
+   * between the predecessor of `hint` and `hint`, and otherwise inserts as
+   * `emplace()` does. A hash map inserts before `hint` in traversal order.
    * `hint` must be an iterator of this map that was not erased; otherwise the
    * call can also throw {@link OutOfRange} or a native `TypeError`. Inserts
-   * nothing when an equivalent key is present. Takes the time of
-   * `emplace()`. Iterators stay valid, except the bucket iterators whose
-   * entry a rehash moves to another bucket, and except in a flat map, where
-   * each iterator at or after the insertion position keeps its index and
-   * then refers to another entry.
+   * nothing when an equivalent key is present. Takes the time of `emplace()`.
+   * A C++ `map` takes amortized constant time when the entry goes just before
+   * the hint. Iterators stay valid, except the bucket iterators whose entry a
+   * rehash moves to another bucket, and except in a flat map, where each
+   * iterator at or after the insertion position keeps its index and then
+   * refers to another entry.
    *
    * @param hint Position the new entry is suggested to precede.
    * @param key Key of the new entry.
@@ -294,7 +299,8 @@ export abstract class UniqueMap<
    * invalidates the iterators of `erase(key)`.
    *
    * The exception message holds an absent `key` as a string, so an absent
-   * symbol key throws a native `TypeError` instead.
+   * key without a string form, such as a symbol or an object made by
+   * `Object.create(null)`, throws a native `TypeError` instead.
    *
    * @param key Key to search for.
    * @returns The erased entry.
@@ -310,13 +316,24 @@ export abstract class UniqueMap<
    * map, it is then an erased iterator that still reads the entry. In a flat
    * map, it keeps its index and then refers to the entry that followed, or
    * the end. Extracting `end()` erases nothing, where C++ leaves it
-   * undefined. Takes the time and invalidates the iterators of `erase(pos)`.
+   * undefined, and a flat map's iterator past the end erases nothing and comes
+   * back as is. Takes the time and invalidates the iterators of `erase(pos)`.
+   *
+   * An iterator of a map with another iterator class, such as a `FlatMap`
+   * iterator given to a `TreeMap`, is taken as a key: the call does what
+   * `extract(key)` does and returns the erased {@link Entry}, not an
+   * iterator. Under {@link less}, such an iterator compares equivalent to keys
+   * unrelated to it, every number key among them, so a tree or flat map can
+   * then extract one of those entries.
    *
    * @param pos Iterator to the entry, or a bucket iterator of a hash map.
    * @returns The erased entry's own iterator, or `end()` when `pos` points to
    * the end.
-   * @throws {@link InvalidArgument} when `pos` belongs to another map, or was
-   * already erased from a tree or hash map.
+   * @throws {@link InvalidArgument} when `pos` belongs to another map with the
+   * same iterator class, or was already erased from a tree or hash map.
+   * @throws {@link OutOfRange} when a flat map gets an iterator before
+   * `begin()`, or when `pos` is taken as a key and no key is equivalent to
+   * it.
    */
   public extract(pos: Iterator): Iterator;
 
@@ -330,7 +347,8 @@ export abstract class UniqueMap<
    * Erase the entry whose key is equivalent to `key`, and return it.
    *
    * The exception message holds an absent `key` as a string, so an absent
-   * symbol key throws a native `TypeError` instead.
+   * key without a string form, such as a symbol or an object made by
+   * `Object.create(null)`, throws a native `TypeError` instead.
    *
    * @param key Key to search for.
    * @returns The erased entry.
@@ -354,6 +372,8 @@ export abstract class UniqueMap<
    * @returns `it`, or `end()` when `it` is `end()`.
    * @throws {@link InvalidArgument} when `it` belongs to another map, or was
    * already erased from a tree or hash map.
+   * @throws {@link OutOfRange} when a flat map gets an iterator before
+   * `begin()`.
    */
   private _Extract_by_iterator(it: Iterator): Iterator {
     if (it.equals(this.end())) return this.end();

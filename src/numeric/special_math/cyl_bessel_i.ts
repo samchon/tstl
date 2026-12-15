@@ -12,14 +12,16 @@ import { _Bessel_ik } from "../../internal/numeric/_Bessel_ik";
 /**
  * Evaluate the modified cylindrical Bessel function of the first kind `I_n(x)`.
  *
- * A negative fractional `n` uses `I_n = I_(-n) - (2/π) sin(nπ) K_(-n)`. A
- * negative `x` uses `I_n(-x) = (-1)^n I_n(x)`, which requires an integer `n`;
- * C++ reports a domain error for every `x < 0`. At `x = 0` the result is `1`
- * for `n = 0`, and TSTL throws for any other `n`, where C++ returns `0` for
- * `n > 0` and `NaN` for a `NaN` order.
+ * A negative integer `n` uses `I_n = I_(-n)`, and a negative fractional one
+ * `I_n = I_(-n) - (2/π) sin(nπ) K_(-n)`. A negative `x` uses
+ * `I_n(-x) = (-1)^n I_n(x)`, which requires an integer `n`; C++ reports a
+ * domain error for every `x < 0`. At `x = 0` the result is `1` for `n = 0`,
+ * and TSTL throws for any other `n`, where C++ returns `0` for `n > 0` and
+ * `NaN` for a `NaN` order.
  *
  * For a finite `x`, the result is `0` for `n = Infinity`, and `NaN` for any
- * other `|n| >= 1e6 + 1/2`; C++ leaves `n >= 128` implementation-defined.
+ * other `|n| >= 1e6 + 1/2`. At `x = Number.MIN_VALUE`, a fractional `n` gives
+ * `0` or `NaN`. C++ leaves `n >= 128` implementation-defined.
  *
  * C++ returns `NaN` for every `NaN` argument. TSTL throws for a `NaN` `n` with
  * `x < 0` and returns `Infinity` for it with `x = Infinity`, and returns `0`

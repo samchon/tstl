@@ -12,9 +12,9 @@ import { IForwardContainer } from "../container/IForwardContainer";
 /**
  * Apply `fn` to the first `n` elements of `range`, in order.
  *
- * `range` must hold at least `n` elements. A nonpositive `n` visits no element.
- * `std::ranges::for_each_n` takes an iterator instead of a range and also
- * returns `fn`.
+ * `range` must hold at least `n` elements. A nonpositive `n` visits no element,
+ * where C++ leaves a negative `n` undefined. `std::ranges::for_each_n` takes
+ * an iterator instead of a range and also returns `fn`.
  *
  * @template Func Type of `fn`, whose return value is discarded.
  * @param range Range to visit.

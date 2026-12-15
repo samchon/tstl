@@ -264,10 +264,11 @@ export abstract class MapContainer<
    * unique-key map inserts nothing when an equivalent key is present. Takes
    * the time of `emplace()`, plus, in a `HashMultiMap` given a new key, time
    * linear in the number of entries from `hint` to the end of a run of
-   * equivalent keys that `hint` splits. Iterators stay valid, except the
-   * bucket iterators whose entry a rehash moves to another bucket, and except
-   * in a flat map, where each iterator at or after the insertion position
-   * keeps its index and then refers to another entry.
+   * equivalent keys that `hint` splits. A C++ `map` takes amortized constant
+   * time when the entry goes just before the hint. Iterators stay valid,
+   * except the bucket iterators whose entry a rehash moves to another bucket,
+   * and except in a flat map, where each iterator at or after the insertion
+   * position keeps its index and then refers to another entry.
    *
    * @param hint Position the new entry is suggested to precede.
    * @param key Key of the new entry.
@@ -424,8 +425,9 @@ export abstract class MapContainer<
    * @throws {@link InvalidArgument} when `begin`, or in a flat map `end`,
    * belongs to another map; when `begin` was erased from a tree or hash map;
    * or when a range bounded by a bucket iterator reaches an end before `end`.
-   * @throws {@link RangeError} when `begin` follows `end` in a flat map.
-   * @throws {@link OutOfRange} when a flat map gets an iterator before
+   * @throws {@link RangeError} when `begin` follows `end` in a flat map,
+   * unless `begin` lies before `begin()`.
+   * @throws {@link OutOfRange} when `begin` of a flat map lies before
    * `begin()`.
    */
   public erase(begin: IteratorT, end: IteratorT): IteratorT;
@@ -462,8 +464,9 @@ export abstract class MapContainer<
    * @throws {@link InvalidArgument} when `first`, or in a flat map `last`,
    * belongs to another map, or when `first` was erased from a tree or hash
    * map.
-   * @throws {@link RangeError} when `first` follows `last` in a flat map.
-   * @throws {@link OutOfRange} when a flat map gets an iterator before
+   * @throws {@link RangeError} when `first` follows `last` in a flat map,
+   * unless `first` lies before `begin()`.
+   * @throws {@link OutOfRange} when `first` of a flat map lies before
    * `begin()`.
    */
   protected _Erase_by_range(

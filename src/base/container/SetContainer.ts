@@ -392,8 +392,9 @@ export abstract class SetContainer<
    * belongs to another set; when `first` was erased from a tree or hash set;
    * or when a range bounded by a bucket iterator reaches an end before
    * `last`.
-   * @throws {@link RangeError} when `first` follows `last` in a flat set.
-   * @throws {@link OutOfRange} when a flat set gets an iterator before
+   * @throws {@link RangeError} when `first` follows `last` in a flat set,
+   * unless `first` lies before `begin()`.
+   * @throws {@link OutOfRange} when `first` of a flat set lies before
    * `begin()`.
    */
   public erase(first: IteratorT, last: IteratorT): IteratorT;
@@ -430,8 +431,9 @@ export abstract class SetContainer<
    * @throws {@link InvalidArgument} when `first`, or in a flat set `last`,
    * belongs to another set, or when `first` was erased from a tree or hash
    * set.
-   * @throws {@link RangeError} when `first` follows `last` in a flat set.
-   * @throws {@link OutOfRange} when a flat set gets an iterator before
+   * @throws {@link RangeError} when `first` follows `last` in a flat set,
+   * unless `first` lies before `begin()`.
+   * @throws {@link OutOfRange} when `first` of a flat set lies before
    * `begin()`.
    */
   protected _Erase_by_range(

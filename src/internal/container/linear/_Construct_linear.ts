@@ -17,8 +17,8 @@ import { _Linear_arguments } from "./_Linear_arguments";
  *
  * @param Source Class whose instances select the copy overload.
  * @param args Arguments of the constructor.
- * @param handlers Fill functions, one per overload. A container that is empty
- * after its base construction omits `empty`.
+ * @param handlers Fill functions, one per overload. A container that is
+ * already empty when it calls this function omits `empty`.
  */
 export function _Construct_linear<T, SourceT>(
   Source: abstract new (...args: never[]) => SourceT,

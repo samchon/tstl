@@ -51,14 +51,25 @@ export abstract class MultiMap<
   /**
    * Insert an entry made of `key` and `val`, suggesting `hint` as its place.
    *
+   * A tree or flat map inserts before `hint` when the key sorts strictly
+   * between the predecessor of `hint` and `hint`, and otherwise inserts as
+   * `emplace()` does. A C++ `multimap` inserts as close before `hint` as the
+   * order allows, which includes positions among equivalent entries.
+   *
+   * A hash map inserts an entry with an equivalent key after the last such
+   * entry, ignoring `hint`. It inserts any other entry before `hint` in
+   * traversal order. When `hint` and its predecessor have equivalent keys, it
+   * inserts after their run of equivalent entries instead.
+   *
    * `hint` must be an iterator of this map that was not erased; otherwise the
    * call can also throw {@link OutOfRange} or a native `TypeError`. Takes the
    * time of `emplace()`, plus, in a hash map given a new key, time linear in
    * the number of entries from `hint` to the end of a run of equivalent keys
-   * that `hint` splits. Iterators stay valid, except the bucket iterators
-   * whose entry a rehash moves to another bucket, and except in a flat map,
-   * where each iterator at or after the insertion position keeps its index
-   * and then refers to another entry.
+   * that `hint` splits. A C++ `multimap` takes amortized constant time when
+   * the entry goes just before the hint. Iterators stay valid, except the
+   * bucket iterators whose entry a rehash moves to another bucket, and except
+   * in a flat map, where each iterator at or after the insertion position
+   * keeps its index and then refers to another entry.
    *
    * @param hint Position the new entry is suggested to precede.
    * @param key Key of the new entry.

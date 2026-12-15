@@ -40,9 +40,9 @@ import { Vector } from "./Vector";
  *
  * Only `splice_after` checks its iterator arguments: that they belong to the
  * right list, that `pos` is not `end()`, and in the four-argument form that
- * `last` follows `first_before`. An iterator of another list passed to
- * `insert_after` or `erase_after` changes that list but updates the size of
- * this one.
+ * `last` follows `first_before`, unless `pos` is or follows `first_before`.
+ * An iterator of another list passed to `insert_after` or `erase_after`
+ * changes that list but updates the size of this one.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */

@@ -13,7 +13,10 @@ import { MathUtil } from "../../internal/numeric/MathUtil";
  * `1/2` use the Lanczos approximation, after `Γ(x) = (x - 1) Γ(x - 1)`
  * reduces an `x > 2` into `(1, 2]`. From `x = 171.6025...` the product of the
  * reduction factors overflows, so the approximation takes `x` unreduced.
- * Arguments below `1/2` use the reflection formula.
+ * Arguments below `1/2` use the reflection formula. Below about
+ * `x = -170.624`, where its `Γ(1 - x)` overflows, the result is `±0` even
+ * where `|Γ(x)|` is a normal double: `tgamma(-172.00000000001)` is `-0`,
+ * where `Γ(x)` is about `-4.7e-301`.
  *
  * @param x Argument.
  * @returns `Γ(x)`: `±Infinity` at `±0`, `NaN` at the negative integers and at
