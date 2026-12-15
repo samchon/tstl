@@ -26,6 +26,7 @@ void test("matches quadrature at any amplitude", () => {
   for (const [k, v, phi] of [
     [0.5, 0.3, 1],
     [0.9, -2, 3],
+    [0.5, -1e4, 1],
     [-0.7, 0.8, -5],
   ]) {
     const expected: number = simpson(
@@ -66,4 +67,21 @@ void test("matches the Boost.Math fixture", () => {
 void test("rejects a modulus beyond one and a characteristic past the pole", () => {
   assert.throws(() => ellint_3(1.1, 0, 1), InvalidArgument);
   assert.throws(() => ellint_3(0.5, 2, 1.2), InvalidArgument);
+});
+
+void test("stays accurate as the characteristic tends to minus infinity", () => {
+  // ONLY THE NEIGHBORHOOD OF 0 COUNTS: THE INTEGRAL TENDS TO pi / (2 sqrt(-v))
+  for (const v of [-1e100, -1e160, -1e300])
+    assert_close(
+      ellint_3(0.5, v, 1),
+      Math.PI / (2 * Math.sqrt(-v)),
+      { relative: 1e-12 },
+      `v = ${v}`,
+    );
+  assert.equal(ellint_3(0.5, -Infinity, 1), 0);
+});
+
+void test("propagates NaN from the modulus or the characteristic", () => {
+  assert.ok(Number.isNaN(ellint_3(0.5, NaN, 1)));
+  assert.ok(Number.isNaN(ellint_3(NaN, -2, 1)));
 });

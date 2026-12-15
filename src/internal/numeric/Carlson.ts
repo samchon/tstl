@@ -23,12 +23,12 @@ export namespace Carlson {
    *
    * @param x Nonnegative argument.
    * @param y Nonnegative argument.
-   * @param z Nonnegative argument.
-   * @returns The integral, `Infinity` when two arguments are zero.
+   * @param z Positive argument.
+   * @returns The integral, `Infinity` when `x` and `y` are both zero.
    */
   export function rf(x: number, y: number, z: number): number {
     if (!_Valid(x, y, z)) return NaN;
-    else if (_Count_zeros(x, y, z) >= 2) return Infinity;
+    else if (x === 0 && y === 0) return Infinity;
     for (;;) {
       const lambda: number = _Lambda(x, y, z);
       x = (x + lambda) / 4;
@@ -54,13 +54,12 @@ export namespace Carlson {
    * Evaluate `R_D(x, y, z)`, the integral of the second kind.
    *
    * @param x Nonnegative argument.
-   * @param y Nonnegative argument.
+   * @param y Positive argument.
    * @param z Positive argument.
-   * @returns The integral, `Infinity` when `x` and `y` are both zero.
+   * @returns The integral.
    */
   export function rd(x: number, y: number, z: number): number {
     if (!_Valid(x, y, z)) return NaN;
-    else if (x === 0 && y === 0) return Infinity;
 
     let sum: number = 0;
     let factor: number = 1;
@@ -96,14 +95,14 @@ export namespace Carlson {
    *
    * @param x Nonnegative argument.
    * @param y Nonnegative argument.
-   * @param z Nonnegative argument.
-   * @param p Positive argument.
-   * @returns The integral, `Infinity` when `p` is zero or two of `x`, `y`
-   * and `z` are zero.
+   * @param z Positive argument.
+   * @param p Nonnegative argument.
+   * @returns The integral, `Infinity` when `p` is zero or `x` and `y` are
+   * both zero.
    */
   export function rj(x: number, y: number, z: number, p: number): number {
     if (!_Valid(x, y, z, p)) return NaN;
-    else if (p === 0 || _Count_zeros(x, y, z) >= 2) return Infinity;
+    else if (p === 0 || (x === 0 && y === 0)) return Infinity;
 
     let sum: number = 0;
     let factor: number = 1;
@@ -179,10 +178,6 @@ export namespace Carlson {
 
   function _Valid(...args: number[]): boolean {
     return args.every((arg) => arg >= 0 && arg < Infinity);
-  }
-
-  function _Count_zeros(x: number, y: number, z: number): number {
-    return (x === 0 ? 1 : 0) + (y === 0 ? 1 : 0) + (z === 0 ? 1 : 0);
   }
 
   const TOLERANCE = 1e-3;

@@ -39,3 +39,7 @@ void test("matches the Boost.Math fixture", () => {
 void test("rejects a modulus beyond one", () => {
   assert.throws(() => ellint_2(-1.1, 1), InvalidArgument);
 });
+
+void test("propagates NaN from the modulus", () => {
+  assert.ok(Number.isNaN(ellint_2(NaN, 1)));
+});
