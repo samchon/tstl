@@ -21,6 +21,11 @@ void test("copies the smallest elements sorted into the output", () => {
   assert.deepEqual(source, [5, 1, 4, 2, 3]);
   ranges.partial_sort_copy(source, short, (x: number, y: number) => x > y);
   assert.deepEqual(short, [5, 4]);
+  const none: number[] = [];
+  assert.equal(
+    partial_sort_copy(begin(source), end(source), begin(none), end(none)).index(),
+    0,
+  );
 });
 
 void test("stays within N log M comparisons", () => {

@@ -20,6 +20,11 @@ void test("returns the first occurrence without reading past either end", () => 
     ),
   );
   const empty: number[] = [];
+  assert.ok(
+    search(begin(empty), end(empty), begin(needle), end(needle)).equals(
+      end(empty),
+    ),
+  );
   assert.equal(
     search(begin(values), end(values), begin(empty), end(empty)).index(),
     0,

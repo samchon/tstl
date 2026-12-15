@@ -38,3 +38,16 @@ void test("diverges at the poles and past the overflow point", () => {
   assert.equal(tgamma(-181.5), 0);
   assert.equal(tgamma(-180.5), -0);
 });
+
+void test("stays finite where the descending product overflows first", () => {
+  // STIRLING'S SERIES; ITS TRUNCATION ERROR IS FAR BELOW 1e-15 AT x = 171.61
+  const x: number = 171.61;
+  const log_gamma: number =
+    (x - 0.5) * Math.log(x) -
+    x +
+    0.5 * Math.log(2 * Math.PI) +
+    1 / (12 * x) -
+    1 / (360 * x ** 3) +
+    1 / (1260 * x ** 5);
+  assert_close(tgamma(x), Math.exp(log_gamma), { relative: 1e-12 }, "G(171.61)");
+});

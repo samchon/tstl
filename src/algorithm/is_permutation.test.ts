@@ -14,6 +14,8 @@ void test("matches equal multisets regardless of order", () => {
   assert.equal(is_permutation(begin(x), end(x), begin(z)), false);
   const w: number[] = [1, 2, 3, 4];
   assert.equal(is_permutation(begin(x), end(x), begin(w)), false);
+  const extended: number[] = [1, 2, 2, 3, 9];
+  assert.equal(is_permutation(begin(x), end(x), begin(extended)), true);
   assert.equal(ranges.is_permutation(x, [3, 2, 2, 1]), true);
   assert.equal(ranges.is_permutation(x, [1, 2, 3]), false);
   assert.equal(

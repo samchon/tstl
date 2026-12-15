@@ -83,8 +83,14 @@ void test("keeps a writer that a timed out reader was queued in front of", async
   const log: string[] = [];
   void mutex.lock().then(() => log.push("writer"));
 
-  await vi.advanceTimersByTimeAsync(50);
-  assert.equal(await reader, false);
+  let settled: boolean | undefined;
+  void reader.then((value) => {
+    settled = value;
+  });
+  await vi.advanceTimersByTimeAsync(49);
+  assert.equal(settled, undefined);
+  await vi.advanceTimersByTimeAsync(1);
+  assert.equal(settled, false);
   assert.deepEqual(log, []);
 
   await mutex.unlock();
@@ -93,6 +99,20 @@ void test("keeps a writer that a timed out reader was queued in front of", async
   assert.equal(await mutex.try_lock_shared(), false);
 });
 
+void test("keeps a waiting writer queued when a reader behind it times out", async () => {
+  const mutex: SharedTimedMutex = new SharedTimedMutex();
+  await mutex.lock();
+  const log: string[] = [];
+  void mutex.lock().then(() => log.push("writer"));
+  const reader: Promise<boolean> = mutex.try_lock_shared_for(50);
+
+  await vi.advanceTimersByTimeAsync(50);
+  assert.equal(await reader, false);
+  assert.deepEqual(log, []);
+  await mutex.unlock();
+  await vi.advanceTimersByTimeAsync(0);
+  assert.deepEqual(log, ["writer"]);
+});
 void test("grants a timed lock released before its deadline, and keeps it after", async () => {
   const mutex: SharedTimedMutex = new SharedTimedMutex();
   await mutex.lock();
@@ -111,6 +131,11 @@ void test("grants a timed lock released before its deadline, and keeps it after"
   ];
   await mutex.unlock();
   assert.deepEqual(await Promise.all(readers), [true, true]);
+  await vi.advanceTimersByTimeAsync(50);
+  assert.equal(await mutex.try_lock(), false);
+  await mutex.unlock_shared();
+  await mutex.unlock_shared();
+  assert.equal(await mutex.try_lock(), true);
 
   const late: Promise<boolean> = mutex.try_lock_for(0);
   await vi.advanceTimersByTimeAsync(0);

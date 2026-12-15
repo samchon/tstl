@@ -46,3 +46,9 @@ void test("rejects negative indices and arguments outside [-1, 1]", () => {
   assert.throws(() => assoc_legendre(1, -1, 0), InvalidArgument);
   assert.throws(() => assoc_legendre(1, 0, 1.5), InvalidArgument);
 });
+
+void test("keeps the odd zeros at x = 0 after the diagonal overflows", () => {
+  // (2m - 1)!! OVERFLOWS FOR m = 200, YET P_n^m(0) = 0 WHEN n - m IS ODD
+  assert.equal(assoc_legendre(201, 200, 0), 0);
+  assert.equal(assoc_legendre(203, 200, 0), 0);
+});

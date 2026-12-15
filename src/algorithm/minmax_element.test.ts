@@ -28,4 +28,6 @@ void test("returns the first smallest and the last largest element", () => {
   }
   const numbers = ranges.minmax_element([2, 1, 3, 1, 3]);
   assert.deepEqual([numbers.first.index(), numbers.second.index()], [1, 4]);
+  const rising = ranges.minmax_element([2, 1, 3, 4, 0]);
+  assert.deepEqual([rising.first.index(), rising.second.index()], [4, 3]);
 });

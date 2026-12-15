@@ -35,19 +35,62 @@ void test("wakes the first waiter by notify_one and the rest by notify_all", asy
   assert.equal(await next, true);
 });
 
-void test("times a waiter out and drops it from the queue", async () => {
+void test("times a waiter out at its deadline and drops it from the queue", async () => {
   const cv: ConditionVariable = new ConditionVariable();
-  const expired: Promise<boolean> = cv.wait_for(50);
+  let expired: boolean | undefined;
+  void cv.wait_for(50).then((value) => {
+    expired = value;
+  });
   let notified: boolean = false;
   const next: Promise<void> = cv.wait().then(() => {
     notified = true;
   });
 
-  await vi.advanceTimersByTimeAsync(50);
-  assert.equal(await expired, false);
+  await vi.advanceTimersByTimeAsync(49);
+  assert.equal(expired, undefined);
+  await vi.advanceTimersByTimeAsync(1);
+  assert.equal(expired, false);
   await cv.notify_one();
   await next;
   assert.equal(notified, true);
+});
+
+void test("ignores the deadline of a waiter that was already notified", async () => {
+  const cv: ConditionVariable = new ConditionVariable();
+  const timed: Promise<boolean> = cv.wait_for(50);
+  await cv.notify_one();
+  assert.equal(await timed, true);
+
+  let notified: boolean = false;
+  const next: Promise<void> = cv.wait().then(() => {
+    notified = true;
+  });
+  await vi.advanceTimersByTimeAsync(50);
+  assert.equal(notified, false);
+  await cv.notify_one();
+  await next;
+  assert.equal(notified, true);
+});
+
+void test("keeps a timed wait going while a notification finds the predicate false", async () => {
+  const cv: ConditionVariable = new ConditionVariable();
+  let ready: boolean = false;
+  let checks: number = 0;
+  let result: boolean | undefined;
+  void cv
+    .wait_for(50, () => (++checks, ready))
+    .then((value) => {
+      result = value;
+    });
+
+  await vi.advanceTimersByTimeAsync(0);
+  await cv.notify_all();
+  await vi.advanceTimersByTimeAsync(10);
+  assert.deepEqual([checks, result], [2, undefined]);
+  ready = true;
+  await cv.notify_all();
+  await vi.advanceTimersByTimeAsync(0);
+  assert.deepEqual([checks, result], [3, true]);
 });
 
 void test("waits until the predicate holds, checking it before waiting", async () => {

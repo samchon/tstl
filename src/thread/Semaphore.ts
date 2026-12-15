@@ -157,9 +157,9 @@ export class Semaphore<Max extends number = number> {
     //----
     const resolverList: IResolver[] = [];
     while (this.queue_.empty() === false && resolverList.length < n) {
-      // COPY IF HANDLER EXISTS
+      // COPY, A QUEUED RESOLVER ALWAYS HOLDS ITS HANDLER
       const resolver: IResolver = this.queue_.front();
-      if (resolver.handler !== null) resolverList.push({ ...resolver });
+      resolverList.push({ ...resolver });
 
       // DESTRUCT
       this.queue_.pop_front();

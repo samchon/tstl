@@ -12,9 +12,7 @@ export namespace ErrorGenerator {
   /* ---------------------------------------------------------
         COMMON
     --------------------------------------------------------- */
-  export function get_class_name(instance: string | Instance): string {
-    if (typeof instance === "string") return instance;
-
+  export function get_class_name(instance: Instance): string {
     let ret: string = instance.constructor.name;
     if (instance.constructor.__MODULE)
       ret = `${instance.constructor.__MODULE}.${ret}`;

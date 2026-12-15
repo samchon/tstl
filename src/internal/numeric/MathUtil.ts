@@ -15,10 +15,10 @@ export namespace MathUtil {
    * @returns `sin(pi * x)`.
    */
   export function sin_pi(x: number): number {
-    // x % 2 IS EXACT; FOLD ONTO [-1, 1], THEN ONTO [-1/2, 1/2]
-    let y: number = x % 2;
-    if (y > 1) y -= 2;
-    else if (y < -1) y += 2;
+    // x % 2 IS EXACT, AND SO IS SUBTRACTING THE NEAREST EVEN INTEGER FROM
+    // IT; FOLD ONTO [-1, 1], THEN ONTO [-1/2, 1/2]
+    const remainder: number = x % 2;
+    const y: number = remainder - 2 * Math.round(remainder / 2);
 
     if (y === 0 || Math.abs(y) === 1) return 0;
     else if (y > 0.5) return Math.sin(Math.PI * (1 - y));

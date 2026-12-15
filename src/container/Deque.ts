@@ -280,9 +280,6 @@ export class Deque<T>
 
       index -= array.length;
     }
-
-    if (row === this.matrix_.length) row--;
-
     return new Pair(row, index);
   }
 
@@ -510,8 +507,6 @@ export class Deque<T>
     first: Deque.Iterator<T>,
     last: Deque.Iterator<T>,
   ): Deque.Iterator<T> {
-    if (first.index() >= this.size()) return first;
-
     // INDEXING
     let size: number;
     if (last.index() >= this.size())

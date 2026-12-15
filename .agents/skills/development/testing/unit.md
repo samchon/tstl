@@ -27,6 +27,10 @@ For asynchronous code, assert completion order or state transitions. Use a deadl
 
 ## Suites
 
-Put each suite in `test/src/test/<topic>/test_<behavior>.ts`, mirroring the source topic. Export one async or sync function per case, named `test_<behavior>`; the runner calls every exported `test_` function. Throw on failure, asserting with `node:assert/strict`.
+Put each suite beside the source file of the identity it covers, as `src/<path>/<owner>.test.ts`. Register each case with `void test("<behavior>", ...)` from `vitest` and assert with `node:assert/strict`.
 
-Import the library as `import * as std from "tstl"`, so tests exercise the built package. Keep shared fixtures in `test/src/test/internal/`, which the runner skips. Keep cases independent and never replace globals or foreign methods.
+Import the code under test by relative path. Keep shared fixtures in `src/internal/test/`, which the build, the declarations and the coverage report exclude. Keep cases independent.
+
+Verify time-dependent behavior, such as timeouts, expiry and sleeps, with the test runner's fake timers; replace no other global or foreign method. Restore real timers after each case, and cover both sides of each deadline: just before it and at or after it.
+
+A compile-time assertion is a unit test only when it guards a public declaration that was once broken; name the defect in the case.

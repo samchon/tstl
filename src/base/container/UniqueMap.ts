@@ -173,12 +173,9 @@ export abstract class UniqueMap<
   public insert_or_assign(hint: Iterator, key: Key, value: T): Iterator;
 
   public insert_or_assign(...args: any[]): any {
-    if (args.length === 2) {
+    if (args.length === 2)
       return this._Insert_or_assign_with_key_value(args[0], args[1]);
-    } else if (args.length === 3) {
-      // INSERT OR ASSIGN AN ELEMENT
-      return this._Insert_or_assign_with_hint(args[0], args[1], args[2]);
-    }
+    return this._Insert_or_assign_with_hint(args[0], args[1], args[2]);
   }
 
   private _Insert_or_assign_with_key_value(

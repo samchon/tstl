@@ -167,8 +167,6 @@ export abstract class VectorContainer<
   }
 
   protected _Erase_by_range(first: IteratorT, last: IteratorT): IteratorT {
-    if (first.index() >= this.size()) return first;
-
     // ERASE ELEMENTS
     if (last.index() >= this.size()) {
       this.data_.splice(first.index());

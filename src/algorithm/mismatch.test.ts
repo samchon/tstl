@@ -19,6 +19,8 @@ void test("returns the first pair of positions that differ", () => {
   );
   assert.ok(loose.first.equals(end(x)));
 
+  const same = ranges.mismatch(x, y);
+  assert.deepEqual([same.first.index(), same.second.index()], [2, 2]);
   const shorter = ranges.mismatch(x, [1, 2]);
   assert.deepEqual([shorter.first.index(), shorter.second.index()], [2, 2]);
   const longer = ranges.mismatch([1], x);

@@ -28,4 +28,6 @@ void test("merges sorted ranges, taking ties from the first range first", () => 
   const numbers: number[] = [0, 0, 0];
   assert.equal(ranges.merge([2], [1, 3], begin(numbers)).index(), 3);
   assert.deepEqual(numbers, [1, 2, 3]);
+  assert.equal(ranges.merge([5, 6], [1], begin(numbers)).index(), 3);
+  assert.deepEqual(numbers, [1, 5, 6]);
 });

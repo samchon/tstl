@@ -9,3 +9,4 @@ lib/
 package-lock.json
 /packages/tstl/README.md
 *.log
+coverage/

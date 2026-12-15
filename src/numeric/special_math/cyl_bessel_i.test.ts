@@ -3,6 +3,7 @@ import { test } from "vitest";
 
 import { InvalidArgument } from "../../exception/InvalidArgument";
 import { assert_close } from "../../internal/test/assert_close";
+import { bessel_series } from "../../internal/test/bessel_series";
 import { special_math_fixture } from "../../internal/test/special_math_fixture";
 import { cyl_bessel_i } from "./cyl_bessel_i";
 import { cyl_bessel_k } from "./cyl_bessel_k";
@@ -67,4 +68,15 @@ void test("takes one at zero and rejects what has no real value", () => {
   assert.ok(Number.isNaN(cyl_bessel_i(1, NaN)));
   assert.throws(() => cyl_bessel_i(1, 0), InvalidArgument);
   assert.throws(() => cyl_bessel_i(0.5, -1), InvalidArgument);
+});
+
+void test("rescales the recurrence of a large order at a small argument", () => {
+  // I_140(1) IS NEAR 1e-283, FAR BELOW THE 1e-250 RESCALING THRESHOLD
+  const [log_leading, sum] = bessel_series(140, 1, 1);
+  assert_close(
+    cyl_bessel_i(140, 1),
+    Math.exp(log_leading) * sum,
+    { relative: 1e-12 },
+    "I(140, 1)",
+  );
 });

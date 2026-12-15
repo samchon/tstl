@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
 
+import { InvalidArgument } from "../exception/InvalidArgument";
 import { OutOfRange } from "../exception/OutOfRange";
 import { NativeArrayIterator } from "../internal/iterator/disposable/NativeArrayIterator";
 import { SeededRandom } from "../internal/test/SeededRandom";
@@ -147,4 +148,51 @@ void test("swaps contents and keeps every node mapped to its owner", () => {
       assert.equal(it.source(), list);
   assert.deepEqual(new ForwardList(x).toJSON(), [4, 5]);
   assert.deepEqual(new ForwardList(2, 0).toJSON(), [0, 0]);
+});
+
+void test("pushes to the front and reads an element that holds undefined", () => {
+  const list: ForwardList<number | undefined> = new ForwardList([2]);
+  list.push_front(undefined);
+  assert.deepEqual([list.toJSON(), list.size()], [[undefined, 2], 2]);
+  assert.equal(list.begin().value, undefined);
+});
+
+void test("validates splice positions and keeps both lists on refusal", () => {
+  const list: ForwardList<number> = new ForwardList([1, 2, 3]);
+  const other: ForwardList<number> = new ForwardList([4, 5]);
+
+  assert.throws(() => list.splice_after(other.begin(), list), {
+    name: "InvalidArgument",
+    message:
+      "Error on std.ForwardList.splice_after(): parametric iterator is not this container's own.",
+  });
+  assert.throws(
+    () => list.splice_after(list.begin(), other, list.begin()),
+    InvalidArgument,
+  );
+  assert.throws(
+    () =>
+      list.splice_after(list.begin(), other, other.before_begin(), list.end()),
+    InvalidArgument,
+  );
+  assert.throws(
+    () =>
+      list.splice_after(
+        list.before_begin(),
+        list,
+        list.begin().next(),
+        list.begin(),
+      ),
+    {
+      name: "OutOfRange",
+      message:
+        "Error on std.ForwardList.Iterator.value: cannot access to the std.ForwardList.end().value.",
+    },
+  );
+  list.splice_after(list.begin(), other, other.begin().next());
+  list.splice_after(list.begin().next(), list, list.before_begin(), list.end());
+  list.merge(list);
+
+  assert.deepEqual([list.toJSON(), list.size()], [[1, 2, 3], 3]);
+  assert.deepEqual([other.toJSON(), other.size()], [[4, 5], 2]);
 });

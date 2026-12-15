@@ -56,3 +56,22 @@ void test("copies elements from arrays, deques and repeated values", () => {
   assert.deepEqual(copy.toJSON(), [1, 2, 3]);
   assert.deepEqual(new Deque(3, 7).toJSON(), [7, 7, 7]);
 });
+
+void test("swaps contents spanning several rows, and keeps both usable", () => {
+  const large: number[] = new Array<number>(300).fill(0).map((_, i) => i);
+  const x: Deque<number> = new Deque(large);
+  const y: Deque<number> = new Deque([-1]);
+  x.swap(y);
+  assert.deepEqual([x.toJSON(), y.toJSON()], [[-1], large]);
+
+  x.push_front(-2);
+  y.insert(y.nth(150), -3);
+  y.erase(y.begin(), y.nth(100));
+  assert.deepEqual(x.toJSON(), [-2, -1]);
+  assert.deepEqual(y.toJSON(), [
+    ...large.slice(100, 150),
+    -3,
+    ...large.slice(150),
+  ]);
+  assert.equal(y.size(), 201);
+});

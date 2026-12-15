@@ -13,11 +13,14 @@ void test("builds its code from a value and category, or takes one", () => {
   assert.equal(built.code().value(), 9);
   assert.equal(built.code().category(), category);
   assert.equal(built.what(), "denied");
+  assert.equal(new SystemError(9, category).message, "");
 
   const code: ErrorCode = new ErrorCode(3, category);
   const taken: SystemError = new SystemError(code);
   assert.equal(taken.code(), code);
   assert.equal(taken.message, "");
+  const described: SystemError = new SystemError(code, "busy");
+  assert.deepEqual([described.code(), described.what()], [code, "busy"]);
 });
 
 void test("serializes its code with the exception fields", () => {

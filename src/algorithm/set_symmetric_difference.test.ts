@@ -20,4 +20,9 @@ void test("keeps the elements found in exactly one range", () => {
     3,
   );
   assert.deepEqual(output.slice(0, 3), [3, 2, 1]);
+  assert.equal(
+    ranges.set_symmetric_difference([1, 4, 7], [4], begin(output)).index(),
+    2,
+  );
+  assert.deepEqual(output.slice(0, 2), [1, 7]);
 });

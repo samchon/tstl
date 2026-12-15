@@ -152,3 +152,71 @@ void test("swaps contents and keeps every iterator mapped to its owner", () => {
   assert.deepEqual(new List(y).toJSON(), [1, 2, 3]);
   assert.deepEqual(new List(2, 0).toJSON(), [0, 0]);
 });
+
+void test("validates splice iterators and keeps both lists on refusal", () => {
+  const list: List<number> = new List([1, 2, 3]);
+  const other: List<number> = new List([7, 8, 9]);
+  const erased: List.Iterator<number> = other.begin();
+  other.erase(erased);
+  const removed: List.Iterator<number> = list.end().prev();
+  list.erase(removed);
+
+  assert.throws(() => list.splice(other.begin(), other), {
+    name: "InvalidArgument",
+    message:
+      "Error on std.List.splice(): parametric iterator is not this container's own.",
+  });
+  assert.throws(() => list.splice(removed, other), {
+    name: "InvalidArgument",
+    message:
+      "Error on std.List.splice(): parametric iterator, it already has been erased.",
+  });
+  assert.throws(
+    () => list.splice(list.begin(), other, other.begin(), list.end()),
+    /not this container's own/,
+  );
+  assert.throws(
+    () => list.splice(list.begin(), other, erased),
+    /already has been erased/,
+  );
+  assert.throws(
+    () => list.splice(list.begin(), other, other.begin(), erased),
+    /already has been erased/,
+  );
+  assert.throws(
+    () => list.splice(list.begin(), other, other.end().prev(), other.begin()),
+    {
+      name: "OutOfRange",
+      message:
+        "Error on std.List.Iterator.value: cannot access to the std.List.end().value.",
+    },
+  );
+  list.splice(list.begin().next(), list, list.begin(), list.end());
+
+  assert.deepEqual([list.toJSON(), list.size()], [[1, 2], 2]);
+  assert.deepEqual([other.toJSON(), other.size()], [[8, 9], 2]);
+});
+
+void test("refuses to pop an empty list and erases only its own nodes", () => {
+  const list: List<number> = new List();
+  assert.throws(() => list.pop_front(), {
+    name: "OutOfRange",
+    message: "Error on std.List.pop_front(): it's empty container.",
+  });
+  assert.throws(() => list.pop_back(), {
+    name: "OutOfRange",
+    message: "Error on std.List.pop_back(): it's empty container.",
+  });
+  assert.throws(() => list.erase(new List([1]).begin()), {
+    name: "InvalidArgument",
+    message:
+      "Error on std.List.erase(): parametric iterator is not this container's own.",
+  });
+});
+
+void test("writes through a reverse iterator to the element it reads", () => {
+  const list: List<number> = new List([1, 2, 3]);
+  const it: List.ReverseIterator<number> = list.rbegin().next();
+  it.value = 9;
+  assert.deepEqual([it.value, list.toJSON()], [9, [1, 9, 3]]);
+});

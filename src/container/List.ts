@@ -313,7 +313,6 @@ export class List<T>
     const nodes = new Vector<List.Iterator<T>>();
     for (let it = this.begin_; !it.equals(this.end_); it = it.next())
       nodes.push_back(it);
-    if (nodes.size() < 2) return;
     stable_sort(nodes.begin(), nodes.end(), (a, b) => comp(a.value, b.value));
 
     let previous = this.end_;

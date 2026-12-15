@@ -35,18 +35,8 @@ export class NativeArrayIterator<
   /* ---------------------------------------------------------
         MOVERS
     --------------------------------------------------------- */
-  public prev(): NativeArrayIterator<T> {
-    --this.index_;
-    return this;
-  }
-
   public next(): NativeArrayIterator<T> {
     ++this.index_;
-    return this;
-  }
-
-  public advance(n: number): NativeArrayIterator<T> {
-    this.index_ += n;
     return this;
   }
 
@@ -55,10 +45,5 @@ export class NativeArrayIterator<
     --------------------------------------------------------- */
   public equals(obj: NativeArrayIterator<T>): boolean {
     return this.data_ === obj.data_ && this.index_ === obj.index_;
-  }
-
-  public swap(obj: NativeArrayIterator<T>): void {
-    [this.data_, obj.data_] = [obj.data_, this.data_];
-    [this.index_, obj.index_] = [obj.index_, this.index_];
   }
 }

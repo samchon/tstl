@@ -524,7 +524,6 @@ export class ForwardList<T>
     const nodes = new Vector<ForwardList.Iterator<T>>();
     for (let it = this.begin(); !it.equals(this.end_); it = it.next())
       nodes.push_back(it);
-    if (nodes.size() < 2) return;
     stable_sort(nodes.begin(), nodes.end(), (a, b) => comp(a.value, b.value));
 
     let previous = this.before_begin_;

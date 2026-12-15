@@ -196,9 +196,9 @@ function _Hankel(v: number, x: number): [number, number] {
   let p: number = 1;
   let q: number = 0;
   for (let k: number = 1; k < MAX_ITERATIONS; ++k) {
-    const next: number = (term * (mu - (2 * k - 1) ** 2)) / (k * 8 * x);
-    if (Math.abs(next) >= Math.abs(term)) break;
-    term = next;
+    // WITH x >= HANKEL_LIMIT AND v² < x / 4 EACH RATIO STAYS BELOW ONE UNTIL
+    // k = 2x, LONG AFTER THE TERMS FALL UNDER EPSILON: NO DIVERGENCE CHECK
+    term = (term * (mu - (2 * k - 1) ** 2)) / (k * 8 * x);
     switch (k % 4) {
       case 1:
         q += term;
