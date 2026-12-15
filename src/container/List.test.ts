@@ -136,7 +136,6 @@ void test("removes runs and matches, then reverses in place", () => {
   list.reverse();
   assert.deepEqual(list.toJSON(), [5, 3]);
   assert.equal(list.begin(), back);
-  assert.deepEqual([...new List<number>().toJSON()], []);
 });
 
 void test("swaps contents and keeps every iterator mapped to its owner", () => {

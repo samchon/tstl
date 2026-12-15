@@ -37,6 +37,7 @@ void test("sorts a sub-range and a reverse range", () => {
   assert.deepEqual(values.toJSON(), [99, 3, 2, 1, -99]);
   const single: number[] = [1];
   ranges.sort(single);
+  assert.deepEqual(single, [1]);
   const descending: number[] = [1, 3, 2];
   ranges.sort(descending, (x: number, y: number) => x > y);
   assert.deepEqual(descending, [3, 2, 1]);

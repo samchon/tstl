@@ -12,25 +12,22 @@ import { RangeError } from "./RangeError";
 import { RuntimeError } from "./RuntimeError";
 import { UnderflowError } from "./UnderflowError";
 
-void test("names each exception after its class, under its C++ parent", () => {
-  const hierarchy: Array<
-    [new (message: string) => Exception, new (message: string) => Error]
-  > = [
-    [Exception, Error],
-    [LogicError, Exception],
-    [DomainError, LogicError],
-    [InvalidArgument, LogicError],
-    [LengthError, LogicError],
-    [OutOfRange, LogicError],
-    [RuntimeError, Exception],
-    [OverflowError, RuntimeError],
-    [RangeError, RuntimeError],
-    [UnderflowError, RuntimeError],
+void test("names each exception after its class and reports its message", () => {
+  const classes: Array<new (message: string) => Exception> = [
+    Exception,
+    LogicError,
+    DomainError,
+    InvalidArgument,
+    LengthError,
+    OutOfRange,
+    RuntimeError,
+    OverflowError,
+    RangeError,
+    UnderflowError,
   ];
-  for (const [Class, Parent] of hierarchy) {
+  for (const Class of classes) {
     const error: Exception = new Class("message");
     assert.equal(error.name, Class.name);
-    assert.equal(Object.getPrototypeOf(Class.prototype), Parent.prototype);
     assert.equal(error.what(), "message");
   }
 });

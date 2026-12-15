@@ -14,10 +14,11 @@ afterEach(() => {
 
 void test("admits up to max holders and hands released permits to waiters in order", async () => {
   const semaphore: Semaphore<2> = new Semaphore(2);
-  assert.equal(semaphore.max(), 2);
   await semaphore.acquire();
   assert.equal(await semaphore.try_acquire(), true);
   assert.equal(await semaphore.try_acquire(), false);
+  // THE LIMIT, NOT THE PERMITS LEFT
+  assert.equal(semaphore.max(), 2);
 
   const log: string[] = [];
   for (const id of ["a", "b", "c"])

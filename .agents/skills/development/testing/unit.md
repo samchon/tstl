@@ -11,7 +11,7 @@ Write unit tests for non-trivial behavior that can break:
 - lock, wait and notification orderings;
 - bug regressions, reduced to the smallest input that reproduces the failure.
 
-Write no unit test for constants, trivial 1-to-15-line getters, field readers, copies, wrappers or delegators. Write no existence check, type check, or assertion that repeats the implementation formula or echoes a fixture shape. Add a compile-time assertion only to guard a public declaration that was once broken. Name that defect in the case. Test small private helpers through the public owner that calls them.
+Write no unit test for constants, trivial getters, field readers or copies. Test a private helper, wrapper or delegator through the public owner that calls it. Write no existence check, type check, or assertion that repeats the implementation formula or echoes a fixture shape. Add a compile-time assertion only to guard a public declaration that was once broken. Name that defect in the case.
 
 ## Expectations
 
