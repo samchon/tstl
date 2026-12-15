@@ -14,8 +14,31 @@ void test("matches the expanded polynomials", () => {
   assert.equal(assoc_laguerre(3, 2, 0), 10);
 });
 
-void test("reaches high degrees without recursion", () => {
-  assert.equal(assoc_laguerre(20_000, 0, 0), 1);
+void test("overflows to Infinity of the true sign", () => {
+  // EVERY TERM OF L_n^m(x) IS POSITIVE FOR x < 0
+  assert.equal(assoc_laguerre(1000, 0, -1000), Infinity);
+});
+
+void test("tends to its limits at an infinite argument or order", () => {
+  // (-x)^n / n! AS |x| GROWS, m^n / n! AS m DOES
+  assert.equal(assoc_laguerre(3, 1, Infinity), -Infinity);
+  assert.equal(assoc_laguerre(4, 1, Infinity), Infinity);
+  assert.equal(assoc_laguerre(3, 1, -Infinity), Infinity);
+  assert.equal(assoc_laguerre(3, Infinity, 0.5), Infinity);
+  assert.equal(assoc_laguerre(0, Infinity, 0.5), 1);
+});
+
+void test("reaches degree 1e6 without recursion and gives up past it", () => {
+  assert.equal(assoc_laguerre(1_000_000, 0, 0), 1);
+  // THE RECURRENCE WOULD TAKE 1e300 STEPS, OR NEVER END
+  for (const n of [1_000_001, 1e300, Infinity])
+    assert.ok(Number.isNaN(assoc_laguerre(n, 0, 0)));
+});
+
+void test("propagates NaN", () => {
+  assert.ok(Number.isNaN(assoc_laguerre(NaN, 1, 0.5)));
+  assert.ok(Number.isNaN(assoc_laguerre(2, NaN, 0.5)));
+  assert.ok(Number.isNaN(assoc_laguerre(2, 1, NaN)));
 });
 
 void test("matches the Boost.Math fixture", () => {

@@ -24,8 +24,8 @@ export function cyl_bessel_k(n: number, x: number): number {
       `Error on std.cyl_bessel_k(): requires x > 0 -> (x = ${x}).`,
     );
 
-  if (Number.isNaN(n) || Number.isNaN(x)) return NaN;
-  else if (x === Infinity) return 0;
+  if (x === Infinity) return 0;
+  else if (Math.abs(n) === Infinity) return Infinity;
 
   // K_(-v) = K_v
   return _Bessel_ik(Math.abs(n), x)[1];

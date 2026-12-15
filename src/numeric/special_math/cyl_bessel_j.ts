@@ -31,10 +31,9 @@ export function cyl_bessel_j(n: number, x: number): number {
     );
 
   // COMPUTATION
-  if (Number.isNaN(n) || Number.isNaN(x)) return NaN;
-  else if (x === 0) return 1;
+  if (x === 0) return 1;
   else if (x < 0) return _Parity(n) * cyl_bessel_j(n, -x);
-  else if (x === Infinity) return 0;
+  else if (x === Infinity || n === Infinity) return 0;
   else if (n >= 0) return _Bessel_jy(n, x)[0];
   else if (Number.isInteger(n)) return _Parity(n) * _Bessel_jy(-n, x)[0];
 

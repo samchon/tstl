@@ -29,6 +29,10 @@ void test("follows the pole at one", () => {
   assert.equal(riemann_zeta(Infinity), 1);
 });
 
+void test("propagates NaN", () => {
+  assert.ok(Number.isNaN(riemann_zeta(NaN)));
+});
+
 void test("vanishes exactly at the trivial zeros", () => {
   assert.equal(riemann_zeta(-2), 0);
   assert.equal(riemann_zeta(-40), 0);

@@ -25,13 +25,15 @@ export function cyl_neumann(v: number, x: number): number {
       `Error on std.cyl_neumann(): x must be greater than zero -> (x = ${x}).`,
     );
 
-  if (Number.isNaN(v) || Number.isNaN(x)) return NaN;
-  else if (x === Infinity) return 0;
+  if (x === Infinity) return 0;
+  else if (v === Infinity) return -Infinity;
   else if (v >= 0) return _Bessel_jy(v, x)[1];
   else if (Number.isInteger(v))
     return (v % 2 === 0 ? 1 : -1) * _Bessel_jy(-v, x)[1];
 
   // Y_(-u) = sin(uπ) J_u + cos(uπ) Y_u, WITH u = -v
   const [j, y] = _Bessel_jy(-v, x);
-  return MathUtil.cos_pi(v) * y - MathUtil.sin_pi(v) * j;
+  const cos: number = MathUtil.cos_pi(v);
+  // AT A HALF-INTEGER ORDER THE Y TERM VANISHES, EVEN WHERE Y HAS OVERFLOWED
+  return (cos === 0 ? 0 : cos * y) - MathUtil.sin_pi(v) * j;
 }

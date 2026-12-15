@@ -6,6 +6,8 @@
  */
 //================================================================
 import { InvalidArgument } from "../../exception/InvalidArgument";
+import { MathUtil } from "../../internal/numeric/MathUtil";
+import { _Recurrence } from "../../internal/numeric/_Recurrence";
 
 /**
  * Evaluate the associated Legendre function of degree `n` and order `m` at `x`.
@@ -28,23 +30,21 @@ export function assoc_legendre(n: number, m: number, x: number): number {
       `Error on std.assoc_legendre(): must be |x| <= 1 -> (x = ${x}).`,
     );
 
+  // THE RECURRENCE TAKES n STEPS: A NaN DEGREE, OR ONE THAT NEEDS MORE THAN
+  // MAX_ITERATIONS STEPS, THE INFINITE ONE INCLUDED, IS OUT OF REACH
+  else if (!(n <= MathUtil.MAX_ITERATIONS)) return NaN;
   else if (m > n) return 0;
 
-  // P_m^m = (-1)^m (2m - 1)!! (1 - x²)^(m/2), WITH THE CONDON-SHORTLEY PHASE
+  // THE TERMS RUN UP THE DIAGONAL P_k^k TO k = m, WITH THE CONDON-SHORTLEY
+  // PHASE, THEN ALONG P_k^m TO k = n
   const root: number = Math.sqrt((1 - x) * (1 + x));
-  let diagonal: number = 1;
-  for (let i: number = 1; i <= m; ++i) diagonal *= -(2 * i - 1) * root;
-  if (n === m) return diagonal;
-
-  // (l - m) P_l^m = (2l - 1) x P_(l-1)^m - (l + m - 1) P_(l-2)^m
-  // AT x = 0 THE x TERMS ARE ZERO EVEN WHEN P_m^m HAS OVERFLOWED
-  let previous: number = diagonal;
-  let current: number = x === 0 ? 0 : x * (2 * m + 1) * diagonal;
-  for (let l: number = m + 2; l <= n; ++l)
-    [previous, current] = [
-      current,
-      ((x === 0 ? 0 : (2 * l - 1) * x * current) - (l + m - 1) * previous) /
-        (l - m),
-    ];
-  return current;
+  function next(k: number, current: number, previous: number): number {
+    // P_(k+1)^(k+1) = -(2k + 1) √(1 - x²) P_k^k
+    if (k < m) return -(2 * k + 1) * root * current;
+    // P_(m+1)^m = (2m + 1) x P_m^m
+    else if (k === m) return (2 * m + 1) * x * current;
+    // (k + 1 - m) P_(k+1)^m = (2k + 1) x P_k^m - (k + m) P_(k-1)^m
+    else return ((2 * k + 1) * x * current - (k + m) * previous) / (k + 1 - m);
+  }
+  return _Recurrence(1, next(0, 1, 0), n, next);
 }

@@ -14,8 +14,31 @@ void test("matches the expanded polynomials", () => {
   assert.equal(hermite(2.9, 1), hermite(2, 1));
 });
 
-void test("reaches high degrees without recursion", () => {
-  assert.equal(hermite(20_001, 0), 0);
+void test("overflows to Infinity of the true sign", () => {
+  // H_n(x) ≈ C e^(x²/2) cos(x √(2n + 1) - nπ/2) WITH C > 0: AT n = 20000
+  // THE COSINE IS NEAR cos(100) > 0 AT x = 0.5, AND NEAR cos(100 + π) < 0
+  // HALF A PERIOD AWAY
+  assert.equal(hermite(20_000, 0.5), Infinity);
+  assert.equal(hermite(20_000, 0.5 + Math.PI / 200), -Infinity);
+});
+
+void test("tends to (2x)^n at an infinite argument", () => {
+  assert.equal(hermite(0, -Infinity), 1);
+  assert.equal(hermite(3, -Infinity), -Infinity);
+  assert.equal(hermite(4, -Infinity), Infinity);
+});
+
+void test("reaches degree 1e6 without recursion and gives up past it", () => {
+  // H_2k(0) = (-1)^k (2k)! / k!, BEYOND THE DOUBLE RANGE WITH k = 500000 EVEN
+  assert.equal(hermite(1_000_000, 0), Infinity);
+  // THE RECURRENCE WOULD TAKE 1e300 STEPS, OR NEVER END
+  for (const n of [1_000_001, 1e300, Infinity])
+    assert.ok(Number.isNaN(hermite(n, 0)));
+});
+
+void test("propagates NaN", () => {
+  assert.ok(Number.isNaN(hermite(NaN, 0.5)));
+  assert.ok(Number.isNaN(hermite(2, NaN)));
 });
 
 void test("matches the Boost.Math fixture", () => {

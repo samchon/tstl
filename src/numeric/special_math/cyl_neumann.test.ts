@@ -22,6 +22,23 @@ void test("matches the closed forms of the half-integer orders", () => {
   }
 });
 
+void test("keeps its precision at tiny arguments", () => {
+  for (const x of [1e-20, 1e-100, 1e-300]) {
+    const envelope: number = Math.sqrt(2 / (Math.PI * x));
+    const tolerance = { relative: 1e-13 };
+    assert_close(cyl_neumann(0.5, x), -envelope * Math.cos(x), tolerance, `Y(0.5, ${x})`);
+    assert_close(cyl_neumann(-0.5, x), envelope * Math.sin(x), tolerance, `Y(-0.5, ${x})`);
+    // Y_1(x) = -2 / (πx) + O(x log x)
+    assert_close(cyl_neumann(1, x), -2 / (Math.PI * x), tolerance, `Y(1, ${x})`);
+  }
+});
+
+void test("overflows to -Infinity instead of NaN", () => {
+  assert.equal(cyl_neumann(200, 1), -Infinity);
+  // Y_(-200.5) = J_200.5, WHICH UNDERFLOWS; ITS cos(200.5π) Y_200.5 TERM IS 0 · ∞
+  assert.equal(cyl_neumann(-200.5, 1), 0);
+});
+
 void test("matches published values at integer orders", () => {
   const tolerance = { relative: 1e-13 };
   assert_close(cyl_neumann(0, 1), 0.08825696421567696, tolerance, "Y(0, 1)");
@@ -43,5 +60,13 @@ void test("matches the Boost.Math fixture", () => {
 void test("requires a positive argument", () => {
   assert.equal(cyl_neumann(1, Infinity), 0);
   assert.ok(Number.isNaN(cyl_neumann(1, NaN)));
+  assert.ok(Number.isNaN(cyl_neumann(NaN, 1)));
   assert.throws(() => cyl_neumann(1, 0), InvalidArgument);
+});
+
+void test("diverges at an infinite order and gives up on an order out of reach", () => {
+  assert.equal(cyl_neumann(Infinity, 2.5), -Infinity);
+  // THE RECURRENCES WOULD TAKE 1e300 STEPS; AT -Infinity Y HAS NO LIMIT
+  assert.ok(Number.isNaN(cyl_neumann(1e300, 2.5)));
+  assert.ok(Number.isNaN(cyl_neumann(-Infinity, 2.5)));
 });

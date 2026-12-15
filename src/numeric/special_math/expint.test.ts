@@ -28,6 +28,10 @@ void test("diverges at zero and settles at the infinities", () => {
   assert.equal(expint(720), Infinity);
 });
 
+void test("propagates NaN", () => {
+  assert.ok(Number.isNaN(expint(NaN)));
+});
+
 void test("matches the Boost.Math fixture", () => {
   for (const { args, expected } of special_math_fixture("expint"))
     assert_close(expint(args[0]), expected, special_math_fixture.TOLERANCE, `Ei(${args})`);

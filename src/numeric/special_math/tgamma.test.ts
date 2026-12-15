@@ -39,6 +39,10 @@ void test("diverges at the poles and past the overflow point", () => {
   assert.equal(tgamma(-180.5), -0);
 });
 
+void test("propagates NaN", () => {
+  assert.ok(Number.isNaN(tgamma(NaN)));
+});
+
 void test("stays finite where the descending product overflows first", () => {
   // STIRLING'S SERIES; ITS TRUNCATION ERROR IS FAR BELOW 1e-15 AT x = 171.61
   const x: number = 171.61;

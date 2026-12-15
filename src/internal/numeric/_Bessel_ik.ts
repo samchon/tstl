@@ -5,6 +5,9 @@
  * @module std.internal
  */
 //================================================================
+import { BesselSeries } from "./BesselSeries";
+import { MathUtil } from "./MathUtil";
+import { _Recurrence } from "./_Recurrence";
 import { _Temme_gamma } from "./_Temme_gamma";
 
 /**
@@ -15,7 +18,8 @@ import { _Temme_gamma } from "./_Temme_gamma";
  * `mu`. `K_mu` and `K_(mu+1)` come from Temme's series when `x < 2` and from
  * Steed's continued fraction otherwise, scaled by `e^x` there so neither
  * function overflows early; the Wronskian normalizes `I`, and upward
- * recurrence, which is stable for `K`, returns to `v`.
+ * recurrence, which is stable for `K`, returns to `v`. Below
+ * {@link BesselSeries.LIMIT} the power series gives `I` instead.
  *
  * @param v Nonnegative order.
  * @param x Positive argument.
@@ -30,7 +34,15 @@ import { _Temme_gamma } from "./_Temme_gamma";
  */
 export function _Bessel_ik(v: number, x: number): [number, number] {
   const nl: number = Math.floor(v + 0.5);
+  // THE RECURRENCES TAKE nl STEPS: AN ORDER THAT NEEDS MORE THAN
+  // MAX_ITERATIONS OF THEM, THE INFINITE ONE INCLUDED, IS OUT OF REACH
+  if (nl > MathUtil.MAX_ITERATIONS) return [NaN, NaN];
   const mu: number = v - nl;
+  if (x < BesselSeries.LIMIT) {
+    // THE WRONSKIAN BELOW CANCELS AS x FALLS: THE SERIES GIVES I THERE
+    const [kmu, k1] = _Temme(mu, x);
+    return [BesselSeries.evaluate(v, x, 1), _Upward(mu, nl, x, kmu, k1)];
+  }
   const xi: number = 1 / x;
   const xi2: number = 2 * xi;
 
@@ -39,7 +51,7 @@ export function _Bessel_ik(v: number, x: number): [number, number] {
   let b: number = xi2 * v;
   let d: number = 0;
   let c: number = h;
-  for (let i: number = 0; i < MAX_ITERATIONS; ++i) {
+  for (let i: number = 0; i < MathUtil.MAX_ITERATIONS; ++i) {
     b += xi2;
     d = 1 / (b + d);
     c = b + 1 / c;
@@ -68,23 +80,38 @@ export function _Bessel_ik(v: number, x: number): [number, number] {
 
   // K_mu AND K_(mu+1), SCALED BY e^x WHEN x >= 2
   const scaled: boolean = x >= 2;
-  let [kmu, k1] = scaled ? _Steed(mu, x) : _Temme(mu, x);
+  const [kmu, k1] = scaled ? _Steed(mu, x) : _Temme(mu, x);
   const kmup: number = mu * xi * kmu - k1;
   const imu: number = xi / (f * kmu - kmup);
 
-  // UPWARD RECURRENCE OF K FROM mu TO v
-  for (let i: number = 1; i <= nl; ++i) {
-    const next: number = (mu + i) * xi2 * k1 + kmu;
-    kmu = k1;
-    k1 = next;
-  }
-
   const iv: number = (imu * start) / il;
-  if (!scaled) return [iv, kmu];
+  const kv: number = _Upward(mu, nl, x, kmu, k1);
+  if (!scaled) return [iv, kv];
 
   // UNDO THE SCALING IN HALVES, SO I STAYS FINITE AS LONG AS IT CAN
   const half: number = Math.exp(x / 2);
-  return [iv * half * half, kmu / half / half];
+  return [iv * half * half, kv / half / half];
+}
+
+/**
+ * Upward recurrence of `K`, which is stable for it, from `K_mu` and
+ * `K_(mu+1)` to `K_(mu+nl)`.
+ */
+function _Upward(
+  mu: number,
+  nl: number,
+  x: number,
+  kmu: number,
+  k1: number,
+): number {
+  const xi2: number = 2 / x;
+  return _Recurrence(
+    kmu,
+    k1,
+    nl,
+    (i: number, current: number, previous: number): number =>
+      (mu + i) * xi2 * current + previous,
+  );
 }
 
 /**
@@ -108,7 +135,7 @@ function _Temme(mu: number, x: number): [number, number] {
   let c: number = 1;
   let sum: number = ff;
   let sum1: number = p;
-  for (let i: number = 1; i < MAX_ITERATIONS; ++i) {
+  for (let i: number = 1; i < MathUtil.MAX_ITERATIONS; ++i) {
     ff = (i * ff + p + q) / (i * i - mu2);
     c *= square / i;
     p /= i - mu;
@@ -137,7 +164,7 @@ function _Steed(mu: number, x: number): [number, number] {
   let c: number = a1;
   let a: number = -a1;
   let s: number = 1 + q * delh;
-  for (let i: number = 2; i < MAX_ITERATIONS; ++i) {
+  for (let i: number = 2; i < MathUtil.MAX_ITERATIONS; ++i) {
     a -= 2 * (i - 1);
     c = (-a * c) / i;
     const next: number = (q1 - b * q2) / a;
@@ -159,4 +186,3 @@ function _Steed(mu: number, x: number): [number, number] {
 const EPSILON: number = 1e-16;
 const TINY: number = 1e-300;
 const RESCALE: number = 1e250;
-const MAX_ITERATIONS: number = 1_000_000;

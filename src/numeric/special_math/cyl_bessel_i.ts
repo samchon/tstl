@@ -31,10 +31,10 @@ export function cyl_bessel_i(n: number, x: number): number {
     );
 
   // COMPUTATION
-  if (Number.isNaN(n) || Number.isNaN(x)) return NaN;
-  else if (x === 0) return 1;
+  if (x === 0) return 1;
   else if (x < 0) return (n % 2 === 0 ? 1 : -1) * cyl_bessel_i(n, -x);
   else if (x === Infinity) return Infinity;
+  else if (n === Infinity) return 0;
   else if (n >= 0 || Number.isInteger(n)) return _Bessel_ik(Math.abs(n), x)[0];
 
   // I_(-v) = I_v + (2/π) sin(vπ) K_v

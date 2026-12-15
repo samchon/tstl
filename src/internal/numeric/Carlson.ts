@@ -29,8 +29,7 @@ export namespace Carlson {
    * @returns The integral, `Infinity` when `x` and `y` are both zero.
    */
   export function rf(x: number, y: number, z: number): number {
-    if (!_Valid(x, y, z)) return NaN;
-    else if (x === 0 && y === 0) return Infinity;
+    if (x === 0 && y === 0) return Infinity;
     for (;;) {
       const lambda: number = _Lambda(x, y, z);
       x = (x + lambda) / 4;
@@ -41,7 +40,7 @@ export namespace Carlson {
       const dx: number = (mean - x) / mean;
       const dy: number = (mean - y) / mean;
       const dz: number = (mean - z) / mean;
-      if (Math.max(Math.abs(dx), Math.abs(dy), Math.abs(dz)) < TOLERANCE) {
+      if (_Converged(Math.max(Math.abs(dx), Math.abs(dy), Math.abs(dz)))) {
         const e2: number = dx * dy - dz * dz;
         const e3: number = dx * dy * dz;
         return (
@@ -61,8 +60,6 @@ export namespace Carlson {
    * @returns The integral.
    */
   export function rd(x: number, y: number, z: number): number {
-    if (!_Valid(x, y, z)) return NaN;
-
     let sum: number = 0;
     let factor: number = 1;
     for (;;) {
@@ -77,7 +74,7 @@ export namespace Carlson {
       const dx: number = (mean - x) / mean;
       const dy: number = (mean - y) / mean;
       const dz: number = (mean - z) / mean;
-      if (Math.max(Math.abs(dx), Math.abs(dy), Math.abs(dz)) < TOLERANCE) {
+      if (_Converged(Math.max(Math.abs(dx), Math.abs(dy), Math.abs(dz)))) {
         const ea: number = dx * dy;
         const eb: number = dz * dz;
         const ec: number = ea - eb;
@@ -103,8 +100,7 @@ export namespace Carlson {
    * both zero.
    */
   export function rj(x: number, y: number, z: number, p: number): number {
-    if (!_Valid(x, y, z, p)) return NaN;
-    else if (p === 0 || (x === 0 && y === 0)) return Infinity;
+    if (p === 0 || (x === 0 && y === 0)) return Infinity;
 
     let sum: number = 0;
     let factor: number = 1;
@@ -128,8 +124,9 @@ export namespace Carlson {
       const dz: number = (mean - z) / mean;
       const dp: number = (mean - p) / mean;
       if (
-        Math.max(Math.abs(dx), Math.abs(dy), Math.abs(dz), Math.abs(dp)) <
-        TOLERANCE
+        _Converged(
+          Math.max(Math.abs(dx), Math.abs(dy), Math.abs(dz), Math.abs(dp)),
+        )
       ) {
         const ea: number = dx * (dy + dz) + dy * dz;
         const eb: number = dx * dy * dz;
@@ -155,7 +152,6 @@ export namespace Carlson {
    * @returns The integral.
    */
   export function rc(x: number, y: number): number {
-    if (!_Valid(x, y) || y === 0) return NaN;
     for (;;) {
       const lambda: number = 2 * Math.sqrt(x) * Math.sqrt(y) + y;
       x = (x + lambda) / 4;
@@ -163,7 +159,7 @@ export namespace Carlson {
 
       const mean: number = (x + 2 * y) / 3;
       const s: number = (y - mean) / mean;
-      if (Math.abs(s) < TOLERANCE)
+      if (_Converged(Math.abs(s)))
         return (
           (1 + s * s * (0.3 + s * (1 / 7 + s * (0.375 + s * (9 / 22))))) /
           Math.sqrt(mean)
@@ -178,8 +174,13 @@ export namespace Carlson {
     return sx * (sy + sz) + sy * sz;
   }
 
-  function _Valid(...args: number[]): boolean {
-    return args.every((arg) => arg >= 0);
+  /**
+   * Whether the largest relative deviation from the mean is below
+   * {@link TOLERANCE}. A NaN deviation counts as converged, so a NaN argument
+   * flows into the result instead of looping forever.
+   */
+  function _Converged(deviation: number): boolean {
+    return !(deviation >= TOLERANCE);
   }
 
   const TOLERANCE = 1e-3;

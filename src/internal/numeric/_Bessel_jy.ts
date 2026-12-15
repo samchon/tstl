@@ -5,6 +5,9 @@
  * @module std.internal
  */
 //================================================================
+import { BesselSeries } from "./BesselSeries";
+import { MathUtil } from "./MathUtil";
+import { _Recurrence } from "./_Recurrence";
 import { _Temme_gamma } from "./_Temme_gamma";
 
 /**
@@ -14,8 +17,9 @@ import { _Temme_gamma } from "./_Temme_gamma";
  * (Lentz's method) gives `J'_v / J_v`, and downward recurrence carries it to
  * `mu`. `Y_mu` and `Y_(mu+1)` come from Temme's series when `x < 2` and from
  * Steed's complex continued fraction otherwise; the Wronskian normalizes `J`,
- * and upward recurrence, which is stable for `Y`, returns to `v`. Large
- * arguments use Hankel's asymptotic expansion instead.
+ * and upward recurrence, which is stable for `Y`, returns to `v`. Below
+ * {@link BesselSeries.LIMIT} the power series gives `J` instead, and large
+ * arguments use Hankel's asymptotic expansion for both.
  *
  * @param v Nonnegative order.
  * @param x Positive argument.
@@ -33,7 +37,15 @@ export function _Bessel_jy(v: number, x: number): [number, number] {
 
   const nl: number =
     x < 2 ? Math.floor(v + 0.5) : Math.max(0, Math.floor(v - x + 1.5));
+  // THE RECURRENCES TAKE nl STEPS: AN ORDER THAT NEEDS MORE THAN
+  // MAX_ITERATIONS OF THEM, THE INFINITE ONE INCLUDED, IS OUT OF REACH
+  if (nl > MathUtil.MAX_ITERATIONS) return [NaN, NaN];
   const mu: number = v - nl;
+  if (x < BesselSeries.LIMIT) {
+    // THE WRONSKIAN BELOW CANCELS AS x FALLS: THE SERIES GIVES J THERE
+    const [ymu, y1] = _Temme(mu, x);
+    return [BesselSeries.evaluate(v, x, -1), _Upward(mu, nl, x, ymu, y1)];
+  }
   const xi: number = 1 / x;
   const xi2: number = 2 * xi;
   const w: number = xi2 / Math.PI;
@@ -44,7 +56,7 @@ export function _Bessel_jy(v: number, x: number): [number, number] {
   let b: number = xi2 * v;
   let d: number = 0;
   let c: number = h;
-  for (let i: number = 0; i < MAX_ITERATIONS; ++i) {
+  for (let i: number = 0; i < MathUtil.MAX_ITERATIONS; ++i) {
     b += xi2;
     d = b - d;
     if (Math.abs(d) < TINY) d = TINY;
@@ -94,13 +106,28 @@ export function _Bessel_jy(v: number, x: number): [number, number] {
     y1 = mu * xi * ymu - ymup;
   }
 
-  // UPWARD RECURRENCE OF Y FROM mu TO v
-  for (let i: number = 1; i <= nl; ++i) {
-    const next: number = (mu + i) * xi2 * y1 - ymu;
-    ymu = y1;
-    y1 = next;
-  }
-  return [(start * jmu) / jl, ymu];
+  return [(start * jmu) / jl, _Upward(mu, nl, x, ymu, y1)];
+}
+
+/**
+ * Upward recurrence of `Y`, which is stable for it, from `Y_mu` and
+ * `Y_(mu+1)` to `Y_(mu+nl)`.
+ */
+function _Upward(
+  mu: number,
+  nl: number,
+  x: number,
+  ymu: number,
+  y1: number,
+): number {
+  const xi2: number = 2 / x;
+  return _Recurrence(
+    ymu,
+    y1,
+    nl,
+    (i: number, current: number, previous: number): number =>
+      (mu + i) * xi2 * current - previous,
+  );
 }
 
 /**
@@ -129,7 +156,7 @@ function _Temme(mu: number, x: number): [number, number] {
   let c: number = 1;
   let sum: number = ff + r * q;
   let sum1: number = p;
-  for (let i: number = 1; i < MAX_ITERATIONS; ++i) {
+  for (let i: number = 1; i < MathUtil.MAX_ITERATIONS; ++i) {
     ff = (i * ff + p + q) / (i * i - mu2);
     c *= square / i;
     p /= i - mu;
@@ -164,7 +191,7 @@ function _Steed(mu: number, x: number): [number, number] {
   let temp: number = p * dlr - q * dli;
   q = p * dli + q * dlr;
   p = temp;
-  for (let i: number = 2; i < MAX_ITERATIONS; ++i) {
+  for (let i: number = 2; i < MathUtil.MAX_ITERATIONS; ++i) {
     a += 2 * (i - 1);
     bi += 2;
     dr = a * dr + br;
@@ -195,8 +222,8 @@ function _Hankel(v: number, x: number): [number, number] {
   let term: number = 1;
   let p: number = 1;
   let q: number = 0;
-  for (let k: number = 1; k < MAX_ITERATIONS; ++k) {
-    // WITH x >= HANKEL_LIMIT AND v² < x / 4 EACH RATIO STAYS BELOW ONE UNTIL
+  for (let k: number = 1; k < MathUtil.MAX_ITERATIONS; ++k) {
+    // WITH x >= HANKEL_LIMIT AND v짼 < x / 4 EACH RATIO STAYS BELOW ONE UNTIL
     // k = 2x, LONG AFTER THE TERMS FALL UNDER EPSILON: NO DIVERGENCE CHECK
     term = (term * (mu - (2 * k - 1) ** 2)) / (k * 8 * x);
     switch (k % 4) {
@@ -225,5 +252,4 @@ function _Hankel(v: number, x: number): [number, number] {
 const EPSILON: number = 1e-16;
 const TINY: number = 1e-300;
 const RESCALE: number = 1e250;
-const MAX_ITERATIONS: number = 1_000_000;
 const HANKEL_LIMIT: number = 1000;

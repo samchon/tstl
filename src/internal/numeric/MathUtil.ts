@@ -6,6 +6,12 @@
 //================================================================
 export namespace MathUtil {
   /**
+   * Most steps an iterative evaluation takes. A recurrence that would need
+   * more, over a larger degree or order, is out of reach and gives `NaN`.
+   */
+  export const MAX_ITERATIONS: number = 1_000_000;
+
+  /**
    * Evaluate `sin(pi * x)` without the rounding of `pi * x`.
    *
    * The argument is reduced exactly to `[-1/2, 1/2]` first, so the result is

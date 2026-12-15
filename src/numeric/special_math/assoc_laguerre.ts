@@ -6,6 +6,8 @@
  */
 //================================================================
 import { InvalidArgument } from "../../exception/InvalidArgument";
+import { MathUtil } from "../../internal/numeric/MathUtil";
+import { _Recurrence } from "../../internal/numeric/_Recurrence";
 
 /**
  * Evaluate the associated Laguerre polynomial of degree `n` and order `m` at
@@ -25,14 +27,19 @@ export function assoc_laguerre(n: number, m: number, x: number): number {
       `Error on std.assoc_laguerre(): both n and m must be unsigned integer -> (n = ${n}, m = ${m}).`,
     );
 
-  // k L_k = (2k - 1 + m - x) L_(k-1) - (k - 1 + m) L_(k-2)
-  let previous: number = 1;
-  if (n === 0) return previous;
-  let current: number = -x + m + 1;
-  for (let k: number = 2; k <= n; ++k)
-    [previous, current] = [
-      current,
-      ((2 * k - 1 + m - x) * current - (k - 1 + m) * previous) / k,
-    ];
-  return current;
+  // THE RECURRENCE TAKES n STEPS: A NaN DEGREE, OR ONE THAT NEEDS MORE THAN
+  // MAX_ITERATIONS STEPS, THE INFINITE ONE INCLUDED, IS OUT OF REACH
+  if (!(n <= MathUtil.MAX_ITERATIONS)) return NaN;
+  // L_n^m(x) TENDS TO (-x)^n / n! AS |x| GROWS, AND TO m^n / n! AS m DOES
+  else if (Math.abs(x) === Infinity) return Math.pow(-x, n);
+  else if (m === Infinity) return Math.pow(m, n);
+
+  // (k + 1) L_(k+1) = (2k + 1 + m - x) L_k - (k + m) L_(k-1)
+  return _Recurrence(
+    1,
+    1 + m - x,
+    n,
+    (k: number, current: number, previous: number): number =>
+      ((2 * k + 1 + m - x) * current - (k + m) * previous) / (k + 1),
+  );
 }

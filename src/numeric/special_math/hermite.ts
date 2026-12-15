@@ -6,6 +6,8 @@
  */
 //================================================================
 import { InvalidArgument } from "../../exception/InvalidArgument";
+import { MathUtil } from "../../internal/numeric/MathUtil";
+import { _Recurrence } from "../../internal/numeric/_Recurrence";
 
 /**
  * Evaluate the physicists’ Hermite polynomial of degree `n` at `x`.
@@ -23,15 +25,18 @@ export function hermite(n: number, x: number): number {
       `Error on std.hermite(): n must be unsigned integer -> (n = ${n}).`,
     );
 
+  // THE RECURRENCE TAKES n STEPS: A NaN DEGREE, OR ONE THAT NEEDS MORE THAN
+  // MAX_ITERATIONS STEPS, THE INFINITE ONE INCLUDED, IS OUT OF REACH
+  if (!(n <= MathUtil.MAX_ITERATIONS)) return NaN;
+  // H_n(x) TENDS TO (2x)^n AS |x| GROWS
+  else if (Math.abs(x) === Infinity) return Math.pow(x, n);
+
   // H_(k+1) = 2x H_k - 2k H_(k-1)
-  let previous: number = 1;
-  if (n === 0) return previous;
-  let current: number = 2 * x;
-  for (let k: number = 1; k < n; ++k)
-    [previous, current] = [
-      current,
-      // AT x = 0 THE TERM IS ZERO EVEN WHEN H_k HAS OVERFLOWED
-      2 * ((x === 0 ? 0 : x * current) - k * previous),
-    ];
-  return current;
+  return _Recurrence(
+    1,
+    2 * x,
+    n,
+    (k: number, current: number, previous: number): number =>
+      2 * (x * current - k * previous),
+  );
 }

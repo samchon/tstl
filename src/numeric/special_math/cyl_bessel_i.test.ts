@@ -27,6 +27,25 @@ void test("matches the closed forms of the half-integer orders", () => {
   }
 });
 
+void test("keeps its precision at tiny arguments", () => {
+  for (const x of [1e-20, 1e-100, 1e-300]) {
+    const envelope: number = Math.sqrt(2 / (Math.PI * x));
+    const tolerance = { relative: 1e-13 };
+    assert_close(
+      cyl_bessel_i(0.5, x),
+      envelope * Math.sinh(x),
+      tolerance,
+      `I(0.5, ${x})`,
+    );
+    assert_close(
+      cyl_bessel_i(-0.5, x),
+      envelope * Math.cosh(x),
+      tolerance,
+      `I(-0.5, ${x})`,
+    );
+  }
+});
+
 void test("matches published values at integer orders", () => {
   const tolerance = { relative: 1e-13 };
   assert_close(cyl_bessel_i(0, 1), 1.2660658777520084, tolerance, "I(0, 1)");
@@ -66,6 +85,7 @@ void test("takes one at zero and rejects what has no real value", () => {
   assert.equal(cyl_bessel_i(0, 0), 1);
   assert.equal(cyl_bessel_i(2, Infinity), Infinity);
   assert.ok(Number.isNaN(cyl_bessel_i(1, NaN)));
+  assert.ok(Number.isNaN(cyl_bessel_i(NaN, 1)));
   assert.throws(() => cyl_bessel_i(1, 0), InvalidArgument);
   assert.throws(() => cyl_bessel_i(0.5, -1), InvalidArgument);
 });
@@ -79,4 +99,11 @@ void test("rescales the recurrence of a large order at a small argument", () => 
     { relative: 1e-12 },
     "I(140, 1)",
   );
+});
+
+void test("vanishes at an infinite order and gives up on an order out of reach", () => {
+  assert.equal(cyl_bessel_i(Infinity, 2.5), 0);
+  // THE RECURRENCES WOULD TAKE 1e300 STEPS; AT -Infinity I HAS NO LIMIT
+  assert.ok(Number.isNaN(cyl_bessel_i(1e300, 2.5)));
+  assert.ok(Number.isNaN(cyl_bessel_i(-Infinity, 2.5)));
 });

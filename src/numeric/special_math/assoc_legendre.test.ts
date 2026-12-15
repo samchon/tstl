@@ -23,12 +23,26 @@ void test("vanishes at the poles and above the degree", () => {
   assert.ok(assoc_legendre(2, 1, 1) === 0);
   assert.ok(assoc_legendre(2, 1, -1) === 0);
   assert.ok(assoc_legendre(1, 2, 0.5) === 0);
-  // P_(m+1)^m IS ODD, SO ZERO AT x = 0 EVEN WHERE P_m^m OVERFLOWS
-  assert.ok(assoc_legendre(201, 200, 0) === 0);
 });
 
-void test("reaches high degrees without recursion", () => {
-  assert.equal(assoc_legendre(20_000, 0, 1), 1);
+void test("overflows to Infinity of the true sign", () => {
+  // P_300^300(x) = 599!! (1 - x²)^150 IS BEYOND THE DOUBLE RANGE, AND
+  // P_302^300 = (601/2) (603 x² - 1) P_300^300 TAKES THE SIGN OF 603 x² - 1
+  assert.equal(assoc_legendre(302, 300, 0.5), Infinity);
+  assert.equal(assoc_legendre(302, 300, 0.01), -Infinity);
+});
+
+void test("reaches degree 1e6 without recursion and gives up past it", () => {
+  assert.equal(assoc_legendre(1_000_000, 0, 1), 1);
+  // THE RECURRENCE WOULD TAKE 1e300 STEPS, OR NEVER END
+  for (const n of [1_000_001, 1e300, Infinity])
+    assert.ok(Number.isNaN(assoc_legendre(n, 0, 1)));
+});
+
+void test("propagates NaN", () => {
+  assert.ok(Number.isNaN(assoc_legendre(NaN, 0, 0.5)));
+  assert.ok(Number.isNaN(assoc_legendre(2, NaN, 0.5)));
+  assert.ok(Number.isNaN(assoc_legendre(2, 1, NaN)));
 });
 
 void test("matches the Boost.Math fixture", () => {
@@ -48,7 +62,8 @@ void test("rejects negative indices and arguments outside [-1, 1]", () => {
 });
 
 void test("keeps the odd zeros at x = 0 after the diagonal overflows", () => {
-  // (2m - 1)!! OVERFLOWS FOR m = 200, YET P_n^m(0) = 0 WHEN n - m IS ODD
-  assert.equal(assoc_legendre(201, 200, 0), 0);
-  assert.equal(assoc_legendre(203, 200, 0), 0);
+  // (2m - 1)!! OVERFLOWS FOR m = 200, YET P_n^m(0) = 0, OF EITHER SIGN, WHEN
+  // n - m IS ODD
+  assert.ok(assoc_legendre(201, 200, 0) === 0);
+  assert.ok(assoc_legendre(203, 200, 0) === 0);
 });
