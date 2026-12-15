@@ -5,6 +5,7 @@
  * @module std
  */
 //================================================================
+import { MathUtil } from "../../internal/numeric/MathUtil";
 
 /**
  * Evaluate the real exponential integral `Ei(x)`.
@@ -33,7 +34,7 @@ export function expint(x: number): number {
 function _Ei_series(x: number): number {
   let term: number = 1;
   let sum: number = 0;
-  for (let k: number = 1; k < MAX_ITERATIONS; ++k) {
+  for (let k: number = 1; k < MathUtil.MAX_ITERATIONS; ++k) {
     term *= x / k;
     sum += term / k;
     if (term / k < EPSILON * sum) break;
@@ -45,7 +46,7 @@ function _Ei_series(x: number): number {
 function _Ei_asymptotic(x: number): number {
   let term: number = 1;
   let sum: number = 1;
-  for (let k: number = 1; k < MAX_ITERATIONS; ++k) {
+  for (let k: number = 1; k < MathUtil.MAX_ITERATIONS; ++k) {
     term *= k / x;
     if (term < EPSILON * sum) break;
     sum += term;
@@ -61,7 +62,7 @@ function _E1(t: number): number {
     // E1(t) = -γ - ln t - Σ (-t)^k / (k k!)
     let factor: number = 1;
     let sum: number = -EULER - Math.log(t);
-    for (let k: number = 1; k < MAX_ITERATIONS; ++k) {
+    for (let k: number = 1; k < MathUtil.MAX_ITERATIONS; ++k) {
       factor *= -t / k;
       const delta: number = -factor / k;
       sum += delta;
@@ -75,7 +76,7 @@ function _E1(t: number): number {
   let c: number = 1 / TINY;
   let d: number = 1 / b;
   let h: number = d;
-  for (let i: number = 1; i < MAX_ITERATIONS; ++i) {
+  for (let i: number = 1; i < MathUtil.MAX_ITERATIONS; ++i) {
     const a: number = -i * i;
     b += 2;
     d = 1 / (a * d + b);
@@ -90,7 +91,6 @@ function _E1(t: number): number {
 const EULER: number = 0.5772156649015329;
 const EPSILON: number = 1e-16;
 const TINY: number = 1e-300;
-const MAX_ITERATIONS: number = 10_000;
 
 /** Above it, the asymptotic series reaches double precision. */
 const ASYMPTOTIC_LIMIT: number = 50;
