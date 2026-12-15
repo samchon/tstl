@@ -28,5 +28,10 @@ export function stable_partition<
   range: Range,
   pred: UnaryPredicator<IForwardContainer.ValueType<Range>>,
 ): IBidirectionalContainer.IteratorType<Range> {
-  return <any>base.stable_partition(begin(range), end(range), pred);
+  // BEGIN() AND END() TYPE THE RANGE AS A FORWARD CONTAINER
+  return base.stable_partition(
+    begin(range),
+    end(range),
+    pred,
+  ) as IBidirectionalContainer.IteratorType<Range>;
 }

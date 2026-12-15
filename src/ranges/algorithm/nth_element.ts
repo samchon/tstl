@@ -31,5 +31,8 @@ export function nth_element<
   nth: IRandomAccessContainer.IteratorType<Range>,
   comp: Comparator<IForwardContainer.ValueType<Range>> = less,
 ): void {
-  return base.nth_element(begin(range), <any>nth, end(range), comp);
+  // BEGIN() AND END() TYPE THE RANGE AS A FORWARD CONTAINER
+  const position: IForwardContainer.IteratorType<Range> =
+    nth as IForwardContainer.IteratorType<Range>;
+  return base.nth_element(begin(range), position, end(range), comp);
 }

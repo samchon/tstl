@@ -62,7 +62,7 @@ export function mismatch<
 >(
   range1: Range1,
   range2: Range2,
-  pred: BinaryPredicatorInferrer<Range1, Range2> = <any>equal_to,
+  pred: BinaryPredicatorInferrer<Range1, Range2> = equal_to<unknown>,
 ): Pair<
   IForwardContainer.IteratorType<Range1>,
   IForwardContainer.IteratorType<Range2>
@@ -75,7 +75,7 @@ export function mismatch<
   let y: IForwardContainer.IteratorType<Range2> = begin(range2);
 
   for (let i: number = 0; i < limit; ++i) {
-    if (pred(x.value, y.value) === false) break;
+    if (!pred(x.value, y.value)) break;
 
     x = x.next();
     y = y.next();

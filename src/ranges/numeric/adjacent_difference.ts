@@ -11,7 +11,6 @@ import { IForwardIterator } from "../../iterator/IForwardIterator";
 import { begin } from "../../iterator/begin";
 import { end } from "../../iterator/end";
 import * as base from "../../numeric/adjacent_difference";
-import { minus } from "../../numeric/minus";
 import { IForwardContainer } from "../container/IForwardContainer";
 
 export function adjacent_difference<
@@ -22,7 +21,7 @@ export function adjacent_difference<
 >(
   range: Range,
   output: OutputIterator,
-  subtracter: RangeOperator<Range> = <any>minus,
+  subtracter?: RangeOperator<Range>,
 ): OutputIterator {
   return base.adjacent_difference(begin(range), end(range), output, subtracter);
 }

@@ -54,7 +54,7 @@ export function equal<
 >(
   range1: Range1,
   range2: Range2,
-  pred: BinaryPredicatorInferrer<Range1, Range2> = <any>equal_to,
+  pred: BinaryPredicatorInferrer<Range1, Range2> = equal_to<unknown>,
 ): boolean {
   if (size(range1) !== size(range2)) return false;
   else return base.equal(begin(range1), end(range1), begin(range2), pred);

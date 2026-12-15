@@ -8,7 +8,7 @@
 import * as base from "../../algorithm/includes";
 import { less } from "../../functional/less";
 import { Comparator } from "../../internal/functional/Comparator";
-import { Temporary } from "../../internal/functional/Temporary";
+import { IForwardIterator } from "../../iterator/IForwardIterator";
 import { begin } from "../../iterator/begin";
 import { end } from "../../iterator/end";
 import { size } from "../../iterator/size";
@@ -35,12 +35,10 @@ export function includes<
   comp: Comparator<IForwardContainer.ValueType<Range1>> = less,
 ): boolean {
   if (size(range1) < size(range2)) return false;
-  else
-    return base.includes(
-      begin(range1),
-      end(range1),
-      <Temporary>begin(range2),
-      end(range2),
-      comp,
-    );
+
+  // VIEW THE SECOND RANGE BY THE VALUE TYPE IT SHARES WITH THE FIRST
+  return base.includes<
+    IForwardContainer.IteratorType<Range1>,
+    IForwardIterator<IForwardContainer.ValueType<Range1>>
+  >(begin(range1), end(range1), begin(range2), end(range2), comp);
 }

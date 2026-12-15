@@ -8,7 +8,7 @@
 import * as base from "../../algorithm/is_permutation";
 import { equal_to } from "../../functional/equal_to";
 import { Comparator } from "../../internal/functional/Comparator";
-import { Temporary } from "../../internal/functional/Temporary";
+import { IForwardIterator } from "../../iterator/IForwardIterator";
 import { begin } from "../../iterator/begin";
 import { end } from "../../iterator/end";
 import { size } from "../../iterator/size";
@@ -30,14 +30,13 @@ export function is_permutation<
 >(
   range1: Range1,
   range2: Range2,
-  pred: Comparator<IForwardContainer.ValueType<Range1>> = <any>equal_to,
+  pred: Comparator<IForwardContainer.ValueType<Range1>> = equal_to<unknown>,
 ): boolean {
   if (size(range1) !== size(range2)) return false;
-  else
-    return base.is_permutation(
-      begin(range1),
-      end(range1),
-      <Temporary>begin(range2),
-      pred,
-    );
+
+  // VIEW THE SECOND RANGE BY THE VALUE TYPE IT SHARES WITH THE FIRST
+  return base.is_permutation<
+    IForwardContainer.IteratorType<Range1>,
+    IForwardIterator<IForwardContainer.ValueType<Range1>>
+  >(begin(range1), end(range1), begin(range2), pred);
 }

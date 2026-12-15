@@ -8,7 +8,6 @@
 import * as base from "../../algorithm/merge";
 import { less } from "../../functional/less";
 import { Comparator } from "../../internal/functional/Comparator";
-import { Temporary } from "../../internal/functional/Temporary";
 import { Writeonly } from "../../internal/functional/Writeonly";
 import { IForwardIterator } from "../../iterator/IForwardIterator";
 import { begin } from "../../iterator/begin";
@@ -40,12 +39,10 @@ export function merge<
   output: OutputIterator,
   comp: Comparator<IForwardContainer.ValueType<Range1>> = less,
 ): OutputIterator {
-  return base.merge(
-    begin(range1),
-    end(range1),
-    <Temporary>begin(range2),
-    end(range2),
-    output,
-    comp,
-  );
+  // VIEW THE SECOND RANGE BY THE VALUE TYPE IT SHARES WITH THE FIRST
+  return base.merge<
+    IForwardContainer.IteratorType<Range1>,
+    IForwardIterator<IForwardContainer.ValueType<Range1>>,
+    OutputIterator
+  >(begin(range1), end(range1), begin(range2), end(range2), output, comp);
 }

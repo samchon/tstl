@@ -29,5 +29,8 @@ export function inplace_merge<
   middle: IBidirectionalContainer.IteratorType<Range>,
   comp: Comparator<IForwardContainer.ValueType<Range>> = less,
 ): void {
-  return base.inplace_merge(begin(range), <any>middle, end(range), comp);
+  // BEGIN() AND END() TYPE THE RANGE AS A FORWARD CONTAINER
+  const position: IForwardContainer.IteratorType<Range> =
+    middle as IForwardContainer.IteratorType<Range>;
+  return base.inplace_merge(begin(range), position, end(range), comp);
 }

@@ -8,7 +8,6 @@
 import * as base from "../../algorithm/set_symmetric_difference";
 import { less } from "../../functional/less";
 import { Comparator } from "../../internal/functional/Comparator";
-import { Temporary } from "../../internal/functional/Temporary";
 import { Writeonly } from "../../internal/functional/Writeonly";
 import { IForwardIterator } from "../../iterator/IForwardIterator";
 import { begin } from "../../iterator/begin";
@@ -39,12 +38,10 @@ export function set_symmetric_difference<
   output: OutputIterator,
   comp: Comparator<IForwardContainer.ValueType<Range1>> = less,
 ): OutputIterator {
-  return base.set_symmetric_difference(
-    begin(range1),
-    end(range1),
-    <Temporary>begin(range2),
-    end(range2),
-    output,
-    comp,
-  );
+  // VIEW THE SECOND RANGE BY THE VALUE TYPE IT SHARES WITH THE FIRST
+  return base.set_symmetric_difference<
+    IForwardContainer.IteratorType<Range1>,
+    IForwardIterator<IForwardContainer.ValueType<Range1>>,
+    OutputIterator
+  >(begin(range1), end(range1), begin(range2), end(range2), output, comp);
 }

@@ -58,17 +58,31 @@ export function transform<
   op: BinaryOperatorInferrer<Range1, Range2, OutputIterator>,
 ): OutputIterator;
 
-export function transform<Range1 extends Array<any> | IForwardContainer<any>>(
+export function transform<
+  Range1 extends Array<any> | IForwardContainer<any>,
+  Range2 extends Array<any> | IForwardContainer<any>,
+  OutputIterator extends Writeonly<
+    IForwardIterator<IPointer.ValueType<OutputIterator>, OutputIterator>
+  >,
+>(
   range1: Range1,
-  ...args: any[]
-): any {
-  const fn: (...args: any[]) => any = base.transform.bind(
-    undefined,
-    begin(range1),
-    end(range1),
-  );
-  if (args.length === 2) return fn(...args);
-  return fn(begin(args[0]), args[1], args[2]);
+  ...args:
+    | [result: OutputIterator, op: UnaryOperatorInferrer<Range1, OutputIterator>]
+    | [
+        first: Range2,
+        result: OutputIterator,
+        op: BinaryOperatorInferrer<Range1, Range2, OutputIterator>,
+      ]
+): OutputIterator {
+  if (args.length === 2)
+    return base.transform(begin(range1), end(range1), ...args);
+
+  const [first, result, op]: [
+    first: Range2,
+    result: OutputIterator,
+    op: BinaryOperatorInferrer<Range1, Range2, OutputIterator>,
+  ] = args;
+  return base.transform(begin(range1), end(range1), begin(first), result, op);
 }
 
 type UnaryOperatorInferrer<

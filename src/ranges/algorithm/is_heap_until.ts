@@ -28,5 +28,5 @@ export function is_heap_until<
   range: Range,
   comp: Comparator<IRandomAccessContainer.ValueType<Range>> = less,
 ): IRandomAccessContainer.IteratorType<Range> {
-  return base.is_heap_until(<any>begin(range), <any>end(range), <any>comp);
+  return base.is_heap_until(begin(range), end(range), comp);
 }

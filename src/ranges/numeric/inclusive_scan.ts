@@ -11,7 +11,6 @@ import { IForwardIterator } from "../../iterator/IForwardIterator";
 import { begin } from "../../iterator/begin";
 import { end } from "../../iterator/end";
 import * as base from "../../numeric/inclusive_scan";
-import { plus } from "../../numeric/plus";
 import { IForwardContainer } from "../container/IForwardContainer";
 
 export function inclusive_scan<
@@ -22,7 +21,7 @@ export function inclusive_scan<
 >(
   range: Range,
   output: OutputIterator,
-  adder: RangeOperator<Range> = <any>plus,
+  adder?: RangeOperator<Range>,
   init?: IForwardContainer.ValueType<Range>,
 ): OutputIterator {
   return base.inclusive_scan(begin(range), end(range), output, adder, init);

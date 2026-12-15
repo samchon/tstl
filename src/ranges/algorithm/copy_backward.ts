@@ -6,7 +6,6 @@
  */
 //================================================================
 import * as base from "../../algorithm/copy_backward";
-import { Temporary } from "../../internal/functional/Temporary";
 import { Writeonly } from "../../internal/functional/Writeonly";
 import { IBidirectionalIterator } from "../../iterator/IBidirectionalIterator";
 import { begin } from "../../iterator/begin";
@@ -34,5 +33,12 @@ export function copy_backward<
     >
   >,
 >(range: Range, output: OutputIterator): OutputIterator {
-  return base.copy_backward(begin(range), end(range), <Temporary>output);
+  type Iterator = IBidirectionalContainer.IteratorType<Range>;
+
+  // BEGIN() AND END() TYPE THE RANGE AS A FORWARD CONTAINER
+  return base.copy_backward<Iterator, OutputIterator>(
+    begin(range) as Iterator,
+    end(range) as Iterator,
+    output,
+  );
 }

@@ -8,7 +8,7 @@
 import * as base from "../../algorithm/lexicographical_compare";
 import { less } from "../../functional/less";
 import { BinaryPredicatorInferrer } from "../../internal/functional/BinaryPredicatorInferrer";
-import { Temporary } from "../../internal/functional/Temporary";
+import { IForwardIterator } from "../../iterator/IForwardIterator";
 import { begin } from "../../iterator/begin";
 import { end } from "../../iterator/end";
 import { IForwardContainer } from "../container/IForwardContainer";
@@ -32,11 +32,9 @@ export function lexicographical_compare<
   range2: Range2,
   comp: BinaryPredicatorInferrer<Range1, Range1> = less,
 ): boolean {
-  return base.lexicographical_compare(
-    begin(range1),
-    end(range1),
-    <Temporary>begin(range2),
-    end(range2),
-    comp,
-  );
+  // VIEW THE SECOND RANGE BY THE VALUE TYPE IT SHARES WITH THE FIRST
+  return base.lexicographical_compare<
+    IForwardContainer.IteratorType<Range1>,
+    IForwardIterator<IForwardContainer.ValueType<Range1>>
+  >(begin(range1), end(range1), begin(range2), end(range2), comp);
 }

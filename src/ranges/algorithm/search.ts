@@ -51,7 +51,7 @@ export function search<
 >(
   range1: Range1,
   range2: Range2,
-  pred: BinaryPredicatorInferrer<Range1, Range2> = <any>equal_to,
+  pred: BinaryPredicatorInferrer<Range1, Range2> = equal_to<unknown>,
 ): IForwardContainer.IteratorType<Range1> {
   return base.search(
     begin(range1),
