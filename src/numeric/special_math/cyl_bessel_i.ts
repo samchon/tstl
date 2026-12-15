@@ -7,7 +7,7 @@
 //================================================================
 import { InvalidArgument } from "../../exception/InvalidArgument";
 import { MathUtil } from "../../internal/numeric/MathUtil";
-import { tgamma } from "./tgamma";
+import { _Bessel_ik } from "../../internal/numeric/_Bessel_ik";
 
 /**
  * Evaluate the modified cylindrical Bessel function of the first kind, `Iν(x)`.
@@ -31,21 +31,13 @@ export function cyl_bessel_i(n: number, x: number): number {
     );
 
   // COMPUTATION
-  if (n === 0.5) return Math.sqrt(2.0 / (Math.PI * x)) * Math.sinh(x);
-  else return _Bessel_i(n, x);
-}
+  if (Number.isNaN(n) || Number.isNaN(x)) return NaN;
+  else if (x === 0) return 1;
+  else if (x < 0) return (n % 2 === 0 ? 1 : -1) * cyl_bessel_i(n, -x);
+  else if (x === Infinity) return Infinity;
+  else if (n >= 0 || Number.isInteger(n)) return _Bessel_ik(Math.abs(n), x)[0];
 
-const INFINITY = 100; // (1 / 30!) is nearby 0.
-
-function _Bessel_i(v: number, x: number): number {
-  return MathUtil.sigma(
-    function (k: number): number {
-      const numerator: number = Math.pow(x / 2, v + 2 * k);
-      const denominator: number = MathUtil.factorial(k) * tgamma(v + k + 1);
-
-      return numerator / denominator;
-    },
-    0,
-    INFINITY,
-  );
+  // I_(-v) = I_v + (2/π) sin(vπ) K_v
+  const [i, k] = _Bessel_ik(-n, x);
+  return i - (2 / Math.PI) * MathUtil.sin_pi(n) * k;
 }

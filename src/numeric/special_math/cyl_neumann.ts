@@ -6,7 +6,8 @@
  */
 //================================================================
 import { InvalidArgument } from "../../exception/InvalidArgument";
-import { cyl_bessel_j } from "./cyl_bessel_j";
+import { MathUtil } from "../../internal/numeric/MathUtil";
+import { _Bessel_jy } from "../../internal/numeric/_Bessel_jy";
 
 /**
  * Evaluate the cylindrical Neumann function, also called the Bessel function
@@ -24,9 +25,13 @@ export function cyl_neumann(v: number, x: number): number {
       `Error on std.cyl_neumann(): x must be greater than zero -> (x = ${x}).`,
     );
 
-  const numerator: number =
-    cyl_bessel_j(v, x) * Math.cos(v * Math.PI) - cyl_bessel_j(-v, x);
-  const denominator: number = Math.sin(v * Math.PI);
+  if (Number.isNaN(v) || Number.isNaN(x)) return NaN;
+  else if (x === Infinity) return 0;
+  else if (v >= 0) return _Bessel_jy(v, x)[1];
+  else if (Number.isInteger(v))
+    return (v % 2 === 0 ? 1 : -1) * _Bessel_jy(-v, x)[1];
 
-  return numerator / denominator;
+  // Y_(-u) = sin(uπ) J_u + cos(uπ) Y_u, WITH u = -v
+  const [j, y] = _Bessel_jy(-v, x);
+  return MathUtil.cos_pi(v) * y - MathUtil.sin_pi(v) * j;
 }

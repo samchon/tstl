@@ -23,22 +23,15 @@ export function hermite(n: number, x: number): number {
       `Error on std.hermite(): n must be unsigned integer -> (n = ${n}).`,
     );
 
-  // MEMORIZATION
-  const solutions: number[] = [1, 2 * x];
-
-  // COMPUTE RETURN VALUE
-  return _Hermite(n, x, solutions);
-}
-
-function _Hermite(n: number, x: number, solutions: number[]): number {
-  if (solutions.length > n) return solutions[n];
-
-  const hn_1: number = _Hermite(n - 1, x, solutions);
-  const hn_2: number = _Hermite(n - 2, x, solutions);
-
-  let ret: number = x * hn_1 - (n - 1) * hn_2;
-  ret *= 2;
-
-  solutions[n] = ret;
-  return ret;
+  // H_(k+1) = 2x H_k - 2k H_(k-1)
+  let previous: number = 1;
+  if (n === 0) return previous;
+  let current: number = 2 * x;
+  for (let k: number = 1; k < n; ++k)
+    [previous, current] = [
+      current,
+      // AT x = 0 THE TERM IS ZERO EVEN WHEN H_k HAS OVERFLOWED
+      2 * ((x === 0 ? 0 : x * current) - k * previous),
+    ];
+  return current;
 }

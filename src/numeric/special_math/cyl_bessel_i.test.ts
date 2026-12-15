@@ -1,0 +1,70 @@
+import assert from "node:assert/strict";
+import { test } from "vitest";
+
+import { InvalidArgument } from "../../exception/InvalidArgument";
+import { assert_close } from "../../internal/test/assert_close";
+import { special_math_fixture } from "../../internal/test/special_math_fixture";
+import { cyl_bessel_i } from "./cyl_bessel_i";
+import { cyl_bessel_k } from "./cyl_bessel_k";
+
+void test("matches the closed forms of the half-integer orders", () => {
+  for (const x of [0.1, 1, 1.9, 2, 5, 30, 200, 700]) {
+    const envelope: number = Math.sqrt(2 / (Math.PI * x));
+    const tolerance = { relative: 1e-13 };
+    assert_close(
+      cyl_bessel_i(0.5, x),
+      envelope * Math.sinh(x),
+      tolerance,
+      `I(0.5, ${x})`,
+    );
+    assert_close(
+      cyl_bessel_i(-0.5, x),
+      envelope * Math.cosh(x),
+      tolerance,
+      `I(-0.5, ${x})`,
+    );
+  }
+});
+
+void test("matches published values at integer orders", () => {
+  const tolerance = { relative: 1e-13 };
+  assert_close(cyl_bessel_i(0, 1), 1.2660658777520084, tolerance, "I(0, 1)");
+  assert_close(cyl_bessel_i(1, 1), 0.5651591039924851, tolerance, "I(1, 1)");
+  assert_close(cyl_bessel_i(-2, 1), cyl_bessel_i(2, 1), tolerance, "I(-2, 1)");
+  assert_close(cyl_bessel_i(1, -1), -0.5651591039924851, tolerance, "I(1, -1)");
+  assert_close(
+    cyl_bessel_i(-10, -0.5),
+    cyl_bessel_i(10, 0.5),
+    tolerance,
+    "I(-10, -0.5)",
+  );
+});
+
+void test("satisfies the Wronskian with the modified function of the second kind", () => {
+  for (const v of [0, 1, 2.5, 7, 30])
+    for (const x of [0.01, 0.5, 1.9, 2, 10, 45, 300, 700]) {
+      // I_v K_(v+1) + I_(v+1) K_v = 1 / x
+      const wronskian: number =
+        cyl_bessel_i(v, x) * cyl_bessel_k(v + 1, x) +
+        cyl_bessel_i(v + 1, x) * cyl_bessel_k(v, x);
+      assert_close(wronskian, 1 / x, { relative: 1e-12 }, `W(${v}, ${x})`);
+    }
+});
+
+void test("matches the Boost.Math fixture", () => {
+  for (const { args, expected } of special_math_fixture("cyl_bessel_i"))
+    assert_close(
+      cyl_bessel_i(args[0], args[1]),
+      expected,
+      special_math_fixture.TOLERANCE,
+      `I(${args})`,
+    );
+});
+
+void test("takes one at zero and rejects what has no real value", () => {
+  assert.equal(cyl_bessel_i(0, 0), 1);
+  assert.equal(cyl_bessel_i(2, Infinity), Infinity);
+  assert.ok(Number.isNaN(cyl_bessel_i(1, NaN)));
+  assert.throws(() => cyl_bessel_i(1, 0), InvalidArgument);
+  assert.throws(() => cyl_bessel_i(0.5, -1), InvalidArgument);
+});

@@ -7,7 +7,7 @@
 //================================================================
 import { InvalidArgument } from "../../exception/InvalidArgument";
 import { MathUtil } from "../../internal/numeric/MathUtil";
-import { tgamma } from "./tgamma";
+import { _Bessel_jy } from "../../internal/numeric/_Bessel_jy";
 
 /**
  * Evaluate the cylindrical Bessel function of the first kind, `Jν(x)`.
@@ -31,28 +31,19 @@ export function cyl_bessel_j(n: number, x: number): number {
     );
 
   // COMPUTATION
-  if (n === Math.floor(n)) return _J_int(n, x);
-  else return _J_positive(n, x);
+  if (Number.isNaN(n) || Number.isNaN(x)) return NaN;
+  else if (x === 0) return 1;
+  else if (x < 0) return _Parity(n) * cyl_bessel_j(n, -x);
+  else if (x === Infinity) return 0;
+  else if (n >= 0) return _Bessel_jy(n, x)[0];
+  else if (Number.isInteger(n)) return _Parity(n) * _Bessel_jy(-n, x)[0];
+
+  // J_(-v) = cos(vπ) J_v - sin(vπ) Y_v
+  const [j, y] = _Bessel_jy(-n, x);
+  return MathUtil.cos_pi(n) * j + MathUtil.sin_pi(n) * y;
 }
 
-const INFINITY = 100; // (1 / 30!) is nearby 0.
-
-function _J_int(n: number, x: number): number {
-  if (n < 0) return Math.pow(-1, n) * _J_positive(-n, x);
-  else return _J_positive(n, x);
-}
-
-function _J_positive(v: number, x: number): number {
-  const sigma: number = MathUtil.sigma(
-    function (k: number): number {
-      let ret: number = Math.pow(-1, k) * Math.pow(x / 2, v + 2 * k);
-      ret /= MathUtil.factorial(k) * tgamma(v + k + 1);
-
-      return ret;
-    },
-    0,
-    INFINITY,
-  );
-
-  return sigma;
+/** `(-1)^n` for an integer `n`. */
+function _Parity(n: number): number {
+  return n % 2 === 0 ? 1 : -1;
 }

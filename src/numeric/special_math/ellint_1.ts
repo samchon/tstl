@@ -5,7 +5,7 @@
  * @module std
  */
 //================================================================
-import { _Ellint_common_formula } from "../../internal/numeric/_Ellint_common_formula";
+import { Carlson } from "../../internal/numeric/Carlson";
 import { _Ellint_post_process } from "../../internal/numeric/_Ellint_post_process";
 
 /**
@@ -18,9 +18,11 @@ import { _Ellint_post_process } from "../../internal/numeric/_Ellint_post_proces
  * @reference https://en.wikipedia.org/wiki/Elliptic_integral#Incomplete_elliptic_integral_of_the_first_kind
  */
 export function ellint_1(k: number, phi: number): number {
-  // FORMULA OF INTEGRAL
-  const formula = function (x: number): number {
-    return 1.0 / _Ellint_common_formula(k, x);
-  };
-  return _Ellint_post_process("ellint_1", k, phi, formula);
+  // F(phi, k) = sin(phi) R_F(cos²(phi), 1 - k² sin²(phi), 1)
+  return _Ellint_post_process(
+    "ellint_1",
+    k,
+    phi,
+    (sin, cos) => sin * Carlson.rf(cos * cos, 1 - k * k * sin * sin, 1),
+  );
 }

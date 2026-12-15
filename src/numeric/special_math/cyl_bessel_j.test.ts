@@ -1,0 +1,65 @@
+import assert from "node:assert/strict";
+import { test } from "vitest";
+
+import { InvalidArgument } from "../../exception/InvalidArgument";
+import { assert_close } from "../../internal/test/assert_close";
+import { special_math_fixture } from "../../internal/test/special_math_fixture";
+import { cyl_bessel_j } from "./cyl_bessel_j";
+import { cyl_neumann } from "./cyl_neumann";
+
+// ARGUMENTS ACROSS TEMME'S SERIES (x < 2), STEED'S METHOD AND HANKEL (x >= 1000)
+const ARGUMENTS: number[] = [0.1, 1, 1.9, 2, 5, 30, 200, 5000];
+
+void test("matches the closed forms of the half-integer orders", () => {
+  for (const x of ARGUMENTS) {
+    const envelope: number = Math.sqrt(2 / (Math.PI * x));
+    // STEED'S METHOD LOSES O(x) ULPS, SO THE ENVELOPE SETS THE SCALE
+    const tolerance = { relative: 1e-12, absolute: 1e-12 * envelope };
+    assert_close(cyl_bessel_j(0.5, x), envelope * Math.sin(x), tolerance, `J(0.5, ${x})`);
+    assert_close(cyl_bessel_j(-0.5, x), envelope * Math.cos(x), tolerance, `J(-0.5, ${x})`);
+    assert_close(
+      cyl_bessel_j(1.5, x),
+      envelope * (Math.sin(x) / x - Math.cos(x)),
+      tolerance,
+      `J(1.5, ${x})`,
+    );
+  }
+});
+
+void test("matches published values at integer orders", () => {
+  const tolerance = { relative: 1e-13 };
+  assert_close(cyl_bessel_j(0, 1), 0.7651976865579666, tolerance, "J(0, 1)");
+  assert_close(cyl_bessel_j(1, 1), 0.44005058574493355, tolerance, "J(1, 1)");
+  assert_close(cyl_bessel_j(-2, 1), cyl_bessel_j(2, 1), tolerance, "J(-2, 1)");
+  assert_close(cyl_bessel_j(-3, 1), -cyl_bessel_j(3, 1), tolerance, "J(-3, 1)");
+  assert_close(cyl_bessel_j(3, -2), -cyl_bessel_j(3, 2), tolerance, "J(3, -2)");
+});
+
+void test("satisfies the Wronskian with the Neumann function", () => {
+  for (const v of [0, 1, 2.5, 7, 30])
+    for (const x of [0.01, 0.5, 1.9, 2, 10, 45, 300, 3000]) {
+      // J_v Y_(v+1) - J_(v+1) Y_v = -2 / (πx)
+      const wronskian: number =
+        cyl_bessel_j(v, x) * cyl_neumann(v + 1, x) -
+        cyl_bessel_j(v + 1, x) * cyl_neumann(v, x);
+      assert_close(wronskian, -2 / (Math.PI * x), { relative: 1e-12 }, `W(${v}, ${x})`);
+    }
+});
+
+void test("matches the Boost.Math fixture", () => {
+  for (const { args, expected } of special_math_fixture("cyl_bessel_j"))
+    assert_close(
+      cyl_bessel_j(args[0], args[1]),
+      expected,
+      special_math_fixture.TOLERANCE,
+      `J(${args})`,
+    );
+});
+
+void test("takes one at zero and rejects what has no real value", () => {
+  assert.equal(cyl_bessel_j(0, 0), 1);
+  assert.equal(cyl_bessel_j(2, Infinity), 0);
+  assert.ok(Number.isNaN(cyl_bessel_j(NaN, 1)));
+  assert.throws(() => cyl_bessel_j(1, 0), InvalidArgument);
+  assert.throws(() => cyl_bessel_j(0.5, -1), InvalidArgument);
+});

@@ -6,11 +6,14 @@
  */
 //================================================================
 import { InvalidArgument } from "../../exception/InvalidArgument";
-import { _Ellint_common_formula } from "../../internal/numeric/_Ellint_common_formula";
+import { Carlson } from "../../internal/numeric/Carlson";
 import { _Ellint_post_process } from "../../internal/numeric/_Ellint_post_process";
 
 /**
  * Evaluate the incomplete elliptic integral of the third kind.
+ *
+ * When `v > 1` and `|phi| > π/2`, the integrand passes a pole, and the result
+ * is the Cauchy principal value.
  *
  * @param k Elliptic modulus in `[-1, 1]`.
  * @param v Characteristic of the integral.
@@ -27,15 +30,33 @@ export function ellint_3(k: number, v: number, phi: number): number {
       `Error on std.ellint_3(): must be v < (1 / sin^2(phi)) -> (v = ${v}, 1 / sin^2(phi) = ${predicator}).`,
     );
 
-  return _Ellint_3(k, v, phi);
+  return _Ellint_post_process("ellint_3", k, phi, (sin, cos) =>
+    // THE VALIDATION LEAVES 1 - v sin² < 0 ONLY TO THE COMPLETE INTEGRAL
+    1 - v * sin * sin < 0
+      ? _Complete_principal_value(k, v)
+      : _Pi(k, v, sin, cos),
+  );
 }
 
-function _Ellint_3(k: number, v: number, phi: number): number {
-  const formula = function (x: number): number {
-    let denominator: number = 1 - v * Math.pow(Math.sin(x), 2);
-    denominator *= _Ellint_common_formula(k, x);
+/**
+ * `Π(v; phi, k) = s R_F(c², q, 1) + (v/3) s³ R_J(c², q, 1, 1 - v s²)`,
+ * `q = 1 - k² s²`.
+ */
+function _Pi(k: number, v: number, sin: number, cos: number): number {
+  const x: number = cos * cos;
+  const q: number = 1 - k * k * sin * sin;
+  return (
+    sin * Carlson.rf(x, q, 1) +
+    (v / 3) * sin * sin * sin * Carlson.rj(x, q, 1, 1 - v * sin * sin)
+  );
+}
 
-    return 1.0 / denominator;
-  };
-  return _Ellint_post_process("ellint_3", k, phi, formula);
+/**
+ * Principal value of the complete integral for `v > 1`:
+ * `Π(v, k) = K(k) - Π(k²/v, k)`.
+ *
+ * @reference https://dlmf.nist.gov/19.6.E5
+ */
+function _Complete_principal_value(k: number, v: number): number {
+  return _Pi(k, 0, 1, 0) - _Pi(k, (k * k) / v, 1, 0);
 }

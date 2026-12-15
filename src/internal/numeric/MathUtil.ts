@@ -5,41 +5,34 @@
  */
 //================================================================
 export namespace MathUtil {
-  export function factorial(k: number): number {
-    if (FACTORIALS.length <= k)
-      for (let i: number = FACTORIALS.length; i <= k; ++i)
-        FACTORIALS.push(FACTORIALS[i - 1] * i);
+  /**
+   * Evaluate `sin(pi * x)` without the rounding of `pi * x`.
+   *
+   * The argument is reduced exactly to `[-1/2, 1/2]` first, so the result is
+   * accurate even for large `x`, and exactly zero at the integers.
+   *
+   * @param x Real argument.
+   * @returns `sin(pi * x)`.
+   */
+  export function sin_pi(x: number): number {
+    // x % 2 IS EXACT; FOLD ONTO [-1, 1], THEN ONTO [-1/2, 1/2]
+    let y: number = x % 2;
+    if (y > 1) y -= 2;
+    else if (y < -1) y += 2;
 
-    return FACTORIALS[k];
+    if (y === 0 || Math.abs(y) === 1) return 0;
+    else if (y > 0.5) return Math.sin(Math.PI * (1 - y));
+    else if (y < -0.5) return Math.sin(Math.PI * (-1 - y));
+    else return Math.sin(Math.PI * y);
   }
 
-  export function integral(
-    formula: (x: number) => number,
-    first: number,
-    last: number,
-    segment_count: number = 100 * 1000,
-  ): number {
-    if (first > last) [first, last] = [last, first];
-    else if (first === last) return 0;
-
-    const interval: number = (last - first) / segment_count;
-    let ret: number = 0.0;
-
-    for (; first < last; first += interval) ret += formula(first) * interval;
-
-    return ret;
+  /**
+   * Evaluate `cos(pi * x)` without the rounding of `pi * x`.
+   *
+   * @param x Real argument.
+   * @returns `cos(pi * x)`, exactly zero at the half-integers.
+   */
+  export function cos_pi(x: number): number {
+    return sin_pi(x + 0.5);
   }
-
-  export function sigma(
-    formula: (k: number) => number,
-    first: number,
-    last: number,
-  ): number {
-    let ret: number = 0.0;
-    for (; first <= last; ++first) ret += formula(first);
-
-    return ret;
-  }
-
-  const FACTORIALS: number[] = [1, 1];
 }

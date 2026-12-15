@@ -6,7 +6,7 @@
  */
 //================================================================
 import { InvalidArgument } from "../../exception/InvalidArgument";
-import { cyl_bessel_i } from "./cyl_bessel_i";
+import { _Bessel_ik } from "../../internal/numeric/_Bessel_ik";
 
 /**
  * Evaluate the modified cylindrical Bessel function of the second kind,
@@ -24,13 +24,9 @@ export function cyl_bessel_k(n: number, x: number): number {
       `Error on std.cyl_bessel_k(): requires x > 0 -> (x = ${x}).`,
     );
 
-  return _Bessel_k(n, x);
-}
+  if (Number.isNaN(n) || Number.isNaN(x)) return NaN;
+  else if (x === Infinity) return 0;
 
-function _Bessel_k(v: number, z: number): number {
-  let ret: number = Math.PI / 2;
-  ret *= cyl_bessel_i(-v, z) - cyl_bessel_i(v, z);
-  ret /= Math.sin(v * Math.PI);
-
-  return ret;
+  // K_(-v) = K_v
+  return _Bessel_ik(Math.abs(n), x)[1];
 }

@@ -1,0 +1,48 @@
+import assert from "node:assert/strict";
+import { test } from "vitest";
+
+import { InvalidArgument } from "../../exception/InvalidArgument";
+import { assert_close } from "../../internal/test/assert_close";
+import { special_math_fixture } from "../../internal/test/special_math_fixture";
+import { assoc_legendre } from "./assoc_legendre";
+
+void test("matches the expanded functions, with the Condon-Shortley phase", () => {
+  const tolerance = { relative: 1e-15 };
+  // P_3^1(x) = -(3/2)(5x² - 1)√(1 - x²), P_2^2(x) = 3(1 - x²)
+  assert_close(
+    assoc_legendre(3, 1, 0.5),
+    -1.5 * (5 * 0.25 - 1) * Math.sqrt(0.75),
+    tolerance,
+    "P_3^1(0.5)",
+  );
+  assert_close(assoc_legendre(2, 2, 0.5), 2.25, tolerance, "P_2^2(0.5)");
+});
+
+void test("vanishes at the poles and above the degree", () => {
+  // EITHER SIGN OF ZERO
+  assert.ok(assoc_legendre(2, 1, 1) === 0);
+  assert.ok(assoc_legendre(2, 1, -1) === 0);
+  assert.ok(assoc_legendre(1, 2, 0.5) === 0);
+  // P_(m+1)^m IS ODD, SO ZERO AT x = 0 EVEN WHERE P_m^m OVERFLOWS
+  assert.ok(assoc_legendre(201, 200, 0) === 0);
+});
+
+void test("reaches high degrees without recursion", () => {
+  assert.equal(assoc_legendre(20_000, 0, 1), 1);
+});
+
+void test("matches the Boost.Math fixture", () => {
+  for (const { args, expected } of special_math_fixture("assoc_legendre"))
+    assert_close(
+      assoc_legendre(args[0], args[1], args[2]),
+      expected,
+      special_math_fixture.TOLERANCE,
+      `P(${args})`,
+    );
+});
+
+void test("rejects negative indices and arguments outside [-1, 1]", () => {
+  assert.throws(() => assoc_legendre(-1, 0, 0), InvalidArgument);
+  assert.throws(() => assoc_legendre(1, -1, 0), InvalidArgument);
+  assert.throws(() => assoc_legendre(1, 0, 1.5), InvalidArgument);
+});

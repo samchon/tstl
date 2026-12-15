@@ -6,19 +6,49 @@
  */
 //================================================================
 import { InvalidArgument } from "../../exception/InvalidArgument";
-import { MathUtil } from "./MathUtil";
 
+/**
+ * Validate the modulus of an elliptic integral and evaluate it at any
+ * amplitude.
+ *
+ * `integral` only has to cover `|phi| <= π/2`, from `sin(phi)` and
+ * `cos(phi)`; every elliptic integral is odd in `phi`, and gains its complete
+ * value twice over each half turn, so
+ * `I(mπ + r) = 2m I(π/2) + I(r)`.
+ *
+ * @param func Name of the public function, for the error message.
+ * @param k Elliptic modulus.
+ * @param phi Amplitude in radians.
+ * @param integral Integral from `0` to an amplitude in `[-π/2, π/2]`, given
+ * that amplitude's sine and cosine.
+ * @returns The integral from `0` to `phi`.
+ * @throws {@link InvalidArgument} when `|k| > 1`.
+ */
 export function _Ellint_post_process(
   func: string,
   k: number,
   phi: number,
-  formula: (x: number) => number,
+  integral: (sin: number, cos: number) => number,
 ): number {
   if (Math.abs(k) > 1)
     throw new InvalidArgument(
       `Error on std.${func}(): must be |k| <= 1 -> (k = ${k}).`,
     );
 
-  const area: number = MathUtil.integral(formula, 0, phi);
-  return phi < 0 ? -area : area;
+  if (Math.abs(phi) <= Math.PI / 2) return _Reduced(phi, integral);
+
+  const turns: number = Math.round(phi / Math.PI);
+  return (
+    2 * turns * integral(1, 0) +
+    _Reduced(phi - turns * Math.PI, integral)
+  );
+}
+
+function _Reduced(
+  phi: number,
+  integral: (sin: number, cos: number) => number,
+): number {
+  // cos(π/2) IS NOT EXACTLY ZERO IN DOUBLES; THE COMPLETE INTEGRAL NEEDS IT TO BE
+  if (Math.abs(phi) === Math.PI / 2) return Math.sign(phi) * integral(1, 0);
+  return integral(Math.sin(phi), Math.cos(phi));
 }

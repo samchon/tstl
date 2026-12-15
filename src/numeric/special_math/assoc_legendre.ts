@@ -28,51 +28,23 @@ export function assoc_legendre(n: number, m: number, x: number): number {
       `Error on std.assoc_legendre(): must be |x| <= 1 -> (x = ${x}).`,
     );
 
-  // MEMORIZATION
-  const matrix: number[][] = [[1, x]];
-  matrix.length = m + 1;
+  else if (m > n) return 0;
 
-  for (let i: number = 1; i < matrix.length; ++i) matrix[i] = [];
+  // P_m^m = (-1)^m (2m - 1)!! (1 - x²)^(m/2), WITH THE CONDON-SHORTLEY PHASE
+  const root: number = Math.sqrt((1 - x) * (1 + x));
+  let diagonal: number = 1;
+  for (let i: number = 1; i <= m; ++i) diagonal *= -(2 * i - 1) * root;
+  if (n === m) return diagonal;
 
-  // COMPUTE RETURN VALUE
-  return _Compute_assoc_legendre(n, m, x, matrix);
-}
-
-function _Compute_legendre(n: number, x: number, memory: number[]): number {
-  if (memory.length > n) return memory[n];
-
-  const pn_1: number = _Compute_legendre(n - 1, x, memory);
-  const pn_2: number = _Compute_legendre(n - 2, x, memory);
-
-  let ret: number = (2 * n - 1) * x * pn_1 - (n - 1) * pn_2;
-  ret /= n;
-
-  memory[n] = ret;
-  return ret;
-}
-
-function _Compute_assoc_legendre(
-  n: number,
-  m: number,
-  x: number,
-  matrix: number[][],
-): number {
-  if (n < 0) n = -n - 1;
-
-  if (m === 0) return _Compute_legendre(n, x, matrix[0]);
-  else if (matrix[m].length > n && matrix[m][n] !== undefined)
-    return matrix[m][n];
-
-  const left: number =
-    (n - m + 1) *
-    (n - m + 2) *
-    _Compute_assoc_legendre(n + 1, m - 1, x, matrix);
-  const right: number =
-    (n + m - 1) * (n + m) * _Compute_assoc_legendre(n - 1, m - 1, x, matrix);
-
-  let ret: number = (left - right) / (2 * n + 1);
-  ret /= Math.sqrt(1 - x * x);
-
-  matrix[m][n] = ret;
-  return ret;
+  // (l - m) P_l^m = (2l - 1) x P_(l-1)^m - (l + m - 1) P_(l-2)^m
+  // AT x = 0 THE x TERMS ARE ZERO EVEN WHEN P_m^m HAS OVERFLOWED
+  let previous: number = diagonal;
+  let current: number = x === 0 ? 0 : x * (2 * m + 1) * diagonal;
+  for (let l: number = m + 2; l <= n; ++l)
+    [previous, current] = [
+      current,
+      ((x === 0 ? 0 : (2 * l - 1) * x * current) - (l + m - 1) * previous) /
+        (l - m),
+    ];
+  return current;
 }
