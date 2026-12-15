@@ -13,6 +13,11 @@ void test("returns the first occurrence without reading past either end", () => 
     search(begin(values), end(values), begin(needle), end(needle)).index(),
     3,
   );
+  const inner: number[] = [2, 1];
+  assert.equal(
+    search(begin(values), end(values), begin(inner), end(inner)).index(),
+    1,
+  );
   const tail: number[] = [3, 4];
   assert.ok(
     search(begin(values), end(values), begin(tail), end(tail)).equals(
