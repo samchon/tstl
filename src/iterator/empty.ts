@@ -16,6 +16,6 @@ import { IEmpty } from "../internal/container/partial/IEmpty";
  * when the array contains an element.
  */
 export function empty(source: Array<any> | IEmpty): boolean {
-  if (source instanceof Array) return source.length !== 0;
+  if (source instanceof Array) return source.length === 0;
   else return source.empty();
 }
