@@ -26,6 +26,14 @@ void test("serves a queue first-in first-out and a stack last-in first-out", () 
   ]);
 });
 
+void test("reads undefined from the top of an empty stack, as master did", () => {
+  const stack: Stack<number> = new Stack();
+  assert.equal(stack.top(), undefined);
+  stack.push(1);
+  stack.pop();
+  assert.equal(stack.top(), undefined);
+});
+
 void test("copies independently and swaps the underlying storage", () => {
   const x: Stack<number> = new Stack();
   x.push(1, 2);

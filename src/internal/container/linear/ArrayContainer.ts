@@ -144,7 +144,8 @@ export abstract class ArrayContainer<
   public front(val: T): void;
 
   public front(val?: T): T | undefined {
-    if (arguments.length === 0) return this.at(0);
+    // UNCHECKED LIKE std::vector::front(): AN EMPTY VECTOR OR DEQUE GIVES undefined
+    if (arguments.length === 0) return this._At(0);
     this.set(0, val!);
     return undefined;
   }
@@ -161,7 +162,7 @@ export abstract class ArrayContainer<
 
   public back(val?: T): T | undefined {
     const index: number = this.size() - 1;
-    if (arguments.length === 0) return this.at(index);
+    if (arguments.length === 0) return this._At(index);
     this.set(index, val!);
     return undefined;
   }

@@ -272,9 +272,10 @@ export class Deque<T>
   }
 
   private _Fetch_index(index: number): Pair<number, number> {
-    // Fetch row and column's index.
+    // Fetch row and column's index. THE LAST ROW TAKES ANY REMAINDER, SO THE
+    // UNCHECKED front() OF AN EMPTY DEQUE READS undefined FROM ITS ONLY ROW
     let row: number;
-    for (row = 0; row < this.matrix_.length; row++) {
+    for (row = 0; row < this.matrix_.length - 1; row++) {
       const array: Array<T> = this.matrix_[row];
       if (index < array.length) break;
 

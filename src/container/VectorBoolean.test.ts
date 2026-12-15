@@ -43,6 +43,11 @@ void test("pops a last run of one element and keeps empty runs out", () => {
   vector.insert(vector.end(), 0, true);
   vector.resize(3);
   assert.deepEqual(vector.toJSON(), [false, false, false]);
+
+  // AN EMPTY RUN INSIDE THE VECTOR OVERWROTE ITS SUCCESSORS AT ONCE
+  const runs: VectorBoolean = new VectorBoolean([true, true, true, false, true]);
+  runs.insert(runs.begin().advance(2), 0, false);
+  assert.deepEqual(runs.toJSON(), [true, true, true, false, true]);
 });
 
 void test("flips every element and swaps or copies storage", () => {

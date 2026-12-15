@@ -34,6 +34,8 @@ void test("pops the greatest element first through interleaved edits", () => {
     drain(queue),
     model.sort((x, y) => y - x),
   );
+  // MASTER READ undefined FROM THE TOP OF AN EMPTY QUEUE; KEEP IT
+  assert.equal(queue.top(), undefined);
 });
 
 void test("builds a heap from an unordered range", () => {
