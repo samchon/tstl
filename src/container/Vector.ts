@@ -94,7 +94,7 @@ export class Vector<T>
       // COPY CONSTRUCTOR
       const v: Vector<T> = args[0];
       this.data_ = v.data_.slice();
-    } else if (args.length === 2) {
+    } else {
       // ASSIGN CONSTRUCTOR
       this.data_ = [];
       this.assign(args[0], args[1]);

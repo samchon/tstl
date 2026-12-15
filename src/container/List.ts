@@ -100,7 +100,7 @@ export class List<T>
       // COPY CONSTRUCTOR
       const container: List<T> = args[0];
       this.assign(container.begin(), container.end());
-    } else if (args.length === 2) {
+    } else {
       // ASSIGN CONTRUCTOR
       this.assign(args[0], args[1]);
     }
