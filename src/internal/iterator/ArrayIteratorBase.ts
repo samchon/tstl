@@ -89,7 +89,8 @@ export abstract class ArrayIteratorBase<
    * @inheritDoc
    */
   public get value(): T {
-    return this.array_.at(this.index_);
+    // UNCHECKED, LIKE DEREFERENCING A std::vector ITERATOR
+    return this.array_._Read(this.index_);
   }
 
   /**

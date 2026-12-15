@@ -16,17 +16,21 @@ void test("rejects indexes outside [0, size) like std::vector::at", () => {
   ]) {
     assert.throws(() => container.at(-1), OutOfRange);
     assert.throws(() => container.at(2), OutOfRange);
-    assert.throws(() => container.nth(2).value, OutOfRange);
     assert.throws(() => container.set(2, true as never), /\.set\(\)/);
+    assert.throws(() => (container.nth(2).value = true as never), /\.set\(\)/);
   }
 });
 
-void test("reads front() and back() without the bounds check of at()", () => {
+void test("reads front(), back() and iterators without the bounds check of at()", () => {
   // MASTER RETURNED undefined FROM AN EMPTY VECTOR OR DEQUE; KEEP IT
   for (const container of [new Vector<number>(), new Deque<number>()]) {
     assert.equal(container.front(), undefined);
     assert.equal(container.back(), undefined);
+    assert.equal(container.begin().value, undefined);
+    assert.equal(container.rbegin().value, undefined);
   }
+  assert.equal(new Vector([1]).end().value, undefined);
+  assert.equal(new Deque([1]).end().value, undefined);
   const deque: Deque<number> = new Deque([1, 2, 3]);
   deque.pop_front();
   assert.deepEqual([deque.front(), deque.back()], [2, 3]);

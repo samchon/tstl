@@ -102,6 +102,18 @@ export abstract class ArrayContainer<
   protected abstract _At(index: number): T;
 
   /**
+   * Read the element at the given index without the bounds check of
+   * {@link at}, as dereferencing an iterator does.
+   *
+   * @param index Zero-based position.
+   * @returns The element at the *index*, or what the storage holds there.
+   * @internal
+   */
+  public _Read(index: number): T {
+    return this._At(index);
+  }
+
+  /**
    * Replace the element at the given zero-based index.
    *
    * @param index Zero-based position.
