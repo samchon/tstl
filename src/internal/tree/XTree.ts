@@ -20,7 +20,6 @@ export abstract class XTree<T> {
   protected root_: XTreeNode<T> | null;
 
   private comp_: Comparator<T>;
-  private equal_: Comparator<T>;
 
   /* ---------------------------------------------------------
         CONSTRUCTOR
@@ -29,9 +28,6 @@ export abstract class XTree<T> {
     this.root_ = null;
 
     this.comp_ = comp;
-    this.equal_ = function (x: T, y: T): boolean {
-      return !comp(x, y) && !comp(y, x);
-    };
   }
 
   public clear(): void {
@@ -45,12 +41,6 @@ export abstract class XTree<T> {
     ============================================================
         GETTERS
     --------------------------------------------------------- */
-  public get(val: T): XTreeNode<T> | null {
-    const ret = this.nearest(val);
-    if (ret === null || !this.equal_(val, ret.value)) return null;
-    else return ret;
-  }
-
   public nearest(val: T): XTreeNode<T> | null {
     // NEED NOT TO ITERATE
     if (this.root_ === null) return null;
@@ -151,8 +141,8 @@ export abstract class XTree<T> {
         ERASE
     --------------------------------------------------------- */
   public erase(val: T): void {
-    let node: XTreeNode<T> | null = this.get(val);
-    if (node === null) return; // UNABLE TO FIND THE MATCHED NODE
+    // THE CONTAINERS ERASE ONLY THE ELEMENTS THE TREE HOLDS
+    let node: XTreeNode<T> = this.nearest(val)!;
 
     if (node.left !== null && node.right !== null) {
       const pred: XTreeNode<T> = this._Fetch_maximum(node.left);

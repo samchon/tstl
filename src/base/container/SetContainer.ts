@@ -229,6 +229,7 @@ export abstract class SetContainer<
   ): IteratorT {
     // ERASE
     const it = this.data_.erase(first, last);
+    if (first.equals(this.data_.end())) return it; // ERASING END() IS A NO-OP
 
     // POST-PROCESS
     this._Handle_erase(first, last);

@@ -1,0 +1,75 @@
+import assert from "node:assert/strict";
+import { test } from "vitest";
+
+import { HashMap } from "../../container/HashMap";
+import { HashMultiMap } from "../../container/HashMultiMap";
+import { TreeMap } from "../../container/TreeMap";
+import { TreeMultiMap } from "../../container/TreeMultiMap";
+import { FlatMap } from "../../experimental/container/FlatMap";
+import { FlatMultiMap } from "../../experimental/container/FlatMultiMap";
+import { Pair } from "../../utility/Pair";
+import { MapContainer } from "./MapContainer";
+
+type Map_ = MapContainer<number, string, boolean, any, any, any>;
+const MAPS: Array<[new () => Map_, boolean]> = [
+  [HashMap, true],
+  [TreeMap, true],
+  [FlatMap, true],
+  [HashMultiMap, false],
+  [TreeMultiMap, false],
+  [FlatMultiMap, false],
+];
+
+function entries(map: Map_): Array<[number, string]> {
+  return [...map]
+    .map((pair): [number, string] => [pair.first, pair.second])
+    .sort((x, y) => x[0] - y[0] || x[1].localeCompare(y[1]));
+}
+
+void test("erases nothing at end(), in every map kind", () => {
+  for (const [Container] of MAPS) {
+    const map: Map_ = new Container();
+    map.push(new Pair(1, "a"), new Pair(2, "b"), new Pair(3, "c"));
+
+    assert.ok(map.erase(map.end()).equals(map.end()));
+    assert.deepEqual(entries(map), [
+      [1, "a"],
+      [2, "b"],
+      [3, "c"],
+    ]);
+    for (const key of [1, 2, 3]) assert.equal(map.count(key), 1);
+  }
+});
+
+void test("inserts a pair at a hint, keeping an existing unique key", () => {
+  for (const [Container, unique] of MAPS) {
+    const map: Map_ = new Container();
+    const first = map.insert(map.end(), new Pair(2, "x"));
+    assert.deepEqual([first.first, first.second], [2, "x"]);
+
+    const second = map.insert(map.begin(), new Pair(2, "y"));
+    assert.equal(second.equals(first), unique);
+    assert.deepEqual(
+      entries(map),
+      unique
+        ? [[2, "x"]]
+        : [
+            [2, "x"],
+            [2, "y"],
+          ],
+    );
+  }
+});
+
+void test("writes a mapped value through a reverse iterator", () => {
+  for (const [Container] of MAPS) {
+    const map: Map_ = new Container();
+    map.push(new Pair(1, "a"), new Pair(2, "b"));
+    const it = map.rbegin().next();
+    const key: number = it.first;
+    it.second = "z";
+    assert.equal(it.second, "z");
+    assert.equal(map.find(key).second, "z");
+    assert.equal(map.find(3 - key).second, key === 1 ? "b" : "a");
+  }
+});

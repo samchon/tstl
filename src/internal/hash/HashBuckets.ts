@@ -131,8 +131,7 @@ export class HashBuckets<Key, Elem> {
   }
 
   public erase(val: Elem): void {
-    const bucket = this.bucket_by_element_.get(val);
-    if (bucket === undefined) return;
+    const bucket: Elem[] = this.bucket_by_element_.get(val)!;
     bucket.splice(bucket.indexOf(val), 1);
     this.bucket_by_element_.delete(val);
   }
