@@ -44,8 +44,7 @@ export function mismatch<
  * @param first1 Start of the first range.
  * @param last1 End of the first range.
  * @param first2 Start of the second range.
- * @param pred Equivalence relation: returns `true` when the arguments are
- * equal.
+ * @param pred Binary predicate: returns `true` when the arguments match.
  * @returns Positions of the first mismatching pair, or `last1` and its
  * counterpart in the second range when none exists.
  */

@@ -18,11 +18,12 @@ import { IForwardContainer } from "../container/IForwardContainer";
  * Each element compares with the last element kept, as `pred(kept, element)`.
  * The kept elements move to the front in their original order. `range` keeps
  * its size; erase from the returned position to its end to shrink it.
+ * `std::ranges::unique` also returns the end of the range.
  *
  * @param range Range to modify.
  * @param pred Equivalence relation: returns `true` when the arguments are
  * equal. Defaults to {@link equal_to}.
- * @returns The end of the kept elements.
+ * @returns End of the kept elements.
  */
 export function unique<Range extends Array<any> | IForwardContainer<any>>(
   range: Range,

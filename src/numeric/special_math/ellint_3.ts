@@ -21,6 +21,10 @@ import { _Ellint_post_process } from "../../internal/numeric/_Ellint_post_proces
  * throws for `v > 1 / sin²(phi)`, computed from the given `phi`; C++ states no
  * domain for `v`.
  *
+ * C++ returns `NaN` for every `NaN` argument. TSTL still throws for `|k| > 1`
+ * with a `NaN` `v` or `phi`, and for `v > 1 / sin²(phi)` with a `NaN` `k`. It
+ * returns `0` for a `NaN` `k` or `v` with `phi = 0`.
+ *
  * @param k Modulus in `[-1, 1]`.
  * @param v Characteristic, at most `1 / sin²(phi)`.
  * @param phi Amplitude in radians.

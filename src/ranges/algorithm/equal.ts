@@ -31,8 +31,7 @@ export function equal<
  *
  * @param range1 First range.
  * @param range2 Second range.
- * @param pred Equivalence relation: returns `true` when the arguments are
- * equal.
+ * @param pred Binary predicate: returns `true` when the arguments match.
  */
 export function equal<
   Range1 extends Array<any> | IForwardContainer<any>,

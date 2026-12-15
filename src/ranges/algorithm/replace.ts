@@ -13,7 +13,8 @@ import { IForwardContainer } from "../container/IForwardContainer";
 /**
  * Replace every element of `range` equal to `old_val` with `new_val`.
  *
- * Elements compare with {@link equal_to}.
+ * Elements compare with {@link equal_to}. `std::ranges::replace` returns the
+ * end of the range.
  *
  * @param range Range to modify.
  * @param old_val Value of the elements to replace.

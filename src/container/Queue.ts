@@ -15,7 +15,6 @@ import { List } from "./List";
  * stored in a {@link List}, which cannot be replaced; `std::queue` takes the
  * underlying container as a template argument and defaults to `std::deque`.
  *
- * @template T Element type.
  * @author Jeongho Nam - https://github.com/samchon
  */
 export class Queue<T> extends AdaptorContainer<T, List<T>, Queue<T>> {
@@ -23,12 +22,12 @@ export class Queue<T> extends AdaptorContainer<T, List<T>, Queue<T>> {
         CONSTRUCTORS
     --------------------------------------------------------- */
   /**
-   * Construct an empty queue.
+   * Create an empty queue.
    */
   public constructor();
 
   /**
-   * Construct a copy of another queue.
+   * Create a copy of another queue.
    *
    * @param obj Queue to copy the elements from.
    */

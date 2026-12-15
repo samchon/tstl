@@ -84,8 +84,7 @@ export abstract class VectorContainer<
   /**
    * Erase every element.
    *
-   * Takes time linear in `size()`. Iterators keep their indexes, so each then
-   * lies at or past the end.
+   * Iterators keep their indexes, so each then lies at or past the end.
    */
   public clear(): void {
     this.data_.splice(0, this.data_.length);
@@ -95,8 +94,8 @@ export abstract class VectorContainer<
    * Change the number of elements to `n`.
    *
    * Shrinking erases elements from the back. Growing appends `undefined`,
-   * where C++ appends value-initialized elements. Takes time linear in the
-   * difference of the sizes. Iterators keep their indexes.
+   * where C++ appends value-initialized elements. Iterators keep their
+   * indexes.
    *
    * @param n New number of elements; a non-negative integer.
    */
@@ -189,10 +188,12 @@ export abstract class VectorContainer<
   /**
    * Insert the elements of `[first, last)` before `position`.
    *
-   * Takes amortized time linear in the length of the range plus the number of
-   * elements after `position`. Before the end, it passes the elements after
-   * `position` as call arguments, so it throws a native `RangeError` when they
-   * outnumber the engine's limit on call arguments.
+   * Before the end, it cuts off the elements after `position`, appends the
+   * range, and then appends the cut elements back as call arguments. It
+   * throws a native `RangeError` when the cut elements outnumber the engine's
+   * limit on call arguments. A throw from that call or from reading the range
+   * loses the cut elements: the container keeps the elements before
+   * `position` and the range elements appended before the throw.
    *
    * @param position Position to insert before, in `[begin(), end()]`.
    * @param first Start of the range.

@@ -16,11 +16,12 @@ import { IForwardContainer } from "../container/IForwardContainer";
 /**
  * Copy `range` to the output in reverse order.
  *
- * The output range must not overlap the input.
+ * The output range must not overlap the input. `std::ranges::reverse_copy`
+ * also returns the end of the input range.
  *
  * @param range Range to copy from.
  * @param output Start of the output range.
- * @returns The end of the output range.
+ * @returns End of the output range.
  */
 export function reverse_copy<
   Range extends Array<any> | IBidirectionalContainer<any, any>,

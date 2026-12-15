@@ -104,6 +104,8 @@ export class HashBuckets<Key, Elem> {
   /**
    * Rehash to hold `length` elements within the maximum load factor.
    *
+   * Does nothing when `length` does not exceed `capacity()`.
+   *
    * @param length Number of elements to hold.
    */
   public reserve(length: number): void {
@@ -151,8 +153,8 @@ export class HashBuckets<Key, Elem> {
   /**
    * Get the index of the bucket a key belongs to.
    *
-   * A hasher may return any number, negative or fractional, so the hash is
-   * truncated and wrapped into the range of bucket indexes.
+   * A hasher may return any finite number, negative or fractional, so the
+   * hash is truncated and wrapped into the range of bucket indexes.
    *
    * @param key Key to locate.
    * @returns Index of the key's bucket.

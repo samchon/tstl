@@ -20,13 +20,14 @@ import { IForwardContainer } from "../container/IForwardContainer";
  * Both ranges must be sorted under `comp`. For a value equivalent to m elements
  * of `range1` and n of `range2`, the last max(m - n, 0) of those m elements
  * are copied. The output is sorted and must not overlap either input.
+ * `std::ranges::set_difference` also returns the end of `range1`.
  *
  * @param range1 First sorted range.
  * @param range2 Second sorted range.
  * @param output Start of the output range.
  * @param comp Strict weak ordering: returns `true` when the first argument
  * precedes the second. Defaults to {@link less}.
- * @returns The end of the output range.
+ * @returns End of the output range.
  */
 export function set_difference<
   Range1 extends Array<any> | IForwardContainer<any>,

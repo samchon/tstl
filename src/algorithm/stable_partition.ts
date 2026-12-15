@@ -15,10 +15,12 @@ import { IBidirectionalIterator } from "../iterator/IBidirectionalIterator";
  *
  * Each group keeps the relative order of its elements.
  *
+ * Uses `O(N)` extra storage, where N is the length of the range.
+ *
  * @param first Start of the range.
  * @param last End of the range.
  * @param pred Predicate selecting the elements of the first group.
- * @returns The start of the second group, or `last` when every element
+ * @returns Start of the second group, or `last` when every element
  * satisfies `pred`.
  */
 export function stable_partition<

@@ -19,12 +19,13 @@ import { IForwardContainer } from "../container/IForwardContainer";
  *
  * Each element compares with the last element copied, as
  * `pred(copied, element)`. The output range must not overlap the input.
+ * `std::ranges::unique_copy` also returns the end of the input range.
  *
  * @param range Range to copy from.
  * @param output Start of the output range.
  * @param pred Equivalence relation: returns `true` when the arguments are
  * equal. Defaults to {@link equal_to}.
- * @returns The end of the output range.
+ * @returns End of the output range.
  */
 export function unique_copy<
   Range extends Array<any> | IForwardContainer<any>,

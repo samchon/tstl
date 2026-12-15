@@ -24,7 +24,9 @@ import { _Is_repeating } from "./_Is_repeating";
  * Each iterator is a node. Insertion invalidates no iterator. Erasure
  * invalidates the iterators to the erased elements, and `insert` and `erase`
  * throw {@link InvalidArgument} for such an iterator. `clear` and `assign`
- * leave the iterators they invalidate unmarked, so this check misses them.
+ * leave the iterators they invalidate unmarked, so this check misses them:
+ * inserting or erasing through such an iterator corrupts the list without an
+ * error, leaving `size()` and the elements in disagreement.
  *
  * @template SourceT Container type that the iterators report as their source.
  *
@@ -145,8 +147,8 @@ export abstract class ListContainer<
    * Change the number of elements to `n`.
    *
    * Shrinking erases elements from the back. Growing appends `undefined`,
-   * where C++ appends value-initialized elements. Takes time linear in the
-   * difference of the sizes. Invalidates the iterators to the erased elements.
+   * where C++ appends value-initialized elements. Invalidates the iterators to
+   * the erased elements.
    *
    * @param n New number of elements; a non-negative integer.
    */

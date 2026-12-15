@@ -16,12 +16,13 @@ import { IForwardContainer } from "../container/IForwardContainer";
 /**
  * Copy the elements of `range` not satisfying `pred` to the output.
  *
- * The output range must not overlap the input.
+ * The output range must not overlap the input. `std::ranges::remove_copy_if`
+ * also returns the end of the input range.
  *
  * @param range Range to copy from.
  * @param output Start of the output range.
  * @param pred Predicate selecting the elements to skip.
- * @returns The end of the output range.
+ * @returns End of the output range.
  */
 export function remove_copy_if<
   Range extends Array<any> | IForwardContainer<any>,

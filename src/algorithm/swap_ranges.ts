@@ -19,7 +19,7 @@ import { iter_swap } from "./iter_swap";
  * @param first1 Start of the first range.
  * @param last1 End of the first range.
  * @param first2 Start of the second range.
- * @returns The end of the swapped elements in the second range.
+ * @returns End of the swapped elements in the second range.
  */
 export function swap_ranges<
   ForwardIterator1 extends General<

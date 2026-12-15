@@ -61,12 +61,15 @@ export interface IHashMap<
    * pointed to, so the end of a bucket equals `end()`; an ordinary
    * iterator's `equals()` returns `false` for a bucket iterator. Once its
    * entry leaves the bucket by erasure or rehash, its `next()` and `prev()`
-   * throw {@link InvalidArgument}.
+   * throw {@link InvalidArgument}. Once a rehash or `clear()` leaves no
+   * bucket at `index`, they throw a native `TypeError` instead, as do those
+   * of `end(index)`.
    *
    * @param index Bucket index in `[0, bucket_count())`.
    * @returns Bucket iterator to the first entry of the bucket, or to the end
    * of the bucket when it is empty.
-   * @throws {@link OutOfRange} when `index` is not a bucket index.
+   * @throws {@link OutOfRange} when `index` is not an integer in
+   * `[0, bucket_count())`.
    */
   begin(index: number): IHashMap.Iterator<Key, T, Unique, Source>;
 
@@ -82,7 +85,8 @@ export interface IHashMap<
    * of a bucket reads as `end()` does.
    *
    * @param index Bucket index in `[0, bucket_count())`.
-   * @throws {@link OutOfRange} when `index` is not a bucket index.
+   * @throws {@link OutOfRange} when `index` is not an integer in
+   * `[0, bucket_count())`.
    */
   end(index: number): IHashMap.Iterator<Key, T, Unique, Source>;
 }

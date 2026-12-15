@@ -20,7 +20,7 @@ import { IForwardIterator } from "../iterator/IForwardIterator";
  * @param result Start of the output range.
  * @param pred Predicate selecting the elements to replace.
  * @param new_val Value to write in their place.
- * @returns The end of the output range.
+ * @returns End of the output range.
  */
 export function replace_copy_if<
   InputIterator extends Readonly<

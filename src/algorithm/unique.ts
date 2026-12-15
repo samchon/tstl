@@ -22,7 +22,7 @@ import { IForwardIterator } from "../iterator/IForwardIterator";
  * @param last End of the range.
  * @param pred Equivalence relation: returns `true` when the arguments are
  * equal. Defaults to {@link equal_to}.
- * @returns The end of the kept elements.
+ * @returns End of the kept elements.
  */
 export function unique<
   InputIterator extends General<

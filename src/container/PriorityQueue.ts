@@ -22,7 +22,6 @@ import { Vector } from "./Vector";
  * `std::priority_queue` takes the underlying container as a template argument.
  * With the default {@link less}, the top is the largest element.
  *
- * @template T Element type.
  * @author Jeongho Nam - https://github.com/samchon
  */
 export class PriorityQueue<T> extends AdaptorContainer<
@@ -39,7 +38,7 @@ export class PriorityQueue<T> extends AdaptorContainer<
         CONSTURCTORS
     --------------------------------------------------------- */
   /**
-   * Construct an empty priority queue.
+   * Create an empty priority queue.
    *
    * @param comp Strict weak ordering: returns `true` when the first argument
    * precedes the second. Defaults to {@link less}.
@@ -47,7 +46,7 @@ export class PriorityQueue<T> extends AdaptorContainer<
   public constructor(comp?: Comparator<T>);
 
   /**
-   * Construct a copy of another priority queue.
+   * Create a copy of another priority queue.
    *
    * The copy uses the comparator of `obj`.
    *
@@ -56,9 +55,7 @@ export class PriorityQueue<T> extends AdaptorContainer<
   public constructor(obj: PriorityQueue<T>);
 
   /**
-   * Construct a priority queue from the elements of `[first, last)`.
-   *
-   * Takes time linear in the length of the range.
+   * Create a priority queue from the elements of `[first, last)`.
    *
    * @param first Start of the range.
    * @param last End of the range.
@@ -113,8 +110,6 @@ export class PriorityQueue<T> extends AdaptorContainer<
    *
    * The queue must be nonempty. This is not checked: an empty queue gives
    * `undefined`.
-   *
-   * @returns The top element.
    */
   public top(): T {
     return this.source_.front();

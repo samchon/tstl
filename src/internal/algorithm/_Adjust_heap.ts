@@ -26,7 +26,8 @@ import { _Promote_heap } from "./_Promote_heap";
  * @param value Value to insert.
  * @param comp Strict weak ordering: returns `true` when the first argument
  * precedes the second.
- * @see https://github.com/electronicarts/EASTL/blob/master/include/EASTL/heap.h
+ * @see EASTL `heap.h`:
+ * https://github.com/electronicarts/EASTL/blob/master/include/EASTL/heap.h
  */
 export function _Adjust_heap<
   RandomAccessIterator extends General<

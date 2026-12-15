@@ -13,6 +13,8 @@ import { IBidirectionalContainer } from "../container/IBidirectionalContainer";
 /**
  * Reverse the order of the elements in `range`.
  *
+ * `std::ranges::reverse` returns the end of the range.
+ *
  * @param range Range to reverse.
  */
 export function reverse<

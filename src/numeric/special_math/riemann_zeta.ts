@@ -19,9 +19,9 @@ import { tgamma } from "./tgamma";
  * @param arg Argument.
  * @returns `ζ(arg)`: `Infinity` at `1`, `1` at `Infinity` and `NaN` at
  * `-Infinity`.
- * @see http://en.cppreference.com/w/cpp/numeric/special_math/riemann_zeta
  * @see P. Borwein, "An efficient algorithm for the Riemann zeta function",
  * Canadian Mathematical Society Conference Proceedings 27 (2000), pp. 29-34.
+ * @see https://dlmf.nist.gov/25.4.E2
  */
 export function riemann_zeta(arg: number): number {
   if (arg === 1) return Infinity;

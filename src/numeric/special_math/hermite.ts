@@ -15,6 +15,8 @@ import { _Recurrence } from "../../internal/numeric/_Recurrence";
  * Fractional `n` is rounded down. The result is `NaN` when the rounded `n`
  * exceeds `1e6`; C++ leaves `n >= 128` implementation-defined.
  *
+ * A `NaN` `x` gives `1` for a rounded `n` of `0`, where C++ returns `NaN`.
+ *
  * @param n Degree, nonnegative.
  * @param x Argument.
  * @throws {@link InvalidArgument} when `n < 0`.

@@ -21,6 +21,8 @@ import { merge } from "./merge";
  * Both ranges must be sorted under `comp`. The merge is stable. Equivalent
  * elements of the first range precede those of the second.
  *
+ * Uses `O(N)` extra storage, where N is the length of `[first, last)`.
+ *
  * @param first Start of the first sorted range.
  * @param middle End of the first sorted range and start of the second.
  * @param last End of the second sorted range.

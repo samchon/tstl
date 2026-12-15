@@ -16,8 +16,8 @@ import { IForwardContainer } from "../container/IForwardContainer";
  * Find the first pair of adjacent elements that satisfy `pred`.
  *
  * @param range Range to search.
- * @param pred Equivalence relation: returns `true` when the arguments are
- * equal. Defaults to {@link equal_to}.
+ * @param pred Binary predicate applied to each pair of adjacent elements:
+ * returns `true` when the pair matches. Defaults to {@link equal_to}.
  * @returns Position of the first element of the first matching pair, or the end
  * of `range` when no pair matches.
  */

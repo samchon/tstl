@@ -13,6 +13,7 @@ import { IForwardContainer } from "../container/IForwardContainer";
  * Assign `value` to the first `n` elements of `range`.
  *
  * `range` must hold at least `n` elements. A nonpositive `n` assigns nothing.
+ * `std::ranges::fill_n` takes an iterator instead of a range.
  *
  * @param range Range to assign.
  * @param n Number of elements to assign.

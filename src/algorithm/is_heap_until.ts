@@ -22,7 +22,8 @@ import { distance } from "../iterator/distance";
  * precedes the second. Defaults to {@link less}.
  * @returns End of the longest heap prefix, which is `last` when the whole range
  * is a heap.
- * @see https://github.com/llvm/llvm-project/blob/main/libcxx/include/__algorithm/is_heap_until.h
+ * @see libc++ `is_heap_until.h`:
+ * https://github.com/llvm/llvm-project/blob/main/libcxx/include/__algorithm/is_heap_until.h
  */
 export function is_heap_until<
   RandomAccessIterator extends Readonly<

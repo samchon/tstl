@@ -18,7 +18,7 @@ import { IForwardContainer } from "../container/IForwardContainer";
  * of the range, the range is unchanged.
  *
  * C++23 `std::ranges::shift_left` returns the subrange of the shifted
- * elements; this overload is declared to return `void`.
+ * elements.
  *
  * @param range Range to shift.
  * @param n Number of positions to shift, nonnegative.

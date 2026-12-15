@@ -23,8 +23,8 @@ import { mismatch } from "./mismatch";
  * The second range is `[first2, first2 + N)`, where N is the length of
  * `[first1, last1)`, and must hold N elements.
  *
- * Performs N applications of `pred` when the ranges are equal, and `O(N^2)` in
- * the worst case.
+ * Performs `N` applications of `pred` when the ranges are equal, and `O(N^2)`
+ * in the worst case.
  *
  * @param first1 Start of the first range.
  * @param last1 End of the first range.

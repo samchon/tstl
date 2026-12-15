@@ -136,7 +136,8 @@ export abstract class MapContainer<
    * worst-case linear time in a hash map.
    *
    * @param key Key to search for.
-   * @returns Iterator to such an entry, or `end()` when there is none.
+   * @returns Iterator to the first such entry in traversal order, or `end()`
+   * when there is none.
    */
   public abstract find(key: Key): IteratorT;
 
@@ -226,10 +227,13 @@ export abstract class MapContainer<
    * Insert an entry made of `key` and `val`.
    *
    * A unique-key map inserts nothing when an equivalent key is present. Takes
-   * `O(log N)` time in a tree map, average constant and worst-case linear
-   * time in a hash map, and linear time in a flat map. Iterators stay valid,
-   * except in a flat map, where each iterator at or after the insertion
-   * position keeps its index and then refers to another entry.
+   * `O(log N)` time in a tree map, linear time in a flat map, and average
+   * constant, worst-case linear time in a `HashMap`. A `HashMultiMap` takes
+   * average time linear in the number of entries with an equivalent key,
+   * where C++ takes average constant time. Iterators stay valid, except the
+   * bucket iterators whose entry a rehash moves to another bucket, and except
+   * in a flat map, where each iterator at or after the insertion position
+   * keeps its index and then refers to another entry.
    *
    * @param key Key of the new entry.
    * @param val Mapped value of the new entry.
@@ -244,19 +248,22 @@ export abstract class MapContainer<
   /**
    * Insert an entry made of `key` and `val`, suggesting `hint` as its place.
    *
-   * A unique-key map inserts nothing when an equivalent key is present. Takes
-   * `O(log N)` time in a tree map, average constant and worst-case linear
-   * time in a hash map, and linear time in a flat map. Iterators stay valid,
-   * except in a flat map, where each iterator at or after the insertion
-   * position keeps its index and then refers to another entry.
+   * `hint` must be an iterator of this map that was not erased; otherwise the
+   * call can also throw {@link OutOfRange} or a native `TypeError`. A
+   * unique-key map inserts nothing when an equivalent key is present. Takes
+   * the time of `emplace()`. Iterators stay valid, except the bucket
+   * iterators whose entry a rehash moves to another bucket, and except in a
+   * flat map, where each iterator at or after the insertion position keeps
+   * its index and then refers to another entry.
    *
    * @param hint Position the new entry is suggested to precede.
    * @param key Key of the new entry.
    * @param val Mapped value of the new entry.
    * @returns Iterator to the new entry, or in a unique-key map to the entry
    * with an equivalent key.
-   * @throws {@link InvalidArgument} when the map inserts at a `hint` that
-   * belongs to another map or was erased from a tree or hash map.
+   * @throws {@link InvalidArgument} when the map is to insert the entry just
+   * before a `hint` that belongs to another map or was erased from a tree or
+   * hash map.
    */
   public abstract emplace_hint(hint: IteratorT, key: Key, val: T): IteratorT;
 
@@ -276,14 +283,16 @@ export abstract class MapContainer<
   /**
    * Insert an entry with the key and mapped value of `pair`, near `hint`.
    *
-   * Does what `emplace_hint(hint, pair.first, pair.second)` does.
+   * Does what `emplace_hint(hint, pair.first, pair.second)` does, so `hint`
+   * must be an iterator of this map that was not erased.
    *
    * @param hint Position the new entry is suggested to precede.
    * @param pair Key and mapped value of the new entry.
    * @returns Iterator to the new entry, or in a unique-key map to the entry
    * with an equivalent key.
-   * @throws {@link InvalidArgument} when the map inserts at a `hint` that
-   * belongs to another map or was erased from a tree or hash map.
+   * @throws {@link InvalidArgument} when the map is to insert the entry just
+   * before a `hint` that belongs to another map or was erased from a tree or
+   * hash map.
    */
   public insert(hint: IteratorT, pair: IPair<Key, T>): IteratorT;
   /**
@@ -333,10 +342,13 @@ export abstract class MapContainer<
   /**
    * Erase the entries whose key is equivalent to `key`.
    *
-   * Takes the time of `find()` plus that of erasing each entry by iterator.
-   * Only iterators to the erased entries become invalid, except in a flat
-   * map, where each iterator at or after the first erased position keeps its
-   * index and then refers to another entry or the end.
+   * Takes `O((K + 1) log N)` time in a tree map, for `K` erased entries,
+   * where C++ takes `O(log N + K)`. Takes linear time in a flat map, average
+   * constant, worst-case linear time in a `HashMap`, and average
+   * `O(K^2 + 1)` time in a `HashMultiMap`, where C++ takes average
+   * `O(K + 1)`. Only iterators to the erased entries become invalid, except
+   * in a flat map, where each iterator at or after the first erased position
+   * keeps its index and then refers to another entry or the end.
    *
    * @param key Key to search for.
    * @returns The number of erased entries.
@@ -347,10 +359,18 @@ export abstract class MapContainer<
    * Erase the entry at `it`.
    *
    * Erasing `end()` erases nothing. Takes `O(log N)` time in a tree map, where
-   * C++ takes amortized constant time; average constant and worst-case linear
-   * time in a hash map; and linear time in a flat map. Only `it` becomes
-   * invalid, except in a flat map, where each iterator at or after `it` keeps
-   * its index and then refers to another entry or the end.
+   * C++ takes amortized constant time. Takes linear time in a flat map,
+   * average constant, worst-case linear time in a `HashMap`, and in a
+   * `HashMultiMap` average time linear in the number of entries with a key
+   * equivalent to that of `it`, where C++ takes average constant time. Only
+   * `it` becomes invalid, except in a flat map, where each iterator at or
+   * after `it` keeps its index and then refers to another entry or the end.
+   *
+   * An iterator of another map is taken as a key: the call erases as
+   * `erase(key)` does and returns the number of erased entries, not an
+   * iterator. Under {@link less}, such an iterator compares equivalent to
+   * keys unrelated to it, every number key among them, so a tree or flat map
+   * then erases those entries.
    *
    * @param it Iterator to the entry, or a bucket iterator of a hash map.
    * @returns Iterator to the entry that followed the erased one in traversal
@@ -365,20 +385,28 @@ export abstract class MapContainer<
   /**
    * Erase the entries in `[begin, end)`.
    *
+   * `[begin, end)` must be a valid range of this map. In a tree or hash map,
+   * an `end` of another map or one that precedes `begin` makes the call throw
+   * {@link OutOfRange} or a native `TypeError` and leaves the map corrupt.
+   *
    * Takes `O(K log N)` time for `K` erased entries in a tree map, where C++
-   * takes `O(log N + K)`; average `O(K)` time in a hash map; and linear time
-   * in a flat map. In a hash map, `begin` and `end` may be bucket iterators
-   * of one bucket, to erase the entries of the bucket between them. Only
-   * iterators to the erased entries become invalid, except in a flat map,
-   * where each iterator at or after `begin` keeps its index and then refers
-   * to another entry or the end.
+   * takes `O(log N + K)`. Takes linear time in a flat map, average `O(K)`
+   * time in a `HashMap`, and in a `HashMultiMap` average time linear in the
+   * number of entries with a key equivalent to that of each erased entry, so
+   * `O(K^2)` for `K` entries with equivalent keys, where C++ takes average
+   * `O(K)`. When `begin` or `end` is a bucket iterator of a hash map, the
+   * call erases one by one the entries `begin` visits through `next()` before
+   * it reaches `end`. Only iterators to the erased entries become invalid,
+   * except in a flat map, where each iterator at or after `begin` keeps its
+   * index and then refers to another entry or the end.
    *
    * @param begin Start of the range.
    * @param end End of the range.
-   * @returns Iterator to the position that followed the range.
+   * @returns `end`, or in a flat map, the position of `begin`, which now
+   * holds the entry `end` referred to.
    * @throws {@link InvalidArgument} when `begin`, or in a flat map `end`,
    * belongs to another map; when `begin` was erased from a tree or hash map;
-   * or when bucket iterator `end` is not reachable from `begin`.
+   * or when a range bounded by a bucket iterator reaches an end before `end`.
    * @throws {@link RangeError} when `begin` follows `end` in a flat map.
    * @throws {@link OutOfRange} when a flat map gets an iterator before
    * `begin()`.
@@ -441,10 +469,13 @@ export abstract class MapContainer<
    * Transfer the entries of `source` into this map.
    *
    * A unique-key map leaves in `source` each entry whose key it already has;
-   * a multimap takes every entry. Unlike C++, which relinks the nodes, this
-   * map inserts copies of the entries and erases them from `source`, so
-   * iterators to the transferred entries become invalid instead of referring
-   * into this map. Costs one insertion per entry of `source`.
+   * a multimap takes every entry. A multimap must not merge itself: the call
+   * then empties a hash or flat multimap and never returns in a tree
+   * multimap. This map inserts copies of the entries and erases them from
+   * `source`, so iterators to the transferred entries become invalid. C++
+   * tree and hash maps relink the nodes instead, so those iterators refer
+   * into this map; C++ flat maps have no `merge()`. Costs one insertion per
+   * entry of `source`.
    *
    * @param source Map whose entries are transferred.
    */

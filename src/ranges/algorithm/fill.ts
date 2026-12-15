@@ -13,7 +13,7 @@ import { IForwardContainer } from "../container/IForwardContainer";
 /**
  * Assign `value` to every element of `range`.
  *
- * Returns nothing, where `std::ranges::fill` returns the end of the range.
+ * `std::ranges::fill` returns the end of the range.
  *
  * @param range Range to assign.
  * @param value Value to assign.

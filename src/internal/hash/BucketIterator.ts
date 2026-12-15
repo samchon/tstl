@@ -31,7 +31,8 @@ export namespace BucketIterator {
    * @param source Container, named in the error.
    * @param method Method, named in the error.
    * @returns The elements in the bucket.
-   * @throws {@link OutOfRange} when `index` is not in `[0, length())`.
+   * @throws {@link OutOfRange} when `index` is not an integer in
+   * `[0, length())`.
    */
   export function bucket<Elem>(
     buckets: IBuckets<Elem>,
@@ -59,7 +60,8 @@ export namespace BucketIterator {
    * @param end The container's end.
    * @param at_end Whether to point to the end of the bucket.
    * @returns The bucket iterator.
-   * @throws {@link OutOfRange} when `index` is not in `[0, length())`.
+   * @throws {@link OutOfRange} when `index` is not an integer in
+   * `[0, length())`.
    */
   export function create<Elem extends INode<Elem>>(
     buckets: IBuckets<Elem>,
@@ -90,9 +92,10 @@ export namespace BucketIterator {
   /**
    * Erase a range that may be bounded by bucket iterators.
    *
-   * Without bucket iterators, the eraser removes `[first, last)` as usual.
-   * Otherwise every element `first` meets on its way to `last` is erased one
-   * by one.
+   * When neither bound is a bucket iterator, calls `eraser(first, last)`.
+   * Otherwise collects every element `first` visits through `next()` before
+   * it reaches `last`, then calls `eraser(target)` for each; when the walk
+   * throws, nothing is erased.
    *
    * @param first Start of the range.
    * @param last End of the range.

@@ -41,8 +41,7 @@ export function equal<
  * @param first1 Start of the first range.
  * @param last1 End of the first range.
  * @param first2 Start of the second range.
- * @param pred Equivalence relation: returns `true` when the arguments are
- * equal.
+ * @param pred Binary predicate: returns `true` when the arguments match.
  */
 export function equal<
   InputIterator1 extends Readonly<

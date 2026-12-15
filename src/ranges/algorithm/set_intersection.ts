@@ -20,13 +20,14 @@ import { IForwardContainer } from "../container/IForwardContainer";
  * Both ranges must be sorted under `comp`. For a value equivalent to m elements
  * of `range1` and n of `range2`, the first min(m, n) of those m elements are
  * copied. The output is sorted and must not overlap either input.
+ * `std::ranges::set_intersection` also returns the ends of both input ranges.
  *
  * @param range1 First sorted range.
  * @param range2 Second sorted range.
  * @param output Start of the output range.
  * @param comp Strict weak ordering: returns `true` when the first argument
  * precedes the second. Defaults to {@link less}.
- * @returns The end of the output range.
+ * @returns End of the output range.
  */
 export function set_intersection<
   Range1 extends Array<any> | IForwardContainer<any>,

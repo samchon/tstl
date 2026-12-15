@@ -18,7 +18,7 @@ import { IForwardIterator } from "../iterator/IForwardIterator";
  * @param first Start of the range.
  * @param last End of the range.
  * @param output Start of the output range.
- * @returns The end of the output range.
+ * @returns End of the output range.
  */
 export function reverse_copy<
   BidirectionalIterator extends Readonly<

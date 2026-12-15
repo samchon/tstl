@@ -55,12 +55,15 @@ export interface IHashSet<
    * the set's iterator to the same element, while that iterator's `equals()`
    * returns `false` for the bucket iterator. Once its element leaves the
    * bucket, by an erasure or a rehash, its `next()` and `prev()` throw
-   * {@link InvalidArgument}.
+   * {@link InvalidArgument}. Once a rehash or `clear()` leaves no bucket at
+   * `index`, they throw a native `TypeError` instead, as do those of
+   * `end(index)`.
    *
    * @param index Index of the bucket.
    * @returns A bucket iterator to the first element of the bucket, or
    * `end(index)` when the bucket is empty.
-   * @throws {@link OutOfRange} when `index` is not in `[0, bucket_count())`.
+   * @throws {@link OutOfRange} when `index` is not an integer in
+   * `[0, bucket_count())`.
    */
   begin(index: number): IHashSet.Iterator<Key, Unique, Source>;
 
@@ -76,7 +79,8 @@ export interface IHashSet<
    * visits the elements of the bucket.
    *
    * @param index Index of the bucket.
-   * @throws {@link OutOfRange} when `index` is not in `[0, bucket_count())`.
+   * @throws {@link OutOfRange} when `index` is not an integer in
+   * `[0, bucket_count())`.
    */
   end(index: number): IHashSet.Iterator<Key, Unique, Source>;
 }

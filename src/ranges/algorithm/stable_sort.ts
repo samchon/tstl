@@ -16,8 +16,10 @@ import { IRandomAccessContainer } from "../container/IRandomAccessContainer";
 /**
  * Sort `range` in place, keeping the order of equivalent elements.
  *
- * Performs O(N log N) comparisons with O(N) extra storage, where N is the
- * length of the range.
+ * `std::ranges::stable_sort` returns the end of the range.
+ *
+ * Performs `O(N log N)` comparisons with `O(N)` extra storage, where N is the
+ * length of `range`.
  *
  * @param range Range to sort.
  * @param comp Strict weak ordering: returns `true` when the first argument

@@ -23,7 +23,8 @@ import { distance } from "../iterator/distance";
  * @param last End of the range.
  * @param comp Strict weak ordering: returns `true` when the first argument
  * precedes the second. Defaults to {@link less}.
- * @see https://github.com/electronicarts/EASTL/blob/master/include/EASTL/heap.h
+ * @see EASTL `heap.h`:
+ * https://github.com/electronicarts/EASTL/blob/master/include/EASTL/heap.h
  */
 export function make_heap<
   RandomAccessIterator extends General<

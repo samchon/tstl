@@ -22,7 +22,7 @@ import { replace_copy_if } from "./replace_copy_if";
  * @param output Start of the output range.
  * @param old_val Value of the elements to replace.
  * @param new_val Value to write in their place.
- * @returns The end of the output range.
+ * @returns End of the output range.
  */
 export function replace_copy<
   InputIterator extends Readonly<

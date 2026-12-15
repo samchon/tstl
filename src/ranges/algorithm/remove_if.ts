@@ -16,10 +16,11 @@ import { IForwardContainer } from "../container/IForwardContainer";
  *
  * The kept elements move to the front in their original order. `range` keeps
  * its size; erase from the returned position to its end to shrink it.
+ * `std::ranges::remove_if` also returns the end of the range.
  *
  * @param range Range to remove from.
  * @param pred Predicate selecting the elements to remove.
- * @returns The end of the kept elements.
+ * @returns End of the kept elements.
  */
 export function remove_if<Range extends Array<any> | IForwardContainer<any>>(
   range: Range,

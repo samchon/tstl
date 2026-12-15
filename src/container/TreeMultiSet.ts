@@ -53,6 +53,9 @@ export class TreeMultiSet<Key> extends MultiTreeSet<
   /**
    * Create a set from the elements of an array.
    *
+   * Takes `O(N log N)` time, also for sorted elements, which C++ inserts in
+   * linear time.
+   *
    * @param items Elements to insert.
    * @param comp Strict weak ordering: returns `true` when the first argument
    * precedes the second. Defaults to {@link less}.
@@ -62,12 +65,17 @@ export class TreeMultiSet<Key> extends MultiTreeSet<
   /**
    * Create a copy of a set, with its comparator.
    *
+   * Takes `O(N log N)` time, where C++ takes linear time.
+   *
    * @param obj Set to copy.
    */
   public constructor(obj: TreeMultiSet<Key>);
 
   /**
    * Create a set from the elements of `[first, last)`.
+   *
+   * Takes `O(N log N)` time, also for a sorted range, which C++ inserts in
+   * linear time.
    *
    * @param first Start of the range.
    * @param last End of the range.

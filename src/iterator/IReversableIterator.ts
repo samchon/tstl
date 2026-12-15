@@ -13,6 +13,7 @@ import { IReverseIterator } from "./IReverseIterator";
  *
  * @template IteratorT Implementing iterator type.
  * @template ReverseT Reverse iterator type that `reverse()` returns.
+ *
  * @author Jeongho Nam - https://github.com/samchon
  */
 export interface IReversableIterator<

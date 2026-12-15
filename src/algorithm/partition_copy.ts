@@ -22,7 +22,7 @@ import { Pair } from "../utility/Pair";
  * @param output_true Start of the output range for elements satisfying `pred`.
  * @param output_false Start of the output range for the other elements.
  * @param pred Predicate selecting the output of each element.
- * @returns The ends of the two output ranges, in parameter order.
+ * @returns Ends of the two output ranges, in parameter order.
  */
 export function partition_copy<
   InputIterator extends Readonly<

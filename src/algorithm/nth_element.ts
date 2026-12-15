@@ -21,8 +21,8 @@ import { stable_sort } from "./stable_sort";
  * within each of the two parts is unspecified. When `nth` equals `last`, the
  * range is unchanged.
  *
- * Performs O(N) comparisons on average and O(N log N) in the worst case, where
- * N is the length of the range.
+ * Performs `O(N)` comparisons on average and `O(N log N)` in the worst case,
+ * where N is the length of the range.
  *
  * @param first Start of the range.
  * @param nth Position whose sorted element to select.
@@ -53,7 +53,8 @@ export function nth_element<
     const length: number = right - left;
     remaining_work -= length;
     if (remaining_work < 0) {
-      // Bound partitioning work when consecutive pivots shrink the range slowly.
+      // Bound partitioning work when consecutive pivots shrink the range
+      // slowly.
       stable_sort(first.advance(left), first.advance(right), comp);
       return;
     }

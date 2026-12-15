@@ -14,6 +14,11 @@ import { cyl_neumann } from "./cyl_neumann";
  * result is `NaN` where that function gives `NaN` for order `n + 1/2`. C++
  * leaves `n >= 128` implementation-defined.
  *
+ * C++ takes an unsigned `n`. TSTL neither rounds nor checks it, so a negative
+ * or fractional `n` goes into the same formula: `sph_neumann(-1, 1)` is
+ * `sin(1)`. A `NaN` `n` gives `0` for `x = Infinity`, where C++ has no `NaN`
+ * degree.
+ *
  * TSTL throws for `x <= 0`: C++ reports a domain error for `x < 0` and
  * accepts `x = 0`, where `y_n` is infinite.
  *

@@ -26,7 +26,7 @@ import { IForwardContainer } from "../container/IForwardContainer";
  * @param range Range to select from.
  * @param first Start of the output range.
  * @param n Number of elements to select.
- * @returns The end of the output range.
+ * @returns End of the output range.
  */
 export function sample<
   Range extends Array<any> | IForwardContainer<any>,

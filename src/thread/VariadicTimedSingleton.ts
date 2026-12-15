@@ -12,6 +12,10 @@ import { TimedSingleton } from "./TimedSingleton";
 /**
  * Lazily constructed values that expire, one for each distinct argument list.
  *
+ * No entry is ever removed. An expired value stays referenced until a call
+ * with its argument list constructs a new one, and the map grows by one entry
+ * for each distinct argument list.
+ *
  * @author Jeongho Nam - https://github.com/samchon
  */
 export class VariadicTimedSingleton<T, Args extends any[]> {

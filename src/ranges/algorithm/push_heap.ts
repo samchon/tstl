@@ -16,8 +16,10 @@ import { IRandomAccessContainer } from "../container/IRandomAccessContainer";
  * Insert the last element of `range` into the heap formed by the others.
  *
  * The range must be nonempty, and all but its last element must form a heap
- * under `comp`. Afterwards, `range` is a heap. Performs O(log N) comparisons,
- * where N is the length of the range.
+ * under `comp`. Afterwards, `range` is a heap. `std::ranges::push_heap`
+ * returns the end of the range.
+ *
+ * Performs `O(log N)` comparisons, where N is the length of `range`.
  *
  * @param range Range whose last element to insert.
  * @param comp Strict weak ordering: returns `true` when the first argument

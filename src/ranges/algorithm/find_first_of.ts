@@ -17,8 +17,8 @@ import { IForwardContainer } from "../container/IForwardContainer";
  *
  * Elements compare with {@link equal_to}.
  *
- * Performs at most `N M` comparisons, where N and M are the lengths of `range1`
- * and `range2`.
+ * Performs at most `N * M` comparisons, where N and M are the lengths of
+ * `range1` and `range2`.
  *
  * @param range1 Range to search.
  * @param range2 Values to search for.
@@ -33,13 +33,12 @@ export function find_first_of<
 /**
  * Find the first element of `range1` found in `range2`.
  *
- * Performs at most `N M` applications of `pred`, where N and M are the lengths
- * of `range1` and `range2`.
+ * Performs at most `N * M` applications of `pred`, where N and M are the
+ * lengths of `range1` and `range2`.
  *
  * @param range1 Range to search.
  * @param range2 Values to search for.
- * @param pred Equivalence relation: returns `true` when the arguments are
- * equal.
+ * @param pred Binary predicate: returns `true` when the arguments match.
  * @returns Position of the first match in `range1`, or the end of `range1` when
  * none exists.
  */

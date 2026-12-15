@@ -65,14 +65,20 @@ export class SharedMutex implements ISharedLockable {
         READ LOCK
     --------------------------------------------------------- */
   /**
-   * @inheritDoc
+   * Acquire a shared lock, waiting while an exclusive request holds or waits.
+   *
+   * The returned promise resolves when the caller holds the lock. Release it
+   * with `unlock_shared()`.
    */
   public lock_shared(): Promise<void> {
     return this.mutex_.lock_shared();
   }
 
   /**
-   * @inheritDoc
+   * Try to acquire a shared lock without waiting.
+   *
+   * @returns Promise resolving to `true` when the lock is acquired, or `false`
+   * when an exclusive request holds or waits.
    */
   public try_lock_shared(): Promise<boolean> {
     return this.mutex_.try_lock_shared();

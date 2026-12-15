@@ -18,8 +18,9 @@ import { distance } from "../iterator/distance";
  * Insert the element at `last - 1` into the heap `[first, last - 1)`.
  *
  * The range must be nonempty, and `[first, last - 1)` must be a heap under
- * `comp`. Afterwards, `[first, last)` is a heap. Performs O(log N)
- * comparisons, where N is the length of the range.
+ * `comp`. Afterwards, `[first, last)` is a heap.
+ *
+ * Performs `O(log N)` comparisons, where N is the length of the range.
  *
  * @param first Start of the range.
  * @param last End of the range, one past the element to insert.

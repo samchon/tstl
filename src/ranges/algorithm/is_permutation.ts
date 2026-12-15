@@ -19,8 +19,8 @@ import { IForwardContainer } from "../container/IForwardContainer";
  *
  * Ranges of different lengths are never permutations.
  *
- * Performs N applications of `pred` when the ranges are equal, and `O(N^2)` in
- * the worst case, where N is the length of `range1`.
+ * Performs `N` applications of `pred` when the ranges are equal, and `O(N^2)`
+ * in the worst case, where N is the length of `range1`.
  *
  * @param range1 First range.
  * @param range2 Second range.

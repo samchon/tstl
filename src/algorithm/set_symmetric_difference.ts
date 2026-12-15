@@ -27,7 +27,7 @@ import { copy } from "./copy";
  * @param output Start of the output range.
  * @param comp Strict weak ordering: returns `true` when the first argument
  * precedes the second. Defaults to {@link less}.
- * @returns The end of the output range.
+ * @returns End of the output range.
  */
 export function set_symmetric_difference<
   InputIterator1 extends Readonly<

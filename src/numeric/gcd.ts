@@ -10,7 +10,8 @@
  * Compute the greatest common divisor of two integers.
  *
  * Both operands must be finite. The call never returns when `y` is not `0`
- * and either operand is `NaN` or infinite.
+ * and either operand is `NaN` or infinite, except that `x = 0` with an
+ * infinite `y` gives `Infinity`.
  *
  * @param x First integer.
  * @param y Second integer.

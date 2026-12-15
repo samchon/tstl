@@ -16,12 +16,14 @@ import { IForwardContainer } from "../container/IForwardContainer";
  * Find the first occurrence of `range2` in `range1`.
  *
  * Elements compare with {@link equal_to}. An empty `range2` matches at the
- * start of `range1`. Performs O(N * M) comparisons, where N and M are the
- * lengths of `range1` and `range2`.
+ * start of `range1`. `std::ranges::search` also returns the end of the match.
+ *
+ * Performs `O(N * M)` comparisons, where N and M are the lengths of `range1`
+ * and `range2`.
  *
  * @param range1 Range to search.
  * @param range2 Sequence to find.
- * @returns The start of the first occurrence, or the end of `range1` when none
+ * @returns Start of the first occurrence, or the end of `range1` when none
  * exists.
  */
 export function search<
@@ -32,14 +34,16 @@ export function search<
 /**
  * Find the first occurrence of `range2` in `range1`.
  *
- * An empty `range2` matches at the start of `range1`. Performs O(N * M)
- * comparisons, where N and M are the lengths of `range1` and `range2`.
+ * An empty `range2` matches at the start of `range1`. `std::ranges::search`
+ * also returns the end of the match.
+ *
+ * Performs `O(N * M)` applications of `pred`, where N and M are the lengths of
+ * `range1` and `range2`.
  *
  * @param range1 Range to search.
  * @param range2 Sequence to find.
- * @param pred Equivalence relation: returns `true` when the arguments are
- * equal.
- * @returns The start of the first occurrence, or the end of `range1` when none
+ * @param pred Binary predicate: returns `true` when the arguments match.
+ * @returns Start of the first occurrence, or the end of `range1` when none
  * exists.
  */
 export function search<

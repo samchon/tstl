@@ -52,7 +52,9 @@ export class TreeSet<Key> extends UniqueTreeSet<
   /**
    * Create a set from the elements of an array.
    *
-   * Skips each element whose key is equivalent to an earlier one.
+   * Skips each element whose key is equivalent to an earlier one. Takes
+   * `O(N log N)` time, also for sorted elements, which C++ inserts in linear
+   * time.
    *
    * @param items Elements to insert.
    * @param comp Strict weak ordering: returns `true` when the first argument
@@ -63,6 +65,8 @@ export class TreeSet<Key> extends UniqueTreeSet<
   /**
    * Create a copy of a set, with its comparator.
    *
+   * Takes `O(N log N)` time, where C++ takes linear time.
+   *
    * @param container Set to copy.
    */
   public constructor(container: TreeSet<Key>);
@@ -70,7 +74,9 @@ export class TreeSet<Key> extends UniqueTreeSet<
   /**
    * Create a set from the elements of `[first, last)`.
    *
-   * Skips each element whose key is equivalent to an earlier one.
+   * Skips each element whose key is equivalent to an earlier one. Takes
+   * `O(N log N)` time, also for a sorted range, which C++ inserts in linear
+   * time.
    *
    * @param first Start of the range.
    * @param last End of the range.

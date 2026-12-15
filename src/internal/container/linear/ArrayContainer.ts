@@ -122,7 +122,8 @@ export abstract class ArrayContainer<
   /**
    * Get the element at an index.
    *
-   * @param index Zero-based index.
+   * @param index Zero-based index; an integer. A fractional or `NaN` index
+   * passes the check, and the result of the read is not defined.
    * @returns The element at `index`.
    * @throws {@link OutOfRange} when `index` is outside `[0, size())`.
    */
@@ -158,7 +159,9 @@ export abstract class ArrayContainer<
    * C++ assigns through the reference that `at` or `operator[]` returns. TSTL
    * adds `set` instead and checks the index as `at` does.
    *
-   * @param index Zero-based index.
+   * @param index Zero-based index; an integer. A fractional or `NaN` index
+   * passes the check, and the write can add a property to the storage, as in
+   * a {@link Vector}, or change another element, as in a {@link VectorBoolean}.
    * @param val New value of the element.
    * @throws {@link OutOfRange} when `index` is outside `[0, size())`.
    */
@@ -213,7 +216,8 @@ export abstract class ArrayContainer<
   public front(val: T): void;
 
   public front(val?: T): T | undefined {
-    // UNCHECKED LIKE std::vector::front(): AN EMPTY VECTOR OR DEQUE GIVES undefined
+    // UNCHECKED LIKE std::vector::front(): AN EMPTY VECTOR OR DEQUE GIVES
+    // undefined
     if (arguments.length === 0) return this._At(0);
     this.set(0, val!);
     return undefined;
@@ -264,8 +268,10 @@ export abstract class ArrayContainer<
    * Insert an element before `pos`.
    *
    * A `pos` past the end inserts at the end. Takes amortized time linear in the
-   * number of elements after `pos`. Iterators at or after `pos` keep their
-   * indexes, so they designate other elements afterward.
+   * number of elements after `pos`, except that a {@link VectorBoolean} takes
+   * time linear in the number of runs after `pos`, times a factor logarithmic
+   * in the number of runs. Iterators at or after `pos` keep their indexes, so
+   * they designate other elements afterward.
    *
    * @param pos Position to insert before.
    * @param val Element to insert.
@@ -279,8 +285,11 @@ export abstract class ArrayContainer<
    * Insert `n` copies of `val` before `pos`.
    *
    * A `pos` past the end inserts at the end. Takes amortized time linear in `n`
-   * plus the number of elements after `pos`. Iterators at or after `pos` keep
-   * their indexes, so they designate other elements afterward.
+   * plus the number of elements after `pos`, except that a
+   * {@link VectorBoolean} inserts the copies as one run, in time linear in the
+   * number of runs after `pos`, times a factor logarithmic in the number of
+   * runs. Iterators at or after `pos` keep their indexes, so they designate
+   * other elements afterward.
    *
    * @param pos Position to insert before.
    * @param n Number of copies; a non-negative integer.
@@ -296,9 +305,11 @@ export abstract class ArrayContainer<
    * Insert the elements of `[first, last)` before `pos`.
    *
    * A `pos` past the end inserts at the end. Takes amortized time linear in the
-   * length of the range plus the number of elements after `pos`. Iterators at
-   * or after `pos` keep their indexes, so they designate other elements
-   * afterward.
+   * length of the range plus the number of elements after `pos`, except that a
+   * {@link VectorBoolean} takes time linear in the length of the range plus
+   * the number of runs after `pos`, times a factor logarithmic in the number
+   * of runs. Iterators at or after `pos` keep their indexes, so they designate
+   * other elements afterward.
    *
    * @param pos Position to insert before.
    * @param first Start of the range.
@@ -401,8 +412,8 @@ export abstract class ArrayContainer<
   /**
    * Erase the last element.
    *
-   * C++ leaves popping an empty container undefined. The iterator to the
-   * erased element then equals `end()`.
+   * An iterator to the erased element equals `end()` afterward. C++ leaves
+   * popping an empty container undefined.
    *
    * @throws {@link OutOfRange} when the container is empty.
    */
@@ -420,12 +431,14 @@ export abstract class ArrayContainer<
    * Erase the element at `it`.
    *
    * An `it` at or past the end erases nothing. Takes time linear in the number
-   * of elements after `it`. Iterators at or after `it` keep their indexes, so
-   * they designate other elements afterward.
+   * of elements after `it`, except that a {@link VectorBoolean} takes time
+   * linear in the number of runs from `it` to the end, times a factor
+   * logarithmic in the number of runs. Iterators at or after `it` keep their
+   * indexes, so they designate other elements afterward.
    *
    * @param it Iterator to the element to erase.
-   * @returns An iterator at the index of `it`: the element that followed the
-   * erased one, or `end()`.
+   * @returns `end()` when `it` is at or past the end. Otherwise, an iterator at
+   * the index of `it`: the element that followed the erased one, or `end()`.
    * @throws {@link InvalidArgument} when `it` belongs to another container.
    * @throws {@link OutOfRange} when `it` has a negative index.
    */
@@ -436,13 +449,16 @@ export abstract class ArrayContainer<
    *
    * A `last` past the end erases to the end, and a `first` at or past the end
    * erases nothing. Takes time linear in the number of elements from `first`
-   * to the end. Iterators at or after `first` keep their indexes, so they
+   * to the end, except that a {@link VectorBoolean} takes time linear in the
+   * number of runs from `first` to the end, times a factor logarithmic in the
+   * number of runs. Iterators at or after `first` keep their indexes, so they
    * designate other elements afterward.
    *
    * @param first Start of the range.
    * @param last End of the range.
-   * @returns An iterator at the index of `first`: the element that followed
-   * the erased range, or `end()`.
+   * @returns `end()` when `first` is at or past the end. Otherwise, an
+   * iterator at the index of `first`: the element that followed the erased
+   * range, or `end()`.
    * @throws {@link InvalidArgument} when `first` or `last` belongs to another
    * container.
    * @throws {@link OutOfRange} when `first` has a negative index.

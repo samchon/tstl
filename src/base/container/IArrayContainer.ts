@@ -11,8 +11,7 @@ import { ILinearContainer } from "./ILinearContainer";
 /**
  * Sequence container with indexed access and random-access iterators.
  *
- * @template SourceT Implementing container type, which its iterators report as
- * their source.
+ * @template SourceT Container type that the iterators report as their source.
  * @template PElem Supertype of `T` that assignment from a range and `push`
  * accept.
  *
@@ -50,7 +49,8 @@ export interface IArrayContainer<
   /**
    * Get the element at an index.
    *
-   * @param index Zero-based index.
+   * @param index Zero-based index; an integer. A fractional or `NaN` index
+   * passes the check, and the result of the read is not defined.
    * @returns The element at `index`.
    * @throws {@link OutOfRange} when `index` is outside `[0, size())`.
    */
@@ -62,7 +62,9 @@ export interface IArrayContainer<
    * C++ assigns through the reference that `at` or `operator[]` returns. TSTL
    * adds `set` instead and checks the index as `at` does.
    *
-   * @param index Zero-based index.
+   * @param index Zero-based index; an integer. A fractional or `NaN` index
+   * passes the check, and the write can add a property to the storage, as in
+   * a {@link Vector}, or change another element, as in a {@link VectorBoolean}.
    * @param val New value of the element.
    * @throws {@link OutOfRange} when `index` is outside `[0, size())`.
    */

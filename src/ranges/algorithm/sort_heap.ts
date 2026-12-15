@@ -15,8 +15,10 @@ import { IRandomAccessContainer } from "../container/IRandomAccessContainer";
 /**
  * Sort the heap `range` in place.
  *
- * The range must be a heap under `comp`. Performs O(N log N) comparisons, where
- * N is the length of the range.
+ * The range must be a heap under `comp`. `std::ranges::sort_heap` returns the
+ * end of the range.
+ *
+ * Performs `O(N log N)` comparisons, where N is the length of `range`.
  *
  * @param range Heap to sort.
  * @param comp Strict weak ordering: returns `true` when the first argument

@@ -15,14 +15,15 @@ import { IForwardContainer } from "../container/IForwardContainer";
 /**
  * Find the first run of `count` consecutive elements equal to `val`.
  *
- * Each element compares as `pred(element, val)`.
+ * Each element compares as `pred(element, val)`. `std::ranges::search_n` also
+ * returns the end of the match.
  *
  * @param range Range to search.
  * @param count Length of the run.
  * @param val Value every element of the run equals.
- * @param pred Equivalence relation: returns `true` when the arguments are
- * equal. Defaults to {@link equal_to}.
- * @returns The start of the first run, the start of `range` when `count` is
+ * @param pred Binary predicate: returns `true` when the arguments match.
+ * Defaults to {@link equal_to}.
+ * @returns Start of the first run, the start of `range` when `count` is
  * nonpositive, or the end of `range` when no run exists.
  */
 export function search_n<Range extends Array<any> | IForwardContainer<any>>(

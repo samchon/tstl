@@ -22,7 +22,7 @@ import { IForwardIterator } from "../iterator/IForwardIterator";
  * @param output Start of the output range.
  * @param pred Equivalence relation: returns `true` when the arguments are
  * equal. Defaults to {@link equal_to}.
- * @returns The end of the output range.
+ * @returns End of the output range.
  */
 export function unique_copy<
   InputIterator extends Readonly<

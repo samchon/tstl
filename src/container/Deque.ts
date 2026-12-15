@@ -177,8 +177,8 @@ export class Deque<T>
    * Change the number of elements to `n`.
    *
    * Shrinking erases elements from the back. Growing appends `undefined`,
-   * where C++ appends value-initialized elements. Takes amortized time linear
-   * in the difference of the sizes. Iterators keep their indexes.
+   * where C++ appends value-initialized elements. Iterators keep their
+   * indexes.
    *
    * @param n New number of elements; a non-negative integer.
    */
@@ -192,8 +192,7 @@ export class Deque<T>
    * Increase the capacity to at least `n`.
    *
    * An `n` at most `capacity()` does nothing; `shrink_to_fit` reduces it.
-   * Rebuilding the rows takes time linear in `size()`. `std::deque` has no
-   * `reserve`: TSTL adds it after `std::vector::reserve`.
+   * `std::deque` has no `reserve`: TSTL adds it after `std::vector::reserve`.
    *
    * @param n Number of elements to hold.
    */
@@ -236,8 +235,6 @@ export class Deque<T>
 
   /**
    * Reduce the capacity to `size()`.
-   *
-   * Rebuilding the rows takes time linear in `size()`.
    */
   public shrink_to_fit(): void {
     this._Reserve(this.size());

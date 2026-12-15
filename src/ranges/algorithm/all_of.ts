@@ -16,8 +16,7 @@ import { IForwardContainer } from "../container/IForwardContainer";
  *
  * @param range Range to test.
  * @param pred Predicate applied to each element.
- * @returns `true` when every element satisfies `pred`, including for an empty
- * range.
+ * @returns Whether every element satisfies `pred`; `true` for an empty range.
  */
 export function all_of<Range extends Array<any> | IForwardContainer<any>>(
   range: Range,

@@ -22,8 +22,8 @@ import { copy } from "./copy";
  * @param first Start of the range.
  * @param last End of the range.
  * @param n Number of positions to shift, nonnegative.
- * @returns The end of the shifted elements, `last - n`, or `first` when `n` is
- * at least the length of the range.
+ * @returns End of the shifted elements, `last - n`, or `first` when `n` is at
+ * least the length of the range.
  */
 export function shift_left<
   ForwardIterator extends General<

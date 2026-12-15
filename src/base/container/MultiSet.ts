@@ -33,8 +33,9 @@ export abstract class MultiSet<
    *
    * A tree or flat set inserts the element at its sorted position. A hash set
    * appends an element without an equivalent key to the end of the traversal
-   * order. Takes `O(log N)` time in tree sets, linear time in flat sets, and
-   * average constant, worst-case linear time in hash sets.
+   * order. Takes `O(log N)` time in tree sets and linear time in flat sets.
+   * A hash set takes average time linear in the number of elements with an
+   * equivalent key, where C++ takes average constant time.
    *
    * Iterators of tree and hash sets stay valid, but a rehash invalidates the
    * bucket iterators whose element moves to another bucket. In a flat set,
@@ -59,14 +60,17 @@ export abstract class MultiSet<
    * traversal order. When `hint` and its predecessor have equivalent keys, it
    * inserts after their run of equivalent elements instead.
    *
-   * The call takes the time of `insert(key)`. A C++ `multiset` takes
-   * amortized constant time when the element goes just before the hint.
+   * `hint` must be an iterator of this set that was not erased; otherwise the
+   * call can also throw {@link OutOfRange} or a native `TypeError`. The call
+   * takes the time of `insert(key)`. A C++ `multiset` takes amortized
+   * constant time when the element goes just before the hint.
    *
    * @param hint Position before which to insert the element.
    * @param key Element to insert.
    * @returns An iterator to the inserted element.
-   * @throws {@link InvalidArgument} when the set inserts at a `hint` that
-   * belongs to another set or was erased from a tree or hash set.
+   * @throws {@link InvalidArgument} when the set is to insert the element
+   * just before a `hint` that belongs to another set or was erased from a
+   * tree or hash set.
    */
   public insert(hint: IteratorT, key: Key): IteratorT;
 
@@ -74,7 +78,7 @@ export abstract class MultiSet<
    * Insert the elements of `[begin, end)`.
    *
    * Inserts each element as `insert(key)` does. A flat set takes
-   * `O(M (N + M))` time for M elements, where C++ `flat_multiset` takes
+   * `O(M (N + M))` time for `M` elements, where C++ `flat_multiset` takes
    * `O(N + M log M)`.
    *
    * @param begin Start of the range.
@@ -131,13 +135,17 @@ export abstract class MultiSet<
         UTILITY
     --------------------------------------------------------- */
   /**
-   * Move every element of `source` into this set.
+   * Transfer every element of `source` into this set.
    *
-   * Inserts each element as `insert(key)` does, then clears `source`. C++
-   * relinks the moved nodes, so their iterators stay valid and refer into
-   * this set. Here the iterators to the elements of `source` are invalidated.
+   * `source` must not be this set: merging a hash or flat multiset into
+   * itself empties it, and merging a tree multiset into itself never
+   * returns. This set inserts each element as `insert(key)` does and clears
+   * `source`, so iterators to the transferred elements become invalid. C++
+   * `multiset` and `unordered_multiset` relink the nodes instead, so those
+   * iterators refer into this set; C++ `flat_multiset` has no `merge()`.
+   * Costs one insertion per element of `source`.
    *
-   * @param source Set to move the elements from.
+   * @param source Set whose elements are transferred.
    */
   public merge(source: Source): void {
     this.insert(source.begin(), source.end());

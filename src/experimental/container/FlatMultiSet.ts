@@ -55,6 +55,8 @@ export class FlatMultiSet<Key> extends MultiTreeSet<
   /**
    * Create a set from the elements of an array.
    *
+   * Takes `O(N^2)` time in the worst case, where C++ takes `O(N log N)`.
+   *
    * @param items Elements to insert.
    * @param comp Strict weak ordering: returns `true` when the first argument
    * precedes the second. Defaults to {@link less}.
@@ -64,12 +66,16 @@ export class FlatMultiSet<Key> extends MultiTreeSet<
   /**
    * Create a copy of a set, with its comparator.
    *
+   * Takes `O(N log N)` time, where C++ takes linear time.
+   *
    * @param obj Set to copy.
    */
   public constructor(obj: FlatMultiSet<Key>);
 
   /**
    * Create a set from the elements of `[first, last)`.
+   *
+   * Takes `O(N^2)` time in the worst case, where C++ takes `O(N log N)`.
    *
    * @param first Start of the range.
    * @param last End of the range.
@@ -117,13 +123,12 @@ export class FlatMultiSet<Key> extends MultiTreeSet<
         ACCESSORS
     --------------------------------------------------------- */
   /**
-   * Get an iterator to the element at position `index`.
+   * Get an iterator to the element at `index`.
    *
-   * C++ `flat_multiset` has no `nth`.
+   * Not in C++23 `std::flat_multiset`, where `begin() + index` does the same.
+   * The index is not checked.
    *
-   * @param index Position in `[0, size()]`.
-   * @returns An iterator to the element at `index`, or `end()` when `index`
-   * is `size()`.
+   * @param index Position in `[0, size()]`; `size()` gives `end()`.
    */
   public nth(index: number): FlatMultiSet.Iterator<Key> {
     return this.data_.nth(index);

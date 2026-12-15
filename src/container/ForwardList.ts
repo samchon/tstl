@@ -188,8 +188,6 @@ export class ForwardList<T>
     =============================================================== */
   /**
    * Get the number of elements.
-   *
-   * `std::forward_list` has no `size`: TSTL adds it, in constant time.
    */
   public size(): number {
     return this.size_;
@@ -571,8 +569,8 @@ export class ForwardList<T>
    * Move all elements of `from` after `pos`.
    *
    * Empties `from`, and the iterators to the moved elements designate them in
-   * this list. Takes time linear in the size of `from`. Splicing a list into
-   * itself does nothing, where C++ leaves it undefined.
+   * this list. Splicing a list into itself does nothing, where C++ leaves it
+   * undefined.
    *
    * @param pos Position to insert after: `before_begin()` or an iterator to an
    * element of this list.
@@ -607,9 +605,9 @@ export class ForwardList<T>
   /**
    * Move the elements of `(first_before, last)` in `from` to after `pos`.
    *
-   * The iterators to the moved elements designate them in this list. Takes
-   * time linear in the number of moved elements. Does nothing when the range
-   * is empty, or when `pos` is `first_before` or inside the range.
+   * The iterators to the moved elements designate them in this list. Does
+   * nothing when the range is empty or `pos` is `first_before`. It also does
+   * nothing when `pos` is inside the range, where C++ leaves it undefined.
    *
    * @param pos Position to insert after: `before_begin()` or an iterator to an
    * element of this list.
@@ -680,7 +678,7 @@ export class ForwardList<T>
   /**
    * Sort the elements.
    *
-   * The sort is stable and takes O(N log N) comparisons. It relinks the
+   * The sort is stable and takes `O(N log N)` comparisons. It relinks the
    * nodes, so iterators stay valid and keep designating their elements.
    *
    * @param comp Strict weak ordering: returns `true` when the first argument
@@ -707,8 +705,8 @@ export class ForwardList<T>
   /**
    * Reverse the order of the elements.
    *
-   * Takes linear time. It relinks the nodes, so iterators stay valid and keep
-   * designating their elements.
+   * It relinks the nodes, so iterators stay valid and keep designating their
+   * elements.
    */
   public reverse(): void {
     let previous: ForwardList.Iterator<T> = this.end_;
@@ -751,8 +749,6 @@ export class ForwardList<T>
 
   /**
    * Copy the elements into a new array in traversal order.
-   *
-   * @returns The new array.
    */
   public toJSON(): Array<T> {
     const ret: T[] = [];
@@ -772,7 +768,6 @@ export namespace ForwardList {
    * Each iterator is a node of the list. It stays valid until its element is
    * erased, including across `splice_after`, `sort`, `reverse` and `swap`.
    *
-   * @template T Element type.
    * @author Jeongho Nam - https://github.com/samchon
    */
   export class Iterator<T> implements IForwardIterator<T, Iterator<T>> {
@@ -793,7 +788,7 @@ export namespace ForwardList {
             CONSTRUCTORS
         --------------------------------------------------------------- */
     /**
-     * Construct a node.
+     * Create a node.
      *
      * @param source Pointer to the owner list.
      * @param next Next node.
@@ -832,8 +827,6 @@ export namespace ForwardList {
         --------------------------------------------------------------- */
     /**
      * Get the list that owns this iterator.
-     *
-     * @returns The owner list.
      */
     public source(): ForwardList<T> {
       return this.source_ptr_.value;
@@ -901,7 +894,6 @@ export namespace ForwardList {
      * Test whether both iterators are the same node.
      *
      * @param obj Iterator to compare with.
-     * @returns Whether `obj` is this iterator.
      */
     public equals(obj: Iterator<T>): boolean {
       return this === obj;

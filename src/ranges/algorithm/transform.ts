@@ -17,11 +17,12 @@ import { IForwardContainer } from "../container/IForwardContainer";
  * Write the result of `op` for each element of `range` to the output.
  *
  * Applies `op` to the elements in order. `result` may be the start of `range`.
+ * `std::ranges::transform` also returns the end of the input range.
  *
  * @param range Range to transform.
  * @param result Start of the output range.
  * @param op Operation applied to each element.
- * @returns The end of the output range.
+ * @returns End of the output range.
  */
 export function transform<
   Range extends Array<any> | IForwardContainer<any>,
@@ -38,15 +39,17 @@ export function transform<
  * Combine corresponding elements of two ranges with `op` into the output.
  *
  * Applies `op` to the pairs in order. `first` must hold at least as many
- * elements as `range`. C++20 `std::ranges::transform` stops at the end of the
- * shorter range. `result` may be the start of either input.
+ * elements as `range`. `result` may be the start of either input.
+ * `std::ranges::transform` stops at the end of the shorter range.
+ * `std::ranges::transform` also returns the positions where it stops in both
+ * input ranges.
  *
  * @param range First range.
  * @param first Second range.
  * @param result Start of the output range.
  * @param op Operation applied to each pair, taking the element of `range`
  * first.
- * @returns The end of the output range.
+ * @returns End of the output range.
  */
 export function transform<
   Range1 extends Array<any> | IForwardContainer<any>,

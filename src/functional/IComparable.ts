@@ -7,8 +7,9 @@
 /**
  * Comparison and hashing methods that the default function objects call.
  *
- * {@link equal_to}, {@link less} and {@link hash} call the matching method of
- * an object operand when it has one.
+ * {@link equal_to} and {@link less} call the `equals` and `less` methods of
+ * their left operand, and {@link hash} the `hashCode` method of each
+ * argument, when that value has the method.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */

@@ -24,6 +24,11 @@ import { _Recurrence } from "../../internal/numeric/_Recurrence";
  *
  * Where C++ reports a domain error, for `|x| > 1`, TSTL throws.
  *
+ * C++ returns `NaN` for a `NaN` `x`. TSTL returns `0` for it when the rounded
+ * `m` exceeds the rounded `n`, and `1` when both are `0`. A `NaN` `n` or `m`
+ * still throws for `|x| > 1`, and a `NaN` `m` gives `1` when the rounded `n`
+ * is `0`.
+ *
  * @param n Degree, nonnegative.
  * @param m Order, nonnegative.
  * @param x Argument in `[-1, 1]`.

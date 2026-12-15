@@ -16,9 +16,11 @@ import { IRandomAccessContainer } from "../container/IRandomAccessContainer";
 /**
  * Sort the smallest elements of `range` into the part before `middle`.
  *
- * The order of the elements from `middle` on is unspecified. Performs
- * O(N log M) comparisons, where N is the length of `range` and M the number of
- * elements before `middle`.
+ * The order of the elements from `middle` on is unspecified.
+ * `std::ranges::partial_sort` returns the end of the range.
+ *
+ * Performs `O(N log M)` comparisons, where N is the length of `range` and M the
+ * number of elements before `middle`.
  *
  * @param range Range to sort partially.
  * @param middle Position in `range` that ends the part to sort.

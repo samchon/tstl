@@ -17,6 +17,7 @@ import { IForwardContainer } from "../container/IForwardContainer";
  * Rearrange `range` into its next lexicographic permutation.
  *
  * After the last permutation, the range wraps to the first, sorted one.
+ * `std::ranges::next_permutation` also returns the end of the range.
  *
  * @param range Range to permute.
  * @param comp Strict weak ordering: returns `true` when the first argument

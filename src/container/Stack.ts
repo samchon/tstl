@@ -15,7 +15,6 @@ import { Vector } from "./Vector";
  * {@link Vector}, which cannot be replaced; `std::stack` takes the underlying
  * container as a template argument and defaults to `std::deque`.
  *
- * @template T Element type.
  * @author Jeongho Nam - https://github.com/samchon
  */
 export class Stack<T> extends AdaptorContainer<T, Vector<T>, Stack<T>> {
@@ -23,12 +22,12 @@ export class Stack<T> extends AdaptorContainer<T, Vector<T>, Stack<T>> {
         CONSTRUCTORS
     --------------------------------------------------------- */
   /**
-   * Construct an empty stack.
+   * Create an empty stack.
    */
   public constructor();
 
   /**
-   * Construct a copy of another stack.
+   * Create a copy of another stack.
    *
    * @param obj Stack to copy the elements from.
    */

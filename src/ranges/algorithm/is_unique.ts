@@ -15,7 +15,7 @@ import { IForwardContainer } from "../container/IForwardContainer";
 /**
  * Test whether no two adjacent elements of `range` are equal.
  *
- * The C++ standard library has no such function.
+ * TSTL extension with no C++ counterpart.
  *
  * @param range Range to test.
  * @param pred Equivalence relation: returns `true` when the arguments are

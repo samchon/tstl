@@ -14,12 +14,13 @@ import { iter_swap } from "./iter_swap";
 /**
  * Reorder `[first, last)` so that elements satisfying `pred` precede the rest.
  *
- * The relative order within each group is unspecified.
+ * The relative order within each group is unspecified. `std::partition`
+ * accepts forward iterators.
  *
  * @param first Start of the range.
  * @param last End of the range.
  * @param pred Predicate selecting the elements of the first group.
- * @returns The start of the second group, or `last` when every element
+ * @returns Start of the second group, or `last` when every element
  * satisfies `pred`.
  */
 export function partition<

@@ -14,7 +14,8 @@ import { IRandomAccessContainer } from "../container/IRandomAccessContainer";
  * Randomly permute the elements of `range`.
  *
  * Every permutation is equally likely. Draws from `Math.random`, where C++
- * takes a uniform random bit generator.
+ * takes a uniform random bit generator. `std::ranges::shuffle` returns the end
+ * of the range.
  *
  * @param range Range to permute.
  */

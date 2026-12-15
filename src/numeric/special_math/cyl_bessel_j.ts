@@ -12,8 +12,8 @@ import { _Bessel_jy } from "../../internal/numeric/_Bessel_jy";
 /**
  * Evaluate the cylindrical Bessel function of the first kind `J_n(x)`.
  *
- * A negative integer `n` uses `J_(-n) = (-1)^n J_n`, and a negative
- * fractional one `J_(-v) = cos(vπ) J_v - sin(vπ) Y_v`. A negative `x` uses
+ * A negative integer `n` uses `J_n = (-1)^n J_(-n)`, and a negative
+ * fractional one `J_n = cos(nπ) J_(-n) + sin(nπ) Y_(-n)`. A negative `x` uses
  * `J_n(-x) = (-1)^n J_n(x)`, which requires an integer `n`; C++ reports a
  * domain error for every `x < 0`. At `x = 0` the result is `1` for `n = 0`,
  * and TSTL throws for any other `n`, where C++ returns `0` for `n > 0` and
@@ -23,6 +23,10 @@ import { _Bessel_jy } from "../../internal/numeric/_Bessel_jy";
  * evaluation would take more than `1e6` recurrence steps: for
  * `|n| >= 1e6 + 1/2` when `|x| < 2`, and for `|n| - |x| >= 1e6 - 1/2`
  * otherwise. C++ leaves `n >= 128` implementation-defined.
+ *
+ * C++ returns `NaN` for every `NaN` argument. TSTL throws for a `NaN` `n` with
+ * `x < 0` and returns `0` for it with `x = Infinity`, and returns `0` for a
+ * `NaN` `x` with `n = Infinity`.
  *
  * @param n Order.
  * @param x Argument.

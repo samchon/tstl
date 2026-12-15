@@ -20,16 +20,17 @@ import { sort_heap } from "./sort_heap";
 /**
  * Sort the smallest elements of `[first, last)` into `[first, middle)`.
  *
- * The order of the elements left in `[middle, last)` is unspecified. Performs
- * O(N log M) comparisons, where N is the length of `[first, last)` and M that
- * of `[first, middle)`.
+ * The order of the elements left in `[middle, last)` is unspecified.
+ *
+ * Performs `O(N log M)` comparisons, where N is the length of `[first, last)`
+ * and M that of `[first, middle)`.
  *
  * @param first Start of the range.
  * @param middle End of the part to sort.
  * @param last End of the range.
  * @param comp Strict weak ordering: returns `true` when the first argument
  * precedes the second. Defaults to {@link less}.
- * @see libc++ `__partial_sort_impl`:
+ * @see libc++ `partial_sort.h`:
  * https://github.com/llvm/llvm-project/blob/main/libcxx/include/__algorithm/partial_sort.h
  */
 export function partial_sort<

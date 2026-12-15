@@ -15,9 +15,12 @@ import { IAssociativeContainer } from "./IAssociativeContainer";
  *
  * A bucket holds the elements whose key hash, truncated to an integer, is
  * congruent to the bucket index modulo `bucket_count()`. The elements
- * themselves stay in a doubly linked list, so a rehash invalidates only the
- * bucket iterators whose element changes bucket, where C++ invalidates every
- * iterator.
+ * themselves stay in a doubly linked list, so a rehash invalidates no
+ * iterator except bucket iterators, where C++ invalidates every iterator.
+ * The `next()` and `prev()` of a bucket iterator throw a native `TypeError`
+ * once a rehash or `clear()` leaves no bucket at its index, also for
+ * `end(index)`. Otherwise they throw {@link InvalidArgument} once its
+ * element leaves the bucket, by an erasure or a rehash.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
@@ -89,7 +92,8 @@ export interface IHashContainer<
    * C++ leaves an index out of range undefined.
    *
    * @param index Index of the bucket.
-   * @throws {@link OutOfRange} when `index` is not in `[0, bucket_count())`.
+   * @throws {@link OutOfRange} when `index` is not an integer in
+   * `[0, bucket_count())`.
    */
   bucket_size(index: number): number;
 

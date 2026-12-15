@@ -25,11 +25,12 @@ import { Pair } from "../utility/Pair";
  * Entries are kept in a linked list and indexed by hash buckets. Insertion
  * without a hint appends the new entry to the traversal order; insertion
  * with a hint places it before the hint. Lookup, insertion and erasure of
- * one entry take average constant and worst-case linear time. Unlike C++,
- * insertion and rehash invalidate no iterator except bucket iterators.
+ * one entry take average constant and worst-case linear time. Unlike C++, a
+ * rehash invalidates no iterator except bucket iterators, so any other
+ * iterator stays valid until its entry is erased.
  *
- * Equivalent keys must have the same hash, and the hash of a stored key must
- * not change.
+ * The hash function must give equivalent keys equal finite hashes, and the
+ * hash of a stored key must not change.
  *
  * @template T Type of the mapped values.
  *
@@ -93,7 +94,8 @@ export class HashMap<Key, T>
    * Create a copy of `obj`.
    *
    * The copy takes the hash function and equivalence relation of `obj`, and
-   * its entries in traversal order.
+   * its entries in traversal order. Unlike C++, it does not take the maximum
+   * load factor of `obj`, but starts with 1.
    *
    * @param obj Map to copy.
    */
@@ -139,7 +141,7 @@ export class HashMap<Key, T>
   /**
    * Erase all entries.
    *
-   * Also resets the bucket table to its initial 10 buckets.
+   * Also resets the bucket count to 10.
    */
   public clear(): void {
     this.buckets_.clear();
@@ -148,7 +150,12 @@ export class HashMap<Key, T>
   }
 
   /**
-   * @inheritDoc
+   * Exchange the entries and bucket tables of this map and `obj`.
+   *
+   * The hash functions, equivalence relations and maximum load factors are
+   * exchanged too. Iterators stay valid and then belong to the other map.
+   *
+   * @param obj Map to exchange with.
    */
   public swap(obj: HashMap<Key, T>): void {
     // SWAP CONTENTS
@@ -195,12 +202,15 @@ export class HashMap<Key, T>
    * pointed to, so the end of a bucket equals `end()`; an ordinary
    * iterator's `equals()` returns `false` for a bucket iterator. Once its
    * entry leaves the bucket by erasure or rehash, its `next()` and `prev()`
-   * throw {@link InvalidArgument}.
+   * throw {@link InvalidArgument}. Once a rehash or `clear()` leaves no
+   * bucket at `index`, they throw a native `TypeError` instead, as do those
+   * of `end(index)`.
    *
    * @param index Bucket index in `[0, bucket_count())`.
    * @returns Bucket iterator to the first entry of the bucket, or to the end
    * of the bucket when it is empty.
-   * @throws {@link OutOfRange} when `index` is not a bucket index.
+   * @throws {@link OutOfRange} when `index` is not an integer in
+   * `[0, bucket_count())`.
    */
   public begin(index: number): HashMap.Iterator<Key, T>;
   public begin(index: number | null = null): HashMap.Iterator<Key, T> {
@@ -219,7 +229,8 @@ export class HashMap<Key, T>
    * of a bucket reads as `end()` does.
    *
    * @param index Bucket index in `[0, bucket_count())`.
-   * @throws {@link OutOfRange} when `index` is not a bucket index.
+   * @throws {@link OutOfRange} when `index` is not an integer in
+   * `[0, bucket_count())`.
    */
   public end(index: number): HashMap.Iterator<Key, T>;
   public end(index: number | null = null): HashMap.Iterator<Key, T> {
@@ -242,7 +253,8 @@ export class HashMap<Key, T>
    *
    * @param index Bucket index in `[0, bucket_count())`.
    * @returns Reverse iterator over `end(index)`.
-   * @throws {@link OutOfRange} when `index` is not a bucket index.
+   * @throws {@link OutOfRange} when `index` is not an integer in
+   * `[0, bucket_count())`.
    */
   public rbegin(index: number): HashMap.ReverseIterator<Key, T>;
   public rbegin(index: number | null = null): HashMap.ReverseIterator<Key, T> {
@@ -258,7 +270,8 @@ export class HashMap<Key, T>
    *
    * @param index Bucket index in `[0, bucket_count())`.
    * @returns Reverse iterator over `begin(index)`.
-   * @throws {@link OutOfRange} when `index` is not a bucket index.
+   * @throws {@link OutOfRange} when `index` is not an integer in
+   * `[0, bucket_count())`.
    */
   public rend(index: number): HashMap.ReverseIterator<Key, T>;
   public rend(index: number | null = null): HashMap.ReverseIterator<Key, T> {
@@ -279,7 +292,8 @@ export class HashMap<Key, T>
    * Count the entries in bucket `index`.
    *
    * @param index Bucket index in `[0, bucket_count())`.
-   * @throws {@link OutOfRange} when `index` is not a bucket index.
+   * @throws {@link OutOfRange} when `index` is not an integer in
+   * `[0, bucket_count())`.
    */
   public bucket_size(index: number): number {
     return BucketIterator.bucket(this.buckets_, index, this, "bucket_size")
@@ -341,7 +355,8 @@ export class HashMap<Key, T>
    * Does nothing when they already fit. Otherwise rehashes to
    * `ceil(n / max_load_factor())` buckets, or more as `rehash()` requires.
    * Unlike C++, the rehash invalidates no iterator except bucket iterators.
-   * Takes average time linear in `size()` when it rehashes.
+   * Takes average time linear in `size()` plus the new bucket count when it
+   * rehashes.
    *
    * @param n Number of entries to fit.
    */
@@ -399,8 +414,9 @@ export class HashMap<Key, T>
   /**
    * Insert an entry of `key` and `val` before `hint` unless the key exists.
    *
-   * The new entry goes before `hint` in traversal order. Takes average
-   * constant and worst-case linear time.
+   * The new entry goes before `hint` in traversal order. `hint` must be an
+   * iterator of this map that was not erased. Takes average constant and
+   * worst-case linear time.
    *
    * @param hint Position the new entry is to precede.
    * @param key Key of the new entry.

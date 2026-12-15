@@ -12,13 +12,13 @@ import { Pair } from "../utility/Pair";
 /**
  * Find the smallest and the greatest elements of `items` under `comp`.
  *
- * Performs `2(N - 1)` comparisons, where N is the length of `items`.
- * `std::minmax` performs at most `3N / 2`.
+ * Performs `2 * (N - 1)` comparisons, where N is the length of `items`.
+ * `std::minmax` performs at most `3 * N / 2`.
  *
  * @param items Values to compare, at least one.
  * @param comp Strict weak ordering: returns `true` when the first argument
  * precedes the second. Defaults to {@link less}.
- * @returns The leftmost smallest element and the rightmost greatest element.
+ * @returns Leftmost smallest element and rightmost greatest element.
  */
 export function minmax<T>(items: T[], comp: Comparator<T> = less): Pair<T, T> {
   let minimum: T = items[0];

@@ -16,6 +16,8 @@ import { IForwardContainer } from "../container/IForwardContainer";
  *
  * @param range Range to test.
  * @param pred Predicate applied to each element.
+ * @returns Whether at least one element satisfies `pred`; `false` for an
+ * empty range.
  */
 export function any_of<Range extends Array<any> | IForwardContainer<any>>(
   range: Range,

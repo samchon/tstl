@@ -18,7 +18,11 @@ export interface ITimedLockable extends ILockable {
   /**
    * Try to acquire the exclusive lock, waiting at most `ms` milliseconds.
    *
-   * @param ms Maximum wait in milliseconds.
+   * The wait runs on a `setTimeout()` timer, so an `ms` above `2^31 - 1`,
+   * infinite or `NaN` ends it on the next timer turn, as a nonpositive `ms`
+   * does.
+   *
+   * @param ms Maximum wait in milliseconds, from `0` to `2^31 - 1`.
    * @returns Promise resolving to `true` when the lock is acquired in time, or
    * `false` when the time elapses first.
    */
@@ -27,7 +31,12 @@ export interface ITimedLockable extends ILockable {
   /**
    * Try to acquire the exclusive lock, waiting until `at` at most.
    *
-   * @param at Deadline on the system clock.
+   * The wait runs on a `setTimeout()` timer, so an `at` more than `2^31 - 1`
+   * ms after the call, or an invalid `Date`, ends it on the next timer turn,
+   * as a past `at` does.
+   *
+   * @param at Deadline on the system clock, at most `2^31 - 1` ms after the
+   * call.
    * @returns Promise resolving to `true` when the lock is acquired in time, or
    * `false` when the deadline passes first.
    */

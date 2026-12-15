@@ -25,7 +25,7 @@ import { randint } from "./randint";
  * @param last End of the range.
  * @param output Start of the output range.
  * @param n Number of elements to select.
- * @returns The end of the output range.
+ * @returns End of the output range.
  * @see Knuth, The Art of Computer Programming, Vol. 2, section 3.4.2,
  * Algorithm S.
  */
@@ -47,7 +47,8 @@ export function sample<
   let remaining: number = distance(first, last);
   let needed: number = Math.min(Math.ceil(n), remaining);
   for (; needed > 0; first = first.next(), --remaining) {
-    // Every remaining element has the same chance of filling one of the open slots.
+    // Every remaining element has the same chance of filling one of the
+    // open slots.
     if (needed === remaining || randint(0, remaining - 1) < needed) {
       output.value = first.value;
       output = output.next();

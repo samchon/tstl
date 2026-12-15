@@ -21,7 +21,7 @@ import { remove_copy_if } from "./remove_copy_if";
  * @param last End of the range.
  * @param output Start of the output range.
  * @param val Value of the elements to skip.
- * @returns The end of the output range.
+ * @returns End of the output range.
  */
 export function remove_copy<
   InputIterator extends Readonly<

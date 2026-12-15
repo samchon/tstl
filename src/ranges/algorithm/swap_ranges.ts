@@ -15,12 +15,13 @@ import { IForwardContainer } from "../container/IForwardContainer";
  * Swap each element of `range1` with its counterpart in `range2`.
  *
  * `range2` must hold at least as many elements as `range1` and must not overlap
- * it. C++20 `std::ranges::swap_ranges` swaps only as many elements as the
- * shorter range holds and returns the ends in both ranges.
+ * it. `std::ranges::swap_ranges` swaps only as many elements as the shorter
+ * range holds. `std::ranges::swap_ranges` also returns the end of the swapped
+ * elements in `range1`.
  *
  * @param range1 First range.
  * @param range2 Second range.
- * @returns The end of the swapped elements in `range2`.
+ * @returns End of the swapped elements in `range2`.
  */
 export function swap_ranges<
   Range1 extends Array<any> | IForwardContainer<any>,

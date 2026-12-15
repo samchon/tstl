@@ -16,10 +16,13 @@ import { _Temme_gamma } from "./_Temme_gamma";
  * The order splits into `v = mu + nl` with `|mu| <= 1/2`. A continued fraction
  * (Lentz's method) gives `I'_v / I_v`, and downward recurrence carries it to
  * `mu`. `K_mu` and `K_(mu+1)` come from Temme's series when `x < 2` and from
- * Steed's continued fraction otherwise, scaled by `e^x` there so neither
- * function overflows early. The Wronskian normalizes `I`, and upward
- * recurrence, which is stable for `K`, returns to `v`. Below
+ * Steed's continued fraction otherwise. The Wronskian normalizes `I`, and
+ * upward recurrence, which is stable for `K`, returns to `v`. Below
  * `BesselSeries.LIMIT` the power series gives `I` instead.
+ *
+ * Steed's fraction gives `K` times `e^x`, so the Wronskian gives `I` times
+ * `e^-x`. The scaled `K` does not underflow and the scaled `I` does not
+ * overflow until the last step removes the factors.
  *
  * @param v Order, nonnegative.
  * @param x Argument, positive.

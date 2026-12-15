@@ -24,9 +24,12 @@ import { IForwardIterator } from "../iterator/IForwardIterator";
  *
  * The elements stay in a doubly linked list in insertion order, except that
  * elements with equivalent keys are adjacent and `insert(hint, key)` may
- * place an element before `hint`. C++ leaves the order unspecified. An
- * iterator stays valid until its element is erased, also across rehashes,
- * which in C++ invalidate every iterator.
+ * place an element before `hint`. C++ leaves the order unspecified. Lookup
+ * takes average constant and worst-case linear time. Insertion and erasure
+ * of one element take average time linear in the number of elements with an
+ * equivalent key, where C++ takes average constant time. Unlike C++, a
+ * rehash invalidates no iterator except bucket iterators, so any other
+ * iterator stays valid until its element is erased.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
@@ -83,6 +86,9 @@ export class HashMultiSet<Key>
   /**
    * Create a copy of a set, with its hash function and equivalence relation.
    *
+   * The copy takes the elements of `obj` in traversal order. Unlike C++, it
+   * does not take the maximum load factor of `obj`, but starts with 1.
+   *
    * @param obj Set to copy.
    */
   public constructor(obj: HashMultiSet<Key>);
@@ -124,7 +130,7 @@ export class HashMultiSet<Key>
   /**
    * Erase every element.
    *
-   * Resets the bucket count to 10, where C++ keeps it.
+   * Also resets the bucket count to 10.
    */
   public clear(): void {
     this.buckets_.clear();
@@ -220,7 +226,8 @@ export class HashMultiSet<Key>
    *
    * @param index Index of the bucket.
    * @returns The reverse iterator of `end(index)`.
-   * @throws {@link OutOfRange} when `index` is not in `[0, bucket_count())`.
+   * @throws {@link OutOfRange} when `index` is not an integer in
+   * `[0, bucket_count())`.
    */
   public rbegin(index: number): HashMultiSet.ReverseIterator<Key>;
   public rbegin(
@@ -238,7 +245,8 @@ export class HashMultiSet<Key>
    *
    * @param index Index of the bucket.
    * @returns The reverse iterator of `begin(index)`.
-   * @throws {@link OutOfRange} when `index` is not in `[0, bucket_count())`.
+   * @throws {@link OutOfRange} when `index` is not an integer in
+   * `[0, bucket_count())`.
    */
   public rend(index: number): HashMultiSet.ReverseIterator<Key>;
   public rend(index: number | null = null): HashMultiSet.ReverseIterator<Key> {
@@ -261,7 +269,8 @@ export class HashMultiSet<Key>
    * C++ leaves an index out of range undefined.
    *
    * @param n Index of the bucket.
-   * @throws {@link OutOfRange} when `n` is not in `[0, bucket_count())`.
+   * @throws {@link OutOfRange} when `n` is not an integer in
+   * `[0, bucket_count())`.
    */
   public bucket_size(n: number): number {
     return BucketIterator.bucket(this.buckets_, n, this, "bucket_size").length;

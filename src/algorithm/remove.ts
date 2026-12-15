@@ -21,7 +21,7 @@ import { remove_if } from "./remove_if";
  * @param first Start of the range.
  * @param last End of the range.
  * @param val Value of the elements to remove.
- * @returns The end of the kept elements.
+ * @returns End of the kept elements.
  */
 export function remove<
   InputIterator extends General<

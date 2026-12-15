@@ -15,7 +15,7 @@ import { IForwardIterator } from "../iterator/IForwardIterator";
  *
  * Elements compare with {@link equal_to}.
  *
- * Performs at most `N M` comparisons, where N and M are the lengths of the
+ * Performs at most `N * M` comparisons, where N and M are the lengths of the
  * first and second ranges.
  *
  * @param first1 Start of the first range.
@@ -42,15 +42,14 @@ export function find_first_of<
 /**
  * Find the first element of `[first1, last1)` found in `[first2, last2)`.
  *
- * Performs at most `N M` applications of `pred`, where N and M are the lengths
- * of the first and second ranges.
+ * Performs at most `N * M` applications of `pred`, where N and M are the
+ * lengths of the first and second ranges.
  *
  * @param first1 Start of the first range.
  * @param last1 End of the first range.
  * @param first2 Start of the second range.
  * @param last2 End of the second range.
- * @param pred Equivalence relation: returns `true` when the arguments are
- * equal.
+ * @param pred Binary predicate: returns `true` when the arguments match.
  * @returns Position of the first match in the first range, or `last1` when none
  * exists.
  */

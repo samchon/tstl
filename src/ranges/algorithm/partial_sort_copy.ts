@@ -17,13 +17,17 @@ import { IForwardContainer } from "../container/IForwardContainer";
  *
  * Writes the min(N, M) smallest elements to the front of `output`, where N is
  * the length of `range` and M that of `output`. `output` must not overlap
- * `range`. Performs O(N log M) comparisons.
+ * `range`. `std::ranges::partial_sort_copy` requires a random-access output
+ * range. `std::ranges::partial_sort_copy` also returns the end of the input
+ * range.
+ *
+ * Performs `O(N log M)` comparisons with `O(min(N, M))` extra storage.
  *
  * @param range Range to copy from.
  * @param output Range to write to.
  * @param comp Strict weak ordering: returns `true` when the first argument
  * precedes the second. Defaults to {@link less}.
- * @returns The end of the written elements in `output`.
+ * @returns End of the written elements in `output`.
  */
 export function partial_sort_copy<
   Range extends Array<any> | IForwardContainer<any>,

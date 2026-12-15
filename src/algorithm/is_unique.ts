@@ -14,7 +14,7 @@ import { IForwardIterator } from "../iterator/IForwardIterator";
 /**
  * Test whether no two adjacent elements of `[first, last)` are equal.
  *
- * The C++ standard library has no such function.
+ * TSTL extension with no C++ counterpart.
  *
  * @param first Start of the range.
  * @param last End of the range.

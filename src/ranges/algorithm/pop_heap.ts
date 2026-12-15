@@ -16,8 +16,9 @@ import { IRandomAccessContainer } from "../container/IRandomAccessContainer";
  * Move the first element of the heap `range` to its last position.
  *
  * The range must be a nonempty heap under `comp`. Afterwards, all but its last
- * element form a heap. Performs O(log N) comparisons, where N is the length of
- * the range.
+ * element form a heap. `std::ranges::pop_heap` returns the end of the range.
+ *
+ * Performs `O(log N)` comparisons, where N is the length of `range`.
  *
  * @param range Heap to pop from.
  * @param comp Strict weak ordering: returns `true` when the first argument

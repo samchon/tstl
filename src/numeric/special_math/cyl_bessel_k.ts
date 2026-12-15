@@ -11,12 +11,16 @@ import { _Bessel_ik } from "../../internal/numeric/_Bessel_ik";
 /**
  * Evaluate the modified cylindrical Bessel function of the second kind `K_n`.
  *
- * A negative `n` uses `K_(-v) = K_v`. TSTL throws for `x <= 0`: C++ reports a
+ * A negative `n` uses `K_n = K_(-n)`. TSTL throws for `x <= 0`: C++ reports a
  * domain error for `x < 0` and accepts `x = 0`, where `K_n` is infinite.
  *
  * For a finite `x`, the result is `Infinity` for `|n| = Infinity`, and `NaN`
  * for any other `|n| >= 1e6 + 1/2`; C++ leaves `n >= 128`
  * implementation-defined.
+ *
+ * C++ returns `NaN` for every `NaN` argument. TSTL still throws for a `NaN`
+ * `n` with `x <= 0`, returns `0` for it with `x = Infinity`, and returns
+ * `Infinity` for a `NaN` `x` with `|n| = Infinity`.
  *
  * @param n Order.
  * @param x Argument, positive.

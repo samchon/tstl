@@ -12,8 +12,7 @@ import { IContainer } from "./IContainer";
 /**
  * Base class of the containers with reversible iterators.
  *
- * @template SourceT Derived container type, which its iterators report as their
- * source.
+ * @template SourceT Container type that the iterators report as their source.
  * @template PElem Supertype of `T` that insertion and assignment accept.
  *
  * @author Jeongho Nam - https://github.com/samchon
@@ -121,9 +120,9 @@ export abstract class Container<
   /**
    * Insert the elements in argument order.
    *
-   * A sequence appends them at the back, and an associative container inserts
-   * each at the position of its key. C++ containers have no `push`: TSTL adds
-   * it after `Array.prototype.push`.
+   * A sequence appends them at the back, and a set or map inserts each as its
+   * single-element `insert` does. C++ containers have no `push`: TSTL adds it
+   * after `Array.prototype.push`.
    *
    * @param items Elements to insert.
    * @returns The number of elements after the insertion.

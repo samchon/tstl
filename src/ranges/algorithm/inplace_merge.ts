@@ -18,8 +18,10 @@ import { IForwardContainer } from "../container/IForwardContainer";
  *
  * `[begin(range), middle)` and `[middle, end(range))` must be sorted under
  * `comp`. The merge is stable. Equivalent elements of the first range precede
- * those of the second. Returns nothing, where `std::ranges::inplace_merge`
- * returns the end of the range.
+ * those of the second. `std::ranges::inplace_merge` returns the end of the
+ * range.
+ *
+ * Uses `O(N)` extra storage, where N is the length of `range`.
  *
  * @param range Range holding both sorted ranges.
  * @param middle End of the first sorted range and start of the second.

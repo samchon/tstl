@@ -15,8 +15,8 @@ import { IForwardIterator } from "../iterator/IForwardIterator";
  *
  * @param first Start of the range.
  * @param last End of the range.
- * @param pred Equivalence relation: returns `true` when the arguments are
- * equal. Defaults to {@link equal_to}.
+ * @param pred Binary predicate applied to each pair of adjacent elements:
+ * returns `true` when the pair matches. Defaults to {@link equal_to}.
  * @returns Position of the first element of the first matching pair, or `last`
  * when no pair matches.
  */

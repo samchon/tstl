@@ -11,8 +11,8 @@ export interface IPush<T> {
   /**
    * Insert the elements in argument order.
    *
-   * A sequence appends them at the back, and an associative container inserts
-   * each at the position of its key.
+   * A sequence appends them at the back, and a set or map inserts each as its
+   * single-element `insert` does.
    *
    * @param items Elements to insert.
    * @returns The number of elements after the insertion.

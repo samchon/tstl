@@ -11,12 +11,13 @@ import { MathUtil } from "../../internal/numeric/MathUtil";
  *
  * The integers up to `23` give the exact factorial. Other arguments from
  * `1/2` use the Lanczos approximation, after `Γ(x) = (x - 1) Γ(x - 1)`
- * reduces an `x > 2` into `(1, 2]`. Arguments below `1/2` use the reflection
- * formula.
+ * reduces an `x > 2` into `(1, 2]`. From `x = 171.6025...` the product of the
+ * reduction factors overflows, so the approximation takes `x` unreduced.
+ * Arguments below `1/2` use the reflection formula.
  *
  * @param x Argument.
  * @returns `Γ(x)`: `±Infinity` at `±0`, `NaN` at the negative integers and at
- * `-Infinity`, and `Infinity` past the overflow point near `171.62`.
+ * `-Infinity`, and `Infinity` for `x > 171.6243769563027`.
  * @see https://en.wikipedia.org/wiki/Gamma_function
  * @see https://rosettacode.org/wiki/Gamma_function#JavaScript
  * @see https://dlmf.nist.gov/5.5.E3

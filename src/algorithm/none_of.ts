@@ -13,11 +13,10 @@ import { any_of } from "./any_of";
 /**
  * Test whether no element of `[first, last)` satisfies `pred`.
  *
- * An empty range yields `true`.
- *
  * @param first Start of the range.
  * @param last End of the range.
- * @param pred Predicate applied to each element until one satisfies it.
+ * @param pred Predicate applied to each element.
+ * @returns Whether no element satisfies `pred`; `true` for an empty range.
  */
 export function none_of<
   InputIterator extends Readonly<

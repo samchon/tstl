@@ -20,7 +20,7 @@ import { copy } from "./copy";
  * @param middle Position of the element to copy first.
  * @param last End of the range.
  * @param output Start of the output range.
- * @returns The end of the output range.
+ * @returns End of the output range.
  */
 export function rotate_copy<
   ForwardIterator extends Readonly<

@@ -17,6 +17,7 @@ import { IPointer } from "../functional/IPointer";
  *
  * @template Iterator Iterator type that `next()` returns, the implementing
  * type itself.
+ *
  * @author Jeongho Nam - https://github.com/samchon
  */
 export interface IForwardIterator<

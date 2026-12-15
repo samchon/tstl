@@ -13,6 +13,7 @@ import { IForwardContainer } from "../container/IForwardContainer";
  * Assign the results of `n` successive `gen()` calls to the start of `range`.
  *
  * `range` must hold at least `n` elements. A nonpositive `n` assigns nothing.
+ * `std::ranges::generate_n` takes an iterator instead of a range.
  *
  * @param range Range to assign.
  * @param n Number of elements to assign.

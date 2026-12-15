@@ -13,7 +13,7 @@ import { IForwardContainer } from "../container/IForwardContainer";
 /**
  * Assign the results of successive `gen()` calls to `range` in order.
  *
- * Returns nothing, where `std::ranges::generate` returns the end of the range.
+ * `std::ranges::generate` returns the end of the range.
  *
  * @param range Range to assign.
  * @param gen Function called once per element.

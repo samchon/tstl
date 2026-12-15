@@ -14,6 +14,7 @@ import { IBidirectionalIterator } from "./IBidirectionalIterator";
  *
  * @template Iterator Iterator type that the moving methods return, the
  * implementing type itself.
+ *
  * @author Jeongho Nam - https://github.com/samchon
  */
 export interface IRandomAccessIterator<
@@ -26,7 +27,8 @@ export interface IRandomAccessIterator<
   /**
    * Get the index of the position in its container.
    *
-   * A reverse iterator of TSTL returns the index of its base.
+   * A reverse iterator of TSTL returns the index of the element it
+   * designates, one less than `base().index()`.
    */
   index(): number;
 

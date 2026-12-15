@@ -21,13 +21,15 @@ import { IForwardContainer } from "../container/IForwardContainer";
  * of `range1` and n of `range2`, the last m - n of the elements in `range1`
  * are copied when m > n, and the last n - m of those in `range2` when n > m.
  * The output is sorted and must not overlap either input.
+ * `std::ranges::set_symmetric_difference` also returns the ends of both input
+ * ranges.
  *
  * @param range1 First sorted range.
  * @param range2 Second sorted range.
  * @param output Start of the output range.
  * @param comp Strict weak ordering: returns `true` when the first argument
  * precedes the second. Defaults to {@link less}.
- * @returns The end of the output range.
+ * @returns End of the output range.
  */
 export function set_symmetric_difference<
   Range1 extends Array<any> | IForwardContainer<any>,

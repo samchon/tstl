@@ -12,15 +12,19 @@ import { _Bessel_jy } from "../../internal/numeric/_Bessel_jy";
 /**
  * Evaluate the cylindrical Neumann function `Y_v(x)`.
  *
- * The Neumann function is the Bessel function of the second kind. A negative
- * integer `v` uses `Y_(-n) = (-1)^n Y_n`, and a negative fractional one
- * `Y_(-u) = sin(uπ) J_u + cos(uπ) Y_u`. TSTL throws for `x <= 0`: C++ reports
- * a domain error for `x < 0` and accepts `x = 0`, where `Y_v` is infinite.
+ * A negative integer `v` uses `Y_v = (-1)^v Y_(-v)`, and a negative fractional
+ * one `Y_v = cos(vπ) Y_(-v) - sin(vπ) J_(-v)`. TSTL throws for `x <= 0`: C++
+ * reports a domain error for `x < 0` and accepts `x = 0`, where `Y_v` is
+ * infinite.
  *
  * For a finite `x`, the result is `-Infinity` for `v = Infinity`, and `NaN`
  * when the evaluation would take more than `1e6` recurrence steps: for
  * `|v| >= 1e6 + 1/2` when `x < 2`, and for `|v| - x >= 1e6 - 1/2` otherwise.
  * C++ leaves `v >= 128` implementation-defined.
+ *
+ * C++ returns `NaN` for every `NaN` argument. TSTL still throws for a `NaN`
+ * `v` with `x <= 0`, returns `0` for it with `x = Infinity`, and returns
+ * `-Infinity` for a `NaN` `x` with `v = Infinity`.
  *
  * @param v Order.
  * @param x Argument, positive.

@@ -36,9 +36,10 @@ export abstract class MultiMap<
    * The entry goes after the entries with an equivalent key. Takes `O(log N)`
    * time in a tree map and linear time in a flat map. In a hash map, it takes
    * average time linear in the number of entries with an equivalent key,
-   * where C++ takes average constant time. Iterators stay valid, except in a
-   * flat map, where each iterator at or after the insertion position keeps
-   * its index and then refers to another entry.
+   * where C++ takes average constant time. Iterators stay valid, except the
+   * bucket iterators whose entry a rehash moves to another bucket, and except
+   * in a flat map, where each iterator at or after the insertion position
+   * keeps its index and then refers to another entry.
    *
    * @param key Key of the new entry.
    * @param value Mapped value of the new entry.
@@ -49,16 +50,20 @@ export abstract class MultiMap<
   /**
    * Insert an entry made of `key` and `val`, suggesting `hint` as its place.
    *
-   * Takes the time of `emplace()`. Iterators stay valid, except in a flat
-   * map, where each iterator at or after the insertion position keeps its
-   * index and then refers to another entry.
+   * `hint` must be an iterator of this map that was not erased; otherwise the
+   * call can also throw {@link OutOfRange} or a native `TypeError`. Takes the
+   * time of `emplace()`. Iterators stay valid, except the bucket iterators
+   * whose entry a rehash moves to another bucket, and except in a flat map,
+   * where each iterator at or after the insertion position keeps its index
+   * and then refers to another entry.
    *
    * @param hint Position the new entry is suggested to precede.
    * @param key Key of the new entry.
    * @param val Mapped value of the new entry.
    * @returns Iterator to the new entry.
-   * @throws {@link InvalidArgument} when the map inserts at a `hint` that
-   * belongs to another map or was erased from a tree or hash map.
+   * @throws {@link InvalidArgument} when the map is to insert the entry just
+   * before a `hint` that belongs to another map or was erased from a tree or
+   * hash map.
    */
   public abstract emplace_hint(hint: Iterator, key: Key, val: T): Iterator;
 
@@ -75,13 +80,15 @@ export abstract class MultiMap<
   /**
    * Insert an entry with the key and mapped value of `pair`, near `hint`.
    *
-   * Does what `emplace_hint(hint, pair.first, pair.second)` does.
+   * Does what `emplace_hint(hint, pair.first, pair.second)` does, so `hint`
+   * must be an iterator of this map that was not erased.
    *
    * @param hint Position the new entry is suggested to precede.
    * @param pair Key and mapped value of the new entry.
    * @returns Iterator to the new entry.
-   * @throws {@link InvalidArgument} when the map inserts at a `hint` that
-   * belongs to another map or was erased from a tree or hash map.
+   * @throws {@link InvalidArgument} when the map is to insert the entry just
+   * before a `hint` that belongs to another map or was erased from a tree or
+   * hash map.
    */
   public insert(hint: Iterator, pair: IPair<Key, T>): Iterator;
 
@@ -152,9 +159,12 @@ export abstract class MultiMap<
   /**
    * Transfer every entry of `source` into this map.
    *
-   * Unlike C++, which relinks the nodes, this map inserts copies of the
-   * entries and clears `source`, so iterators to the transferred entries
-   * become invalid instead of referring into this map. Costs one insertion
+   * `source` must not be this map: merging a hash or flat multimap into
+   * itself empties it, and merging a tree multimap into itself never
+   * returns. This map inserts copies of the entries and clears `source`, so
+   * iterators to the transferred entries become invalid. C++ `multimap` and
+   * `unordered_multimap` relink the nodes instead, so those iterators refer
+   * into this map; C++ `flat_multimap` has no `merge()`. Costs one insertion
    * per entry of `source`.
    *
    * @param source Map whose entries are transferred.

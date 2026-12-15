@@ -23,8 +23,12 @@ import { sleep_for } from "./sleep_for";
  * requires the owning thread. A lock request from a caller that already holds
  * the lock waits like any other request, where C++ leaves it undefined.
  *
- * A timed request waits on a `setTimeout()` timer, so a nonpositive timeout
- * fails only after one timer turn. A request that times out leaves the queue.
+ * A timed request waits in the queue until a release grants it or a
+ * `setTimeout()` timer fires. A nonpositive timeout or past deadline keeps the
+ * request queued until the next timer turn, and the call resolves to `true`
+ * when a release grants it before then. C++ instead makes a nonpositive
+ * timeout act like `try_lock()` or `try_lock_shared()`. A request that times
+ * out leaves the queue.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
@@ -181,7 +185,10 @@ export class SharedTimedMutex implements ISharedTimedLockable {
         READ LOCK
     --------------------------------------------------------- */
   /**
-   * @inheritDoc
+   * Acquire a shared lock, waiting while an exclusive request holds or waits.
+   *
+   * The returned promise resolves when the caller holds the lock. Release it
+   * with `unlock_shared()`.
    */
   public lock_shared(): Promise<void> {
     return new Promise((resolve) => {
@@ -197,7 +204,10 @@ export class SharedTimedMutex implements ISharedTimedLockable {
   }
 
   /**
-   * @inheritDoc
+   * Try to acquire a shared lock without waiting.
+   *
+   * @returns Promise resolving to `true` when the lock is acquired, or `false`
+   * when an exclusive request holds or waits.
    */
   public async try_lock_shared(): Promise<boolean> {
     if (this.writing_ !== 0) return false;

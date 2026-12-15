@@ -14,8 +14,8 @@ import { get_uid } from "./get_uid";
  * Each truthy argument is first replaced by its `valueOf()`. Booleans hash by
  * value. Numbers, bigints and strings hash by their string form, so `1`, `1n`
  * and `"1"` hash alike. An object hashes by its `hashCode()` method when it
- * has one, and by its {@link get_uid} identifier otherwise. `null`,
- * `undefined` and symbols hash by fixed values, every symbol as `null`.
+ * has one, and otherwise like the number of its {@link get_uid} identifier.
+ * `null` and every symbol hash like `0`, and `undefined` like `-1`.
  *
  * @param itemList Values to hash.
  * @returns The hash: nonnegative, except that a single argument with a

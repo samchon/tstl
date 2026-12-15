@@ -20,9 +20,9 @@ import { distance } from "../iterator/distance";
  * @param last End of the range.
  * @param count Length of the run.
  * @param val Value every element of the run equals.
- * @param pred Equivalence relation: returns `true` when the arguments are
- * equal. Defaults to {@link equal_to}.
- * @returns The start of the first run, `first` when `count` is nonpositive, or
+ * @param pred Binary predicate: returns `true` when the arguments match.
+ * Defaults to {@link equal_to}.
+ * @returns Start of the first run, `first` when `count` is nonpositive, or
  * `last` when no run exists.
  */
 export function search_n<

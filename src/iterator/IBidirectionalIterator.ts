@@ -14,6 +14,7 @@ import { IForwardIterator } from "./IForwardIterator";
  *
  * @template Iterator Iterator type that `next()` and `prev()` return, the
  * implementing type itself.
+ *
  * @author Jeongho Nam - https://github.com/samchon
  */
 export interface IBidirectionalIterator<

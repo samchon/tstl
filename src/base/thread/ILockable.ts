@@ -32,6 +32,8 @@ export interface ILockable {
   /**
    * Release the exclusive lock.
    *
+   * The call throws by rejecting the returned promise.
+   *
    * @throws {@link InvalidArgument} when the mutex is not locked exclusively.
    */
   unlock(): Promise<void>;

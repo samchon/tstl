@@ -19,10 +19,14 @@ import { sleep_for } from "./sleep_for";
  * construction, where C++ takes the initial count as a constructor argument.
  * Waiting acquisitions are granted in arrival order.
  *
- * A timed acquisition waits on a `setTimeout()` timer, so a nonpositive
- * timeout fails only after one timer turn.
+ * A timed acquisition waits in the queue until a release grants it or a
+ * `setTimeout()` timer fires. A nonpositive timeout or past deadline keeps the
+ * acquisition queued until the next timer turn, and the call resolves to
+ * `true` when a release grants it before then. C++ instead makes a
+ * nonpositive timeout act like `try_acquire()`.
  *
  * @template Max Type of the permit count, such as a numeric literal type.
+ *
  * @author Jeongho Nam - https://github.com/samchon
  */
 export class Semaphore<Max extends number = number> {
@@ -101,7 +105,11 @@ export class Semaphore<Max extends number = number> {
   /**
    * Try to acquire one permit, waiting at most `ms` milliseconds.
    *
-   * @param ms Maximum wait in milliseconds.
+   * The wait runs on a `setTimeout()` timer, so an `ms` above `2^31 - 1`,
+   * infinite or `NaN` ends it on the next timer turn, as a nonpositive `ms`
+   * does.
+   *
+   * @param ms Maximum wait in milliseconds, from `0` to `2^31 - 1`.
    * @returns Promise resolving to `true` when a permit is acquired in time, or
    * `false` when the time elapses first.
    */
@@ -136,7 +144,12 @@ export class Semaphore<Max extends number = number> {
   /**
    * Try to acquire one permit, waiting until `at` at most.
    *
-   * @param at Deadline on the system clock.
+   * The wait runs on a `setTimeout()` timer, so an `at` more than `2^31 - 1`
+   * ms after the call, or an invalid `Date`, ends it on the next timer turn,
+   * as a past `at` does.
+   *
+   * @param at Deadline on the system clock, at most `2^31 - 1` ms after the
+   * call.
    * @returns Promise resolving to `true` when a permit is acquired in time, or
    * `false` when the deadline passes first.
    */
@@ -155,7 +168,8 @@ export class Semaphore<Max extends number = number> {
    * Release `n` permits.
    *
    * Each released permit passes to the oldest waiting acquisition, if any.
-   * C++ accepts `n` equal to `0` as no operation; TSTL rejects it.
+   * C++ accepts `n` equal to `0` as no operation; TSTL rejects it. The call
+   * throws by rejecting the returned promise.
    *
    * @param n Number of permits to release, from `1` to the number of acquired
    * permits. Defaults to `1`.
@@ -206,7 +220,8 @@ export namespace Semaphore {
    * Adapt a semaphore to a timed lock that takes one permit per acquisition.
    *
    * As many callers as `semaphore` has permits hold the returned lock at once.
-   * Its `unlock()` rejects with {@link OutOfRange} when no permit is acquired.
+   * Its `unlock()` throws {@link OutOfRange} by rejecting its promise when no
+   * permit is acquired.
    *
    * @param semaphore Semaphore whose permits the lock takes.
    * @returns A lock whose operations acquire and release one permit.
@@ -262,6 +277,8 @@ export namespace Semaphore {
     /**
      * Release one permit.
      *
+     * The call throws by rejecting the returned promise.
+     *
      * @throws {@link OutOfRange} when no permit is acquired.
      */
     public unlock(): Promise<void> {
@@ -280,7 +297,11 @@ export namespace Semaphore {
     /**
      * Try to acquire one permit, waiting at most `ms` milliseconds.
      *
-     * @param ms Maximum wait in milliseconds.
+     * The wait runs on a `setTimeout()` timer, so an `ms` above `2^31 - 1`,
+     * infinite or `NaN` ends it on the next timer turn, as a nonpositive `ms`
+     * does.
+     *
+     * @param ms Maximum wait in milliseconds, from `0` to `2^31 - 1`.
      * @returns Promise resolving to `true` when a permit is acquired in time,
      * or `false` when the time elapses first.
      */
@@ -290,7 +311,12 @@ export namespace Semaphore {
     /**
      * Try to acquire one permit, waiting until `at` at most.
      *
-     * @param at Deadline on the system clock.
+     * The wait runs on a `setTimeout()` timer, so an `at` more than `2^31 - 1`
+     * ms after the call, or an invalid `Date`, ends it on the next timer turn,
+     * as a past `at` does.
+     *
+     * @param at Deadline on the system clock, at most `2^31 - 1` ms after the
+     * call.
      * @returns Promise resolving to `true` when a permit is acquired in time,
      * or `false` when the deadline passes first.
      */

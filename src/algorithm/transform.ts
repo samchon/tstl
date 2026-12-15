@@ -18,7 +18,7 @@ import { IForwardIterator } from "../iterator/IForwardIterator";
  * @param last End of the range.
  * @param result Start of the output range.
  * @param op Operation applied to each element.
- * @returns The end of the output range.
+ * @returns End of the output range.
  */
 export function transform<
   InputIterator extends Readonly<
@@ -46,7 +46,7 @@ export function transform<
  * @param result Start of the output range.
  * @param op Operation applied to each pair, taking the element of the first
  * range first.
- * @returns The end of the output range.
+ * @returns End of the output range.
  */
 export function transform<
   InputIterator1 extends Readonly<
@@ -139,7 +139,7 @@ type BinaryOperatorInferrer<
  * @param last End of the range.
  * @param result Start of the output range.
  * @param op Operation applied to each element.
- * @returns The end of the output range.
+ * @returns End of the output range.
  */
 function _Unary_transform<
   InputIterator extends Readonly<
@@ -169,7 +169,7 @@ function _Unary_transform<
  * @param first2 Start of the second range, at least as long as the first.
  * @param result Start of the output range.
  * @param binary_op Operation applied to each pair.
- * @returns The end of the output range.
+ * @returns End of the output range.
  */
 function _Binary_transform<
   InputIterator1 extends Readonly<

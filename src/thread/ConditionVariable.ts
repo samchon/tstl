@@ -62,7 +62,11 @@ export class ConditionVariable {
   /**
    * Wait for a notification for at most `ms` milliseconds.
    *
-   * @param ms Maximum wait in milliseconds.
+   * The wait runs on a `setTimeout()` timer, so an `ms` above `2^31 - 1`,
+   * infinite or `NaN` ends it on the next timer turn, as a nonpositive `ms`
+   * does.
+   *
+   * @param ms Maximum wait in milliseconds, from `0` to `2^31 - 1`.
    * @returns Promise resolving to `true` when notified, or `false` on timeout.
    * C++ returns `std::cv_status` instead.
    */
@@ -74,7 +78,11 @@ export class ConditionVariable {
    * Evaluates `predicator` before the first wait, after each notification and
    * once more on timeout.
    *
-   * @param ms Maximum wait in milliseconds.
+   * The wait runs on a `setTimeout()` timer, so an `ms` above `2^31 - 1`,
+   * infinite or `NaN` ends it on the next timer turn, as a nonpositive `ms`
+   * does.
+   *
+   * @param ms Maximum wait in milliseconds, from `0` to `2^31 - 1`.
    * @param predicator Condition that ends the wait.
    * @returns Promise resolving to the last result of `predicator`.
    */
@@ -94,7 +102,12 @@ export class ConditionVariable {
   /**
    * Wait for a notification until `at` at most.
    *
-   * @param at Deadline on the system clock.
+   * The wait runs on a `setTimeout()` timer, so an `at` more than `2^31 - 1`
+   * ms after the call, or an invalid `Date`, ends it on the next timer turn,
+   * as a past `at` does.
+   *
+   * @param at Deadline on the system clock, at most `2^31 - 1` ms after the
+   * call.
    * @returns Promise resolving to `true` when notified, or `false` when the
    * deadline passes first. C++ returns `std::cv_status` instead.
    */
@@ -106,7 +119,12 @@ export class ConditionVariable {
    * Evaluates `predicator` before the first wait, after each notification and
    * once more when the deadline passes.
    *
-   * @param at Deadline on the system clock.
+   * The wait runs on a `setTimeout()` timer, so an `at` more than `2^31 - 1`
+   * ms after the call, or an invalid `Date`, ends it on the next timer turn,
+   * as a past `at` does.
+   *
+   * @param at Deadline on the system clock, at most `2^31 - 1` ms after the
+   * call.
    * @param predicator Condition that ends the wait.
    * @returns Promise resolving to the last result of `predicator`.
    */

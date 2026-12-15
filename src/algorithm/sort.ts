@@ -18,8 +18,9 @@ import { sort_heap } from "./sort_heap";
 /**
  * Sort `[first, last)` in place.
  *
- * Equivalent elements may change their relative order. Performs O(N log N)
- * comparisons, where N is the length of the range.
+ * Equivalent elements may change their relative order.
+ *
+ * Performs `O(N log N)` comparisons, where N is the length of the range.
  *
  * @param first Start of the range.
  * @param last End of the range.

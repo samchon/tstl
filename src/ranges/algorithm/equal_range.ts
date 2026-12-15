@@ -26,7 +26,7 @@ import { IForwardContainer } from "../container/IForwardContainer";
  * @param val Value to search for.
  * @param comp Strict weak ordering: returns `true` when the first argument
  * precedes the second. Defaults to {@link less}.
- * @returns The bounds `[first, second)` of the elements equivalent to `val`;
+ * @returns Bounds `[first, second)` of the elements equivalent to `val`;
  * they are equal when no such element exists.
  */
 export function equal_range<Range extends Array<any> | IForwardContainer<any>>(

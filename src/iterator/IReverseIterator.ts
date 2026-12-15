@@ -16,6 +16,7 @@ import { IReversableIterator } from "./IReversableIterator";
  *
  * @template Base Type of the base iterator.
  * @template This Implementing reverse iterator type.
+ *
  * @author Jeongho Nam - https://github.com/samchon
  */
 export interface IReverseIterator<

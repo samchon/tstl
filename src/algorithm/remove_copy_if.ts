@@ -19,7 +19,7 @@ import { IForwardIterator } from "../iterator/IForwardIterator";
  * @param last End of the range.
  * @param output Start of the output range.
  * @param pred Predicate selecting the elements to skip.
- * @returns The end of the output range.
+ * @returns End of the output range.
  */
 export function remove_copy_if<
   InputIterator extends Readonly<

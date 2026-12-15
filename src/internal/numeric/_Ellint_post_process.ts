@@ -59,7 +59,8 @@ function _Reduced(
   // AN EMPTY RANGE INTEGRATES TO ZERO, EVEN WHERE THE INTEGRAND IS NOT FINITE
   // (AN INFINITE CHARACTERISTIC TIMES sin(0) IS NaN)
   if (phi === 0) return 0;
-  // cos(π/2) IS NOT EXACTLY ZERO IN DOUBLES; THE COMPLETE INTEGRAL NEEDS IT TO BE
+  // cos(π/2) IS NOT EXACTLY ZERO IN DOUBLES; THE COMPLETE INTEGRAL NEEDS IT
+  // TO BE
   if (Math.abs(phi) === Math.PI / 2) return Math.sign(phi) * integral(1, 0);
   return integral(Math.sin(phi), Math.cos(phi));
 }

@@ -12,8 +12,7 @@ import { ILinearContainer } from "./ILinearContainer";
 /**
  * Sequence container with insertion and erasure at both ends.
  *
- * @template SourceT Implementing container type, which its iterators report as
- * their source.
+ * @template SourceT Container type that the iterators report as their source.
  * @template PElem Supertype of `T` that assignment from a range and `push`
  * accept.
  *

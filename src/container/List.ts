@@ -31,7 +31,9 @@ import { Vector } from "./Vector";
  * designating the same elements. Erasure invalidates the iterators to the
  * erased elements, and `insert`, `erase` and `splice` throw
  * {@link InvalidArgument} for such an iterator. `clear` and `assign` leave the
- * iterators they invalidate unmarked, so this check misses them.
+ * iterators they invalidate unmarked, so this check misses them: inserting or
+ * erasing through such an iterator corrupts the list without an error, leaving
+ * `size()` and the elements in disagreement.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
@@ -275,14 +277,16 @@ export class List<T>
    * Move the element at `it` of `from` before `pos`.
    *
    * The iterator `it` keeps designating the element. Moving an element before
-   * itself or before its successor does nothing.
+   * itself or before its successor does nothing. Within one list, an `it`
+   * equal to `end()` with `pos` at `begin()` or `end()` also does nothing.
    *
    * @param pos Position to insert before.
    * @param from List holding the element.
    * @param it Iterator to the element to move.
    * @throws {@link InvalidArgument} when `pos` belongs to another list or was
    * erased, or when `it` does not belong to `from` or was erased.
-   * @throws {@link OutOfRange} when `it` is the `end()` of a nonempty `from`.
+   * @throws {@link OutOfRange} when `it` is the `end()` of a nonempty `from`,
+   * unless `from` is this list and `pos` is its `begin()` or `end()`.
    */
   public splice(
     pos: List.Iterator<T>,
@@ -304,7 +308,8 @@ export class List<T>
    * @param last End of the range.
    * @throws {@link InvalidArgument} when `pos` belongs to another list or was
    * erased, or when `first` or `last` does not belong to `from` or was erased.
-   * @throws {@link OutOfRange} when the range passes `from.end()`.
+   * @throws {@link OutOfRange} when `from.end()` lies in `[first, last)`,
+   * unless `pos` is `last` or lies in `[first, from.end()]`.
    */
   public splice(
     pos: List.Iterator<T>,

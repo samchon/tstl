@@ -13,19 +13,20 @@ import { advance } from "../iterator/advance";
 import { distance } from "../iterator/distance";
 
 /**
- * Find the first element of the sorted range `[first, last)` after `val`.
+ * Find the first element of a sorted range that `val` precedes.
  *
- * The range must be partitioned by `!comp(val, element)`, which a range sorted
- * under `comp` is. Performs O(log N) comparisons, where N is the length of the
- * range.
+ * The range must be partitioned by `!comp(val, element)`, as a range sorted
+ * under `comp` is.
+ *
+ * Performs `O(log N)` comparisons, where N is the length of the range. Moves an
+ * iterator that is not random-access `O(N)` times.
  *
  * @param first Start of the sorted range.
  * @param last End of the sorted range.
- * @param val Value to bound.
+ * @param val Value to search for.
  * @param comp Strict weak ordering: returns `true` when the first argument
  * precedes the second. Defaults to {@link less}.
- * @returns The first element `e` with `comp(val, e)`, or `last` when none
- * exists.
+ * @returns Position of that element, or `last` when `val` precedes no element.
  */
 export function upper_bound<
   ForwardIterator extends Readonly<

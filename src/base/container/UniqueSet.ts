@@ -70,15 +70,18 @@ export abstract class UniqueSet<
    * A tree or flat set inserts before `hint` when the key sorts strictly
    * between the predecessor of `hint` and `hint`, and otherwise inserts as
    * `insert(key)` does. A hash set inserts before `hint` in traversal order.
-   * The call takes the time of `insert(key)`. A C++ `set` takes amortized
-   * constant time when the element goes just before the hint.
+   * `hint` must be an iterator of this set that was not erased; otherwise the
+   * call can also throw {@link OutOfRange} or a native `TypeError`. The call
+   * takes the time of `insert(key)`. A C++ `set` takes amortized constant
+   * time when the element goes just before the hint.
    *
    * @param hint Position before which to insert the element.
    * @param key Element to insert.
    * @returns An iterator to the inserted element, or to the element with an
    * equivalent key that prevented the insertion.
-   * @throws {@link InvalidArgument} when the set inserts at a `hint` that
-   * belongs to another set or was erased from a tree or hash set.
+   * @throws {@link InvalidArgument} when the set is to insert the element
+   * just before a `hint` that belongs to another set or was erased from a
+   * tree or hash set.
    */
   public insert(hint: IteratorT, key: Key): IteratorT;
 
@@ -86,7 +89,7 @@ export abstract class UniqueSet<
    * Insert the elements of `[first, last)`.
    *
    * Inserts each element as `insert(key)` does, skipping each key equivalent
-   * to one already present. A flat set takes `O(M (N + M))` time for M
+   * to one already present. A flat set takes `O(M (N + M))` time for `M`
    * elements, where C++ `flat_set` takes `O(N + M log M)`.
    *
    * @param first Start of the range.
@@ -126,8 +129,9 @@ export abstract class UniqueSet<
   /**
    * Erase the element with a key equivalent to `key` and return `key`.
    *
-   * C++ returns a node handle that owns the erased element, and an empty
-   * handle when no element matches. This overload returns the argument, not
+   * C++ `set` and `unordered_set` return a node handle that owns the erased
+   * element, and an empty handle when no element matches; C++ `flat_set` has
+   * no `extract(key)`. This overload returns the argument, not
    * the erased element, while `UniqueMap.extract(key)` returns the erased
    * entry. Takes the time of `erase(key)`.
    *
@@ -140,7 +144,8 @@ export abstract class UniqueSet<
   /**
    * Erase the element at `it` and return `it`.
    *
-   * C++ returns a node handle that owns the erased element. This overload
+   * C++ `set` and `unordered_set` return a node handle that owns the erased
+   * element, and C++ `flat_set` has no `extract(pos)`. This overload
    * returns `end()` without erasing when `it` is `end()` or when no element
    * of the set has a key equivalent to the value of `it`, while
    * `UniqueMap.extract(pos)` checks only for `end()`. A bucket iterator
@@ -149,9 +154,9 @@ export abstract class UniqueSet<
    * @param it Iterator to the element to erase.
    * @returns The iterator to the erased element, or `end()`. In a flat set,
    * the returned position holds the element that followed the erased one.
-   * @throws {@link InvalidArgument} when `it` belongs to another tree or hash
-   * set or was already erased from one, and this set holds an element with
-   * an equivalent key.
+   * @throws {@link InvalidArgument} when this set holds an element with a
+   * key equivalent to the value of `it`, and `it` belongs to another set or
+   * was already erased from a tree or hash set.
    */
   public extract(it: IteratorT): IteratorT;
 
@@ -182,9 +187,9 @@ export abstract class UniqueSet<
    *
    * @param it Iterator to the element to erase, not a bucket iterator.
    * @returns `it`, or `end()` when nothing was erased.
-   * @throws {@link InvalidArgument} when `it` belongs to another tree or hash
-   * set or was already erased from one, and this set holds an element with
-   * an equivalent key.
+   * @throws {@link InvalidArgument} when this set holds an element with a
+   * key equivalent to the value of `it`, and `it` belongs to another set or
+   * was already erased from a tree or hash set.
    */
   private _Extract_by_iterator(it: IteratorT): IteratorT {
     if (it.equals(this.end()) || !this.has(it.value)) return this.end();
@@ -211,14 +216,17 @@ export abstract class UniqueSet<
         UTILITY
     --------------------------------------------------------- */
   /**
-   * Move the elements of `source` whose keys are absent from this set.
+   * Transfer the elements of `source` whose keys are absent from this set.
    *
    * Each element whose key is equivalent to one in this set stays in
-   * `source`. C++ relinks the moved nodes, so their iterators stay valid and
-   * refer into this set. Here each moved element is inserted anew and erased
-   * from `source`, so its old iterators are invalidated.
+   * `source`, so merging this set into itself changes nothing. This set
+   * inserts each element anew and erases it from `source`, so iterators to
+   * the transferred elements become invalid. C++ `set` and `unordered_set`
+   * relink the nodes instead, so those iterators refer into this set; C++
+   * `flat_set` has no `merge()`. Costs one lookup per element of `source`,
+   * plus one insertion and one erasure per transferred element.
    *
-   * @param source Set to move the elements from.
+   * @param source Set whose elements are transferred.
    */
   public merge(source: Source): void {
     for (let it: IteratorT = source.begin(); !it.equals(source.end()); ) {

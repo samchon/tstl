@@ -14,10 +14,9 @@ import { IForwardContainer } from "../container/IForwardContainer";
 /**
  * Test whether no element of `range` satisfies `pred`.
  *
- * An empty range yields `true`.
- *
  * @param range Range to test.
- * @param pred Predicate applied to each element until one satisfies it.
+ * @param pred Predicate applied to each element.
+ * @returns Whether no element satisfies `pred`; `true` for an empty range.
  */
 export function none_of<Range extends Array<any> | IForwardContainer<any>>(
   range: Range,

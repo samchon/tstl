@@ -156,22 +156,25 @@ export abstract class UniqueTreeMap<
   /**
    * Insert an entry made of `key` and `val`, suggesting `hint` as its place.
    *
-   * When `key` sorts strictly between the predecessor of `hint` and `hint`,
-   * the entry goes before `hint`; otherwise it is inserted as `emplace()`
-   * does, which inserts nothing when an equivalent key is present. Takes
-   * `O(log N)` time in a `TreeMap`, also at a correct hint, where C++ takes
-   * amortized constant time; and linear time in a `FlatMap`. Insertion
-   * invalidates no iterator of a `TreeMap`. In a `FlatMap`, each iterator at
-   * or after the insertion position keeps its index and then refers to
-   * another entry.
+   * `hint` must be an iterator of this map that was not erased; otherwise the
+   * call can also throw {@link OutOfRange} in a `TreeMap` and a native
+   * `TypeError` in a `FlatMap`. When `key` sorts strictly between the
+   * predecessor of `hint` and `hint`, the entry goes before `hint`;
+   * otherwise it is inserted as `emplace()` does, which inserts nothing when
+   * an equivalent key is present. Takes `O(log N)` time in a `TreeMap`, also
+   * at a correct hint, where C++ takes amortized constant time; and linear
+   * time in a `FlatMap`. Insertion invalidates no iterator of a `TreeMap`. In
+   * a `FlatMap`, each iterator at or after the insertion position keeps its
+   * index and then refers to another entry.
    *
    * @param hint Position the new entry is suggested to precede.
    * @param key Key of the new entry.
    * @param val Mapped value of the new entry.
    * @returns Iterator to the new entry, or to the entry with an equivalent
    * key.
-   * @throws {@link InvalidArgument} when the entry goes before a `hint` that
-   * belongs to another map or was erased from a `TreeMap`.
+   * @throws {@link InvalidArgument} when `key` sorts strictly between the
+   * predecessor of `hint` and `hint`, and `hint` belongs to another map or
+   * was erased from a `TreeMap`.
    */
   public emplace_hint(hint: IteratorT, key: Key, val: T): IteratorT {
     const elem: Entry<Key, T> = new Entry(key, val);

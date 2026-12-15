@@ -14,6 +14,8 @@ import { IForwardContainer } from "../container/IForwardContainer";
 /**
  * Replace every element of `range` satisfying `pred` with `new_val`.
  *
+ * `std::ranges::replace_if` returns the end of the range.
+ *
  * @param range Range to modify.
  * @param pred Predicate selecting the elements to replace.
  * @param new_val Value to assign.

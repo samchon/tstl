@@ -15,8 +15,7 @@ import { IForwardIterator } from "../iterator/IForwardIterator";
  * @param first Start of the range.
  * @param last End of the range.
  * @param pred Predicate applied to each element.
- * @returns `true` when every element satisfies `pred`, including for an empty
- * range.
+ * @returns Whether every element satisfies `pred`; `true` for an empty range.
  */
 export function all_of<
   InputIterator extends Readonly<

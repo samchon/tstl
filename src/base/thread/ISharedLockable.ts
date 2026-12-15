@@ -39,6 +39,8 @@ export interface ISharedLockable extends ILockable {
   /**
    * Release the exclusive lock.
    *
+   * The call throws by rejecting the returned promise.
+   *
    * @throws {@link InvalidArgument} when the mutex is not locked exclusively.
    */
   unlock(): Promise<void>;
@@ -64,6 +66,8 @@ export interface ISharedLockable extends ILockable {
 
   /**
    * Release one shared lock.
+   *
+   * The call throws by rejecting the returned promise.
    *
    * @throws {@link InvalidArgument} when the mutex holds no shared lock.
    */

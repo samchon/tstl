@@ -14,14 +14,16 @@ import { IForwardIterator } from "../iterator/IForwardIterator";
  * Find the first occurrence of `[first2, last2)` in `[first1, last1)`.
  *
  * Elements compare with {@link equal_to}. An empty second range matches at
- * `first1`. Performs O(N * M) comparisons, where N and M are the lengths of
- * the first and second ranges.
+ * `first1`.
+ *
+ * Performs `O(N * M)` comparisons, where N and M are the lengths of the first
+ * and second ranges.
  *
  * @param first1 Start of the range to search.
  * @param last1 End of the range to search.
  * @param first2 Start of the sequence to find.
  * @param last2 End of the sequence to find.
- * @returns The start of the first occurrence, or `last1` when none exists.
+ * @returns Start of the first occurrence, or `last1` when none exists.
  */
 export function search<
   ForwardIterator1 extends Readonly<
@@ -40,16 +42,17 @@ export function search<
 /**
  * Find the first occurrence of `[first2, last2)` in `[first1, last1)`.
  *
- * An empty second range matches at `first1`. Performs O(N * M) comparisons,
- * where N and M are the lengths of the first and second ranges.
+ * An empty second range matches at `first1`.
+ *
+ * Performs `O(N * M)` applications of `pred`, where N and M are the lengths of
+ * the first and second ranges.
  *
  * @param first1 Start of the range to search.
  * @param last1 End of the range to search.
  * @param first2 Start of the sequence to find.
  * @param last2 End of the sequence to find.
- * @param pred Equivalence relation: returns `true` when the arguments are
- * equal.
- * @returns The start of the first occurrence, or `last1` when none exists.
+ * @param pred Binary predicate: returns `true` when the arguments match.
+ * @returns Start of the first occurrence, or `last1` when none exists.
  */
 export function search<
   ForwardIterator1 extends Readonly<

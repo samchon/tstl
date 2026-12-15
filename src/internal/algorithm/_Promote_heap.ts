@@ -23,7 +23,8 @@ import { General } from "../functional/General";
  * @param value Value to insert.
  * @param comp Strict weak ordering: returns `true` when the first argument
  * precedes the second.
- * @see https://github.com/electronicarts/EASTL/blob/master/include/EASTL/heap.h
+ * @see EASTL `heap.h`:
+ * https://github.com/electronicarts/EASTL/blob/master/include/EASTL/heap.h
  */
 export function _Promote_heap<
   RandomAccessIterator extends General<

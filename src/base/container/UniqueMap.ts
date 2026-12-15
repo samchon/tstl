@@ -98,7 +98,8 @@ export abstract class UniqueMap<
    *
    * Takes `O(log N)` time in a tree map, average constant and worst-case
    * linear time in a hash map, and linear time in a flat map. Iterators stay
-   * valid, except in a flat map, where each iterator at or after the
+   * valid, except the bucket iterators whose entry a rehash moves to another
+   * bucket, and except in a flat map, where each iterator at or after the
    * insertion position keeps its index and then refers to another entry.
    *
    * @param key Key of the new entry.
@@ -111,19 +112,22 @@ export abstract class UniqueMap<
   /**
    * Insert an entry made of `key` and `val`, suggesting `hint` as its place.
    *
-   * Inserts nothing when an equivalent key is present. Takes `O(log N)` time
-   * in a tree map, average constant and worst-case linear time in a hash
-   * map, and linear time in a flat map. Iterators stay valid, except in a
-   * flat map, where each iterator at or after the insertion position keeps
-   * its index and then refers to another entry.
+   * `hint` must be an iterator of this map that was not erased; otherwise the
+   * call can also throw {@link OutOfRange} or a native `TypeError`. Inserts
+   * nothing when an equivalent key is present. Takes the time of
+   * `emplace()`. Iterators stay valid, except the bucket iterators whose
+   * entry a rehash moves to another bucket, and except in a flat map, where
+   * each iterator at or after the insertion position keeps its index and
+   * then refers to another entry.
    *
    * @param hint Position the new entry is suggested to precede.
    * @param key Key of the new entry.
    * @param val Mapped value of the new entry.
    * @returns Iterator to the new entry, or to the entry with an equivalent
    * key.
-   * @throws {@link InvalidArgument} when the map inserts at a `hint` that
-   * belongs to another map or was erased from a tree or hash map.
+   * @throws {@link InvalidArgument} when the map is to insert the entry just
+   * before a `hint` that belongs to another map or was erased from a tree or
+   * hash map.
    */
   public abstract emplace_hint(hint: Iterator, key: Key, val: T): Iterator;
 
@@ -143,14 +147,16 @@ export abstract class UniqueMap<
    * Insert an entry with the key and mapped value of `pair`, near `hint`.
    *
    * Does what `emplace_hint(hint, pair.first, pair.second)` does, so it
-   * inserts nothing when an equivalent key is present.
+   * inserts nothing when an equivalent key is present, and `hint` must be an
+   * iterator of this map that was not erased.
    *
    * @param hint Position the new entry is suggested to precede.
    * @param pair Key and mapped value of the new entry.
    * @returns Iterator to the new entry, or to the entry with an equivalent
    * key.
-   * @throws {@link InvalidArgument} when the map inserts at a `hint` that
-   * belongs to another map or was erased from a tree or hash map.
+   * @throws {@link InvalidArgument} when the map is to insert the entry just
+   * before a `hint` that belongs to another map or was erased from a tree or
+   * hash map.
    */
   public insert(hint: Iterator, pair: IPair<Key, T>): Iterator;
 
@@ -215,14 +221,16 @@ export abstract class UniqueMap<
   /**
    * Insert an entry near `hint`, or assign `value` to the existing one.
    *
-   * Takes the time of `emplace_hint()`.
+   * `hint` must be an iterator of this map that was not erased. Takes the
+   * time of `emplace_hint()`.
    *
    * @param hint Position the new entry is suggested to precede.
    * @param key Key of the entry.
    * @param value Mapped value to insert or assign.
    * @returns Iterator to the inserted or assigned entry.
-   * @throws {@link InvalidArgument} when the map inserts at a `hint` that
-   * belongs to another map or was erased from a tree or hash map.
+   * @throws {@link InvalidArgument} when the map is to insert the entry just
+   * before a `hint` that belongs to another map or was erased from a tree or
+   * hash map.
    */
   public insert_or_assign(hint: Iterator, key: Key, value: T): Iterator;
 
@@ -277,7 +285,8 @@ export abstract class UniqueMap<
   /**
    * Erase the entry whose key is equivalent to `key`, and return it.
    *
-   * C++ returns a node handle, which is empty when the key is absent; TSTL
+   * C++ `map` and `unordered_map` return a node handle, which is empty when
+   * the key is absent, and C++ `flat_map` has no `extract(key)`; TSTL
    * returns the erased {@link Entry} and throws instead. Takes the time and
    * invalidates the iterators of `erase(key)`.
    *
@@ -290,7 +299,8 @@ export abstract class UniqueMap<
   /**
    * Erase the entry at `pos`, and return its iterator.
    *
-   * C++ returns a node handle; TSTL returns the iterator. In a tree or hash
+   * C++ `map` and `unordered_map` return a node handle, and C++ `flat_map`
+   * has no `extract(pos)`; TSTL returns the iterator. In a tree or hash
    * map, it is then an erased iterator that still reads the entry. In a flat
    * map, it keeps its index and then refers to the entry that followed, or
    * the end. Extracting `end()` erases nothing. Takes the time and
@@ -363,12 +373,13 @@ export abstract class UniqueMap<
   /**
    * Transfer the entries of `source` whose keys this map lacks.
    *
-   * Entries whose key this map already has stay in `source`. Unlike C++,
-   * which relinks the nodes, this map inserts copies of the entries and
-   * erases them from `source`, so iterators to the transferred entries
-   * become invalid instead of referring into this map. Costs one lookup per
-   * entry of `source`, plus one insertion and one erasure per transferred
-   * entry.
+   * Entries whose key this map already has stay in `source`, so merging this
+   * map into itself changes nothing. This map inserts copies of the entries
+   * and erases them from `source`, so iterators to the transferred entries
+   * become invalid. C++ `map` and `unordered_map` relink the nodes instead,
+   * so those iterators refer into this map; C++ `flat_map` has no `merge()`.
+   * Costs one lookup per entry of `source`, plus one insertion and one
+   * erasure per transferred entry.
    *
    * @param source Map whose entries are transferred.
    */

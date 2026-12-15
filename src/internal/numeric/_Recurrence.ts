@@ -31,8 +31,8 @@ export function _Recurrence(
   let exponent: number = 0;
   for (let k: number = 1; k <= n; ++k) {
     let following: number = next(k, current, previous);
-    // EACH ROUND SHRINKS THE TERMS UNTIL THEY UNDERFLOW TO ZERO, SO A NON-FINITE
-    // COEFFICIENT ENDS THE LOOP TOO
+    // EACH ROUND SHRINKS THE TERMS UNTIL THEY UNDERFLOW TO ZERO, SO A
+    // NON-FINITE COEFFICIENT ENDS THE LOOP TOO
     while (
       !Number.isFinite(following) &&
       Number.isFinite(current) &&

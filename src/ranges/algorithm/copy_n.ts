@@ -15,6 +15,7 @@ import { IForwardContainer } from "../container/IForwardContainer";
  * Copy the first `n` elements of `range` to the output range.
  *
  * `range` must hold at least `n` elements. A nonpositive `n` copies nothing.
+ * `std::ranges::copy_n` takes an iterator instead of a range.
  * `std::ranges::copy_n` also returns the input position after the copied
  * elements.
  *

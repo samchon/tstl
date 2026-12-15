@@ -12,10 +12,12 @@ import { XTreeNode } from "./XTreeNode";
 /**
  * Red-black tree that indexes the elements of a tree container.
  *
- * The insertion and erasure cases follow the cited article. Searches,
- * insertions and erasures take `O(log N)` time.
+ * Rudolf Bayer invented the structure in 1972, as the symmetric binary
+ * B-tree. The insertion and erasure cases follow `insert_case1` to
+ * `insert_case5` and `delete_case1` to `delete_case6` of the cited revision.
+ * Searches, insertions and erasures take `O(log N)` time.
  *
- * @see https://en.wikipedia.org/w/index.php?title=Red%E2%80%93black_tree
+ * @see https://en.wikipedia.org/w/index.php?title=Red%E2%80%93black_tree&oldid=697451338
  *
  * @author Jeongho Nam - https://github.com/samchon
  */

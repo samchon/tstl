@@ -14,12 +14,19 @@ import { cyl_bessel_j } from "./cyl_bessel_j";
  * result is `NaN` where that function gives `NaN` for order `n + 1/2`. C++
  * leaves `n >= 128` implementation-defined.
  *
- * TSTL throws for `x <= 0`. C++ reports a domain error only for `x < 0`; at
- * `x = 0` it returns `1` for `n = 0` and `0` otherwise.
+ * C++ takes an unsigned `n`. TSTL neither rounds nor checks it, so a negative
+ * or fractional `n` goes into the same formula: `sph_bessel(-1, 1)` is
+ * `cos(1)`. A `NaN` `n` gives `0` for `x = Infinity`, where C++ has no `NaN`
+ * degree.
+ *
+ * TSTL throws for `x <= 0` when `n` is an integer or `NaN`. C++ reports a
+ * domain error only for `x < 0`; at `x = 0` it returns `1` for `n = 0` and `0`
+ * otherwise.
  *
  * @param n Degree, a nonnegative integer.
  * @param x Argument, positive.
- * @throws {@link InvalidArgument} when `x <= 0`.
+ * @throws {@link InvalidArgument} when `x < 0` and `n + 1/2` is not an
+ * integer, or when `x = 0` and `n` is not `-1/2`.
  * @see https://en.wikipedia.org/wiki/Bessel_function#Spherical_Bessel_functions:_jn.2C_yn
  * @see https://dlmf.nist.gov/10.47.E3
  */

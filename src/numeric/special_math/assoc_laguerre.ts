@@ -18,6 +18,10 @@ import { _Recurrence } from "../../internal/numeric/_Recurrence";
  *
  * Every `x` is accepted, where C++ reports a domain error for `x < 0`.
  *
+ * C++ returns `NaN` for a `NaN` `x`. TSTL returns `1` for a `NaN` `m` or `x`
+ * when the rounded `n` is `0`, `(-x)^n` for a `NaN` `m` with an infinite `x`,
+ * and `Infinity` for a `NaN` `x` with `m = Infinity` and `n >= 1`.
+ *
  * @param n Degree, nonnegative.
  * @param m Order, nonnegative.
  * @param x Argument.

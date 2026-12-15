@@ -12,7 +12,8 @@ import { ConditionVariable } from "./ConditionVariable";
  *
  * Port of C++ `std::latch`. The counter can drop below zero, where C++ makes
  * it a precondition violation; a counter at or below zero counts as reached.
- * `wait_for()` and `wait_until()` extend the C++ interface.
+ * `wait_for()` and `wait_until()` extend the C++ interface. The static
+ * `max()` of C++ is absent.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
@@ -61,7 +62,11 @@ export class Latch {
   /**
    * Wait until the counter reaches zero, for at most `ms` milliseconds.
    *
-   * @param ms Maximum wait in milliseconds.
+   * The wait runs on a `setTimeout()` timer, so an `ms` above `2^31 - 1`,
+   * infinite or `NaN` ends it on the next timer turn, as a nonpositive `ms`
+   * does.
+   *
+   * @param ms Maximum wait in milliseconds, from `0` to `2^31 - 1`.
    * @returns Promise resolving to `true` when the counter reaches zero in
    * time, or `false` on timeout.
    */
@@ -73,7 +78,12 @@ export class Latch {
   /**
    * Wait until the counter reaches zero, until `at` at most.
    *
-   * @param at Deadline on the system clock.
+   * The wait runs on a `setTimeout()` timer, so an `at` more than `2^31 - 1`
+   * ms after the call, or an invalid `Date`, ends it on the next timer turn,
+   * as a past `at` does.
+   *
+   * @param at Deadline on the system clock, at most `2^31 - 1` ms after the
+   * call.
    * @returns Promise resolving to `true` when the counter reaches zero in
    * time, or `false` when the deadline passes first.
    */

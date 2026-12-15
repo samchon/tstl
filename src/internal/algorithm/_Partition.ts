@@ -14,19 +14,20 @@ import { General } from "../functional/General";
 /**
  * Partition `[left, right)` of the range at `first` into three parts.
  *
- * The pivot is the value at the middle index. Elements that precede the pivot
- * move to `[left, lower)`, and elements that the pivot precedes move to
- * `[upper, right)`. The remaining elements end in `[lower, upper)`, which holds
- * at least the pivot. A non-strict comparator such as `<=` also places the
- * elements equivalent to the pivot there. The relative order within each part
- * is not preserved.
+ * The pivot is the value at the middle index. An element `e` for which only
+ * `comp(e, pivot)` holds moves to `[left, lower)`, and one for which only
+ * `comp(pivot, e)` holds moves to `[upper, right)`. The elements for which both
+ * or neither hold end in `[lower, upper)`, which holds at least the pivot. A
+ * non-strict ordering such as `<=` therefore yields the same three parts as
+ * its strict counterpart `<`. The relative order within each part is not
+ * preserved.
  *
  * @param first Start of the range that the indices refer to.
  * @param left Index of the first element to partition.
  * @param right Index after the last element to partition.
- * @param comp Strict weak ordering: returns `true` when the first argument
- * precedes the second.
- * @returns The bounds `lower` and `upper` of the middle part.
+ * @param comp Strict weak ordering, such as `<`, or its non-strict form, such
+ * as `<=`.
+ * @returns Bounds `lower` and `upper` of the middle part.
  */
 export function _Partition<
   Iterator extends General<
@@ -49,7 +50,8 @@ export function _Partition<
     const value: IPointer.ValueType<Iterator> = current.value;
     const before: boolean = comp(value, pivot);
     const after: boolean = comp(pivot, value);
-    // Preserve support for comparators that report equivalent elements in both directions.
+    // Preserve support for comparators that report equivalent elements in
+    // both directions.
     if (before === after) ++index;
     else if (before) {
       if (index !== lower) iter_swap(current, first.advance(lower));

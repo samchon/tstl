@@ -14,9 +14,9 @@ import { ISize } from "../partial/ISize";
  *
  * An adaptor stores its elements in another container.
  *
- * @template T Element type.
  * @template Source Type of the underlying container.
  * @template This Derived adaptor type.
+ *
  * @author Jeongho Nam - https://github.com/samchon
  */
 export abstract class AdaptorContainer<

@@ -17,8 +17,11 @@ import { SharedTimedMutex } from "./SharedTimedMutex";
  * the owning thread. A lock request from a caller that already holds the
  * mutex waits like any other request, where C++ leaves it undefined.
  *
- * A timed request waits on a `setTimeout()` timer, so a nonpositive timeout
- * fails only after one timer turn. A request that times out leaves the queue.
+ * A timed request waits in the queue until a release grants it or a
+ * `setTimeout()` timer fires. A nonpositive timeout or past deadline keeps the
+ * request queued until the next timer turn, and the call resolves to `true`
+ * when a release grants it before then. C++ instead makes a nonpositive
+ * timeout act like `try_lock()`. A request that times out leaves the queue.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */

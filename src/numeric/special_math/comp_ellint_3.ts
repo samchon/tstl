@@ -14,6 +14,9 @@ import { ellint_3 } from "./ellint_3";
  * reports a domain error, for `|k| > 1`, TSTL throws. TSTL also throws for
  * `n > 1`, where the integrand has a pole; C++ states no domain for `n`.
  *
+ * C++ returns `NaN` for every `NaN` argument. TSTL still throws for `|k| > 1`
+ * with a `NaN` `n`, and for `n > 1` with a `NaN` `k`.
+ *
  * @param k Modulus in `[-1, 1]`.
  * @param n Characteristic, at most `1`.
  * @throws {@link InvalidArgument} when `|k| > 1` or `n > 1`.

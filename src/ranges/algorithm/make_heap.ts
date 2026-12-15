@@ -15,7 +15,7 @@ import { IRandomAccessContainer } from "../container/IRandomAccessContainer";
 /**
  * Rearrange `range` into a heap under `comp`.
  *
- * With the default {@link less}, the heap is a max-heap. Returns nothing, where
+ * With the default {@link less}, the heap is a max-heap.
  * `std::ranges::make_heap` returns the end of the range.
  *
  * @param range Range to rearrange.
