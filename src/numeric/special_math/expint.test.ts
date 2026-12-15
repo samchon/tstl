@@ -34,5 +34,10 @@ void test("propagates NaN", () => {
 
 void test("matches the Boost.Math fixture", () => {
   for (const { args, expected } of special_math_fixture("expint"))
-    assert_close(expint(args[0]), expected, special_math_fixture.TOLERANCE, `Ei(${args})`);
+    assert_close(
+      expint(args[0]),
+      expected,
+      special_math_fixture.TOLERANCE,
+      `Ei(${args})`,
+    );
 });

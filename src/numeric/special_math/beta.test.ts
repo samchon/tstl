@@ -16,11 +16,21 @@ void test("stays finite where the gamma values overflow", () => {
   let expected: number = 0;
   for (let i: number = 2; i < 200; ++i) expected += 2 * Math.log(i);
   for (let i: number = 2; i < 400; ++i) expected -= Math.log(i);
-  assert_close(beta(200, 200), Math.exp(expected), { relative: 1e-12 }, "B(200, 200)");
+  assert_close(
+    beta(200, 200),
+    Math.exp(expected),
+    { relative: 1e-12 },
+    "B(200, 200)",
+  );
   assert_close(beta(1, 300), 1 / 300, { relative: 1e-12 }, "B(1, 300)");
 });
 
 void test("matches the Boost.Math fixture", () => {
   for (const { args, expected } of special_math_fixture("beta"))
-    assert_close(beta(args[0], args[1]), expected, special_math_fixture.TOLERANCE, `B(${args})`);
+    assert_close(
+      beta(args[0], args[1]),
+      expected,
+      special_math_fixture.TOLERANCE,
+      `B(${args})`,
+    );
 });

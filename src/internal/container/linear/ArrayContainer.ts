@@ -329,8 +329,14 @@ export abstract class ArrayContainer<
    * @internal
    */
   private _Owns(it: IteratorT): boolean {
-    const array: ArrayContainer<T, SourceT, ArrayT, IteratorT, ReverseT, ElemT> =
-      this;
+    const array: ArrayContainer<
+      T,
+      SourceT,
+      ArrayT,
+      IteratorT,
+      ReverseT,
+      ElemT
+    > = this;
     return it._Get_array() === array;
   }
 }

@@ -28,7 +28,7 @@ export function all_of<
   last: InputIterator,
   pred: UnaryPredicator<IPointer.ValueType<InputIterator>>,
 ): boolean {
-  for (let it: InputIterator = first;!it.equals(last); it = it.next())
+  for (let it: InputIterator = first; !it.equals(last); it = it.next())
     if (!pred(it.value)) return false;
 
   return true;

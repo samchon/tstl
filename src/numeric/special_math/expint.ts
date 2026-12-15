@@ -10,8 +10,8 @@ import { MathUtil } from "../../internal/numeric/MathUtil";
 /**
  * Evaluate the real exponential integral `Ei(x)`.
  *
- * Positive arguments sum the power series up to {@link ASYMPTOTIC_LIMIT} and
- * the asymptotic series beyond it. Negative arguments use `Ei(-t) = -E1(t)`,
+ * Positive arguments sum the power series up to `x = 50` and the asymptotic
+ * series beyond it. Negative arguments use `Ei(-t) = -E1(t)`,
  * with the power series of `E1` up to `t = 1` and its continued fraction
  * beyond.
  *
@@ -53,7 +53,7 @@ function _Ei_asymptotic(x: number): number {
   }
   // HALVE THE EXPONENTIAL, SO THE RESULT OVERFLOWS ONLY WHEN IT MUST
   const half: number = Math.exp(x / 2);
-  return ((half / x) * half) * sum;
+  return (half / x) * half * sum;
 }
 
 /** `E1(t)` for `t > 0`. */

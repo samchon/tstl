@@ -15,7 +15,4 @@ import { IForwardIterator } from "../../../iterator/IForwardIterator";
  */
 export type _Assign_arguments<T> =
   | [n: number, val: T]
-  | [
-      first: Readonly<IForwardIterator<T>>,
-      last: Readonly<IForwardIterator<T>>,
-    ];
+  | [first: Readonly<IForwardIterator<T>>, last: Readonly<IForwardIterator<T>>];

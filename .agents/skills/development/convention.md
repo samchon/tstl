@@ -30,6 +30,13 @@ Open each file with the banner naming its documentation module: `std`, `std.base
 //================================================================
 ```
 
+## Formatting
+
+Run `pnpm format` before each commit; [CI](testing/running.md#ci) fails when it changes a file. It leaves the whitespace between two tokens as written and does not break every line that overflows, so:
+
+- Put one space after each `,` and `;` and around each binary operator, such as `for (let i: number = 0; i < n; ++i)`.
+- Keep each line within 80 columns unless a string literal or a module specifier alone carries it past.
+
 ## Declarations
 
 - Annotate variable, parameter and return types.

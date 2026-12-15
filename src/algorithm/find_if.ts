@@ -27,7 +27,7 @@ export function find_if<
   last: InputIterator,
   pred: UnaryPredicator<IPointer.ValueType<InputIterator>>,
 ): InputIterator {
-  for (let it: InputIterator = first;!it.equals(last); it = it.next())
+  for (let it: InputIterator = first; !it.equals(last); it = it.next())
     if (pred(it.value)) return it;
 
   return last;

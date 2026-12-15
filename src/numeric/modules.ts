@@ -8,10 +8,11 @@
 import { ComputableParam } from "../internal/numeric/ComputableParam";
 import { IComputable } from "./IComputable";
 
-export function modules<X extends ComputableParam<Y, Ret, "modules">, Y = X, Ret = X>(
-  x: X,
-  y: Y,
-): Ret {
+export function modules<
+  X extends ComputableParam<Y, Ret, "modules">,
+  Y = X,
+  Ret = X,
+>(x: X, y: Y): Ret {
   const computable: Partial<IComputable<Y, Ret>> = x as Partial<
     IComputable<Y, Ret>
   >;

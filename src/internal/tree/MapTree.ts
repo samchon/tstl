@@ -99,5 +99,4 @@ export abstract class MapTree<
   public key_comp(): Comparator<Key> {
     return this.key_compare_;
   }
-
 }

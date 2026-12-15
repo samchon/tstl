@@ -10,7 +10,12 @@ void test("copies the range rotated about middle", () => {
   const source: number[] = [1, 2, 3, 4];
   const output: number[] = [0, 0, 0, 0];
   assert.equal(
-    rotate_copy(begin(source), begin(source).advance(1), end(source), begin(output)).index(),
+    rotate_copy(
+      begin(source),
+      begin(source).advance(1),
+      end(source),
+      begin(output),
+    ).index(),
     4,
   );
   assert.deepEqual(output, [2, 3, 4, 1]);

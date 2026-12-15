@@ -35,7 +35,9 @@ void test("returns the first occurrence without reading past either end", () => 
     0,
   );
   assert.equal(
-    ranges.search(values, [2, 3], (x: number, y: number) => x + 1 === y).index(),
+    ranges
+      .search(values, [2, 3], (x: number, y: number) => x + 1 === y)
+      .index(),
     0,
   );
 });

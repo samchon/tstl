@@ -18,6 +18,6 @@ The runner fails when no suite matches the selection. Record the selected suites
 
 | Workflow | Checks |
 | --- | --- |
-| `build.yml` | Builds the package, type-checks and lints every source and checks the entry points, on every push and pull request |
+| `build.yml` | Fails when `pnpm format` changes a file, builds the package, type-checks and lints every source, checks the entry points and generates the API documentation, on every push and pull request |
 | `test.yml` | Builds the package and runs the unit suites with coverage on Node 22 and 24, on every push and pull request |
 | `release.yml` | Builds and tests a pushed version tag, publishes it to npm and writes the release notes |

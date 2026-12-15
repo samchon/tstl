@@ -23,8 +23,12 @@ void test("returns the first smallest and the last largest element", () => {
       [-1, 0, 0, 0, 0][length],
       [-1, 0, 1, 2, 2][length],
     ];
-    if (length === 0) assert.ok(found.first.equals(end(range)) && found.second.equals(end(range)));
-    else assert.deepEqual([found.first.index(), found.second.index()], expected);
+    if (length === 0)
+      assert.ok(
+        found.first.equals(end(range)) && found.second.equals(end(range)),
+      );
+    else
+      assert.deepEqual([found.first.index(), found.second.index()], expected);
   }
   const numbers = ranges.minmax_element([2, 1, 3, 1, 3]);
   assert.deepEqual([numbers.first.index(), numbers.second.index()], [1, 4]);

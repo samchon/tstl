@@ -23,9 +23,7 @@
  * Bessel function of the second kind", Journal of Computational Physics 21
  * (1976), pp. 343-350.
  */
-export function _Temme_gamma(
-  mu: number,
-): [number, number, number, number] {
+export function _Temme_gamma(mu: number): [number, number, number, number] {
   // 1 / Γ(1 + z) = Σ c_k z^(k-1): ODD k BUILD gam2, EVEN k BUILD -gam1
   const square: number = mu * mu;
   let gam1: number = 0;

@@ -104,8 +104,7 @@ function for_each_kind(
     name: "TreeMap",
     unique: true,
     create: () => new TreeMap<number, number>(),
-    compared: (comp?: Comparator<number>) =>
-      new TreeMap<number, number>(comp),
+    compared: (comp?: Comparator<number>) => new TreeMap<number, number>(comp),
     from_array: (items: IPair<number, number>[], comp?: Comparator<number>) =>
       new TreeMap<number, number>(items, comp),
     from_range: (
@@ -168,8 +167,7 @@ function for_each_kind(
     name: "FlatMap",
     unique: true,
     create: () => new FlatMap<number, number>(),
-    compared: (comp?: Comparator<number>) =>
-      new FlatMap<number, number>(comp),
+    compared: (comp?: Comparator<number>) => new FlatMap<number, number>(comp),
     from_array: (items: IPair<number, number>[], comp?: Comparator<number>) =>
       new FlatMap<number, number>(items, comp),
     from_range: (

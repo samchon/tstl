@@ -46,9 +46,7 @@ export function _Construct_hash<
     target,
     Source,
     args,
-    (
-      container: SourceT,
-    ): [hash: Hasher<Key>, equal: BinaryPredicator<Key>] => [
+    (container: SourceT): [hash: Hasher<Key>, equal: BinaryPredicator<Key>] => [
       container.hash_function(),
       container.key_eq(),
     ],

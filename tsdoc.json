@@ -1,0 +1,16 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/tsdoc/v0/tsdoc.schema.json",
+  "extends": ["typedoc/tsdoc.json"],
+  "noStandardTags": false,
+  "tagDefinitions": [
+    {
+      "tagName": "@preferred",
+      "syntaxKind": "modifier"
+    },
+    {
+      "tagName": "@reference",
+      "syntaxKind": "block",
+      "allowMultiple": true
+    }
+  ]
+}

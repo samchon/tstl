@@ -44,8 +44,7 @@ export namespace Carlson {
         const e2: number = dx * dy - dz * dz;
         const e3: number = dx * dy * dz;
         return (
-          (1 + (e2 / 24 - 0.1 - (3 / 44) * e3) * e2 + e3 / 14) /
-          Math.sqrt(mean)
+          (1 + (e2 / 24 - 0.1 - (3 / 44) * e3) * e2 + e3 / 14) / Math.sqrt(mean)
         );
       }
     }

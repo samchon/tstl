@@ -39,7 +39,7 @@ export function search_n<
 
   let start: ForwardIterator = first;
   let matched: number = 0;
-  for (let it: ForwardIterator = first;!it.equals(last); it = it.next()) {
+  for (let it: ForwardIterator = first; !it.equals(last); it = it.next()) {
     if (!pred(it.value, val)) {
       matched = 0;
       continue;

@@ -24,7 +24,12 @@ void test("matches the closed forms of the half-integer orders", () => {
 void test("keeps its precision at tiny arguments", () => {
   for (const x of [1e-20, 1e-100, 1e-300]) {
     const tolerance = { relative: 1e-13 };
-    assert_close(cyl_bessel_k(0.5, x), Math.sqrt(Math.PI / (2 * x)), tolerance, `K(0.5, ${x})`);
+    assert_close(
+      cyl_bessel_k(0.5, x),
+      Math.sqrt(Math.PI / (2 * x)),
+      tolerance,
+      `K(0.5, ${x})`,
+    );
     // K_1(x) = 1 / x + O(x log x)
     assert_close(cyl_bessel_k(1, x), 1 / x, tolerance, `K(1, ${x})`);
   }

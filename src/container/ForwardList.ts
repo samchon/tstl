@@ -279,7 +279,8 @@ export class ForwardList<T>
     pos: ForwardList.Iterator<T>,
     ...args: [val: T] | _Assign_arguments<T>
   ): ForwardList.Iterator<T> {
-    if (args.length === 1) return this._Insert_by_repeating_val(pos, 1, args[0]);
+    if (args.length === 1)
+      return this._Insert_by_repeating_val(pos, 1, args[0]);
     else return this._Insert_by_arguments(pos, args);
   }
 
@@ -562,9 +563,11 @@ export class ForwardList<T>
    */
   public reverse(): void {
     let previous: ForwardList.Iterator<T> = this.end_;
-    for (let it: ForwardList.Iterator<T> = this.begin(); !it.equals(
-      this.end_,
-    ); ) {
+    for (
+      let it: ForwardList.Iterator<T> = this.begin();
+      !it.equals(this.end_);
+
+    ) {
       const next: ForwardList.Iterator<T> = it.next();
       ForwardList.Iterator._Set_next(it, previous);
       previous = it;

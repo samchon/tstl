@@ -28,7 +28,9 @@ void test("places the nth element and partitions around it", () => {
         actual.slice(0, index).every((x: number) => compare(x, nth.value) <= 0),
       );
       assert.ok(
-        actual.slice(index + 1).every((x: number) => compare(x, nth.value) >= 0),
+        actual
+          .slice(index + 1)
+          .every((x: number) => compare(x, nth.value) >= 0),
       );
       assert.deepEqual([vector.front(), vector.back()], [99, -99]);
     }
@@ -56,10 +58,9 @@ void test("stays linear with equal keys, a non-strict order or bad pivots", () =
       return values.length === 2048 ? x < y : less_equal(x, y);
     });
     assert.ok(comparisons <= 64 * values.length, String(comparisons));
-    assert.equal(nth.value, expected[nth.index()]);
-    assert.ok(values.slice(0, nth.index()).every((x: number) => x <= nth.value));
-    assert.ok(
-      values.slice(nth.index() + 1).every((x: number) => x >= nth.value),
-    );
+    const pivot: number = nth.value;
+    assert.equal(pivot, expected[nth.index()]);
+    assert.ok(values.slice(0, nth.index()).every((x: number) => x <= pivot));
+    assert.ok(values.slice(nth.index() + 1).every((x: number) => x >= pivot));
   }
 });

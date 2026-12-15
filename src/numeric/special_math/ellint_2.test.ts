@@ -27,13 +27,23 @@ void test("matches quadrature at any amplitude", () => {
       phi,
       20_000,
     );
-    assert_close(ellint_2(k, phi), expected, { relative: 1e-12 }, `E(${phi}, ${k})`);
+    assert_close(
+      ellint_2(k, phi),
+      expected,
+      { relative: 1e-12 },
+      `E(${phi}, ${k})`,
+    );
   }
 });
 
 void test("matches the Boost.Math fixture", () => {
   for (const { args, expected } of special_math_fixture("ellint_2"))
-    assert_close(ellint_2(args[0], args[1]), expected, special_math_fixture.TOLERANCE, `E(${args})`);
+    assert_close(
+      ellint_2(args[0], args[1]),
+      expected,
+      special_math_fixture.TOLERANCE,
+      `E(${args})`,
+    );
 });
 
 void test("rejects a modulus beyond one", () => {

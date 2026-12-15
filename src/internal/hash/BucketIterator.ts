@@ -110,7 +110,9 @@ export namespace BucketIterator {
     for (let it: Elem = first; base(it) !== goal; it = it.next()) {
       if (base(it).equals(it.source().end()))
         throw new InvalidArgument(
-          `Error on ${ErrorGenerator.get_class_name(it.source())}.erase(): parametric last is not reachable from first.`,
+          `Error on ${ErrorGenerator.get_class_name(
+            it.source(),
+          )}.erase(): parametric last is not reachable from first.`,
         );
       targets.push(base(it));
     }
@@ -160,7 +162,9 @@ export namespace BucketIterator {
           : elements.indexOf(element);
       if (position === -1 && element !== null)
         throw new InvalidArgument(
-          `Error on ${ErrorGenerator.get_class_name(end.source())}.Iterator.${method}(): the element has left bucket ${index}, by an erase or a rehash.`,
+          `Error on ${ErrorGenerator.get_class_name(
+            end.source(),
+          )}.Iterator.${method}(): the element has left bucket ${index}, by an erase or a rehash.`,
         );
       return _Wrap(buckets, index, elements[position + step] ?? null, end);
     };

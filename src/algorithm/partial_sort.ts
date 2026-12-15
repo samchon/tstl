@@ -43,7 +43,7 @@ export function partial_sort<
   // KEEP THE SMALLEST ELEMENTS IN A HEAP WITH THE LARGEST ON TOP
   make_heap(first, middle, comp);
   const length: number = distance(first, middle);
-  for (let it: RandomAccessIterator = middle;!it.equals(last); it = it.next())
+  for (let it: RandomAccessIterator = middle; !it.equals(last); it = it.next())
     if (comp(it.value, first.value)) {
       const value: IPointer.ValueType<RandomAccessIterator> = it.value;
       it.value = first.value;

@@ -10,59 +10,57 @@ import { Pair } from "../../../utility/Pair";
 import { Hasher } from "../../functional/Hasher";
 
 void test("grows its buckets by the maximum load factor, and rehashes on demand", () => {
-  for_each_kind<number>(
-    <Element>(kind: Kind<number, Element>): void => {
-      const container: Hashed<number, Element> = kind.create((key: number) => key);
-      container.max_load_factor(0.5);
-      for (let key: number = 0; key < 12; ++key)
-        container.push(kind.element(key));
-      assert.ok(container.bucket_count() >= 24);
-      assert.ok(container.load_factor() <= 0.5);
+  for_each_kind<number>(<Element>(kind: Kind<number, Element>): void => {
+    const container: Hashed<number, Element> = kind.create(
+      (key: number) => key,
+    );
+    container.max_load_factor(0.5);
+    for (let key: number = 0; key < 12; ++key)
+      container.push(kind.element(key));
+    assert.ok(container.bucket_count() >= 24);
+    assert.ok(container.load_factor() <= 0.5);
 
-      container.reserve(100);
-      assert.equal(container.bucket_count(), 200);
-      container.reserve(5);
-      assert.equal(container.bucket_count(), 200);
+    container.reserve(100);
+    assert.equal(container.bucket_count(), 200);
+    container.reserve(5);
+    assert.equal(container.bucket_count(), 200);
 
-      // NEVER BELOW THE ELEMENTS AT THE MAXIMUM LOAD, NOR THE TEN MINIMUM
-      container.rehash(3);
-      assert.equal(container.bucket_count(), 24);
-      container.clear();
-      container.rehash(3);
-      assert.equal(container.bucket_count(), 10);
-      for (let key: number = 0; key < 12; ++key)
-        container.push(kind.element(key));
-      container.rehash(37);
-      assert.equal(container.bucket_count(), 37);
-      assert.equal(container.bucket(40), 3);
-      for (let key: number = 0; key < 12; ++key)
-        assert.equal(container.count(key), 1);
-    },
-  );
+    // NEVER BELOW THE ELEMENTS AT THE MAXIMUM LOAD, NOR THE TEN MINIMUM
+    container.rehash(3);
+    assert.equal(container.bucket_count(), 24);
+    container.clear();
+    container.rehash(3);
+    assert.equal(container.bucket_count(), 10);
+    for (let key: number = 0; key < 12; ++key)
+      container.push(kind.element(key));
+    container.rehash(37);
+    assert.equal(container.bucket_count(), 37);
+    assert.equal(container.bucket(40), 3);
+    for (let key: number = 0; key < 12; ++key)
+      assert.equal(container.count(key), 1);
+  });
 });
 
 void test("drops the new element when the growth it triggers throws", () => {
-  for_each_kind<string>(
-    <Element>(kind: Kind<string, Element>): void => {
-      let armed: boolean = false;
-      const container: Hashed<string, Element> = kind.create((key: string) => {
-        if (armed && key === "a") throw new Error("hash");
-        return key.charCodeAt(0);
-      });
-      const stored: string[] = [..."abcdefghij"];
-      for (const key of stored) kind.insert(container, key);
+  for_each_kind<string>(<Element>(kind: Kind<string, Element>): void => {
+    let armed: boolean = false;
+    const container: Hashed<string, Element> = kind.create((key: string) => {
+      if (armed && key === "a") throw new Error("hash");
+      return key.charCodeAt(0);
+    });
+    const stored: string[] = [..."abcdefghij"];
+    for (const key of stored) kind.insert(container, key);
 
-      // THE ELEVENTH ELEMENT REHASHES THE TEN BUCKETS, MEETING "a"
-      armed = true;
-      assert.throws(() => kind.insert(container, "k"), { message: "hash" });
-      armed = false;
-      assert.deepEqual(keys(kind, container), stored);
-      assert.equal(container.size(), 10);
-      assert.equal(container.bucket_count(), 10);
-      for (const key of stored) assert.equal(container.count(key), 1);
-      assert.equal(container.count("k"), 0);
-    },
-  );
+    // THE ELEVENTH ELEMENT REHASHES THE TEN BUCKETS, MEETING "a"
+    armed = true;
+    assert.throws(() => kind.insert(container, "k"), { message: "hash" });
+    armed = false;
+    assert.deepEqual(keys(kind, container), stored);
+    assert.equal(container.size(), 10);
+    assert.equal(container.bucket_count(), 10);
+    for (const key of stored) assert.equal(container.count(key), 1);
+    assert.equal(container.count("k"), 0);
+  });
 });
 
 /**

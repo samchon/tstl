@@ -43,7 +43,12 @@ void test("propagates NaN", () => {
 
 void test("matches the Boost.Math fixture", () => {
   for (const { args, expected } of special_math_fixture("hermite"))
-    assert_close(hermite(args[0], args[1]), expected, special_math_fixture.TOLERANCE, `H(${args})`);
+    assert_close(
+      hermite(args[0], args[1]),
+      expected,
+      special_math_fixture.TOLERANCE,
+      `H(${args})`,
+    );
 });
 
 void test("rejects a negative degree", () => {

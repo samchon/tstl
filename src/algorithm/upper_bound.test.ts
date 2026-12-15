@@ -12,7 +12,9 @@ void test("returns the first element greater than the value in log time", () => 
   assert.equal(upper_bound(begin(values), end(values), 0).index(), 0);
   assert.equal(upper_bound(begin(values), end(values), 5).index(), 5);
   assert.equal(
-    ranges.upper_bound([5, 3, 3, 1], 3, (x: number, y: number) => x > y).index(),
+    ranges
+      .upper_bound([5, 3, 3, 1], 3, (x: number, y: number) => x > y)
+      .index(),
     3,
   );
 

@@ -21,7 +21,12 @@ void test("matches the half-integer closed forms", () => {
 
 void test("satisfies Γ(x + 1) = x Γ(x) up to the overflow point", () => {
   for (const x of [0.1, 2.7, 33.3, 100.5, 170.4, -3.7, -40.2])
-    assert_close(tgamma(x + 1), x * tgamma(x), { relative: 1e-13 }, `Γ(${x} + 1)`);
+    assert_close(
+      tgamma(x + 1),
+      x * tgamma(x),
+      { relative: 1e-13 },
+      `Γ(${x} + 1)`,
+    );
 
   // 169! BY EXACT PRODUCT FROM 22!
   let factorial: number = 1124000727777607680000;
@@ -53,5 +58,10 @@ void test("stays finite where the descending product overflows first", () => {
     1 / (12 * x) -
     1 / (360 * x ** 3) +
     1 / (1260 * x ** 5);
-  assert_close(tgamma(x), Math.exp(log_gamma), { relative: 1e-12 }, "G(171.61)");
+  assert_close(
+    tgamma(x),
+    Math.exp(log_gamma),
+    { relative: 1e-12 },
+    "G(171.61)",
+  );
 });

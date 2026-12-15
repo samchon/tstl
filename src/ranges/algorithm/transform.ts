@@ -67,7 +67,10 @@ export function transform<
 >(
   range1: Range1,
   ...args:
-    | [result: OutputIterator, op: UnaryOperatorInferrer<Range1, OutputIterator>]
+    | [
+        result: OutputIterator,
+        op: UnaryOperatorInferrer<Range1, OutputIterator>,
+      ]
     | [
         first: Range2,
         result: OutputIterator,

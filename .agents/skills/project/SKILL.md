@@ -35,8 +35,8 @@ The repository root is the published `tstl` package.
 | `src` | The package source, with each unit suite beside its source as `<owner>.test.ts` |
 | `src/internal/test` | Helpers shared by the unit suites |
 | `benchmark` | Benchmarks that run the source |
-| `scripts` | The entry-point check of the built package |
-| `lib` | The build: CommonJS and ESM modules, declarations and API documentation |
+| `scripts` | The entry-point check of the built package and the TypeScript resolution hook of `pnpm api` |
+| `lib` | The build: CommonJS and ESM modules and declarations, plus the API documentation in `lib/api`, which the npm package excludes |
 
 `src/internal/` holds code the package uses but does not document. Its declarations can still be public when a public declaration refers to them.
 
@@ -55,7 +55,7 @@ Run each from the repository root.
 | `pnpm test:coverage` | Run every unit suite with coverage |
 | `pnpm test:entry` | Check the built entry points |
 | `pnpm benchmark` | Run the benchmarks |
-| `pnpm api` | Generate the API documentation into `lib/api` |
+| `pnpm api` | Generate the API documentation into `lib/api` with TypeDoc, reading the sources through TypeScript 6; any TypeDoc warning fails it |
 | `pnpm format` | Format the source, tests and benchmarks |
 
 Releases are tag-driven through `release.yml`. Leave versions, tags and releases to the maintainer.
