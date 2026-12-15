@@ -24,6 +24,9 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # Fails when the formatter changes any file.
+      - run: pnpm format
+      - run: git diff --exit-code --stat
       - run: pnpm build
       # Type-checks the suites with the package and lints every source.
       - run: pnpm lint
