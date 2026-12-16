@@ -12,7 +12,9 @@ import { ErrorGenerator } from "../internal/exception/ErrorGenerator";
 import { ArrayIterator } from "../internal/iterator/ArrayIterator";
 import { ArrayReverseIterator } from "../internal/iterator/ArrayReverseIterator";
 import { NativeArrayIterator } from "../internal/iterator/disposable/NativeArrayIterator";
+import { Repeater } from "../internal/iterator/disposable/Repeater";
 import { IForwardIterator } from "../iterator/IForwardIterator";
+import { distance } from "../iterator/distance";
 import { Pair } from "../utility/Pair";
 
 /**
@@ -554,9 +556,11 @@ export class Deque<T>
    * Insert the elements of `[first, last)` before `pos`.
    *
    * Reads the whole range into an array before changing the rows, so a throw
-   * from the range leaves the deque unchanged. Takes time linear in the length
-   * of the range plus the length of the row holding `pos`, or in the new size
-   * when the capacity runs out and the rows are rebuilt.
+   * from the range leaves the deque unchanged; it counts the native array and
+   * repeated-value ranges that its own methods pass with {@link distance}
+   * instead. Takes time linear in the length of the range plus the length of
+   * the row holding `pos`, or in the new size when the capacity runs out and
+   * the rows are rebuilt.
    *
    * @param pos Position to insert before, in `[begin(), end()]`.
    * @param first Start of the range.
@@ -571,24 +575,31 @@ export class Deque<T>
     first: InputIterator,
     last: InputIterator,
   ): Deque.Iterator<T> {
-    // READ THE RANGE BEFORE CHANGING ANY ROW, SO A THROW LEAVES THEM INTACT
-    const items: T[] = [];
-    for (; !first.equals(last); first = first.next()) items.push(first.value);
-    if (items.length === 0) return pos;
+    // A RANGE OF THE CALLER CAN THROW, SO READ IT BEFORE CHANGING ANY ROW; THE
+    // ARRAY AND REPEATED-VALUE RANGES OF THE DEQUE ITSELF CANNOT
+    if (!(first instanceof NativeArrayIterator) && !(first instanceof Repeater)) {
+      const items: T[] = [];
+      for (; !first.equals(last); first = first.next()) items.push(first.value);
+      return this._Insert_by_range(
+        pos,
+        new NativeArrayIterator(items, 0),
+        new NativeArrayIterator(items, items.length),
+      );
+    }
 
-    const begin: NativeArrayIterator<T> = new NativeArrayIterator(items, 0);
-    const end: NativeArrayIterator<T> = new NativeArrayIterator(
-      items,
-      items.length,
-    );
-    const size: number = this.size_ + items.length;
+    const size: number =
+      this.size_ +
+      distance<Readonly<IForwardIterator<T, InputIterator>>>(first, last);
+    if (size === this.size_)
+      // FIRST === LAST
+      return pos;
 
     if (pos.equals(this.end())) {
       // EXPAND CAPACITY IF REQUIRED
       this._Try_expand_capacity(size);
 
       // INSERT TO END
-      this._Insert_to_end(begin, end);
+      this._Insert_to_end(first, last);
 
       // CHANGE POS TO RETURN
       pos = this.nth(this.size_);
@@ -603,12 +614,12 @@ export class Deque<T>
 
         // INSERT ITEM SEQUENTIALLY
         deque._Insert_to_end(this.begin(), pos);
-        deque._Insert_to_end(begin, end);
+        deque._Insert_to_end(first, last);
         deque._Insert_to_end(pos, this.end());
 
         // AND SWAP THIS WITH THE TEMP
         this._Swap(deque);
-      } else this._Insert_to_middle(pos, begin, end);
+      } else this._Insert_to_middle(pos, first, last);
     }
 
     this.size_ = size;

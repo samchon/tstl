@@ -21,6 +21,17 @@ void test("stops at the first busy mutex and releases the earlier ones", async (
   assert.equal(await try_lock(), -1);
 });
 
+void test("releases the earlier mutexes when an attempt rejects", async () => {
+  const mutex: Mutex = new Mutex();
+  const failing: Pick<ILockable, "try_lock"> = {
+    try_lock: async () => {
+      throw new Error("rejected");
+    },
+  };
+  await assert.rejects(try_lock(mutex, failing), { message: "rejected" });
+  assert.equal(await mutex.try_lock(), true);
+});
+
 void test("stops only at an attempt that resolves to false", async () => {
   for (const result of [0, "", null, undefined]) {
     // AN UNTYPED CALLER CAN RESOLVE THE ATTEMPT TO A NON-BOOLEAN

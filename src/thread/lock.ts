@@ -6,15 +6,18 @@
  */
 //================================================================
 import { ILockable } from "../base/thread/ILockable";
+import { sleep_for } from "./sleep_for";
 
 /**
  * Acquire every lock in `items`, waiting until all of them are held.
  *
  * When every lock has `try_lock()` and `unlock()` and none appears twice, it
  * avoids deadlock as C++ `std::lock` does: it waits for one lock, tries the
- * others without waiting, and when one is busy, releases the locks it holds
- * and waits for the busy one first. When a call rejects, it releases the locks
- * it holds, and the returned promise rejects with the error.
+ * others without waiting, and when one is busy, releases the locks it holds,
+ * yields to the next timer turn, and waits for the busy one first. The yield
+ * lets concurrent calls that take the locks in other orders finish instead of
+ * handing the locks to each other forever. When a call rejects, it releases
+ * the locks it holds, and the returned promise rejects with the error.
  *
  * Otherwise, it requests every lock in argument order within one synchronous
  * step, then holds each acquired lock while waiting for the others. It then
@@ -25,12 +28,12 @@ import { ILockable } from "../base/thread/ILockable";
  * @param items Locks to acquire.
  */
 export async function lock(...items: Pick<ILockable, "lock">[]): Promise<void> {
-  if (items.length === 0) return;
-  else if (
+  if (
+    items.length === 0 ||
     !items.every(_Is_lockable) ||
     new Set<unknown>(items).size !== items.length
   ) {
-    // NO LOCK CAN BE RELEASED FOR A RETRY
+    // NOTHING TO ACQUIRE, OR NO LOCK CAN BE RELEASED FOR A RETRY
     const promises: Promise<void>[] = [];
     for (const mtx of items) promises.push(mtx.lock());
 
@@ -62,8 +65,11 @@ export async function lock(...items: Pick<ILockable, "lock">[]): Promise<void> {
     }
     if (busy === -1) return;
 
-    // RELEASE, THEN WAIT FOR THE BUSY ONE FIRST
+    // RELEASE, YIELD TO THE TIMERS, THEN WAIT FOR THE BUSY ONE FIRST: CALLS
+    // THAT BACK OFF IN MIRRORED ORDERS WOULD OTHERWISE HAND THE LOCKS TO EACH
+    // OTHER IN MICROTASKS FOREVER
     await _Unlock(held);
+    await sleep_for(0);
     first = busy;
   }
 }
