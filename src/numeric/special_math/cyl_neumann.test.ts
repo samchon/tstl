@@ -71,9 +71,49 @@ void test("overflows to an infinity at an integer order", () => {
   // Y_(-v) = (-1)^v Y_v
   assert.equal(cyl_neumann(-637, 2), Infinity);
   assert.ok(Number.isNaN(cyl_neumann(0, 5e-324)));
-  assert.ok(Number.isNaN(cyl_neumann(1, 5e-324)));
   // Y_(-200.5) = J_200.5, WHICH UNDERFLOWS; ITS cos(200.5π) Y_200.5 TERM IS 0 · ∞
   assert.equal(cyl_neumann(-200.5, 1), 0);
+});
+
+void test("gives a zero of the sign of 1 / sin(vπ) where an integer order fails", () => {
+  for (const [v, x, expected] of [
+    [1, 5e-324, 0],
+    [-1, 5e-324, -0],
+    [2, 5e-324, -0],
+    [-2, 5e-324, 0],
+    ...[5e-324, 1e-320, 1e-315, 1e-310, 2.2250738585072014e-308].flatMap(
+      (x) => [
+        [10, x, -0],
+        [-10, x, 0],
+      ],
+    ),
+    // Y_1(8e-309) IS -7.96e307
+    [1, 8e-309, 0],
+    [-1, 1e-308, -0],
+    [9, 1e-307, 0],
+    [637, 5e-324, 0],
+  ])
+    assert.ok(Object.is(cyl_neumann(v, x), expected), `Y(${v}, ${x})`);
+  // FROM |v| = 637.6332191019412 THE NaN STANDS
+  assert.ok(Number.isNaN(cyl_neumann(638, 1e-310)));
+  assert.ok(Number.isNaN(cyl_neumann(-638, 5e-324)));
+  // WHERE THE EVALUATION SUCCEEDS, ITS VALUE STANDS
+  assert_close(
+    cyl_neumann(1, 1e-307),
+    -6.366197723675814e306,
+    { relative: 1e-14 },
+    "Y(1, 1e-307)",
+  );
+});
+
+void test("overflows at the order -1/2 where x / 2 rounds to zero", () => {
+  assert.equal(cyl_neumann(-0.5, 5e-324), -Infinity);
+  assert_close(
+    cyl_neumann(-0.5, 1e-323),
+    2.508114666398233e-162,
+    { relative: 1e-14 },
+    "Y(-0.5, 1e-323)",
+  );
 });
 
 void test("takes a failed evaluation near zero from the first kind", () => {

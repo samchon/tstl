@@ -41,3 +41,22 @@ void test("diverges near zero and gives up on an infinite argument", () => {
   assert.ok(Number.isNaN(sph_neumann(1, Infinity)));
   assert.ok(Number.isNaN(sph_neumann(1, 1e15)));
 });
+
+void test("overflows at a negative degree where sqrt(π / (2x)) does", () => {
+  // y_(-1)(x) = sin(x) / x IS 1, BUT THE ROUNDED cos(-π/2) LEAVES A HUGE Y
+  assert.equal(sph_neumann(-1, 5e-324), -Infinity);
+  assert.equal(sph_neumann(-1, 1e-310), -Infinity);
+  assert.equal(sph_neumann(-2, 1e-310), Infinity);
+  assert.equal(sph_neumann(-638, 5e-324), -Infinity);
+  assert.ok(Number.isNaN(sph_neumann(-639, 1e-310)));
+  // ABOVE x = 8.7e-309 THE SCALE IS FINITE
+  assert_close(
+    sph_neumann(-1, 8.8e-309),
+    1,
+    { relative: 1e-14 },
+    "y(-1, 8.8e-309)",
+  );
+  // AN INTEGER ORDER n + 1/2 KEEPS THE ZERO OF cyl_neumann
+  assert.ok(Object.is(sph_neumann(0.5, 1e-308), 0));
+  assert.ok(Object.is(sph_neumann(-1.5, 1e-308), -0));
+});

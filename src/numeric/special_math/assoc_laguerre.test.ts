@@ -19,6 +19,8 @@ void test("overflows to the infinity of its sign", () => {
   assert.equal(assoc_laguerre(3, 0, 1e200), -Infinity);
   assert.equal(assoc_laguerre(4, 0, 1e200), Infinity);
   assert.equal(assoc_laguerre(1000, 0, -1000), Infinity);
+  // m + x OVERFLOWS, BUT m AND x ARE FINITE
+  assert.equal(assoc_laguerre(3, 1e308, 9e307), Infinity);
 });
 
 void test("meets ∞ - ∞ at an infinite argument or order", () => {

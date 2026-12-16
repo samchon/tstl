@@ -114,8 +114,10 @@ void test("gives up on an infinite order or one out of reach", () => {
 
 void test("keeps a zero positive at a negative argument", () => {
   assert.ok(Object.is(cyl_bessel_i(3, -1e-200), 0));
-  // FROM n = 637.6332191019412 THE ZERO TAKES THE PARITY
+  // FROM n = 637.6332191019412, OR WHERE (|x|/2)^(n + 200) OVERFLOWS, THE
+  // ZERO TAKES THE PARITY
   assert.ok(Object.is(cyl_bessel_i(701, -1e-300), -0));
+  assert.ok(Object.is(cyl_bessel_i(251, -10), -0));
 });
 
 void test("takes a failed evaluation near zero from the first terms", () => {
@@ -128,5 +130,16 @@ void test("takes a failed evaluation near zero from the first terms", () => {
     1.961491010654979e278,
     { relative: 1e-14 },
     "I(-0.9, 1e-310)",
+  );
+});
+
+void test("overflows at the order 1/2 where x / 2 rounds to zero", () => {
+  // sqrt(2 / (πx)) OVERFLOWS, THOUGH I_(1/2)(5e-324) IS 1.78e-162
+  assert.equal(cyl_bessel_i(0.5, 5e-324), Infinity);
+  assert_close(
+    cyl_bessel_i(0.5, 1e-323),
+    2.508114666398233e-162,
+    { relative: 1e-14 },
+    "I(0.5, 1e-323)",
   );
 });

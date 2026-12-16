@@ -16,15 +16,16 @@ import { _Bessel_ik } from "../../internal/numeric/_Bessel_ik";
  * A negative integer `n` uses `I_n = I_(-n)`, and a negative fractional one
  * `I_n = I_(-n) - (2/π) sin(nπ) K_(-n)`. A negative `x` uses
  * `I_n(-x) = (-1)^n I_n(x)`, which requires an integer `n`, except that a
- * zero stays `0` for `0 <= n < 637.6332191019412`; C++ reports a domain error
- * for every `x < 0`.
- * At `x = 0` the result is `1` for `n = 0`, and TSTL throws for any other `n`,
- * where C++ returns `0` for `n > 0` and `NaN` for a `NaN` order.
+ * zero stays `0` for `0 <= n < 637.6332191019412` where `(|x|/2)^(n + 200)` is
+ * finite; C++ reports a domain error for every `x < 0`. At `x = 0` the result
+ * is `1` for `n = 0`, and TSTL throws for any other `n`, where C++ returns `0`
+ * for `n > 0` and `NaN` for a `NaN` order.
  *
  * The result is `NaN` for an infinite `n` or `x` and for any other
  * `|n| >= 1e6 + 1/2`, and `Infinity` for `n = 1/2` and `x >= 1e15`, though
- * other orders give `NaN` at `x = 1e300`. C++ leaves `n >= 128`
- * implementation-defined.
+ * other orders give `NaN` at `x = 1e300`. `n = 1/2` gives `Infinity` at
+ * `x = 5e-324` too, where `x / 2` rounds to `0`, and `I_(1/2)(5e-324)` is
+ * `1.78e-162`. C++ leaves `n >= 128` implementation-defined.
  *
  * At a negative non-integer `n > -738.6332191019412`, where the evaluation
  * gives `0` or `NaN` at `x < 1`, or `K_(-n)` comes out as `0`, the result is
@@ -66,11 +67,17 @@ export function cyl_bessel_i(n: number, x: number): number {
     // A ZERO STAYS POSITIVE AT A NONNEGATIVE ORDER, WHERE THE POWER SERIES
     // OVER 101 TERMS MEETS NO GAMMA VALUE OF NaN
     const value: number = cyl_bessel_i(n, -x);
-    return value === 0 && n >= 0 && n < MathUtil.BESSEL_ORDER_LIMIT
+    return value === 0 && n >= 0 && BesselSeries.finite(n, -x)
       ? value
       : (n % 2 === 0 ? 1 : -1) * value;
   } else if (n === 0.5 && x >= MathUtil.BESSEL_LIMIT) return Infinity;
-  else if (n >= 0 || Number.isInteger(n)) return _Bessel_ik(Math.abs(n), x)[0];
+  else if (n >= 0 || Number.isInteger(n)) {
+    const value: number = _Bessel_ik(Math.abs(n), x)[0];
+    return value === 0 && n === 0.5
+      ? // WHERE x / 2 ROUNDS TO 0, KEEP THE FORMER sqrt(2 / (πx)) sinh(x)
+        BesselSeries.half(x)
+      : value;
+  }
 
   // I_(-v) = I_v + (2/π) sin(vπ) K_v
   const [i, k]: [number, number] = _Bessel_ik(-n, x);

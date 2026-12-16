@@ -5,6 +5,8 @@
  * @module std
  */
 //================================================================
+import { MathUtil } from "../../internal/numeric/MathUtil";
+import { cyl_bessel_j } from "./cyl_bessel_j";
 import { cyl_neumann } from "./cyl_neumann";
 
 /**
@@ -18,6 +20,12 @@ import { cyl_neumann } from "./cyl_neumann";
  * or fractional `n` goes into the same formula: `sph_neumann(-1, 1)` is
  * `sin(1)`. An infinite `n` or `x` gives `NaN`, as `x >= 1e15` does.
  *
+ * Where `sqrt(π / (2x))` overflows, below about `x = 8.7e-309`, a negative
+ * integer `n >= -638` takes `Y_v` with `v = n + 1/2` as
+ * `(J_v cos(vπ) - J_(-v)) / sin(vπ)` with the rounded `cos(vπ)` and
+ * `sin(vπ)`, so the result is infinite: `sph_neumann(-1, 5e-324)` is
+ * `-Infinity`, where `y_(-1)(5e-324)` is `1`.
+ *
  * TSTL throws for `x <= 0`: C++ reports a domain error for `x < 0` and
  * accepts `x = 0`, where `y_n` is infinite.
  *
@@ -28,8 +36,21 @@ import { cyl_neumann } from "./cyl_neumann";
  * @see https://dlmf.nist.gov/10.47.E4
  */
 export function sph_neumann(n: number, x: number): number {
-  let ret: number = Math.sqrt(Math.PI / (2 * x));
-  ret *= cyl_neumann(n + 0.5, x);
-
-  return ret;
+  const order: number = n + 0.5;
+  const scale: number = Math.sqrt(Math.PI / (2 * x));
+  if (
+    scale === Infinity &&
+    order < 0 &&
+    order > -MathUtil.BESSEL_ORDER_LIMIT &&
+    MathUtil.cos_pi(order) === 0
+  )
+    // AT A NEGATIVE INTEGER n, WHERE THE SCALE OVERFLOWS, KEEP THE FORMER
+    // (J_v cos(vπ) - J_(-v)) / sin(vπ), WHOSE ROUNDED cos(vπ) LEAVES A HUGE Y
+    return (
+      (scale *
+        (cyl_bessel_j(order, x) * Math.cos(order * Math.PI) -
+          cyl_bessel_j(-order, x))) /
+      Math.sin(order * Math.PI)
+    );
+  return scale * cyl_neumann(order, x);
 }

@@ -55,7 +55,8 @@ export function assoc_laguerre(n: number, m: number, x: number): number {
     previous = current;
     current = next;
   }
-  if (Number.isFinite(current) || !Number.isFinite(m + x)) return current;
+  if (Number.isFinite(current) || !(Number.isFinite(m) && Number.isFinite(x)))
+    return current;
 
   // FINITE ARGUMENTS WHOSE TERMS OVERFLOWED: RESCALE THEM
   return _Recurrence(

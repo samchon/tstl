@@ -105,3 +105,17 @@ void test("takes a failed evaluation near zero from the first kind", () => {
     "K(0.9, 1e-310)",
   );
 });
+
+void test("takes I_(1/2) as sqrt(2 / (πx)) sinh(x) where the order 1/2 fails", () => {
+  for (const n of [0.5, -0.5]) {
+    assert_close(
+      cyl_bessel_k(n, 8e-309),
+      1.4012478040994828e154,
+      { relative: 1e-14 },
+      `K(${n}, 8e-309)`,
+    );
+    // sqrt(2 / (πx)) OVERFLOWS BELOW ABOUT x = 3.5e-309
+    assert.equal(cyl_bessel_k(n, 1e-310), -Infinity);
+    assert.ok(Number.isNaN(cyl_bessel_k(n, 5e-324)));
+  }
+});

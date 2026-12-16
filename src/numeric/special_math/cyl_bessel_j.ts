@@ -16,21 +16,24 @@ import { _Bessel_jy } from "../../internal/numeric/_Bessel_jy";
  * A negative integer `n` uses `J_n = (-1)^n J_(-n)`, and a negative
  * fractional one `J_n = cos(nπ) J_(-n) + sin(nπ) Y_(-n)`. A negative `x` uses
  * `J_n(-x) = (-1)^n J_n(x)`, which requires an integer `n`, except that a
- * zero keeps the sign it has at `-x` for
- * `-738.6332191019412 < n < 637.6332191019412`; C++ reports a domain error for
- * every `x < 0`. At `x = 0` the result is `1` for `n = 0`, and TSTL throws for
+ * zero keeps the sign it has at `-x` for `|n| < 637.6332191019412` where
+ * `(|x|/2)^(|n| + 200)` is finite; C++ reports a domain error for every
+ * `x < 0`. At `x = 0` the result is `1` for `n = 0`, and TSTL throws for
  * any other `n`, where C++ returns `0` for `n > 0` and `NaN` for a `NaN`
  * order.
  *
- * The result is `NaN` for an infinite `n` or `x` and for `|x| >= 1e15`, and
- * when the evaluation would take more than `1e6` recurrence steps: for
- * `|n| >= 1e6 + 1/2` when `|x| < 2`, and for `|n| - |x| >= 1e6 - 1/2`
- * otherwise. Where `|x| >= 1`, except where `|x| >= 1000` and `n² < |x| / 4`,
- * the result comes through a continued fraction, so its error grows with `|x|`,
- * to about `1e-7` of the amplitude `√(J_n² + Y_n²)` at `|x| = 1e5`. The
- * fraction stops after `1e6` terms, so such a result is wrong once `|x| - |n|`
- * exceeds about `1e6`: `cyl_bessel_j(553, 1.2e6)` is `-4.63e-4`, where
- * `J_553(1.2e6)` is `-6.45e-4`. C++ leaves `n >= 128` implementation-defined.
+ * The result is `NaN` for an infinite `n` or `x` and for `|x| >= 1e15`, except
+ * that a non-integer `-142.21514253470363 < n < -100` gives `Infinity` of the
+ * sign `(-1)^floor(-n)` for `x >= 1e15`, `Infinity` included, as for
+ * `cyl_bessel_j(-120.3, Infinity)`. It is also `NaN` when the evaluation would
+ * take more than `1e6` recurrence steps: for `|n| >= 1e6 + 1/2` when
+ * `|x| < 2`, and for `|n| - |x| >= 1e6 - 1/2` otherwise. Where `|x| >= 1`,
+ * except where `|x| >= 1000` and `n² < |x| / 4`, the result comes through a
+ * continued fraction, so its error grows with `|x|`, to about `1e-7` of the
+ * amplitude `√(J_n² + Y_n²)` at `|x| = 1e5`. The fraction stops after `1e6`
+ * terms, so such a result is wrong once `|x| - |n|` exceeds about `1e6`:
+ * `cyl_bessel_j(553, 1.2e6)` is `-4.63e-4`, where `J_553(1.2e6)` is
+ * `-6.45e-4`. C++ leaves `n >= 128` implementation-defined.
  *
  * At a negative non-integer `n > -738.6332191019412`, where the evaluation
  * gives `0` or `NaN` at `x < 1`, or `Y_(-n)` comes out as `0`, the result is
@@ -67,14 +70,22 @@ export function cyl_bessel_j(n: number, x: number): number {
 
   // COMPUTATION
   if (x === 0) return 1;
+  else if (
+    x >= MathUtil.BESSEL_LIMIT &&
+    n > -MathUtil.LANCZOS_OVERFLOW &&
+    n < -100 &&
+    !Number.isInteger(n)
+  )
+    // THE TERMS (-1)^k (x/2)^(n + 2k) / (k! Γ(n + k + 1)), k = 0 .. 100, OF
+    // THE POWER SERIES SHARE THE SIGN (-1)^floor(-n) WHILE n + 100 < 0, AND
+    // THE LAST ONES OVERFLOW
+    return _Parity(Math.floor(-n)) * Infinity;
   else if (Math.abs(n) === Infinity || Math.abs(x) === Infinity) return NaN;
   else if (x < 0) {
     // A ZERO KEEPS THE SIGN IT HAS AT -x, WHERE THE POWER SERIES OVER 101
-    // TERMS MEETS NO GAMMA VALUE OF NaN
+    // TERMS STAYS FINITE
     const value: number = cyl_bessel_j(n, -x);
-    return value === 0 &&
-      n < MathUtil.BESSEL_ORDER_LIMIT &&
-      -n < MathUtil.LANCZOS_NAN
+    return value === 0 && BesselSeries.finite(n, -x)
       ? value
       : _Parity(n) * value;
   } else if (x >= MathUtil.BESSEL_LIMIT) return NaN;

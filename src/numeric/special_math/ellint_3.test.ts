@@ -92,13 +92,29 @@ void test("stays accurate as the characteristic tends to minus infinity", () => 
 
 void test("vanishes at an infinite characteristic only below zero", () => {
   // THE INTEGRAND IS NaN AT sin = 0, WHERE A POSITIVE AMPLITUDE STARTS
-  for (const phi of [1, Math.PI, 3e-319])
+  for (const phi of [1, Math.PI, 3e-319, 1e-320])
     assert.ok(Number.isNaN(ellint_3(0.5, -Infinity, phi)), `phi = ${phi}`);
   assert.ok(Number.isNaN(ellint_3(1, -Infinity, 1)));
-  for (const phi of [-1, -3])
+  for (const phi of [-1, -3, -1e-150])
     assert.ok(Object.is(ellint_3(0.5, -Infinity, phi), -0), `phi = ${phi}`);
-  // A SUBNORMAL AMPLITUDE IS TOO SMALL TO START THE INTEGRATION
-  assert.equal(ellint_3(0.5, -Infinity, 1e-320), 0);
+  // sin² UNDERFLOWS NEAR THE END OF A TINY NEGATIVE AMPLITUDE
+  for (const phi of [-1e-160, -1e-300])
+    assert.ok(Number.isNaN(ellint_3(0.5, -Infinity, phi)), `phi = ${phi}`);
+  // k² sin² = 1 MAKES THE INTEGRAND NaN
+  assert.ok(Number.isNaN(ellint_3(1, -Infinity, -Math.PI / 2)));
+  for (const k of [1, -1])
+    assert.ok(Object.is(ellint_3(k, -Infinity, -3), -0), `k = ${k}`);
+});
+
+void test("gives NaN at a positive infinite characteristic", () => {
+  // THE VALIDATION ACCEPTS v = Infinity ONLY WHERE 1 / sin²(phi) OVERFLOWS
+  for (const phi of [1e-155, -1e-160, -7e-155])
+    for (const k of [0, 0.5, 1])
+      assert.ok(
+        Number.isNaN(ellint_3(k, Infinity, phi)),
+        `k = ${k}, phi = ${phi}`,
+      );
+  assert.throws(() => ellint_3(0.5, Infinity, 1e-150), InvalidArgument);
 });
 
 void test("tends to the first kind as the characteristic tends to zero", () => {

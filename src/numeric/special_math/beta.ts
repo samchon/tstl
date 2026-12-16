@@ -19,15 +19,28 @@ import { tgamma } from "./tgamma";
  * C++ defines the special functions at infinity and the limit is `0`.
  *
  * Arguments outside `x > 0, y > 0`, where C++ reports a domain error, give
- * the quotient of gamma values, which may be negative, infinite or `NaN`.
+ * the quotient of gamma values, which may be negative, infinite or `NaN`. It
+ * is `NaN` where `x`, `y` or `x + y` is a negative integer, a pole of `Γ`.
  *
  * @param x First argument.
  * @param y Second argument.
  * @see https://en.wikipedia.org/wiki/Beta_function
  */
 export function beta(x: number, y: number): number {
+  // A POLE OF Γ AT x, y OR x + y, WHERE tgamma CAN GIVE ±0 INSTEAD OF NaN
+  if (_Pole(x) || _Pole(y) || _Pole(x + y)) return NaN;
+
   const direct: number = (tgamma(x) * tgamma(y)) / tgamma(x + y);
   if (x > 0 && y > 0 && !(direct > 0 && direct < Infinity))
     return Math.exp(lgamma(x) + lgamma(y) - lgamma(x + y));
   return direct;
+}
+
+/**
+ * Test whether `v` is a negative integer, a pole of `Γ`.
+ *
+ * @param v Argument.
+ */
+function _Pole(v: number): boolean {
+  return v < 0 && Number.isInteger(v);
 }

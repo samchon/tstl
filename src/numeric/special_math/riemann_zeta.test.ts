@@ -34,7 +34,7 @@ void test("keeps its results at the edges of the domain", () => {
   // 1 - s ROUNDS TO 1, THE POLE
   for (const s of [-5e-324, -1e-310, -2.2250738585072014e-308, -1e-17])
     assert.equal(riemann_zeta(s), -Infinity, `ζ(${s})`);
-  // A SUBNORMAL POSITIVE s TAKES THE SERIES
+  // A SUBNORMAL OR OTHER TINY POSITIVE s TAKES THE SERIES
   for (const s of [5e-324, 1e-310, 2.225073858507201e-308, 1e-20, 4.8e-18])
     assert.equal(riemann_zeta(s), -0.5, `ζ(${s})`);
   // THE FUNCTIONAL EQUATION HAS NO LOWER BOUND

@@ -27,9 +27,13 @@ import { _Ellint_post_process } from "../../internal/numeric/_Ellint_post_proces
  * rounding: it is `5.94` for `k = 0.5` and `phi = 0.3`, and other amplitudes
  * give `±Infinity` or another finite value of either sign.
  *
- * At `v = -Infinity` the result is `NaN` for `phi >= 2.4704e-319`, and `-0`
- * for a finite negative `phi` when `|k| < 1`. An infinite `phi` gives `NaN`,
- * except `Infinity` for `phi = Infinity` with finite `k` and `v`.
+ * At `v = -Infinity` the result is `NaN` for a positive `phi` and for
+ * `-1.5717277847026285e-157 < phi < 0`, and `-0` for a finite negative `phi`
+ * below, except `NaN` where `|k| = 1` and `sin²(phi)` rounds to `1`, as at
+ * `phi = -π/2`. At `v = Infinity`, which the validation accepts only for
+ * `|phi| < 7.458340731200208e-155`, the result is `NaN` for every nonzero
+ * `phi`. Both are `0` at `phi = 0`. An infinite `phi` gives `NaN`, except
+ * `Infinity` for `phi = Infinity` with finite `k` and `v`.
  *
  * Where C++ reports a domain error, for `|k| > 1`, TSTL throws. TSTL also
  * throws for `v > 1 / sin²(phi)`, computed from the given `phi`; C++ states no
@@ -58,13 +62,19 @@ export function ellint_3(k: number, v: number, phi: number): number {
   if (k * k === 1 && Math.abs(phi) === Math.PI / 2 && v > -Infinity && v <= 1)
     return Math.sign(phi) * Infinity;
   else if (
-    v === -Infinity &&
+    Math.abs(v) === Infinity &&
     k * k <= 1 &&
-    (phi >= NAN_LIMIT || (phi < 0 && phi > -Infinity && k * k < 1))
+    phi !== 0 &&
+    Number.isFinite(phi)
   )
-    // THE INTEGRAND VANISHES WHERE sin² > 0 BUT IS NaN AT sin = 0, WHERE
-    // THE INTEGRATION OF A POSITIVE AMPLITUDE STARTS
-    return phi > 0 ? NaN : -0;
+    // THE INTEGRAND VANISHES WHERE sin² > 0, OR v = -Infinity AND k² sin² < 1,
+    // BUT IS NaN WHERE sin² UNDERFLOWS TO 0, AS AT THE START OF A POSITIVE
+    // AMPLITUDE OR NEAR THE END OF A TINY NEGATIVE ONE, AND WHERE k² sin² = 1
+    return v === Infinity ||
+      phi > -NAN_LIMIT ||
+      (k * k === 1 && Math.sin(phi) ** 2 === 1)
+      ? NaN
+      : -0;
 
   return _Ellint_post_process(
     "ellint_3",
@@ -128,6 +138,9 @@ function _Complete_principal_value(k: number, v: number): number {
 }
 
 /**
- * Smallest positive amplitude at which `v = -Infinity` gives `NaN`.
+ * Magnitude below which a negative amplitude gives `NaN` for an infinite `v`.
+ *
+ * The former evaluation summed the integrand over steps of `|phi| / 1e5`,
+ * and below this amplitude its last point lay where `sin²` underflows to `0`.
  */
-const NAN_LIMIT: number = 2.4704e-319;
+const NAN_LIMIT: number = 1.5717277847026285e-157;

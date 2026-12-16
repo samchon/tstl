@@ -36,6 +36,9 @@ export namespace MathUtil {
   /**
    * Argument from which `J`, `Y` and their spherical forms are `NaN`, and
    * `I_(1/2)` is `Infinity`.
+   *
+   * `J_n` for a non-integer `-142.21514253470363 < n < -100` is `±Infinity`
+   * from it instead.
    */
   export const BESSEL_LIMIT: number = 1e15;
 

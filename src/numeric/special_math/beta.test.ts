@@ -32,6 +32,21 @@ void test("returns NaN at an infinite argument", () => {
   assert.ok(Number.isNaN(beta(Infinity, 1)));
 });
 
+void test("returns NaN at a pole of Γ, however far out", () => {
+  // x, y OR x + y IS A NEGATIVE INTEGER
+  for (const [x, y] of [
+    [0.5, -1],
+    [0.5, -142],
+    [-151, 10.5],
+    [-1000, 2],
+    [-5.5, -5.5],
+    [-140.5, -1.5],
+    [0.5, -142.5],
+    [-0.5, -142.5],
+  ])
+    assert.ok(Number.isNaN(beta(x, y)), `B(${x}, ${y})`);
+});
+
 void test("matches the Boost.Math fixture", () => {
   for (const { args, expected } of special_math_fixture("beta"))
     assert_close(

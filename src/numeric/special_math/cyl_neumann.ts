@@ -37,6 +37,13 @@ import { cyl_bessel_j } from "./cyl_bessel_j";
  * `cyl_neumann(0.5, 1e-310)` is `-7.98e154`, and `cyl_neumann(2.5, 1e-310)` is
  * `-Infinity`.
  *
+ * At a nonzero integer `|v| < 637.6332191019412`, where the evaluation gives
+ * `0` or `NaN` at `x < 1`, the result is the zero `0 / sin(vπ)` with the
+ * rounded `sin(vπ)`, though `|Y_v|` is huge or infinite there:
+ * `cyl_neumann(1, 5e-324)` is `0`, `cyl_neumann(2, 5e-324)` is `-0`, and
+ * `cyl_neumann(1, 8e-309)` is `0`, where `Y_1(8e-309)` is `-7.96e307`. And `cyl_neumann(-0.5, 5e-324)` is `-Infinity`, where `x / 2`
+ * rounds to `0`, though `Y_(-1/2)(5e-324)` is `1.78e-162`.
+ *
  * C++ returns `NaN` for every `NaN` argument. TSTL still throws for a `NaN`
  * `v` with `x <= 0`.
  *
@@ -54,9 +61,19 @@ export function cyl_neumann(v: number, x: number): number {
     );
 
   if (x >= MathUtil.BESSEL_LIMIT || Math.abs(v) === Infinity) return NaN;
-  else if (Number.isInteger(v))
+  else if (Number.isInteger(v)) {
     // Y_(-v) = (-1)^v Y_v
-    return (v < 0 && v % 2 !== 0 ? -1 : 1) * _Bessel_jy(Math.abs(v), x)[1];
+    const value: number =
+      (v < 0 && v % 2 !== 0 ? -1 : 1) * _Bessel_jy(Math.abs(v), x)[1];
+    // WHERE THE EVALUATION FAILS, THE FORMER (J_v cos(vπ) - J_(-v)) / sin(vπ)
+    // CANCELLED TO A ZERO OVER THE ROUNDED sin(vπ); Y_0 HAS A ROOT BELOW 1
+    const failed: boolean =
+      v !== 0 &&
+      (value === 0 || Number.isNaN(value)) &&
+      x < BesselSeries.LIMIT &&
+      Math.abs(v) < MathUtil.BESSEL_ORDER_LIMIT;
+    return failed ? 0 / Math.sin(v * Math.PI) : value;
+  }
 
   // Y_(-u) = sin(uπ) J_u + cos(uπ) Y_u, WITH u = -v; AT A HALF-INTEGER ORDER
   // THE Y TERM VANISHES, EVEN WHERE Y HAS OVERFLOWED
@@ -64,7 +81,13 @@ export function cyl_neumann(v: number, x: number): number {
   const [j, y]: [number, number] = _Bessel_jy(Math.abs(v), x);
   const value: number =
     v >= 0 ? y : (cos === 0 ? 0 : cos * y) - MathUtil.sin_pi(v) * j;
-  if (
+  if (v === -0.5 && x / 2 === 0)
+    // WHERE x / 2 ROUNDS TO 0, J_(1/2) COMES OUT AS 0: KEEP THE FORMER
+    // (J_v cos(vπ) - J_(-v)) / sin(vπ), WHOSE ROUNDED cos(vπ) LEAVES -Infinity
+    return (
+      (cyl_bessel_j(v, x) * Math.cos(v * Math.PI) - j) / Math.sin(v * Math.PI)
+    );
+  else if (
     (y === 0 || value === 0 || Number.isNaN(value)) &&
     x < BesselSeries.LIMIT &&
     Math.abs(v) < MathUtil.BESSEL_ORDER_LIMIT &&

@@ -156,11 +156,26 @@ void test("gives up on an infinite order or one out of reach", () => {
   assert.ok(Number.isNaN(cyl_bessel_j(-Infinity, 2.5)));
 });
 
+void test("overflows past 1e15 at the orders between -142.2 and -100", () => {
+  // THE TERMS OF THE FORMER POWER SERIES SHARE THE SIGN (-1)^floor(-n)
+  assert.equal(cyl_bessel_j(-120.3, Infinity), Infinity);
+  assert.equal(cyl_bessel_j(-141.5, 1e15), -Infinity);
+  assert.equal(cyl_bessel_j(-100.5, 1e300), Infinity);
+  assert.equal(cyl_bessel_j(-142.2, 1e15), Infinity);
+  assert.ok(Number.isNaN(cyl_bessel_j(-142.3, 1e15)));
+  assert.ok(Number.isNaN(cyl_bessel_j(-99.5, 1e15)));
+  assert.ok(Number.isNaN(cyl_bessel_j(-120, 1e15)));
+});
+
 void test("keeps the sign of a zero at a negative argument", () => {
   assert.ok(Object.is(cyl_bessel_j(3, -1e-200), 0));
   assert.ok(Object.is(cyl_bessel_j(-49, -1e-200), -0));
-  // FROM |n| = 738.6332191019412 THE ZERO TAKES THE PARITY
+  // FROM |n| = 637.6332191019412, OR WHERE (|x|/2)^(|n| + 200) OVERFLOWS, THE
+  // ZERO TAKES THE PARITY
   assert.ok(Object.is(cyl_bessel_j(-999, -1e-300), 0));
+  assert.ok(Object.is(cyl_bessel_j(-701, -1e-300), 0));
+  assert.ok(Object.is(cyl_bessel_j(255, -10), -0));
+  assert.ok(Object.is(cyl_bessel_j(-255, -10), 0));
 });
 
 void test("takes a failed evaluation near zero from the first terms", () => {
