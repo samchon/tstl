@@ -39,7 +39,7 @@ export function distance<
 }
 
 /**
- * Compute the distance between random-access iterators from their indices.
+ * Compute the distance between random-access iterators from their indexes.
  *
  * @param first Start of the range.
  * @param last End of the range.

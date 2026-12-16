@@ -162,8 +162,8 @@ export abstract class UniqueTreeMap<
    * the predecessor of `hint` and `hint`, the entry goes before `hint`;
    * otherwise it is inserted as `emplace()` does, which inserts nothing when an
    * equivalent key is present. Takes `O(log N)` time in a `TreeMap`, also at a
-   * correct hint, where C++ takes amortized constant time; and linear time in a
-   * `FlatMap`. Insertion invalidates no iterator of a `TreeMap`. In a
+   * correct hint, where C++ takes amortized constant time. Takes linear time
+   * in a `FlatMap`. Insertion invalidates no iterator of a `TreeMap`. In a
    * `FlatMap`, each iterator at or after the insertion position keeps its
    * index, so it refers to another entry or lies at or past the end.
    *

@@ -28,9 +28,9 @@ import { IPair } from "../utility/IPair";
  * equivalent keys, and then after that run. C++ leaves the order
  * unspecified. Lookup takes average constant and worst-case linear time.
  * Insertion and erasure of one entry take average time linear in the number
- * of entries with an equivalent key, where C++ takes average constant time,
- * and a hint that splits a run of equivalent keys adds time linear in the
- * rest of that run. Unlike C++, a rehash invalidates no iterator except bucket
+ * of entries with an equivalent key, where C++ takes average constant time.
+ * A hint that splits a run of equivalent keys adds time linear in the rest of
+ * that run. Unlike C++, a rehash invalidates no iterator except bucket
  * iterators, so any other iterator stays valid until its entry is erased.
  * Its iterators are bidirectional, so it also offers `rbegin()` and `rend()`,
  * where C++ has forward iterators.

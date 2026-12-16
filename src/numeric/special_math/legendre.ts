@@ -15,7 +15,7 @@ import { assoc_legendre } from "./assoc_legendre";
  * `n >= 128` implementation-defined.
  *
  * Where C++ reports a domain error, for `|x| > 1`, TSTL throws. A `NaN` `x`
- * gives `1` for a rounded `n` of `0`, where C++ returns `NaN`, and a `NaN` `n`
+ * gives `1` for a rounded `n` of `0`, where C++ returns `NaN`. A `NaN` `n`
  * still throws for `|x| > 1`.
  *
  * @param n Degree, nonnegative.

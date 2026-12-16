@@ -39,7 +39,7 @@ export namespace IDequeContainer {
   /**
    * Iterator of an {@link IDequeContainer}.
    *
-   * @template ElemT Supertype of `T` that the source container's insertion
+   * @template ElemT Supertype of `T` that the source container's `push`
    * accepts.
    *
    * @author Jeongho Nam - https://github.com/samchon
@@ -67,7 +67,7 @@ export namespace IDequeContainer {
   /**
    * Reverse iterator of an {@link IDequeContainer}.
    *
-   * @template ElemT Supertype of `T` that the source container's insertion
+   * @template ElemT Supertype of `T` that the source container's `push`
    * accepts.
    *
    * @author Jeongho Nam - https://github.com/samchon

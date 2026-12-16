@@ -157,7 +157,7 @@ export namespace ILinearContainer {
   /**
    * Iterator of an {@link ILinearContainer}.
    *
-   * @template ElemT Supertype of `T` that the source container's insertion
+   * @template ElemT Supertype of `T` that the source container's `push`
    * accepts.
    *
    * @author Jeongho Nam <http://samchon.org>
@@ -185,7 +185,7 @@ export namespace ILinearContainer {
   /**
    * Reverse iterator of an {@link ILinearContainer}.
    *
-   * @template ElemT Supertype of `T` that the source container's insertion
+   * @template ElemT Supertype of `T` that the source container's `push`
    * accepts.
    *
    * @author Jeongho Nam <http://samchon.org>

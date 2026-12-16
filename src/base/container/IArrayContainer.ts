@@ -78,7 +78,7 @@ export namespace IArrayContainer {
   /**
    * Random-access iterator of an {@link IArrayContainer}.
    *
-   * @template ElemT Supertype of `T` that the source container's insertion
+   * @template ElemT Supertype of `T` that the source container's `push`
    * accepts.
    *
    * @author Jeongho Nam <http://samchon.org>
@@ -107,7 +107,7 @@ export namespace IArrayContainer {
   /**
    * Random-access reverse iterator of an {@link IArrayContainer}.
    *
-   * @template ElemT Supertype of `T` that the source container's insertion
+   * @template ElemT Supertype of `T` that the source container's `push`
    * accepts.
    *
    * @author Jeongho Nam - https://github.com/samchon

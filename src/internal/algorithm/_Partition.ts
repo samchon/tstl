@@ -21,7 +21,7 @@ import { General } from "../functional/General";
  * non-strict ordering such as `<=` therefore yields the same three parts as its
  * strict counterpart `<`. The relative order within each part is unspecified.
  *
- * @param first Start of the range that the indices refer to.
+ * @param first Start of the range that the indexes refer to.
  * @param left Index of the first element to partition.
  * @param right Index after the last element to partition, greater than `left`.
  * @param comp Strict weak ordering, such as `<`, or its non-strict form, such

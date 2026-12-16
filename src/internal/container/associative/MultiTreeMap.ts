@@ -180,10 +180,11 @@ export abstract class MultiTreeMap<
    * entries with an equivalent key. C++ instead inserts as close before `hint`
    * as the order allows, which can put the entry before or among the entries
    * with an equivalent key. Takes `O(log N)` time in a `TreeMultiMap`, also at
-   * a correct hint, where C++ takes amortized constant time; and linear time in
-   * a `FlatMultiMap`. Insertion invalidates no iterator of a `TreeMultiMap`. In
-   * a `FlatMultiMap`, each iterator at or after the insertion position keeps
-   * its index, so it refers to another entry or lies at or past the end.
+   * a correct hint, where C++ takes amortized constant time. Takes linear time
+   * in a `FlatMultiMap`. Insertion invalidates no iterator of a
+   * `TreeMultiMap`. In a `FlatMultiMap`, each iterator at or after the
+   * insertion position keeps its index, so it refers to another entry or lies
+   * at or past the end.
    *
    * @param hint Position the new entry is suggested to precede.
    * @param key Key of the new entry.

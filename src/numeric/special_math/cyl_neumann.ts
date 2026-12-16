@@ -22,7 +22,7 @@ import { _Bessel_jy } from "../../internal/numeric/_Bessel_jy";
  * `|v| >= 1e6 + 1/2` when `x < 2`, and for `|v| - x >= 1e6 - 1/2` otherwise.
  * Where `x >= 2`, except where `x >= 1000` and `v² < x / 4`, the result comes
  * through a continued fraction, so its error grows with `x`, to about `1e-7` of
- * the amplitude `√(J_v² + Y_v²)` at `x = 1e5`. The result is wrong once
+ * the amplitude `√(J_v² + Y_v²)` at `x = 1e5`. Such a result is wrong once
  * `x - |v|` exceeds about `1e6`, as in {@link cyl_bessel_j}. C++ leaves
  * `v >= 128` implementation-defined.
  *

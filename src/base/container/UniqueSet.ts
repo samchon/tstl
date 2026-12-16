@@ -152,13 +152,13 @@ export abstract class UniqueSet<
    *
    * C++ `set` and `unordered_set` return a node handle that owns the erased
    * element, and C++ `flat_set` has no `extract(pos)`. This overload returns
-   * `end()` without erasing when `it` is `end()`, where C++ leaves it
-   * undefined, or when no element of the set has a key equivalent to the value
-   * of `it`, while `UniqueMap.extract(pos)` checks only for `end()`. Under
-   * {@link less}, a nonempty flat set throws a native `TypeError` when `it`
-   * refers to no element and is not the `end()` of this set: the `end()` of
-   * another flat set, or a position before `begin()` or past the end. Takes the
-   * time and invalidates the iterators of `erase(pos)`.
+   * `end()` without erasing when `it` is `end()` or when no element of the
+   * set has a key equivalent to the value of `it`. C++ leaves extracting
+   * `end()` undefined. `UniqueMap.extract(pos)` checks only for `end()`.
+   * Under {@link less}, a nonempty flat set throws a native `TypeError` when
+   * `it` refers to no element and is not the `end()` of this set: the `end()`
+   * of another flat set, or a position before `begin()` or past the end.
+   * Takes the time and invalidates the iterators of `erase(pos)`.
    *
    * @param it Iterator to the element, or a bucket iterator of a hash set.
    * @returns The erased element's own iterator, or `end()`. In a flat set, the

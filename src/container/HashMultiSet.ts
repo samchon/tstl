@@ -27,7 +27,7 @@ import { IForwardIterator } from "../iterator/IForwardIterator";
  * order unspecified. Lookup takes average constant and worst-case linear
  * time. Insertion and erasure of one element take average time linear in
  * the number of elements with an equivalent key, where C++ takes average
- * constant time, and a hint that splits a run of equivalent keys adds time
+ * constant time. A hint that splits a run of equivalent keys adds time
  * linear in the rest of that run. Unlike C++, a rehash invalidates no
  * iterator except bucket iterators, so any other iterator stays valid until
  * its element is erased. Its iterators are bidirectional, so it also offers

@@ -312,7 +312,7 @@ export abstract class UniqueMap<
    * map, it is then an erased iterator that still reads the entry. In a flat
    * map, it keeps its index and then refers to the entry that followed, or
    * the end. Extracting `end()` erases nothing, where C++ leaves it
-   * undefined, and a flat map's iterator past the end erases nothing and comes
+   * undefined. A flat map's iterator past the end erases nothing and comes
    * back as is. Takes the time and invalidates the iterators of `erase(pos)`.
    *
    * @param pos Iterator to the entry, or a bucket iterator of a hash map.
