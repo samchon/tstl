@@ -72,12 +72,13 @@ export abstract class UniqueSet<
    * `insert(key)` does. A hash set inserts before `hint` in traversal order.
    * `hint` must be an iterator of this set in `[begin(), end()]` that was not
    * erased; otherwise the call can also throw {@link OutOfRange} or a native
-   * `TypeError`. The call takes the time of `insert(key)`. A C++ `set` takes
-   * amortized constant time when the element goes just before the hint.
-   * Iterators stay valid, except the bucket iterators whose element a rehash
-   * moves to another bucket, and except in a flat set, where each iterator at
-   * or after the insertion position keeps its index and then refers to another
-   * element.
+   * `TypeError`. A `key` with a `next` method, such as an iterator, makes the
+   * call insert the range `[hint, key)` instead. The call takes the time of
+   * `insert(key)`. A C++ `set` takes amortized constant time when the element
+   * goes just before the hint. Iterators stay valid, except the bucket
+   * iterators whose element a rehash moves to another bucket, and except in a
+   * flat set, where each iterator at or after the insertion position keeps its
+   * index and then refers to another element.
    *
    * @param hint Position the new element is suggested to precede.
    * @param key Element to insert.

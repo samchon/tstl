@@ -242,14 +242,15 @@ export abstract class SetContainer<
    *
    * `hint` must be an iterator of this set in `[begin(), end()]` that was not
    * erased; otherwise the call can also throw {@link OutOfRange} or a native
-   * `TypeError`. The call takes the time of `insert(key)`, plus, in a
-   * `HashMultiSet` given a new key, time linear in the number of elements from
-   * `hint` to the end of a run of equivalent keys that `hint` splits. A C++
-   * `set` takes amortized constant time when the element goes just before the
-   * hint. Iterators stay valid, except the bucket iterators whose element a
-   * rehash moves to another bucket, and except in a flat set, where each
-   * iterator at or after the insertion position keeps its index and then refers
-   * to another element.
+   * `TypeError`. A `key` with a `next` method, such as an iterator, makes the
+   * call insert the range `[hint, key)` instead. The call takes the time of
+   * `insert(key)`, plus, in a `HashMultiSet` given a new key, time linear in
+   * the number of elements from `hint` to the end of a run of equivalent keys
+   * that `hint` splits. A C++ `set` takes amortized constant time when the
+   * element goes just before the hint. Iterators stay valid, except the bucket
+   * iterators whose element a rehash moves to another bucket, and except in a
+   * flat set, where each iterator at or after the insertion position keeps its
+   * index and then refers to another element.
    *
    * @param hint Position the new element is suggested to precede.
    * @param key Element to insert.
@@ -267,8 +268,8 @@ export abstract class SetContainer<
    * Inserts each element as `insert(key)` does, so a flat set takes
    * `O(M (N + M))` time for `M` elements, where C++ `flat_set` takes
    * `O(N + M log M)`. As in C++, `[first, last)` must not lie in this set: a
-   * tree multiset then never returns, and a flat multiset inserts elements
-   * other than those of the range.
+   * tree multiset can then loop forever, and a flat multiset can insert
+   * elements other than those of the range.
    *
    * @param first Start of the range.
    * @param last End of the range.

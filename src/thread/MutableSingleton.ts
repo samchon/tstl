@@ -15,8 +15,8 @@ import { UniqueLock } from "./UniqueLock";
  * Reads share a {@link SharedMutex}, and loads and writes hold it exclusively,
  * so each load or write runs alone. A `get()` that finds no value requests its
  * load only after its read, so the reads, loads and writes requested in between
- * run before that load, and the load is skipped when one of them stores a
- * value. A load whose factory rejects stores nothing.
+ * run before that load. The load is skipped when a value is stored by the time
+ * it runs. A load whose factory rejects stores nothing.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */

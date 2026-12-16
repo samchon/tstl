@@ -99,6 +99,8 @@ export abstract class MultiMap<
    *
    * Does what `emplace_hint(hint, pair.first, pair.second)` does, so `hint`
    * must be an iterator of this map in `[begin(), end()]` that was not erased.
+   * A `pair` with a `next` method, such as a map iterator, makes the call
+   * insert the range `[hint, pair)` instead.
    *
    * @param hint Position the new entry is suggested to precede.
    * @param pair Key and mapped value of the new entry.
@@ -114,10 +116,10 @@ export abstract class MultiMap<
    * Insert the entries in `[first, last)`.
    *
    * Inserts each entry in order as `emplace()` does. As in C++, `[first, last)`
-   * must not lie in this map: a tree multimap then never returns, and a flat
-   * multimap inserts entries other than those of the range. In a flat map this
-   * takes `O(M (N + M))` time for `M` entries, where C++ `flat_multimap` takes
-   * `O(N + M log M)`.
+   * must not lie in this map: a tree multimap can then loop forever, and a flat
+   * multimap can insert entries other than those of the range. In a flat map
+   * this takes `O(M (N + M))` time for `M` entries, where C++ `flat_multimap`
+   * takes `O(N + M log M)`.
    *
    * @param first Start of the range.
    * @param last End of the range.

@@ -19,8 +19,9 @@ import { _Bessel_ik } from "../../internal/numeric/_Bessel_ik";
  * and TSTL throws for any other `n`, where C++ returns `0` for `n > 0` and
  * `NaN` for a `NaN` order.
  *
- * For a finite `x`, the result is `0` for `n = Infinity`, and `NaN` for any
- * other `|n| >= 1e6 + 1/2`. C++ leaves `n >= 128` implementation-defined.
+ * For a finite `x` that the call accepts, the result is `0` for `n = Infinity`,
+ * and `NaN` for any other `|n| >= 1e6 + 1/2`. C++ leaves `n >= 128`
+ * implementation-defined.
  *
  * C++ returns `NaN` for every `NaN` argument. TSTL throws for a `NaN` `n` with
  * `x < 0` and returns `Infinity` for it with `x = Infinity`, and returns `0`

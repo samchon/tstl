@@ -14,8 +14,8 @@ import { _Bessel_ik } from "../../internal/numeric/_Bessel_ik";
  * A negative `n` uses `K_n = K_(-n)`. TSTL throws for `x <= 0`: C++ reports a
  * domain error for `x < 0` and accepts `x = 0`, where `K_n` is infinite.
  *
- * For a finite `x`, the result is `Infinity` for `|n| = Infinity`, and `NaN`
- * for any other `|n| >= 1e6 + 1/2`; C++ leaves `n >= 128`
+ * For a finite positive `x`, the result is `Infinity` for `|n| = Infinity`, and
+ * `NaN` for any other `|n| >= 1e6 + 1/2`; C++ leaves `n >= 128`
  * implementation-defined.
  *
  * C++ returns `NaN` for every `NaN` argument. TSTL still throws for a `NaN`

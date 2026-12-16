@@ -70,9 +70,9 @@ export interface ILinearContainer<
   /**
    * Change the number of elements to `n`.
    *
-   * Shrinking erases elements from the back. Growing appends `undefined`, or
-   * `false` in a {@link VectorBoolean}, where C++ appends value-initialized
-   * elements.
+   * Shrinking erases elements from the back. Growing appends `undefined`,
+   * where C++ appends value-initialized elements. A {@link VectorBoolean}
+   * appends `false`, as C++ does.
    *
    * @param n New number of elements; a non-negative integer.
    */

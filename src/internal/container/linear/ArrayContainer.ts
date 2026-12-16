@@ -23,7 +23,7 @@ import { _Is_repeating } from "./_Is_repeating";
  * Each iterator holds an index, so no mutation invalidates it: afterward, it
  * designates the element at its index, or lies past the end. C++ instead
  * invalidates the iterators that a mutation shifts or reallocates, and every
- * iterator of a `std::deque` on any insertion and on `shrink_to_fit`, and on
+ * iterator of a `std::deque` on insertion and on `shrink_to_fit`, and on
  * erasure anywhere but at either end.
  *
  * @template SourceT Container type that the iterators report as their source.
@@ -71,9 +71,9 @@ export abstract class ArrayContainer<
   /**
    * Change the number of elements to `n`.
    *
-   * Shrinking erases elements from the back. Growing appends `undefined`, or
-   * `false` in a {@link VectorBoolean}, where C++ appends value-initialized
-   * elements.
+   * Shrinking erases elements from the back. Growing appends `undefined`,
+   * where C++ appends value-initialized elements. A {@link VectorBoolean}
+   * appends `false`, as C++ does.
    *
    * @param n New number of elements; a non-negative integer.
    */

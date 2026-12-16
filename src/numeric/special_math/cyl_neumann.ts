@@ -17,8 +17,8 @@ import { _Bessel_jy } from "../../internal/numeric/_Bessel_jy";
  * reports a domain error for `x < 0` and accepts `x = 0`, where `Y_v` is
  * infinite unless `v` is a negative half-integer.
  *
- * For a finite `x`, the result is `-Infinity` for `v = Infinity`, and `NaN`
- * when the evaluation would take more than `1e6` recurrence steps: for
+ * For a finite positive `x`, the result is `-Infinity` for `v = Infinity`, and
+ * `NaN` when the evaluation would take more than `1e6` recurrence steps: for
  * `|v| >= 1e6 + 1/2` when `x < 2`, and for `|v| - x >= 1e6 - 1/2` otherwise.
  * Where `v² >= x / 4`, a continued fraction that stops after `1e6` terms makes
  * the result inaccurate once `x - |v|` exceeds about `1e6`, as in
