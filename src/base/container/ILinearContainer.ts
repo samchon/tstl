@@ -15,8 +15,7 @@ import { IContainer } from "./IContainer";
  * Sequence container with positional insertion and resizing.
  *
  * @template SourceT Container type that the iterators report as their source.
- * @template PElem Supertype of `T` that assignment from a range and `push`
- * accept.
+ * @template PElem Supertype of `T` that `push` accepts.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */

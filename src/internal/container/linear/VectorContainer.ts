@@ -193,12 +193,13 @@ export abstract class VectorContainer<
   /**
    * Insert the elements of `[first, last)` before `position`.
    *
-   * Before the end, it cuts off the elements from `position` to the end,
-   * appends the range, and then appends the cut elements back as call
-   * arguments. It throws a native `RangeError` when the cut elements outnumber
-   * the engine's limit on call arguments. A throw from that call or from
-   * reading the range loses the cut elements: the container keeps the elements
-   * before `position` and the range elements appended before the throw.
+   * When `position` is before the end, it cuts off the elements from `position`
+   * to the end, appends the range, and then appends the cut elements back as
+   * call arguments. It throws a native `RangeError` when the cut elements
+   * outnumber the engine's limit on call arguments. A throw from that call or
+   * from reading the range loses the cut elements: the container keeps the
+   * elements before `position` and the range elements appended before the
+   * throw.
    *
    * @param position Position to insert before, in `[begin(), end()]`.
    * @param first Start of the range.

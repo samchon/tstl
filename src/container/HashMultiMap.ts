@@ -388,9 +388,9 @@ export class HashMultiMap<Key, T>
    * Insert an entry made of `key` and `val`.
    *
    * The entry goes after the last entry with an equivalent key, or last in
-   * traversal order when the key is new. Takes average time linear in the
-   * number of entries with an equivalent key, where C++ takes average
-   * constant time, and worst-case linear time.
+   * traversal order when the key is new. Takes worst-case linear time, and
+   * average time linear in the number of entries with an equivalent key, where
+   * C++ takes average constant time.
    *
    * @param key Key of the new entry.
    * @param val Mapped value of the new entry.

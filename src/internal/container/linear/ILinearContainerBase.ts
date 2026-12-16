@@ -13,8 +13,7 @@ import { IPushBack } from "../partial/IPushBack";
  * Members shared by the sequence containers and associative element storage.
  *
  * @template SourceT Container type that the iterators report as their source.
- * @template ElemT Supertype of `T` that assignment from a range and `push`
- * accept.
+ * @template ElemT Supertype of `T` that `push` accepts.
  */
 export interface ILinearContainerBase<
   T extends ElemT,

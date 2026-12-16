@@ -225,9 +225,9 @@ export namespace Semaphore {
   /**
    * Adapt a semaphore to a timed lock that takes one permit per acquisition.
    *
-   * As many callers as `semaphore` has permits hold the returned lock at once.
-   * Its `unlock()` throws {@link OutOfRange} by rejecting its promise when no
-   * permit is acquired.
+   * Up to as many callers as `semaphore` has permits can hold the returned lock
+   * at once. Its `unlock()` throws {@link OutOfRange} by rejecting its promise
+   * when no permit is acquired.
    *
    * @param semaphore Semaphore whose permits the lock takes.
    * @returns A lock whose operations acquire and release one permit.

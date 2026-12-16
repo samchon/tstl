@@ -12,8 +12,7 @@ import { ILinearContainer } from "./ILinearContainer";
  * Sequence container with indexed access and random-access iterators.
  *
  * @template SourceT Container type that the iterators report as their source.
- * @template PElem Supertype of `T` that assignment from a range and `push`
- * accept.
+ * @template PElem Supertype of `T` that `push` accepts.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
