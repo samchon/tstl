@@ -70,6 +70,30 @@ void test("keeps its accuracy where one argument dwarfs the other", () => {
   assert.equal(beta(-2.5, 1e300), -Infinity);
 });
 
+void test("keeps a subnormal gamma value where it costs little", () => {
+  // Γ(-170.6) = -2.08e-308 AND Γ(-85.3)² / Γ(-170.6) ARE SUBNORMAL STEPS;
+  // REFERENCES BY STIRLING'S SERIES, CHECKED AGAINST THE STIRLING RATIO
+  const tolerance = { relative: 1e-14 };
+  assert_close(
+    beta(-170.6, 171.5),
+    -1.848435681662474,
+    tolerance,
+    "B(-170.6, 171.5)",
+  );
+  assert_close(
+    beta(171.5, -170.6),
+    -1.848435681662474,
+    tolerance,
+    "B(171.5, -170.6)",
+  );
+  assert_close(
+    beta(-85.3, -85.3),
+    -6.316438891345316e50,
+    tolerance,
+    "B(-85.3, -85.3)",
+  );
+});
+
 void test("follows the poles of the gamma values", () => {
   // B(x, y) ~ 1/x AS x -> 0
   assert.equal(beta(0, 2), Infinity);

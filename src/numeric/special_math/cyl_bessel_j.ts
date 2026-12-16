@@ -13,9 +13,10 @@ import { _Bessel_jy } from "../../internal/numeric/_Bessel_jy";
 /**
  * Evaluate the cylindrical Bessel function of the first kind `J_n(x)`.
  *
- * A negative integer `n` uses `J_n = (-1)^n J_(-n)`. Below `|x| = 1` the power
- * series gives every other order, and from `|x| = 1` a negative fractional
- * one uses `J_n = cos(nπ) J_(-n) + sin(nπ) Y_(-n)`. A negative `x` uses
+ * A negative integer `n` uses `J_n = (-1)^n J_(-n)`, and a negative fractional
+ * one `J_n = cos(nπ) J_(-n) + sin(nπ) Y_(-n)`. Below `|x| = 1` the power
+ * series gives every other order, and a negative fractional one too where
+ * `Y_(-n)` overflows or `|x|` is subnormal. A negative `x` uses
  * `J_n(-x) = (-1)^n J_n(x)`, which requires an integer `n`; C++ reports a
  * domain error for every `x < 0`. At `x = 0` the result is `1` for `n = 0`,
  * and TSTL throws for any other `n`, where C++ returns `0` for `n > 0` and
@@ -60,17 +61,24 @@ export function cyl_bessel_j(n: number, x: number): number {
   else if (x === Infinity || n === Infinity)
     // J_n(x) TENDS TO 0 AS x OR n GROWS, BUT NOT ALONG n = -Infinity
     return n > -Infinity && x >= 0 ? 0 : NaN;
-  else if (x < BesselSeries.LIMIT)
-    // THE SERIES NEEDS NO Y_(-n), WHICH OVERFLOWS AS x FALLS
-    return Number.isInteger(n) && n < 0
+  else if (x < BesselSeries.LIMIT && Number.isInteger(n))
+    return n < 0
       ? _Parity(n) * BesselSeries.evaluate(-n, x, -1)
       : BesselSeries.evaluate(n, x, -1);
+  else if (x < BesselSeries.LIMIT && n >= 0)
+    return BesselSeries.evaluate(n, x, -1);
   else if (n >= 0) return _Bessel_jy(n, x)[0];
   else if (Number.isInteger(n)) return _Parity(n) * _Bessel_jy(-n, x)[0];
 
   // J_(-v) = cos(vπ) J_v - sin(vπ) Y_v
   const [j, y]: [number, number] = _Bessel_jy(-n, x);
-  return MathUtil.cos_pi(n) * j + MathUtil.sin_pi(n) * y;
+  const value: number = MathUtil.cos_pi(n) * j + MathUtil.sin_pi(n) * y;
+  // BELOW x = 1 THE SERIES, WHICH NEEDS NO Y_v, TAKES OVER WHERE Y_v
+  // OVERFLOWS, AND WHERE x IS SUBNORMAL AND TEMME'S SERIES FOR Y_v FAILS
+  return x < BesselSeries.LIMIT &&
+    !(x >= MathUtil.MIN_NORMAL && Number.isFinite(value) && value !== 0)
+    ? BesselSeries.evaluate(n, x, -1)
+    : value;
 }
 
 /**

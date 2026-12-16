@@ -100,9 +100,9 @@ export class Vector<T>
     if (args.length === 0) {
       // DEFAULT CONSTRUCTOR
       this.data_ = [];
-    } else if (args[0] instanceof Array) {
-      // INITIALIZER CONSTRUCTOR, WHICH STORES THE ARRAY ITSELF WHEN THE
-      // SECOND ARGUMENT IS true
+    } else if (args[0] instanceof Array || Array.isArray(args[0])) {
+      // INITIALIZER CONSTRUCTOR, WHICH ADMITS AN ARRAY OF ANOTHER REALM AND
+      // STORES THE ARRAY ITSELF WHEN THE SECOND ARGUMENT IS true
       const array: Array<T> = args[0];
       this.data_ = args[1] === true ? array : array.slice();
     } else if (args.length === 1 && args[0] instanceof Vector) {

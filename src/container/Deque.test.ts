@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { runInNewContext } from "node:vm";
 import { test } from "vitest";
 
 import { InvalidArgument } from "../exception/InvalidArgument";
@@ -78,6 +79,15 @@ void test("leaves a deque built from one non-array argument without rows", () =>
   const deque: Deque<number> = new Deque(5 as never);
   assert.equal(deque.size(), undefined);
   assert.throws(() => deque.push_back(1), TypeError);
+});
+
+void test("takes an array of another realm", () => {
+  const foreign: number[] = runInNewContext("[1, 2, 3]");
+  assert.equal(foreign instanceof Array, false);
+
+  const deque: Deque<number> = new Deque(foreign);
+  deque.push_back(4);
+  assert.deepEqual(deque.toJSON(), [1, 2, 3, 4]);
 });
 
 void test("keeps a for-of pass consistent when the ends grow", () => {

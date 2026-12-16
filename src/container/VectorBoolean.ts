@@ -116,8 +116,11 @@ export class VectorBoolean
 
       this.data_ = new TreeMap(obj.data_.begin(), obj.data_.end());
       this.size_ = obj.size_;
-    } else if (args.length === 1 && args[0] instanceof Array) {
-      // INITIALIZER
+    } else if (
+      args.length === 1 &&
+      (args[0] instanceof Array || Array.isArray(args[0]))
+    ) {
+      // INITIALIZER, WHICH ADMITS AN ARRAY OF ANOTHER REALM
       this.clear();
       this.push(...args[0]);
     } else if (args.length === 2) {

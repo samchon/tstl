@@ -111,8 +111,11 @@ export class List<T>
     //----
     if (args.length === 0) {
       // DEFAULT CONSTRUCTOR
-    } else if (args.length === 1 && args[0] instanceof Array) {
-      // INITIALIZER CONSTRUCTOR
+    } else if (
+      args.length === 1 &&
+      (args[0] instanceof Array || Array.isArray(args[0]))
+    ) {
+      // INITIALIZER CONSTRUCTOR, WHICH ADMITS AN ARRAY OF ANOTHER REALM
       const array: Array<T> = args[0];
       this.push(...array);
     } else if (args.length === 1 && args[0] instanceof List) {

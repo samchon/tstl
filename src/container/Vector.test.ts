@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { runInNewContext } from "node:vm";
 import { test } from "vitest";
 
 import { SeededRandom } from "../internal/test/SeededRandom";
@@ -47,6 +48,21 @@ void test("stores the array itself when the second argument is true", () => {
 void test("leaves a vector built from one non-array argument without storage", () => {
   assert.equal(new Vector(5 as never).data(), undefined);
   assert.equal(new Vector(undefined as never).data(), undefined);
+});
+
+void test("takes an array of another realm", () => {
+  const foreign: number[] = runInNewContext("[1, 2, 3]");
+  assert.equal(foreign instanceof Array, false);
+
+  const copied: Vector<number> = new Vector(foreign);
+  copied.push_back(4);
+  // THE COPY IS A slice() OF THE ARRAY, SO IT KEEPS THE OTHER REALM
+  assert.deepEqual([...copied], [1, 2, 3, 4]);
+  assert.equal(foreign.length, 3);
+
+  const adopted: Vector<number> = new Vector(foreign, true);
+  assert.equal(adopted.data(), foreign);
+  assert.equal(Vector.wrap(foreign).data(), foreign);
 });
 
 void test("grows by resize() with holes", () => {

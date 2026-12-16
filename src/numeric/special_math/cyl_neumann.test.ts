@@ -76,6 +76,14 @@ void test("keeps its precision at a fractional order near the least normal", () 
       `Y(${-v}, ${x})`,
     );
   }
+  // A SUBNORMAL x WHOSE HALF ROUNDS: Y_0.5(x) = -√(2/πx) cos(x)
+  const odd: number = 2.1134890398365915e-308;
+  assert_close(
+    cyl_neumann(0.5, odd),
+    -Math.sqrt(2 / Math.PI) / Math.sqrt(odd),
+    { relative: 1e-14 },
+    `Y(0.5, ${odd})`,
+  );
 });
 
 void test("overflows to -Infinity instead of NaN", () => {

@@ -6,8 +6,9 @@
  */
 //================================================================
 import { tgamma } from "../../numeric/special_math/tgamma";
+import { MathUtil } from "./MathUtil";
 import { _Log_gamma } from "./_Log_gamma";
-import { _Normal } from "./_Normal";
+import { _Subnormal_loss } from "./_Subnormal_loss";
 
 /**
  * Power series of the Bessel functions `J` and `I` at small arguments.
@@ -51,29 +52,20 @@ export namespace BesselSeries {
       term *= square / (k * (v + k));
       sum += term;
     }
-    if (factor === 1) {
-      // (x/2)^v / Γ(v+1) TIMES THE SUM, IN THIS ORDER, WHERE BOTH ARE NORMAL
-      const half: number = Math.pow(x / 2, v);
-      const gamma: number = tgamma(v + 1);
-      const plain: number = (half / gamma) * sum;
-      if (
-        _Normal(half) &&
-        _Normal(gamma) &&
-        plain !== 0 &&
-        Number.isFinite(plain)
-      )
-        return plain;
-    }
     return power(factor * sum, v, x, v + 1, -1);
   }
 
   /**
    * Evaluate `factor (x/2)^v Γ(a)^s` without a spurious overflow or underflow.
    *
-   * Where `(x/2)^v` leaves the normal range, it is taken as the square of
-   * `(x/2)^(v/2)`, one factor at a time. Where that leaves it too, or `Γ(a)`
-   * or a partial product does, the result comes from `ln|Γ(a)|` instead,
-   * which costs about `|ln result|` units in the last place.
+   * Tries the product in several orders, with `(x/2)^v` whole or as the
+   * square of `(x/2)^(v/2)`, and takes the one whose subnormal intermediate
+   * values lose the least precision. Within one unit in the last place of the
+   * least, it prefers the earliest order, which starts with `(x/2)^v Γ(a)^s`
+   * and multiplies by `factor` last. Where every order overflows, underflows
+   * or loses more than the logarithms would, the result comes from
+   * `ln|Γ(a)|` instead, which costs about `|ln result|` units in the last
+   * place.
    *
    * @param factor Factor, nonzero.
    * @param v Exponent.
@@ -88,28 +80,41 @@ export namespace BesselSeries {
     a: number,
     s: -1 | 1,
   ): number {
-    const half: number = Math.pow(x / 2, v);
     const gamma: number = tgamma(a);
-    const partial: number = factor * half;
-    const direct: number = s === 1 ? partial * gamma : partial / gamma;
-    // A SUBNORMAL direct ROUNDS ONLY IN ITS LAST STEP, THE BEST AVAILABLE
-    if (_Normal(half) && _Normal(gamma) && _Normal(partial) && direct !== 0)
-      return direct;
-
-    // (x/2)^v ALONE MAY LEAVE THE RANGE WHERE factor (x/2)^v DOES NOT: TAKE
-    // IT AS TWO SQUARE ROOTS, ONE MULTIPLIED AT A TIME
+    const half: number = Math.pow(x / 2, v);
     const root: number = Math.pow(x / 2, v / 2);
+
+    // EACH ORDER WITH ITS INTERMEDIATE VALUES. A SQUARE ROOT ROUNDS TWICE, SO
+    // THE ORDERS THAT TAKE IT COST ONE MORE UNIT IN THE LAST PLACE
+    const quotient: number = _Scale(half, gamma, s);
+    const partial: number = factor * half;
+    const scaled: number = _Scale(factor, gamma, s);
+    const lifted: number = scaled * root;
     const first: number = factor * root;
+    const middle: number = _Scale(first, gamma, s);
     const second: number = first * root;
-    const split: number = s === 1 ? second * gamma : second / gamma;
-    if (
-      _Normal(root) &&
-      _Normal(gamma) &&
-      _Normal(first) &&
-      _Normal(second) &&
-      _Normal(split)
-    )
-      return split;
+    const candidates: [number, number][] = [
+      _Candidate(quotient * factor, [half, gamma, quotient]),
+      _Candidate(_Scale(partial, gamma, s), [half, gamma, partial]),
+      _Candidate(scaled * half, [half, gamma, scaled]),
+      _Candidate(lifted * root, [root, root, gamma, scaled, lifted], ULP),
+      _Candidate(middle * root, [root, root, gamma, first, middle], ULP),
+      _Candidate(
+        _Scale(second, gamma, s),
+        [root, root, gamma, first, second],
+        ULP,
+      ),
+    ];
+    const least: number = Math.min(...candidates.map(([, loss]) => loss));
+    // THE LOGARITHMS LOSE ABOUT THEIR MAGNITUDE IN UNITS IN THE LAST PLACE
+    const logarithmic: number =
+      ULP *
+      (Math.abs(Math.log(Math.abs(factor))) +
+        Math.abs(v * (Math.log(x) - Math.LN2)) +
+        Math.abs(Math.log(Math.abs(gamma))));
+    if (least < Infinity && least <= logarithmic)
+      for (const [value, loss] of candidates)
+        if (loss <= least + ULP) return value;
 
     // x / 2 UNDERFLOWS AT x = 5e-324: TAKE ln(x) - ln(2)
     const [log, sign]: [number, number] = _Log_gamma(a);
@@ -124,6 +129,39 @@ export namespace BesselSeries {
 }
 
 /**
+ * Multiply or divide a value by `Γ(a)`.
+ *
+ * @param value Value.
+ * @param gamma `Γ(a)`.
+ * @param s `1` to multiply, `-1` to divide.
+ */
+function _Scale(value: number, gamma: number, s: -1 | 1): number {
+  return s === 1 ? value * gamma : value / gamma;
+}
+
+/**
+ * Pair the value of an evaluation order with the precision it loses.
+ *
+ * @param value Value of the order.
+ * @param values Its intermediate values, one entry per use.
+ * @param extra Loss of its other rounding steps.
+ * @returns `[value, loss]`, the loss `Infinity` where a value is zero,
+ * infinite or `NaN`.
+ */
+function _Candidate(
+  value: number,
+  values: number[],
+  extra: number = 0,
+): [number, number] {
+  return [value, _Subnormal_loss(value, values) + extra];
+}
+
+/**
  * Relative size of the term at which the series stops.
  */
 const EPSILON: number = 1e-17;
+
+/**
+ * Relative size of a unit in the last place.
+ */
+const ULP: number = MathUtil.ULP;

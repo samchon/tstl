@@ -5,15 +5,17 @@
  * @module std
  */
 //================================================================
+import { MathUtil } from "../../internal/numeric/MathUtil";
 import { _Log_gamma } from "../../internal/numeric/_Log_gamma";
-import { _Normal } from "../../internal/numeric/_Normal";
+import { _Subnormal_loss } from "../../internal/numeric/_Subnormal_loss";
 import { tgamma } from "./tgamma";
 
 /**
  * Evaluate the beta function `B(x, y)`.
  *
  * Computes `tgamma(x) * tgamma(y) / tgamma(x + y)`. Where a gamma value or the
- * quotient is not a normal number, the result is
+ * quotient overflows or vanishes, or where subnormal gamma values or partial
+ * products would lose more precision than logarithms, the result is
  * `±exp(lgamma(x) + lgamma(y) - lgamma(x + y))` instead, with the signs of the
  * gamma values. Where `|a| <= 1000` for one argument `a` and the other
  * argument `z` is at least `1e5` and at least `1e5 |a|`, it is `Γ(a) z^-a`
@@ -39,9 +41,16 @@ export function beta(x: number, y: number): number {
   const gx: number = tgamma(x);
   const gy: number = tgamma(y);
   const gs: number = tgamma(x + y);
-  const direct: number = (gx * gy) / gs;
-  if (_Normal(gx) && _Normal(gy) && _Normal(gs) && _Normal(direct))
-    return direct;
+  const product: number = gx * gy;
+  const direct: number = product / gs;
+  const loss: number = _Subnormal_loss(direct, [gx, gy, product, gs]);
+  // THE LOGARITHMS BELOW LOSE ABOUT THEIR MAGNITUDE IN UNITS IN THE LAST PLACE
+  const logarithmic: number =
+    MathUtil.ULP *
+    (Math.abs(Math.log(Math.abs(gx))) +
+      Math.abs(Math.log(Math.abs(gy))) +
+      Math.abs(Math.log(Math.abs(gs))));
+  if (loss < Infinity && loss <= logarithmic) return direct;
   // B(x, y) ~ 1/x AS x -> 0
   else if (x === 0) return _Regular(y) ? 1 / x : NaN;
   else if (y === 0) return _Regular(x) ? 1 / y : NaN;

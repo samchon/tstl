@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { runInNewContext } from "node:vm";
 import { test } from "vitest";
 
 import { InvalidArgument } from "../exception/InvalidArgument";
@@ -232,6 +233,12 @@ void test("erases only on a predicate result of true", () => {
 void test("builds an empty list from one argument other than an array or list", () => {
   assert.deepEqual(new ForwardList(new Vector([1, 2]) as never).toJSON(), []);
   assert.deepEqual(new ForwardList(undefined as never).toJSON(), []);
+});
+
+void test("takes an array of another realm", () => {
+  const foreign: number[] = runInNewContext("[1, 2, 3]");
+  assert.equal(foreign instanceof Array, false);
+  assert.deepEqual(new ForwardList(foreign).toJSON(), [1, 2, 3]);
 });
 
 void test("dispatches insert_after() by the type of its second argument", () => {

@@ -29,6 +29,17 @@ void test("follows the leading term at tiny arguments", () => {
   assert.equal(sph_neumann(2, Number.MIN_VALUE), -Infinity);
 });
 
+void test("keeps its precision near the largest double", () => {
+  // y_1(x) = -1/x² + O(1), WHERE x² IS SUBNORMAL
+  const x: number = 1.1885022274369873e-154;
+  assert_close(
+    sph_neumann(1, x),
+    -(1 / x) / x,
+    { relative: 5e-14 },
+    `y(1, ${x})`,
+  );
+});
+
 void test("propagates NaN alongside an infinite argument", () => {
   assert.ok(Number.isNaN(sph_neumann(NaN, Infinity)));
 });

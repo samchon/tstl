@@ -47,6 +47,14 @@ void test("keeps its precision at a fractional order near the least normal", () 
     assert_close(cyl_bessel_k(v, x), expected, tolerance, `K(${v}, ${x})`);
     assert_close(cyl_bessel_k(-v, x), expected, tolerance, `K(${-v}, ${x})`);
   }
+  // A SUBNORMAL x WHOSE HALF ROUNDS: K_0.5(x) = √(π/2x) e^-x
+  const odd: number = 2.1134890398365915e-308;
+  assert_close(
+    cyl_bessel_k(0.5, odd),
+    Math.sqrt(Math.PI / 2) / Math.sqrt(odd),
+    { relative: 1e-14 },
+    `K(0.5, ${odd})`,
+  );
 });
 
 void test("matches published values at integer orders", () => {

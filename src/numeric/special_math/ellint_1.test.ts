@@ -62,7 +62,15 @@ void test("propagates NaN from the modulus or the amplitude", () => {
   assert.ok(Number.isNaN(ellint_1(0.5, NaN)));
   // ALSO AT A ZERO AMPLITUDE, WHERE EVERY VALID MODULUS GIVES 0
   assert.ok(Number.isNaN(ellint_1(NaN, 0)));
+  assert.ok(Number.isNaN(ellint_1(NaN, -0)));
   assert.ok(Number.isNaN(ellint_1(NaN, Math.PI)));
+});
+
+void test("gives +0 at either zero amplitude", () => {
+  for (const k of [0, 0.5, -1]) {
+    assert.ok(Object.is(ellint_1(k, 0), 0), `ellint_1(${k}, 0)`);
+    assert.ok(Object.is(ellint_1(k, -0), 0), `ellint_1(${k}, -0)`);
+  }
 });
 
 void test("diverges with an infinite amplitude", () => {

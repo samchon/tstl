@@ -13,9 +13,10 @@ import { _Bessel_ik } from "../../internal/numeric/_Bessel_ik";
 /**
  * Evaluate the modified cylindrical Bessel function of the first kind `I_n(x)`.
  *
- * A negative integer `n` uses `I_n = I_(-n)`. Below `|x| = 1` the power series
- * gives every other order, and from `|x| = 1` a negative fractional one uses
- * `I_n = I_(-n) - (2/π) sin(nπ) K_(-n)`. A negative `x` uses
+ * A negative integer `n` uses `I_n = I_(-n)`, and a negative fractional one
+ * `I_n = I_(-n) - (2/π) sin(nπ) K_(-n)`. Below `|x| = 1` the power series
+ * gives every other order, and a negative fractional one too where `K_(-n)`
+ * overflows or `|x|` is subnormal. A negative `x` uses
  * `I_n(-x) = (-1)^n I_n(x)`, which requires an integer `n`; C++ reports a
  * domain error for every `x < 0`. At `x = 0` the result is `1` for `n = 0`,
  * and TSTL throws for any other `n`, where C++ returns `0` for `n > 0` and
@@ -59,12 +60,17 @@ export function cyl_bessel_i(n: number, x: number): number {
   // ALONG n = -Infinity, THEY HAVE NO LIMIT
   else if (x === Infinity) return Math.abs(n) < Infinity ? Infinity : NaN;
   else if (n === Infinity) return x >= 0 ? 0 : NaN;
-  else if (x < BesselSeries.LIMIT)
-    // THE SERIES NEEDS NO K_(-n), WHICH OVERFLOWS AS x FALLS
-    return BesselSeries.evaluate(Number.isInteger(n) ? Math.abs(n) : n, x, 1);
+  else if (x < BesselSeries.LIMIT && (n >= 0 || Number.isInteger(n)))
+    return BesselSeries.evaluate(Math.abs(n), x, 1);
   else if (n >= 0 || Number.isInteger(n)) return _Bessel_ik(Math.abs(n), x)[0];
 
   // I_(-v) = I_v + (2/π) sin(vπ) K_v
   const [i, k]: [number, number] = _Bessel_ik(-n, x);
-  return i - (2 / Math.PI) * MathUtil.sin_pi(n) * k;
+  const value: number = i - (2 / Math.PI) * MathUtil.sin_pi(n) * k;
+  // BELOW x = 1 THE SERIES, WHICH NEEDS NO K_v, TAKES OVER WHERE K_v
+  // OVERFLOWS, AND WHERE x IS SUBNORMAL AND TEMME'S SERIES FOR K_v FAILS
+  return x < BesselSeries.LIMIT &&
+    !(x >= MathUtil.MIN_NORMAL && Number.isFinite(value) && value !== 0)
+    ? BesselSeries.evaluate(n, x, 1)
+    : value;
 }

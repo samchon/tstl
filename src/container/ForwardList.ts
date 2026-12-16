@@ -129,7 +129,11 @@ export class ForwardList<T>
     this.before_begin_ = ForwardList.Iterator.create(this.ptr_, this.end_);
     this.size_ = 0;
 
-    if (args.length === 1 && args[0] instanceof Array) {
+    if (
+      args.length === 1 &&
+      (args[0] instanceof Array || Array.isArray(args[0]))
+    ) {
+      // INITIALIZER CONSTRUCTOR, WHICH ADMITS AN ARRAY OF ANOTHER REALM
       const array: Array<T> = args[0];
       let it: ForwardList.Iterator<T> = this.before_begin();
 

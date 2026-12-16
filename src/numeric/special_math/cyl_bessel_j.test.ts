@@ -77,6 +77,35 @@ void test("keeps its precision at a subnormal result", () => {
   assert_close(cyl_bessel_j(-47, x), -expected, tolerance, "J(-47, 1e-5)");
 });
 
+void test("keeps its precision where a power of x/2 leaves the normal range", () => {
+  const tolerance = { relative: 2e-15 };
+  // J_1(x) = x/2 AND J_2(x) = x²/8, BOTH SUBNORMAL, UP TO O(x²) PARTS
+  assert_close(cyl_bessel_j(1, 4e-308), 2e-308, tolerance, "J(1, 4e-308)");
+  assert_close(
+    cyl_bessel_j(2, 2.2e-154),
+    (2.2e-154 * 2.2e-154) / 8,
+    tolerance,
+    "J(2, 2.2e-154)",
+  );
+  // J_-1.5(x) = -√(2/π) x^-1.5 AND J_-2.5(x) = 3√(2/π) x^-2.5, NEAR THE
+  // LARGEST DOUBLE, WHERE (x/2)^v OVERFLOWS
+  const root: number = Math.sqrt(2 / Math.PI);
+  const x: number = 3.34965439157832e-206;
+  assert_close(
+    cyl_bessel_j(-1.5, x),
+    -(root / x) / Math.sqrt(x),
+    { relative: 5e-15 },
+    `J(-1.5, ${x})`,
+  );
+  const y: number = 7.079457843841286e-124;
+  assert_close(
+    cyl_bessel_j(-2.5, y),
+    (((3 * root) / y) / y) / Math.sqrt(y),
+    { relative: 5e-14 },
+    `J(-2.5, ${y})`,
+  );
+});
+
 void test("survives a continued-fraction denominator that rounds to zero", () => {
   // NEAR x² = 4(v + 1)(v + 2) A DENOMINATOR OF THE CONTINUED FRACTION FOR
   // J'_v / J_v VANISHES; AT THIS x IT ROUNDS TO EXACTLY ZERO FOR v = 1.5

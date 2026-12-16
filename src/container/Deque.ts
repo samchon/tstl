@@ -132,8 +132,11 @@ export class Deque<T>
     if (args.length === 0) {
       this.clear();
     }
-    if (args.length === 1 && args[0] instanceof Array) {
-      // INITIALIZER CONSTRUCTOR
+    if (
+      args.length === 1 &&
+      (args[0] instanceof Array || Array.isArray(args[0]))
+    ) {
+      // INITIALIZER CONSTRUCTOR, WHICH ADMITS AN ARRAY OF ANOTHER REALM
       const array: Array<T> = args[0];
       const first: NativeArrayIterator<T> = new NativeArrayIterator(array, 0);
       const last: NativeArrayIterator<T> = new NativeArrayIterator(

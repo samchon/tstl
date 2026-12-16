@@ -157,8 +157,9 @@ function _Temme(mu: number, x: number): [number, number] {
   const half: number = 0.5 * x;
   const pimu: number = Math.PI * mu;
   const fact: number = Math.abs(pimu) < EPSILON ? 1 : pimu / Math.sin(pimu);
-  // WHERE x / 2 ROUNDS, AS AT x = 5e-324, TAKE ln(2) - ln(x) INSTEAD
-  const d: number = half * 2 === x ? -Math.log(half) : Math.LN2 - Math.log(x);
+  // x / 2 VANISHES AT x = 5e-324: TAKE ln(2) - ln(x) THERE ONLY, AS THE REST
+  // OF THE SERIES USES THE ROUNDED x / 2 TOO
+  const d: number = half > 0 ? -Math.log(half) : Math.LN2 - Math.log(x);
   const e: number = mu * d;
   const fact2: number = Math.abs(e) < EPSILON ? 1 : Math.sinh(e) / e;
   let ff: number =
