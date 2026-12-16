@@ -51,8 +51,10 @@ export class TimedSingleton<T, Args extends any[] = []> {
    * Constructs on the first call and on each call at or after the expiration
    * time. A value expires `interval` milliseconds after the start of the call
    * that constructs it, so the time the factory takes counts toward its
-   * lifetime. A call to `get()` from the factory returns the previous value,
-   * which is `null` before the first construction. When the factory throws,
+   * lifetime. A call to `get()` from the factory, made before that expiration,
+   * returns the previous value, which is `null` before the first construction.
+   * With an `interval` of 0 or less, or once the expiration has passed, such a
+   * call constructs again instead. When the factory throws,
    * the error propagates and the next call constructs again.
    *
    * @param args Arguments for the factory; ignored while the value is valid.

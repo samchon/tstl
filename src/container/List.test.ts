@@ -267,14 +267,11 @@ void test("inserts a copy of its own range", () => {
 });
 
 void test("dispatches insertion by its own arguments, without shared helpers", () => {
-  const own: string[] = Object.getOwnPropertyNames(List.prototype);
-  assert.ok(!own.includes("_Assign_by_arguments"));
-  assert.ok(!own.includes("_Insert_by_arguments"));
-  assert.ok(
-    !Object.getOwnPropertyNames(ForwardList.prototype).includes(
-      "_Insert_by_arguments",
-    ),
-  );
+  // NEITHER THE CLASS NOR A BASE CLASS HAS THEM
+  const sample: List<number> = new List();
+  assert.ok(!("_Assign_by_arguments" in sample));
+  assert.ok(!("_Insert_by_arguments" in sample));
+  assert.ok(!("_Insert_by_arguments" in new ForwardList<number>()));
 
   // FOUR ARGUMENTS READ THE SECOND AS AN ITERATOR
   const list: List<number> = new List([1]);

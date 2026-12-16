@@ -15,7 +15,8 @@ import { IForwardIterator } from "../iterator/IForwardIterator";
  * Copy the first element of each run of equal elements of `[first, last)`.
  *
  * Each element compares with the last element copied, as
- * `pred(element, copied)`. The output range must not overlap the input.
+ * `pred(element, copied)`, where C++ calls `pred(copied, element)`. The output
+ * range must not overlap the input.
  *
  * @param first Start of the range.
  * @param last End of the range.

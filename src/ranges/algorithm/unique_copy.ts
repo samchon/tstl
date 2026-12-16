@@ -18,7 +18,8 @@ import { IForwardContainer } from "../container/IForwardContainer";
  * Copy the first element of each run of equal elements of `range`.
  *
  * Each element compares with the last element copied, as
- * `pred(element, copied)`. The output range must not overlap the input.
+ * `pred(element, copied)`, where C++ calls `pred(copied, element)`. The output
+ * range must not overlap the input.
  * `std::ranges::unique_copy` also returns the end of the input range.
  *
  * @param range Range to copy from.
