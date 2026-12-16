@@ -12,7 +12,7 @@ import { General } from "../internal/functional/General";
 import { IRandomAccessIterator } from "../iterator/IRandomAccessIterator";
 
 /**
- * Sort `[first, last)` in place, keeping the order of equivalent elements.
+ * Sort `[first, last)`, keeping the order of equivalent elements.
  *
  * Performs `O(N log N)` comparisons with `O(N)` extra storage, where N is the
  * length of the range.

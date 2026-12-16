@@ -25,12 +25,12 @@ import { IContainer } from "./IContainer";
  * Insertion copies the key and mapped value of an {@link IPair} into a new
  * {@link Entry}, whose `first` is the key and `second` the mapped value.
  *
- * Tree and hash maps keep their entries in a doubly linked list, so an
- * iterator other than a bucket iterator stays valid until its entry is
- * erased. `clear()`, `assign()` and the `merge()` of a multimap, which
- * clears `source`, leave the iterators they invalidate unmarked, so the
- * checks that throw {@link InvalidArgument} for an erased iterator miss
- * them: erasing or inserting through one corrupts its map or throws a
+ * Tree and hash maps keep their entries in a doubly linked list, so an iterator
+ * other than a bucket iterator stays valid until its entry is erased.
+ * `clear()`, `assign()` and the `merge()` of a multimap, which clears `source`,
+ * leave the iterators they invalidate unmarked, so the checks that throw
+ * {@link InvalidArgument} for an erased iterator miss them: erasing or
+ * inserting through one corrupts its map or throws {@link OutOfRange} or a
  * native `TypeError`. Flat maps keep them in a sorted array, and their
  * iterators are positions in it.
  *

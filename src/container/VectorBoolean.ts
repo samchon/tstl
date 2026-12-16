@@ -419,8 +419,8 @@ export class VectorBoolean
   /**
    * Insert the elements of `[first, last)` before `pos`.
    *
-   * Takes time linear in the length of the range plus the number of runs after
-   * `pos`, times a factor logarithmic in the number of runs.
+   * Takes time linear in the length of the range, plus time logarithmic in the
+   * number of runs for each run of the range and each run after `pos`.
    *
    * @param pos Position to insert before, in `[begin(), end()]`.
    * @param first Start of the range.

@@ -315,10 +315,10 @@ export abstract class ArrayContainer<
    * A `pos` past the end stands for `end()`, where C++ leaves it undefined.
    * Takes amortized time linear in the length of the range plus the number of
    * elements after `pos`, except that a {@link VectorBoolean} takes time linear
-   * in the length of the range plus the number of runs after `pos`, times a
-   * factor logarithmic in the number of runs. Iterators at or after `pos` keep
-   * their indexes, so each then designates the element at its index, or lies at
-   * or past the end.
+   * in the length of the range, plus time logarithmic in the number of runs for
+   * each run of the range and each run after `pos`. Iterators at or after `pos`
+   * keep their indexes, so each then designates the element at its index, or
+   * lies at or past the end.
    *
    * As in C++, the range must not lie in this container: a {@link Vector} or
    * {@link Deque} inserting before an element can then insert wrong values

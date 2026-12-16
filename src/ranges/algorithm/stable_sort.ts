@@ -14,7 +14,7 @@ import { IForwardContainer } from "../container/IForwardContainer";
 import { IRandomAccessContainer } from "../container/IRandomAccessContainer";
 
 /**
- * Sort `range` in place, keeping the order of equivalent elements.
+ * Sort `range`, keeping the order of equivalent elements.
  *
  * `std::ranges::stable_sort` returns the end of the range.
  *

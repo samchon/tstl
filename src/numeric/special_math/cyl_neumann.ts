@@ -20,10 +20,11 @@ import { _Bessel_jy } from "../../internal/numeric/_Bessel_jy";
  * For a finite positive `x`, the result is `-Infinity` for `v = Infinity`, and
  * `NaN` when the evaluation would take more than `1e6` recurrence steps: for
  * `|v| >= 1e6 + 1/2` when `x < 2`, and for `|v| - x >= 1e6 - 1/2` otherwise.
- * Where `v² >= x / 4`, the result comes through a continued fraction, so its
- * error grows with `x`, to about `1e-7` of the amplitude `√(J_v² + Y_v²)` at
- * `x = 1e5`, and the result is wrong once `x - |v|` exceeds about `1e6`, as in
- * {@link cyl_bessel_j}. C++ leaves `v >= 128` implementation-defined.
+ * Where `x >= 2` and `v² >= x / 4`, the result comes through a continued
+ * fraction, so its error grows with `x`, to about `1e-7` of the amplitude
+ * `√(J_v² + Y_v²)` at `x = 1e5`, and the result is wrong once `x - |v|` exceeds
+ * about `1e6`, as in {@link cyl_bessel_j}. C++ leaves `v >= 128`
+ * implementation-defined.
  *
  * C++ returns `NaN` for every `NaN` argument. TSTL still throws for a `NaN`
  * `v` with `x <= 0`, returns `0` for it with `x = Infinity`, and returns

@@ -49,7 +49,9 @@ export class TimedSingleton<T, Args extends any[] = []> {
    * Get the value, constructing it with `args` when none is valid.
    *
    * Constructs on the first call and on each call at or after the expiration
-   * time. When the factory throws, the error propagates and the next call
+   * time. A value expires `interval` milliseconds after the start of the call
+   * that constructs it, so the time the factory takes counts toward its
+   * lifetime. When the factory throws, the error propagates and the next call
    * constructs again.
    *
    * @param args Arguments for the factory; ignored while the value is valid.

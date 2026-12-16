@@ -13,7 +13,9 @@ import { Vector } from "./Vector";
  *
  * `push` and `pop` work at the top. The elements are stored in a
  * {@link Vector}, which cannot be replaced; `std::stack` takes the underlying
- * container as a template argument and defaults to `std::deque`.
+ * container as a template argument and defaults to `std::deque`. So `push`
+ * takes amortized constant time per element, where `std::stack::push` takes
+ * constant time with the default container.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
