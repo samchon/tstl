@@ -3,9 +3,9 @@ import { parseSync } from "rolldown/utils";
 import { glob } from "tinyglobby";
 
 // Fails when a declaration of the built `lib/**/*.d.ts` lacks a JSDoc
-// comment. The emitted declarations hold exactly the public API, one
-// signature per overload, so each declaration, member and overload there
-// must carry its own comment. Members of inline type literals are exempt.
+// comment. The emitted declarations hold the public API with one signature
+// per overload, so each declaration, member and overload there must carry
+// its own comment. Members of inline type literals are exempt.
 const files = (await glob("lib/**/*.d.ts")).sort();
 if (files.length === 0)
   throw new Error("No declaration file under lib; run `pnpm build` first.");
