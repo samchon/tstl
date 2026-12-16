@@ -77,6 +77,9 @@ export class HashMultiSet<Key>
   /**
    * Create a multiset from the elements of an array.
    *
+   * Passes the elements to `push` as call arguments, so it throws a native
+   * `RangeError` when they outnumber the engine's limit on call arguments.
+   *
    * @param items Elements to insert.
    * @param hash Hash function. Defaults to {@link tstl!hash | hash}.
    * @param equal Equivalence relation: returns `true` when the arguments are

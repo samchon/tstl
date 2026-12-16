@@ -60,15 +60,15 @@ export abstract class MultiSet<
    * traversal order. When `hint` and its predecessor have equivalent keys, it
    * inserts after their run of equivalent elements instead.
    *
-   * `hint` must be an iterator of this set that was not erased; otherwise the
-   * call can also throw {@link OutOfRange} or a native `TypeError`. The call
-   * takes the time of `insert(key)`, plus, in a hash set given a new key, time
-   * linear in the number of elements from `hint` to the end of a run of
-   * equivalent keys that `hint` splits. A C++ `multiset` takes amortized
-   * constant time when the element goes just before the hint. Iterators stay
-   * valid, except the bucket iterators whose element a rehash moves to
-   * another bucket, and except in a flat set, where each iterator at or after
-   * the insertion position keeps its index and then refers to another
+   * `hint` must be an iterator of this set in `[begin(), end()]` that was not
+   * erased; otherwise the call can also throw {@link OutOfRange} or a native
+   * `TypeError`. The call takes the time of `insert(key)`, plus, in a hash set
+   * given a new key, time linear in the number of elements from `hint` to the
+   * end of a run of equivalent keys that `hint` splits. A C++ `multiset` takes
+   * amortized constant time when the element goes just before the hint.
+   * Iterators stay valid, except the bucket iterators whose element a rehash
+   * moves to another bucket, and except in a flat set, where each iterator at
+   * or after the insertion position keeps its index and then refers to another
    * element.
    *
    * @param hint Position the new element is suggested to precede.
@@ -143,14 +143,14 @@ export abstract class MultiSet<
   /**
    * Transfer every element of `source` into this set.
    *
-   * `source` must not be this set: merging a hash or flat multiset into
-   * itself empties it, and merging a tree multiset into itself never
-   * returns. This set inserts each element as `insert(key)` does and clears
-   * `source`, so iterators to the transferred elements become invalid. C++
-   * `multiset` relinks the nodes instead, so those iterators refer into this
-   * set. C++ `unordered_multiset` also relinks them, but invalidates those
-   * iterators, and C++ `flat_multiset` has no `merge()`. Costs one insertion
-   * per element of `source`.
+   * `source` must not be this set: merging a hash or flat multiset into itself
+   * empties it, and merging a nonempty tree multiset into itself never returns.
+   * This set inserts each element as `insert(key)` does and clears `source`, so
+   * iterators to the transferred elements become invalid. C++ `multiset`
+   * relinks the nodes instead, so those iterators refer into this set. C++
+   * `unordered_multiset` also relinks them, but invalidates those iterators,
+   * and C++ `flat_multiset` has no `merge()`. Costs one insertion per element
+   * of `source`.
    *
    * @param source Set whose elements are transferred.
    */

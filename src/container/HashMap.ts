@@ -81,6 +81,9 @@ export class HashMap<Key, T>
    * Inserts the entries in order, skipping an entry whose key appeared
    * earlier.
    *
+   * Passes the entries to `push` as call arguments, so it throws a native
+   * `RangeError` when they outnumber the engine's limit on call arguments.
+   *
    * @param items Entries to insert.
    * @param hash Hash function. Defaults to {@link tstl!hash | hash}.
    * @param equal Equivalence relation: returns `true` when the arguments are

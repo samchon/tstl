@@ -65,6 +65,9 @@ export class FlatMap<Key, T> extends UniqueTreeMap<
    * earlier. Takes `O(N^2)` time in the worst case, where C++ takes
    * `O(N log N)`.
    *
+   * Passes the entries to `push` as call arguments, so it throws a native
+   * `RangeError` when they outnumber the engine's limit on call arguments.
+   *
    * @param items Entries to insert.
    * @param comp Strict weak ordering: returns `true` when the first argument
    * precedes the second. Defaults to {@link less}.

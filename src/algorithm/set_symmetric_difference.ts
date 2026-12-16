@@ -16,9 +16,10 @@ import { copy } from "./copy";
  * Copy the elements of two sorted ranges that the other range lacks.
  *
  * Both ranges must be sorted under `comp`. For a value equivalent to m elements
- * of the first range and n of the second, the last m - n of the first range's
- * elements are copied when m > n, and the last n - m of the second range's
- * when n > m. The output is sorted and must not overlap either input.
+ * of the first range and n of the second, the last `m - n` of the first range's
+ * elements are copied when `m > n`, and the last `n - m` of the second range's
+ * when `n > m`. The output is sorted. The output range must not overlap either
+ * input.
  *
  * @param first1 Start of the first sorted range.
  * @param last1 End of the first sorted range.

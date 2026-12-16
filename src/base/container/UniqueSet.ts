@@ -70,13 +70,14 @@ export abstract class UniqueSet<
    * A tree or flat set inserts before `hint` when the key sorts strictly
    * between the predecessor of `hint` and `hint`, and otherwise inserts as
    * `insert(key)` does. A hash set inserts before `hint` in traversal order.
-   * `hint` must be an iterator of this set that was not erased; otherwise the
-   * call can also throw {@link OutOfRange} or a native `TypeError`. The call
-   * takes the time of `insert(key)`. A C++ `set` takes amortized constant
-   * time when the element goes just before the hint. Iterators stay valid,
-   * except the bucket iterators whose element a rehash moves to another
-   * bucket, and except in a flat set, where each iterator at or after the
-   * insertion position keeps its index and then refers to another element.
+   * `hint` must be an iterator of this set in `[begin(), end()]` that was not
+   * erased; otherwise the call can also throw {@link OutOfRange} or a native
+   * `TypeError`. The call takes the time of `insert(key)`. A C++ `set` takes
+   * amortized constant time when the element goes just before the hint.
+   * Iterators stay valid, except the bucket iterators whose element a rehash
+   * moves to another bucket, and except in a flat set, where each iterator at
+   * or after the insertion position keeps its index and then refers to another
+   * element.
    *
    * @param hint Position the new element is suggested to precede.
    * @param key Element to insert.
@@ -150,11 +151,12 @@ export abstract class UniqueSet<
    * C++ `set` and `unordered_set` return a node handle that owns the erased
    * element, and C++ `flat_set` has no `extract(pos)`. This overload returns
    * `end()` without erasing when `it` is `end()`, where C++ leaves it
-   * undefined, or when no element of the set has a key equivalent to the
-   * value of `it`, while `UniqueMap.extract(pos)` checks only for `end()`.
-   * A flat set throws a native `TypeError` when `it` is the `end()` of
-   * another flat set, or lies before `begin()` or past the end of this set.
-   * Takes the time and invalidates the iterators of `erase(pos)`.
+   * undefined, or when no element of the set has a key equivalent to the value
+   * of `it`, while `UniqueMap.extract(pos)` checks only for `end()`. Under
+   * {@link less}, a nonempty flat set throws a native `TypeError` when `it`
+   * refers to no element and is not the `end()` of this set: the `end()` of
+   * another flat set, or a position before `begin()` or past the end. Takes the
+   * time and invalidates the iterators of `erase(pos)`.
    *
    * @param it Iterator to the element, or a bucket iterator of a hash set.
    * @returns The erased element's own iterator, or `end()`. In a flat set,

@@ -172,18 +172,18 @@ export abstract class MultiTreeMap<
   /**
    * Insert an entry made of `key` and `val`, suggesting `hint` as its place.
    *
-   * `hint` must be an iterator of this multimap that was not erased;
-   * otherwise the call can also throw {@link OutOfRange} in a `TreeMultiMap`
-   * and a native `TypeError` in a `FlatMultiMap`. When `key` sorts strictly
-   * between the predecessor of `hint` and `hint`, the entry goes before
-   * `hint`; otherwise it is inserted as `emplace()` does. So, unlike C++,
-   * which inserts as close to `hint` as possible, an entry whose key is
+   * `hint` must be an iterator of this multimap in `[begin(), end()]` that was
+   * not erased; otherwise the call can also throw {@link OutOfRange} in a
+   * `TreeMultiMap` and a native `TypeError` in a `FlatMultiMap`. When `key`
+   * sorts strictly between the predecessor of `hint` and `hint`, the entry goes
+   * before `hint`; otherwise it is inserted as `emplace()` does. So, unlike
+   * C++, which inserts as close to `hint` as possible, an entry whose key is
    * equivalent to a neighbor of `hint` goes after all entries with an
    * equivalent key. Takes `O(log N)` time in a `TreeMultiMap`, also at a
-   * correct hint, where C++ takes amortized constant time; and linear time
-   * in a `FlatMultiMap`. Insertion invalidates no iterator of a
-   * `TreeMultiMap`. In a `FlatMultiMap`, each iterator at or after the
-   * insertion position keeps its index and then refers to another entry.
+   * correct hint, where C++ takes amortized constant time; and linear time in a
+   * `FlatMultiMap`. Insertion invalidates no iterator of a `TreeMultiMap`. In a
+   * `FlatMultiMap`, each iterator at or after the insertion position keeps its
+   * index and then refers to another entry.
    *
    * @param hint Position the new entry is suggested to precede.
    * @param key Key of the new entry.

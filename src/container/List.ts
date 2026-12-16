@@ -27,13 +27,13 @@ import { Vector } from "./Vector";
  * Doubly linked list.
  *
  * Each iterator is a node. Insertion invalidates no iterator. `splice`,
- * `merge`, `sort` and `reverse` relink nodes, and `swap` exchanges the nodes
- * of the two lists, so iterators keep designating the same elements. Erasure
+ * `merge`, `sort` and `reverse` relink nodes, and `swap` exchanges the nodes of
+ * the two lists, so iterators keep designating the same elements. Erasure
  * invalidates the iterators to the erased elements, and `insert`, `erase` and
  * `splice` throw {@link InvalidArgument} for such an iterator. `clear` and
  * `assign` leave the iterators they invalidate unmarked, so this check misses
- * them: inserting or erasing through such an iterator corrupts the list
- * without an error, leaving `size()` and the elements in disagreement.
+ * them: inserting, erasing or splicing through such an iterator corrupts the
+ * list without an error, leaving `size()` and the elements in disagreement.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */

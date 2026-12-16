@@ -59,6 +59,9 @@ export class TreeSet<Key> extends UniqueTreeSet<
    * `O(N log N)` time, also for sorted elements, which C++ inserts in linear
    * time.
    *
+   * Passes the elements to `push` as call arguments, so it throws a native
+   * `RangeError` when they outnumber the engine's limit on call arguments.
+   *
    * @param items Elements to insert.
    * @param comp Strict weak ordering: returns `true` when the first argument
    * precedes the second. Defaults to {@link less}.

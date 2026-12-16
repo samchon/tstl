@@ -75,6 +75,9 @@ export class HashSet<Key>
    *
    * Skips each element whose key is equivalent to an earlier one.
    *
+   * Passes the elements to `push` as call arguments, so it throws a native
+   * `RangeError` when they outnumber the engine's limit on call arguments.
+   *
    * @param items Elements to insert, in traversal order.
    * @param hash Hash function. Defaults to {@link tstl!hash | hash}.
    * @param equal Equivalence relation: returns `true` when the arguments are

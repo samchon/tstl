@@ -7,7 +7,9 @@
 /**
  * Base class of the exception classes of TSTL.
  *
- * Port of C++ `std::exception`, extending the JavaScript `Error`.
+ * Port of C++ `std::exception`, extending the JavaScript `Error`. The
+ * constructor takes the message that `what()` returns, where C++ takes no
+ * argument.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */

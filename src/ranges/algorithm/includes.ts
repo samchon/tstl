@@ -17,9 +17,9 @@ import { IForwardContainer } from "../container/IForwardContainer";
 /**
  * Test whether sorted `range1` includes sorted `range2`.
  *
- * Both ranges must be sorted under `comp`. The result is `true` when each value
- * that appears k times in `range2` appears at least k times in `range1`, so an
- * empty `range2` is always included.
+ * Both ranges must be sorted under `comp`. The result is `true` when, for each
+ * value equivalent to k elements of `range2`, at least k elements of `range1`
+ * are equivalent to it. An empty `range2` is always included.
  *
  * @param range1 First sorted range.
  * @param range2 Second sorted range.

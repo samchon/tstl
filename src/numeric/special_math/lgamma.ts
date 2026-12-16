@@ -11,8 +11,8 @@ import { tgamma } from "./tgamma";
  * Evaluate the natural logarithm of the gamma function.
  *
  * Returns `log(tgamma(x))`. Past `x = 170` Stirling's series gives it, and
- * below `x = -170` the logarithm of the reflection formula, so the result
- * stays finite there, where `tgamma(x)` overflows or underflows.
+ * below `x = -170` the logarithm of the reflection formula, so the result stays
+ * finite where `tgamma(x)` overflows or underflows.
  *
  * C++ `std::lgamma` returns `ln|Γ(x)|`, and `Infinity` at the nonpositive
  * integers and at `±Infinity`. TSTL returns `NaN` where `Γ(x)` is negative,

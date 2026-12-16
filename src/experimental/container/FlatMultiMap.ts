@@ -69,6 +69,9 @@ export class FlatMultiMap<Key, T> extends MultiTreeMap<
    *
    * Takes `O(N^2)` time in the worst case, where C++ takes `O(N log N)`.
    *
+   * Passes the entries to `push` as call arguments, so it throws a native
+   * `RangeError` when they outnumber the engine's limit on call arguments.
+   *
    * @param items Entries to insert, in order.
    * @param comp Strict weak ordering: returns `true` when the first argument
    * precedes the second. Defaults to {@link less}.

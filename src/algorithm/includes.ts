@@ -13,9 +13,10 @@ import { IForwardIterator } from "../iterator/IForwardIterator";
 /**
  * Test whether sorted `[first1, last1)` includes sorted `[first2, last2)`.
  *
- * Both ranges must be sorted under `comp`. The result is `true` when each value
- * that appears k times in the second range appears at least k times in the
- * first, so an empty second range is always included.
+ * Both ranges must be sorted under `comp`. The result is `true` when, for each
+ * value equivalent to k elements of the second range, at least k elements of
+ * the first range are equivalent to it. An empty second range is always
+ * included.
  *
  * @param first1 Start of the first sorted range.
  * @param last1 End of the first sorted range.

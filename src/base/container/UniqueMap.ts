@@ -117,14 +117,14 @@ export abstract class UniqueMap<
    * A tree or flat map inserts before `hint` when the key sorts strictly
    * between the predecessor of `hint` and `hint`, and otherwise inserts as
    * `emplace()` does. A hash map inserts before `hint` in traversal order.
-   * `hint` must be an iterator of this map that was not erased; otherwise the
-   * call can also throw {@link OutOfRange} or a native `TypeError`. Inserts
-   * nothing when an equivalent key is present. Takes the time of `emplace()`.
-   * A C++ `map` takes amortized constant time when the entry goes just before
-   * the hint. Iterators stay valid, except the bucket iterators whose entry a
-   * rehash moves to another bucket, and except in a flat map, where each
-   * iterator at or after the insertion position keeps its index and then
-   * refers to another entry.
+   * `hint` must be an iterator of this map in `[begin(), end()]` that was not
+   * erased; otherwise the call can also throw {@link OutOfRange} or a native
+   * `TypeError`. Inserts nothing when an equivalent key is present. Takes the
+   * time of `emplace()`. A C++ `map` takes amortized constant time when the
+   * entry goes just before the hint. Iterators stay valid, except the bucket
+   * iterators whose entry a rehash moves to another bucket, and except in a
+   * flat map, where each iterator at or after the insertion position keeps its
+   * index and then refers to another entry.
    *
    * @param hint Position the new entry is suggested to precede.
    * @param key Key of the new entry.
@@ -152,9 +152,9 @@ export abstract class UniqueMap<
   /**
    * Insert an entry with the key and mapped value of `pair`, near `hint`.
    *
-   * Does what `emplace_hint(hint, pair.first, pair.second)` does, so it
-   * inserts nothing when an equivalent key is present, and `hint` must be an
-   * iterator of this map that was not erased.
+   * Does what `emplace_hint(hint, pair.first, pair.second)` does, so it inserts
+   * nothing when an equivalent key is present, and `hint` must be an iterator
+   * of this map in `[begin(), end()]` that was not erased.
    *
    * @param hint Position the new entry is suggested to precede.
    * @param pair Key and mapped value of the new entry.
@@ -227,8 +227,8 @@ export abstract class UniqueMap<
   /**
    * Insert an entry near `hint`, or assign `value` to the existing one.
    *
-   * `hint` must be an iterator of this map that was not erased. Takes the
-   * time of `emplace_hint()`.
+   * `hint` must be an iterator of this map in `[begin(), end()]` that was not
+   * erased. Takes the time of `emplace_hint()`.
    *
    * @param hint Position the new entry is suggested to precede.
    * @param key Key of the entry.
@@ -314,8 +314,8 @@ export abstract class UniqueMap<
    * back as is. Takes the time and invalidates the iterators of `erase(pos)`.
    *
    * @param pos Iterator to the entry, or a bucket iterator of a hash map.
-   * @returns The erased entry's own iterator, or `end()` when `pos` points to
-   * the end.
+   * @returns The erased entry's own iterator, `end()` when `pos` points to the
+   * end, or `pos` when it lies past the end of a flat map.
    * @throws {@link InvalidArgument} when `pos` belongs to another map with the
    * same iterator class, or was already erased from a tree or hash map.
    * @throws {@link OutOfRange} when a flat map gets an iterator before

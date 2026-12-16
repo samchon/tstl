@@ -11,9 +11,9 @@ import { IPointer } from "../functional/IPointer";
 /**
  * Iterator that moves forward one position at a time.
  *
- * Corresponds to the C++ *LegacyForwardIterator* requirements. `value` reads
- * or writes the designated element, and moving returns a new iterator instead
- * of changing this one.
+ * Corresponds to the C++ *LegacyForwardIterator* requirements. `value` reads or
+ * writes the designated element, and moving returns another iterator instead of
+ * changing this one.
  *
  * @template Iterator Iterator type that `next()` returns, the implementing
  * type itself.

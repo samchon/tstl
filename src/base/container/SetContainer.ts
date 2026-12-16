@@ -240,16 +240,16 @@ export abstract class SetContainer<
   /**
    * Insert an element, placing it before `hint` when the order allows.
    *
-   * `hint` must be an iterator of this set that was not erased; otherwise the
-   * call can also throw {@link OutOfRange} or a native `TypeError`. The call
-   * takes the time of `insert(key)`, plus, in a `HashMultiSet` given a new
-   * key, time linear in the number of elements from `hint` to the end of a run
-   * of equivalent keys that `hint` splits. A C++ `set` takes amortized
-   * constant time when the element goes just before the hint. Iterators stay
-   * valid, except the bucket iterators whose element a rehash moves to
-   * another bucket, and except in a flat set, where each iterator at or after
-   * the insertion position keeps its index and then refers to another
-   * element.
+   * `hint` must be an iterator of this set in `[begin(), end()]` that was not
+   * erased; otherwise the call can also throw {@link OutOfRange} or a native
+   * `TypeError`. The call takes the time of `insert(key)`, plus, in a
+   * `HashMultiSet` given a new key, time linear in the number of elements from
+   * `hint` to the end of a run of equivalent keys that `hint` splits. A C++
+   * `set` takes amortized constant time when the element goes just before the
+   * hint. Iterators stay valid, except the bucket iterators whose element a
+   * rehash moves to another bucket, and except in a flat set, where each
+   * iterator at or after the insertion position keeps its index and then refers
+   * to another element.
    *
    * @param hint Position the new element is suggested to precede.
    * @param key Element to insert.
@@ -323,13 +323,13 @@ export abstract class SetContainer<
   /**
    * Erase the elements with a key equivalent to `key`.
    *
-   * Takes `O((K + 1) log N)` time in a tree set, for `K` erased elements,
-   * where C++ takes `O(log N + K)`. Takes linear time in a flat set, average
+   * Takes `O((K + 1) log N)` time in a tree set, for `K` erased elements, where
+   * C++ takes `O(log N + K)`. Takes linear time in a flat set, average
    * constant, worst-case linear time in a `HashSet`, and average `O(K^2 + 1)`
    * time in a `HashMultiSet`, where C++ takes average `O(K + 1)`. Only
    * iterators to the erased elements become invalid, except in a flat set,
    * where each iterator at or after the first erased position keeps its index
-   * and then refers to another element or the end.
+   * and then refers to another element, to the end or past the end.
    *
    * @param key Key to search for.
    * @returns The number of erased elements.
@@ -343,10 +343,10 @@ export abstract class SetContainer<
    * `O(log N)` time in a tree set, where C++ takes amortized constant time.
    * Takes linear time in a flat set, average constant, worst-case linear time
    * in a `HashSet`, and in a `HashMultiSet` average time linear in the number
-   * of elements with a key equivalent to that of `pos`, where C++ takes
-   * average constant time. Only iterators to the erased element become
-   * invalid, except in a flat set, where each iterator at or after `pos`
-   * keeps its index and then refers to another element or the end.
+   * of elements with a key equivalent to that of `pos`, where C++ takes average
+   * constant time. Only iterators to the erased element become invalid, except
+   * in a flat set, where each iterator at or after `pos` keeps its index and
+   * then refers to another element, to the end or past the end.
    *
    * An iterator of another set is taken as a key: the call erases as
    * `erase(key)` does and returns the number of erased elements, not an
@@ -374,15 +374,15 @@ export abstract class SetContainer<
    * corrupt.
    *
    * Takes `O(K log N)` time in a tree set, for `K` erased elements, where C++
-   * takes `O(log N + K)`. Takes linear time in a flat set, average `O(K)`
-   * time in a `HashSet`, and in a `HashMultiSet` average time linear in the
-   * number of elements with a key equivalent to that of each erased element,
-   * so `O(K^2)` for `K` elements with equivalent keys, where C++ takes
-   * average `O(K)`. When `first` or `last` is a bucket iterator of a hash
-   * set, the call erases one by one the elements `first` visits through
-   * `next()` before it reaches `last`. Only iterators to the erased elements
-   * become invalid, except in a flat set, where each iterator at or after
-   * `first` keeps its index and then refers to another element or the end.
+   * takes `O(log N + K)`. Takes linear time in a flat set, average `O(K)` time
+   * in a `HashSet`, and in a `HashMultiSet` average time linear in the number
+   * of elements with a key equivalent to that of each erased element, so
+   * `O(K^2)` for `K` elements with equivalent keys, where C++ takes average
+   * `O(K)`. When `first` or `last` is a bucket iterator of a hash set, the call
+   * erases one by one the elements `first` visits through `next()` before it
+   * reaches `last`. Only iterators to the erased elements become invalid,
+   * except in a flat set, where each iterator at or after `first` keeps its
+   * index and then refers to another element, to the end or past the end.
    *
    * @param first Start of the range.
    * @param last End of the range.
@@ -467,17 +467,16 @@ export abstract class SetContainer<
   /**
    * Transfer the elements of `source` into this set.
    *
-   * A unique set leaves in `source` each element whose key is equivalent to
-   * one in this set; a multiset takes every element. A multiset must not
-   * merge itself: the call then empties a hash or flat multiset and never
-   * returns in a tree multiset. This set inserts each element anew and
-   * erases it from `source`, so iterators to the transferred elements become
-   * invalid. C++ tree sets relink the nodes instead, so those iterators refer
-   * into this set. C++ hash sets also relink them, but invalidate those
-   * iterators, and C++ flat sets have no `merge()`. A multiset costs one
-   * insertion per element of `source`. A unique set costs one lookup per
-   * element of `source`, plus one insertion and one erasure per transferred
-   * element.
+   * A unique set leaves in `source` each element whose key is equivalent to one
+   * in this set; a multiset takes every element. A multiset must not merge
+   * itself: the call then empties a hash or flat multiset and never returns in
+   * a nonempty tree multiset. This set inserts each element anew and erases it
+   * from `source`, so iterators to the transferred elements become invalid. C++
+   * tree sets relink the nodes instead, so those iterators refer into this set.
+   * C++ hash sets also relink them, but invalidate those iterators, and C++
+   * flat sets have no `merge()`. A multiset costs one insertion per element of
+   * `source`. A unique set costs one lookup per element of `source`, plus one
+   * insertion and one erasure per transferred element.
    *
    * @param source Set whose elements are transferred.
    */

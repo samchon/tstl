@@ -18,8 +18,8 @@ import { IForwardContainer } from "../container/IForwardContainer";
  * Copy the elements common to two sorted ranges.
  *
  * Both ranges must be sorted under `comp`. For a value equivalent to m elements
- * of `range1` and n of `range2`, the first min(m, n) of those m elements are
- * copied. The output is sorted and must not overlap either input.
+ * of `range1` and n of `range2`, the first `min(m, n)` of those m elements are
+ * copied. The output is sorted. The output range must not overlap either input.
  * `std::ranges::set_intersection` also returns the ends of both input ranges.
  *
  * @param range1 First sorted range.

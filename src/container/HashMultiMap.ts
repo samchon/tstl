@@ -82,6 +82,9 @@ export class HashMultiMap<Key, T>
   /**
    * Create a multimap of the entries in `items`.
    *
+   * Passes the entries to `push` as call arguments, so it throws a native
+   * `RangeError` when they outnumber the engine's limit on call arguments.
+   *
    * @param items Entries to insert, in order.
    * @param hash Hash function. Defaults to {@link tstl!hash | hash}.
    * @param equal Equivalence relation: returns `true` when the arguments are

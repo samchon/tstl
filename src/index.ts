@@ -3,8 +3,9 @@
 /**
  * TypeScript port of the C++ standard library.
  *
- * Provides its containers, iterators, algorithms, functional objects,
- * threads, exceptions and utilities.
+ * Provides its containers, iterators, algorithms, numeric functions, functional
+ * objects, synchronization primitives, exceptions and utilities, and range
+ * versions of the algorithms.
  *
  * @packageDocumentation
  * @module std

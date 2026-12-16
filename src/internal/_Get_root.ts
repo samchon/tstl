@@ -9,7 +9,7 @@ import { is_node } from "../utility/is_node";
 import { IGlobal } from "./IGlobal";
 
 /**
- * Get the global object, setting up the TSTL properties on the first call.
+ * Get the global object, initializing the identifier counter on the first call.
  *
  * Returns `global` on Node.js and `self` elsewhere, and caches it.
  *

@@ -18,9 +18,9 @@ import { IForwardContainer } from "../container/IForwardContainer";
  * Copy the elements of the first sorted range missing from the second.
  *
  * Both ranges must be sorted under `comp`. For a value equivalent to m elements
- * of `range1` and n of `range2`, the last max(m - n, 0) of those m elements
- * are copied. The output is sorted and must not overlap either input.
- * `std::ranges::set_difference` also returns the end of `range1`.
+ * of `range1` and n of `range2`, the last `max(m - n, 0)` of those m elements
+ * are copied. The output is sorted. The output range must not overlap either
+ * input. `std::ranges::set_difference` also returns the end of `range1`.
  *
  * @param range1 First sorted range.
  * @param range2 Second sorted range.

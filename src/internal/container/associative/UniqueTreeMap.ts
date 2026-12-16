@@ -156,16 +156,16 @@ export abstract class UniqueTreeMap<
   /**
    * Insert an entry made of `key` and `val`, suggesting `hint` as its place.
    *
-   * `hint` must be an iterator of this map that was not erased; otherwise the
-   * call can also throw {@link OutOfRange} in a `TreeMap` and a native
-   * `TypeError` in a `FlatMap`. When `key` sorts strictly between the
-   * predecessor of `hint` and `hint`, the entry goes before `hint`;
-   * otherwise it is inserted as `emplace()` does, which inserts nothing when
-   * an equivalent key is present. Takes `O(log N)` time in a `TreeMap`, also
-   * at a correct hint, where C++ takes amortized constant time; and linear
-   * time in a `FlatMap`. Insertion invalidates no iterator of a `TreeMap`. In
-   * a `FlatMap`, each iterator at or after the insertion position keeps its
-   * index and then refers to another entry.
+   * `hint` must be an iterator of this map in `[begin(), end()]` that was not
+   * erased; otherwise the call can also throw {@link OutOfRange} in a `TreeMap`
+   * and a native `TypeError` in a `FlatMap`. When `key` sorts strictly between
+   * the predecessor of `hint` and `hint`, the entry goes before `hint`;
+   * otherwise it is inserted as `emplace()` does, which inserts nothing when an
+   * equivalent key is present. Takes `O(log N)` time in a `TreeMap`, also at a
+   * correct hint, where C++ takes amortized constant time; and linear time in a
+   * `FlatMap`. Insertion invalidates no iterator of a `TreeMap`. In a
+   * `FlatMap`, each iterator at or after the insertion position keeps its index
+   * and then refers to another entry.
    *
    * @param hint Position the new entry is suggested to precede.
    * @param key Key of the new entry.
