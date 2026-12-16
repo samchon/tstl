@@ -16,10 +16,10 @@ import { IRandomAccessContainer } from "../container/IRandomAccessContainer";
 /**
  * Rearrange `range` so that `nth` holds the element a sort puts there.
  *
- * No element at or after `nth` precedes an element before `nth`. The order
- * within each of the two parts is unspecified. When `nth` is the end of
- * `range`, the range is unchanged. `std::ranges::nth_element` returns the end
- * of the range.
+ * No element at or after `nth` precedes an element before `nth`. The order of
+ * the other elements within each of the two parts is unspecified. When `nth` is
+ * the end of `range`, the range is unchanged. `std::ranges::nth_element`
+ * returns the end of the range.
  *
  * Performs `O(N log N)` comparisons with `O(N)` extra storage, where N is the
  * length of `range`. `std::ranges::nth_element` performs `O(N)` comparisons on

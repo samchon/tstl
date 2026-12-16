@@ -16,7 +16,7 @@ import { copy } from "./copy";
 import { merge } from "./merge";
 
 /**
- * Merge the sorted ranges `[first, middle)` and `[middle, last)` in place.
+ * Merge the sorted ranges `[first, middle)` and `[middle, last)`.
  *
  * Both ranges must be sorted under `comp`. The merge is stable. Equivalent
  * elements of the first range precede those of the second.

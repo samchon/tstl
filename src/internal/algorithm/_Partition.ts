@@ -18,9 +18,8 @@ import { General } from "../functional/General";
  * `comp(e, pivot)` holds moves to `[left, lower)`, and one for which only
  * `comp(pivot, e)` holds moves to `[upper, right)`. The elements for which both
  * or neither hold end in `[lower, upper)`, which holds at least the pivot. A
- * non-strict ordering such as `<=` therefore yields the same three parts as
- * its strict counterpart `<`. The relative order within each part is not
- * preserved.
+ * non-strict ordering such as `<=` therefore yields the same three parts as its
+ * strict counterpart `<`. The relative order within each part is unspecified.
  *
  * @param first Start of the range that the indices refer to.
  * @param left Index of the first element to partition.

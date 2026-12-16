@@ -14,7 +14,7 @@ import { IBidirectionalContainer } from "../container/IBidirectionalContainer";
 import { IForwardContainer } from "../container/IForwardContainer";
 
 /**
- * Merge the sorted ranges of `range` split at `middle` in place.
+ * Merge the sorted ranges of `range` split at `middle`.
  *
  * `[begin(range), middle)` and `[middle, end(range))` must be sorted under
  * `comp`. The merge is stable. Equivalent elements of the first range precede

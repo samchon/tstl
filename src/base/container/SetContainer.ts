@@ -24,10 +24,10 @@ import { IContainer } from "./IContainer";
  * iterator other than a bucket iterator stays valid until its element is
  * erased. `clear()`, `assign()` and the `merge()` of a multiset, which clears
  * `source`, leave the iterators they invalidate unmarked, so the checks that
- * throw {@link InvalidArgument} for an erased iterator miss them: erasing or
- * inserting through one corrupts its set or throws {@link OutOfRange} or a
- * native `TypeError`. Flat sets keep them in a sorted array, and their
- * iterators are positions in it.
+ * throw {@link InvalidArgument} for an erased iterator miss them: erasing
+ * through one corrupts its set or throws {@link OutOfRange} or a native
+ * `TypeError`, and inserting with one as the hint can do the same. Flat sets
+ * keep them in a sorted array, and their iterators are positions in it.
  *
  * @template Unique `true` when equivalent keys are unique, `false` when the
  * set permits them.

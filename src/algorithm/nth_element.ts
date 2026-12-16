@@ -18,8 +18,8 @@ import { stable_sort } from "./stable_sort";
  * Rearrange `[first, last)` so that `nth` holds the element a sort puts there.
  *
  * No element of `[nth, last)` precedes an element of `[first, nth)`. The order
- * within each of the two parts is unspecified. When `nth` equals `last`, the
- * range is unchanged.
+ * of the other elements within each of the two parts is unspecified. When `nth`
+ * equals `last`, the range is unchanged.
  *
  * Performs `O(N log N)` comparisons with `O(N)` extra storage, where N is the
  * length of the range. `std::nth_element` performs `O(N)` comparisons on
