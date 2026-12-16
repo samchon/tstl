@@ -39,13 +39,12 @@ void test("covers negative arguments where gamma is positive", () => {
 });
 
 void test("returns NaN where gamma is negative", () => {
-  assert.ok(Number.isNaN(lgamma(-0.5)));
-  assert.ok(Number.isNaN(lgamma(-0)));
+  for (const x of [-0.5, -0, -142.5, -150.5, -200.5])
+    assert.ok(Number.isNaN(lgamma(x)), `lnΓ(${x})`);
 });
 
-void test("follows tgamma where it underflows to -0 or a pole zero", () => {
-  // tgamma(x) IS -0 THERE, OR A ZERO AT THE POLES PAST LANCZOS_OVERFLOW
-  assert.equal(lgamma(-200.5), -Infinity);
+void test("follows tgamma at the poles", () => {
+  // tgamma(x) IS A ZERO AT THE POLES PAST LANCZOS_OVERFLOW
   assert.equal(lgamma(-142), -Infinity);
   assert.equal(lgamma(-200), -Infinity);
   assert.equal(lgamma(-737), -Infinity);

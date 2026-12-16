@@ -24,11 +24,11 @@ void test("stays finite where the gamma values overflow", () => {
     "B(200, 200)",
   );
   assert_close(beta(1, 300), 1 / 300, { relative: 1e-12 }, "B(1, 300)");
+  // Γ(1e-300)² OVERFLOWS; B(x, y) = (x + y) / (x y) AS x AND y VANISH
+  assert_close(beta(1e-300, 1e-300), 2e300, { relative: 1e-12 }, "B(1e-300)");
 });
 
-void test("overflows where Γ(x) Γ(y) / Γ(x + y) does", () => {
-  // Γ(1e-300)² OVERFLOWS, AND x + y IS BELOW LANCZOS_OVERFLOW
-  assert.equal(beta(1e-300, 1e-300), Infinity);
+void test("returns NaN at an infinite argument", () => {
   assert.ok(Number.isNaN(beta(Infinity, 1)));
 });
 

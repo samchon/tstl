@@ -22,7 +22,7 @@ export namespace MathUtil {
    * with `t = x + 6.5` and `A` the Lanczos sum for `g = 7`, overflows to
    * `Infinity`.
    *
-   * The results of the gamma functions at their edges follow this
+   * The results of the gamma functions at the negative integers follow this
    * evaluation, whose power overflows before `Γ(x)` does.
    */
   export const LANCZOS_OVERFLOW: number = 142.21514253470363;

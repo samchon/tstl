@@ -18,8 +18,7 @@ import { tgamma } from "./tgamma";
  *
  * @param arg Argument.
  * @returns `ζ(arg)`: `Infinity` at `1`, `-Infinity` for `-2^-53 <= arg < 0`,
- * where `1 - arg` rounds to `1`, `-0` for a subnormal positive `arg`, and
- * `NaN` at `±Infinity` and for `arg <= -1000`.
+ * where `1 - arg` rounds to `1`, and `NaN` at `±Infinity`.
  * @see P. Borwein, "An efficient algorithm for the Riemann zeta function",
  * Canadian Mathematical Society Conference Proceedings 27 (2000), pp. 29-34.
  * @see https://dlmf.nist.gov/25.4.E2
@@ -27,12 +26,9 @@ import { tgamma } from "./tgamma";
 export function riemann_zeta(arg: number): number {
   if (arg === 1) return Infinity;
   else if (arg === Infinity) return NaN;
-  else if (arg < 0) {
+  else if (arg < 0)
     // ζ(1 - arg) MEETS THE POLE AT 1
-    if (1 - arg === 1) return -Infinity;
-    else if (arg <= NAN_LIMIT) return NaN;
-    return _Negative(arg);
-  } else if (arg > 0 && arg < ZERO_LIMIT) return -0;
+    return 1 - arg === 1 ? -Infinity : _Negative(arg);
   else return _Borwein(arg);
 }
 
@@ -121,13 +117,3 @@ const D: number[] = _Borwein_coefficients(30);
  * It lies below the point where `Γ` overflows.
  */
 const GAMMA_LIMIT: number = 170;
-
-/**
- * Smallest positive normal double, below which the result is `-0`.
- */
-const ZERO_LIMIT: number = 2 ** -1022;
-
-/**
- * Argument at and below which the result is `NaN`.
- */
-const NAN_LIMIT: number = -1000;

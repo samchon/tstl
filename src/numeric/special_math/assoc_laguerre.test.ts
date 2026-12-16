@@ -14,11 +14,11 @@ void test("matches the expanded polynomials", () => {
   assert.equal(assoc_laguerre(3, 2, 0), 10);
 });
 
-void test("overflows to Infinity, then to NaN, without scaling", () => {
-  // L_3 OVERFLOWS; L_4 TAKES (7 - x) L_3 - 3 L_2 = ∞ - ∞
+void test("overflows to the infinity of its sign", () => {
+  // THE RECURRENCE RESCALES ITS TERMS, SO L_4 NEVER TAKES ∞ - ∞
   assert.equal(assoc_laguerre(3, 0, 1e200), -Infinity);
-  assert.ok(Number.isNaN(assoc_laguerre(4, 0, 1e200)));
-  assert.ok(Number.isNaN(assoc_laguerre(1000, 0, -1000)));
+  assert.equal(assoc_laguerre(4, 0, 1e200), Infinity);
+  assert.equal(assoc_laguerre(1000, 0, -1000), Infinity);
 });
 
 void test("meets ∞ - ∞ at an infinite argument or order", () => {
@@ -30,12 +30,11 @@ void test("meets ∞ - ∞ at an infinite argument or order", () => {
   assert.ok(Number.isNaN(assoc_laguerre(2, Infinity, 0.5)));
 });
 
-void test("rescales the recurrence from degree 5941", () => {
+void test("keeps a finite result where the terms overflow", () => {
   assert.equal(assoc_laguerre(100000, 0, 0.5), 0.04594378351632991);
   // FINITE, THOUGH EARLIER TERMS OF THE RECURRENCE OVERFLOW
   assert.equal(assoc_laguerre(7500, 100, -4), 9.908949251658615e305);
-  // A RESULT BEYOND THE DOUBLE RANGE IS NaN
-  assert.ok(Number.isNaN(assoc_laguerre(100000, 1_000_000, 0.5)));
+  assert.equal(assoc_laguerre(100000, 1_000_000, 0.5), Infinity);
   assert.ok(Number.isNaN(assoc_laguerre(100000, 0, Infinity)));
   assert.ok(Number.isNaN(assoc_laguerre(100000, NaN, Infinity)));
 });

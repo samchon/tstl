@@ -14,11 +14,12 @@ void test("matches the expanded polynomials", () => {
   assert.equal(hermite(2.9, 1), hermite(2, 1));
 });
 
-void test("overflows to Infinity, then to NaN, without scaling", () => {
-  // H_4 AND H_5 OVERFLOW TO Infinity; H_6 TAKES x H_5 - 5 H_4 = ∞ - ∞
+void test("overflows to the infinity of its sign", () => {
+  // THE RECURRENCE RESCALES ITS TERMS, SO H_6 NEVER TAKES ∞ - ∞
   assert.equal(hermite(5, 1e100), Infinity);
-  assert.ok(Number.isNaN(hermite(6, 1e100)));
-  assert.ok(Number.isNaN(hermite(100, 1e10)));
+  assert.equal(hermite(6, 1e100), Infinity);
+  assert.equal(hermite(5, -1e100), -Infinity);
+  assert.equal(hermite(100, 1e10), Infinity);
 });
 
 void test("meets ∞ - ∞ from degree 3 at an infinite argument", () => {
@@ -29,19 +30,18 @@ void test("meets ∞ - ∞ from degree 3 at an infinite argument", () => {
   assert.ok(Number.isNaN(hermite(4, Infinity)));
 });
 
-void test("rescales the recurrence from degree 6565", () => {
-  // H_(2k+1)(0) = 0, WHICH THE UNSCALED RECURRENCE LOSES TO 0 x Infinity
-  assert.ok(Number.isNaN(hermite(1001, 0)));
+void test("keeps the zeros where the terms overflow", () => {
+  // H_(2k+1)(0) = 0, WHICH AN UNSCALED RECURRENCE LOSES TO 0 x Infinity
+  assert.ok(Object.is(hermite(1001, 0), 0));
   assert.ok(Object.is(hermite(30001, 0), 0));
   assert.ok(Object.is(hermite(30001, -0), -0));
-  // A RESULT BEYOND THE DOUBLE RANGE IS NaN
-  assert.ok(Number.isNaN(hermite(30000, 0.5)));
+  assert.equal(hermite(30000, 0.5), -Infinity);
   assert.ok(Number.isNaN(hermite(100000, Infinity)));
 });
 
 void test("reaches degree 1e6 without recursion and gives up past it", () => {
   // H_2k(0) = (-1)^k (2k)! / k! OVERFLOWS
-  assert.ok(Number.isNaN(hermite(1_000_000, 0)));
+  assert.equal(hermite(1_000_000, 0), Infinity);
   // THE RECURRENCE WOULD TAKE 1e300 STEPS, OR NEVER END
   for (const n of [1_000_001, 1e300, Infinity])
     assert.ok(Number.isNaN(hermite(n, 0)));

@@ -21,9 +21,8 @@ import { _Gamma } from "../../internal/numeric/_Gamma";
  * its sign for `-737 <= x <= -142`, and `NaN` for the other negative integers.
  *
  * @param x Argument.
- * @returns `Γ(x)`: `±Infinity` at `±0`, `Infinity` for
- * `171.6243769563027 < x < 738.6332191019412`, and `NaN` from
- * `738.6332191019412` and at `±Infinity`.
+ * @returns `Γ(x)`: `±Infinity` at `±0`, `Infinity` for a finite
+ * `x > 171.6243769563027`, and `NaN` at `±Infinity`.
  * @see https://en.wikipedia.org/wiki/Gamma_function
  * @see https://dlmf.nist.gov/5.5.E3
  */
@@ -36,6 +35,6 @@ export function tgamma(x: number): number {
         ? Infinity
         : NaN;
     return Math.PI / (Math.sin(Math.PI * x) * gamma);
-  } else if (x >= MathUtil.LANCZOS_NAN) return NaN;
+  } else if (x === Infinity) return NaN;
   return _Gamma(x);
 }

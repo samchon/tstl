@@ -17,10 +17,9 @@ import { tgamma } from "./tgamma";
  *
  * C++ `std::lgamma` returns `ln|Γ(x)|`, and `Infinity` at the nonpositive
  * integers and at `±Infinity`. TSTL returns `NaN` at `±Infinity`, at `-0`
- * and where `Γ(x)` is negative, such as `lgamma(-0.5)`, except `-Infinity`
- * where `Γ(x)` is negative and `-737.6332191019412 < x <= -141.21514253470363`.
- * At a negative integer it returns the logarithm of {@link tgamma}:
- * `-Infinity` for `-737 <= x <= -142`, and `NaN` otherwise.
+ * and where `Γ(x)` is negative, such as `lgamma(-0.5)`. At a negative integer
+ * it returns the logarithm of {@link tgamma}: `-Infinity` for
+ * `-737 <= x <= -142`, and `NaN` otherwise.
  *
  * @param x Argument.
  * @see https://dlmf.nist.gov/5.11.E1
@@ -28,13 +27,10 @@ import { tgamma } from "./tgamma";
  */
 export function lgamma(x: number): number {
   if (x > STIRLING_LIMIT) return _Stirling(x);
-  else if (1 - x >= MathUtil.LANCZOS_OVERFLOW && MathUtil.sin_pi(x) < 0)
-    // Γ(x) < 0 WHERE THE UNSPLIT LANCZOS EVALUATION OF Γ(1 - x) OVERFLOWS:
-    // THE REFLECTION FORMULA GIVES -0, OR NaN PAST LANCZOS_NAN
-    return 1 - x < MathUtil.LANCZOS_NAN ? -Infinity : NaN;
   else if (x < -STIRLING_LIMIT && !Number.isInteger(x))
     // tgamma(x) UNDERFLOWS: TAKE THE LOGARITHM OF THE REFLECTION FORMULA,
-    // WHERE tgamma(1 - x) > 0 AND sin(pi * x) > 0
+    // WHERE tgamma(1 - x) > 0 LEAVES THE SIGN, AND A NaN FOR Γ(x) < 0, TO
+    // sin(pi * x)
     return Math.log(Math.PI / MathUtil.sin_pi(x)) - lgamma(1 - x);
   return Math.log(tgamma(x));
 }

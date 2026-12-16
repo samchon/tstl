@@ -68,16 +68,19 @@ void test("gives up on an infinite order or one out of reach", () => {
   assert.ok(Number.isNaN(cyl_bessel_k(1e300, 2.5)));
 });
 
-void test("gives a zero of its sign at a subnormal order", () => {
-  assert.ok(Object.is(cyl_bessel_k(5e-324, 0.5), 0));
-  assert.ok(Object.is(cyl_bessel_k(-5e-324, 1), -0));
-  assert.equal(cyl_bessel_k(5e-324, 5e-324), Infinity);
-  assert_close(
-    cyl_bessel_k(5e-324, 100),
-    cyl_bessel_k(0, 100),
-    { relative: 1e-13 },
-    "K(5e-324, 100)",
-  );
+void test("equals K_0 at a subnormal order", () => {
+  for (const [n, x] of [
+    [5e-324, 0.5],
+    [-5e-324, 1],
+    [5e-324, 1e-310],
+    [5e-324, 100],
+  ])
+    assert_close(
+      cyl_bessel_k(n, x),
+      cyl_bessel_k(0, x),
+      { relative: 1e-13 },
+      `K(${n}, ${x})`,
+    );
 });
 
 void test("overflows at an integer order where one power overflows alone", () => {

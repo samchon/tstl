@@ -18,9 +18,7 @@ import { cyl_bessel_i } from "./cyl_bessel_i";
  * domain error for `x < 0` and accepts `x = 0`, where `K_n` is infinite.
  *
  * The result is `NaN` for an infinite `n` or `x` and for any other
- * `|n| >= 1e6 + 1/2`; C++ leaves `n >= 128` implementation-defined. A
- * subnormal `n` gives a zero of its sign for `x <= 69.55103120166771`, where
- * C++ returns `K_0(x)`, and `Infinity` for `x = 5e-324`.
+ * `|n| >= 1e6 + 1/2`; C++ leaves `n >= 128` implementation-defined.
  *
  * The evaluation gives `0` or `NaN` at some `x < 1`: at a subnormal `x`, at a
  * half-integer `n` below about `x = max(|n|, 1) * 1.1e-308`, and at other
@@ -54,10 +52,6 @@ export function cyl_bessel_k(n: number, x: number): number {
   // K_(-v) = K_v
   const v: number = Math.abs(n);
   if (x === Infinity || v === Infinity) return NaN;
-  else if (v !== 0 && v < MIN_NORMAL && x <= ZERO_LIMIT)
-    // (π/2) (I_(-v) - I_v) / sin(vπ) CANCELS TO A ZERO, OR MEETS THE POLE
-    // OF I_(-v) WHERE x / 2 UNDERFLOWS
-    return x / 2 === 0 ? Infinity : n > 0 ? 0 : -0;
 
   const value: number = _Bessel_ik(v, x)[1];
   if (
@@ -84,13 +78,3 @@ export function cyl_bessel_k(n: number, x: number): number {
     MathUtil.sin_pi(v)
   );
 }
-
-/**
- * Smallest positive normal double.
- */
-const MIN_NORMAL: number = 2 ** -1022;
-
-/**
- * Largest argument at which a subnormal order gives a zero.
- */
-const ZERO_LIMIT: number = 69.55103120166771;

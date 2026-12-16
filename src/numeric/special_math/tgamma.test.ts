@@ -43,15 +43,19 @@ void test("diverges at the poles and past the overflow point", () => {
   assert.equal(tgamma(-180.5), -0);
 });
 
-void test("follows the Lanczos evaluation past the overflow point", () => {
+void test("follows the Lanczos evaluation at the far negative integers", () => {
   // π / (sin(πx) Γ(1 - x)) WITH Γ(1 - x) = Infinity FROM LANCZOS_OVERFLOW
   assert.ok(Object.is(tgamma(-142), -0));
   assert.ok(Object.is(tgamma(-200), -0));
   assert.ok(Object.is(tgamma(-737), 0));
   assert.ok(Number.isNaN(tgamma(-738)));
-  assert.equal(tgamma(738.633219101941), Infinity);
-  for (const x of [738.6332191019412, 1000, Infinity, -Infinity])
-    assert.ok(Number.isNaN(tgamma(x)), `Γ(${x})`);
+});
+
+void test("overflows at every finite argument past the overflow point", () => {
+  for (const x of [738.6332191019412, 1000, 1e300])
+    assert.equal(tgamma(x), Infinity, `Γ(${x})`);
+  assert.ok(Number.isNaN(tgamma(Infinity)));
+  assert.ok(Number.isNaN(tgamma(-Infinity)));
 });
 
 void test("propagates NaN", () => {

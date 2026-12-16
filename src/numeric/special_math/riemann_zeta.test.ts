@@ -29,19 +29,20 @@ void test("follows the pole at one", () => {
 });
 
 void test("keeps its results at the edges of the domain", () => {
-  for (const s of [Infinity, -Infinity, -1000, -1e300])
-    assert.ok(Number.isNaN(riemann_zeta(s)), `ζ(${s})`);
+  assert.ok(Number.isNaN(riemann_zeta(Infinity)));
+  assert.ok(Number.isNaN(riemann_zeta(-Infinity)));
   // 1 - s ROUNDS TO 1, THE POLE
-  assert.equal(riemann_zeta(-5e-324), -Infinity);
-  assert.equal(riemann_zeta(-1e-17), -Infinity);
-  // A SUBNORMAL POSITIVE ARGUMENT GIVES -0, A NORMAL ONE ζ(0) = -1/2
-  for (const s of [5e-324, 1e-310, 2.225073858507201e-308])
-    assert.ok(Object.is(riemann_zeta(s), -0), `ζ(${s})`);
-  for (const s of [2.2250738585072014e-308, 1e-20, 4.8e-18])
+  for (const s of [-5e-324, -1e-310, -2.2250738585072014e-308, -1e-17])
+    assert.equal(riemann_zeta(s), -Infinity, `ζ(${s})`);
+  // A SUBNORMAL POSITIVE s TAKES THE SERIES
+  for (const s of [5e-324, 1e-310, 2.225073858507201e-308, 1e-20, 4.8e-18])
     assert.equal(riemann_zeta(s), -0.5, `ζ(${s})`);
-  // -1000 < s <= -150 KEEPS ITS VALUES
+  // THE FUNCTIONAL EQUATION HAS NO LOWER BOUND
   assert.equal(riemann_zeta(-998), 0);
   assert.equal(riemann_zeta(-999.9), Infinity);
+  assert.equal(riemann_zeta(-1000), 0);
+  assert.equal(riemann_zeta(-1001), -Infinity);
+  assert.equal(riemann_zeta(-1e300), 0);
   assert.equal(riemann_zeta(1e300), 1);
 });
 
