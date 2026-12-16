@@ -24,8 +24,18 @@ import { IForwardIterator } from "../iterator/IForwardIterator";
 import { Vector } from "./Vector";
 
 /**
- * Doubly linked sequence. In-place list operations can relink its nodes
- * without replacing their iterators.
+ * Doubly linked list.
+ *
+ * Each iterator is a node. Insertion invalidates no iterator. `splice`,
+ * `merge`, `sort` and `reverse` relink nodes, and `swap` exchanges the nodes of
+ * the two lists, so iterators keep designating the same elements. Erasure
+ * invalidates the iterators to the erased elements, and `insert`, `erase` and
+ * `splice` throw {@link InvalidArgument} for such an iterator, except as the
+ * `last` of `erase`. `clear` and `assign` leave the iterators they invalidate
+ * unmarked, so this check misses them: inserting or erasing through such an
+ * iterator corrupts the list without an error, leaving `size()` and the
+ * elements in disagreement. Splicing through one can corrupt either list, throw
+ * {@link OutOfRange} or never return.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
@@ -35,43 +45,52 @@ export class List<T>
     IDequeContainer<T, List<T>, List.Iterator<T>, List.ReverseIterator<T>>,
     IListAlgorithm<T, List<T>>
 {
+  /**
+   * Pointer to this list, shared by its nodes to report their source.
+   *
+   * `swap` exchanges the pointers and their targets, so each node reports the
+   * list that now holds it.
+   */
   private ptr_: IPointer<List<T>>;
 
   /* ---------------------------------------------------------
         CONSTURCTORS
     --------------------------------------------------------- */
   /**
-   * Create an empty List.
+   * Create an empty list.
    */
   public constructor();
 
   /**
-   * Initialize a List from the supplied arguments.
+   * Create a list holding a copy of an array.
    *
-   * @param items Initial elements in traversal order.
+   * Passes the elements to `push` as call arguments, so it throws a native
+   * `RangeError` when they outnumber the engine's limit on call arguments.
+   *
+   * @param items Elements in order.
    */
   public constructor(items: Array<T>);
 
   /**
-   * Create a List from an existing instance.
+   * Create a copy of a list.
    *
-   * @param obj Source object to copy.
+   * @param obj List to copy.
    */
   public constructor(obj: List<T>);
 
   /**
-   * Create a List with `size` copies of `val`.
+   * Create a list of `size` copies of `val`.
    *
-   * @param size Number of initial elements.
-   * @param val Value assigned to each element.
+   * @param size Number of elements; a non-negative integer.
+   * @param val Value of each element.
    */
   public constructor(size: number, val: T);
 
   /**
-   * Create a List from the elements in `[first, last)`.
+   * Create a list from the elements of `[first, last)`.
    *
-   * @param first Start of the input range.
-   * @param last Exclusive end of the input range.
+   * @param first Start of the range.
+   * @param last End of the range.
    */
   public constructor(
     first: Readonly<IForwardIterator<T>>,
@@ -92,6 +111,16 @@ export class List<T>
     });
   }
 
+  /**
+   * Create a node of this list between two nodes.
+   *
+   * The neighbors are not linked to the new node.
+   *
+   * @param prev Preceding node.
+   * @param next Following node.
+   * @param val Element of the node.
+   * @returns The new node.
+   */
   protected _Create_iterator(
     prev: List.Iterator<T>,
     next: List.Iterator<T>,
@@ -104,12 +133,19 @@ export class List<T>
         DEQUE ACCESSORS
     --------------------------------------------------------------- */
   /**
-   * @inheritDoc
+   * Get the first element.
+   *
+   * C++ leaves reading an empty list undefined.
+   *
+   * @throws {@link OutOfRange} when the list is empty.
    */
   public front(): T;
 
   /**
-   * @inheritDoc
+   * Replace the first element.
+   *
+   * @param val New value of the first element.
+   * @throws {@link OutOfRange} when the list is empty.
    */
   public front(val: T): void;
 
@@ -120,12 +156,19 @@ export class List<T>
   }
 
   /**
-   * @inheritDoc
+   * Get the last element.
+   *
+   * C++ leaves reading an empty list undefined.
+   *
+   * @throws {@link OutOfRange} when the list is empty.
    */
   public back(): T;
 
   /**
-   * @inheritDoc
+   * Replace the last element.
+   *
+   * @param val New value of the last element.
+   * @throws {@link OutOfRange} when the list is empty.
    */
   public back(val: T): void;
 
@@ -145,7 +188,15 @@ export class List<T>
         UNIQUE & REMOVE(_IF)
     --------------------------------------------------------------- */
   /**
-   * @inheritDoc
+   * Erase all but the first element of each run of equal elements.
+   *
+   * `binary_pred` receives each element and then the retained element before
+   * it, the order the C++ standard states. Invalidates the iterators to the
+   * erased elements. C++20 returns the number of erased elements; TSTL returns
+   * nothing.
+   *
+   * @param binary_pred Equivalence relation: returns `true` when the arguments
+   * are equal. Defaults to {@link equal_to}.
    */
   public unique(binary_pred: BinaryPredicator<T> = equal_to): void {
     let it: List.Iterator<T> = this.begin().next();
@@ -157,14 +208,25 @@ export class List<T>
   }
 
   /**
-   * @inheritDoc
+   * Erase the elements equal to `val`.
+   *
+   * Elements compare by {@link equal_to}. Invalidates the iterators to the
+   * erased elements. C++20 returns the number of erased elements; TSTL
+   * returns nothing.
+   *
+   * @param val Value to erase.
    */
   public remove(val: T): void {
     return this.remove_if((elem) => equal_to(elem, val));
   }
 
   /**
-   * @inheritDoc
+   * Erase the elements that satisfy `pred`.
+   *
+   * Invalidates the iterators to the erased elements. C++20 returns the number
+   * of erased elements; TSTL returns nothing.
+   *
+   * @param pred Predicate: returns `true` for an element to erase.
    */
   public remove_if(pred: UnaryPredicator<T>): void {
     let it: List.Iterator<T> = this.begin();
@@ -179,7 +241,16 @@ export class List<T>
         MERGE & SPLICE
     --------------------------------------------------------- */
   /**
-   * @inheritDoc
+   * Move the elements of `source` into this list, merging two sorted lists.
+   *
+   * Both lists must be sorted by `comp`. The merge is stable: of equivalent
+   * elements, those of this list come first. Empties `source`, and the
+   * iterators to the moved elements designate them in this list. Merging a
+   * list with itself does nothing.
+   *
+   * @param source List to move the elements from.
+   * @param comp Strict weak ordering: returns `true` when the first argument
+   * precedes the second. Defaults to {@link less}.
    */
   public merge(source: List<T>, comp: Comparator<T> = less): void {
     if (this === source) return;
@@ -195,24 +266,35 @@ export class List<T>
   }
 
   /**
-   * Move all nodes from a separate list before `pos`, emptying the source.
-   * Moving from this same list has no effect. Iterators to moved nodes
-   * retain their elements. Updating their ownership takes linear time in
-   * the number of nodes moved.
+   * Move every element of `from` before `pos`.
    *
-   * @param pos Iterator into this list, including `end()`.
-   * @param from Source list whose elements are moved.
+   * Takes time linear in `from.size()`, where `std::list::splice` takes
+   * constant time, as each moved node records its new list. Iterators to the
+   * moved elements designate them in this list. Splicing a list into itself
+   * does nothing, where C++ leaves it undefined.
+   *
+   * @param pos Position to insert before.
+   * @param from List to move the elements from.
+   * @throws {@link InvalidArgument} when `pos` belongs to another list or was
+   * erased.
    */
   public splice(pos: List.Iterator<T>, from: List<T>): void;
 
   /**
-   * Move the element at `it` before `pos`, preserving its iterator. Within
-   * the same list, inserting before the element or its successor leaves the
-   * list unchanged.
+   * Move the element at `it` of `from` before `pos`.
    *
-   * @param pos Destination position before which to insert.
-   * @param from Source list whose elements are moved.
-   * @param it Iterator to the node to move.
+   * The iterator `it` keeps designating the element. Moving an element before
+   * itself or before its successor does nothing. An `it` equal to `end()` also
+   * does nothing when `from` is empty, or when `from` is this list and `pos` is
+   * its `begin()` or `end()`, where C++ leaves it undefined.
+   *
+   * @param pos Position to insert before.
+   * @param from List holding the element.
+   * @param it Iterator to the element to move.
+   * @throws {@link InvalidArgument} when `pos` belongs to another list or was
+   * erased, or when `it` does not belong to `from` or was erased.
+   * @throws {@link OutOfRange} when `it` is the `end()` of a nonempty `from`,
+   * unless `from` is this list and `pos` is its `begin()` or `end()`.
    */
   public splice(
     pos: List.Iterator<T>,
@@ -221,14 +303,21 @@ export class List<T>
   ): void;
 
   /**
-   * Move the nodes in `[first, last)` before `pos`, preserving their iterators.
-   * Within the same list, a destination in that range or at `last` leaves the
-   * order unchanged. This implementation scans the range before relinking it.
+   * Move the elements in `[first, last)` of `from` before `pos`.
    *
-   * @param pos Iterator into this list, including `end()`.
-   * @param from Source list whose elements are moved.
-   * @param first Start of a valid range in `from`.
-   * @param last Exclusive end of that range.
+   * Takes time linear in the length of the range, where `std::list::splice`
+   * takes constant time within one list. Iterators to the moved elements keep
+   * designating them. Within one list, a `pos` in the range does nothing,
+   * where C++ leaves it undefined.
+   *
+   * @param pos Position to insert before.
+   * @param from List holding the range.
+   * @param first Start of the range.
+   * @param last End of the range.
+   * @throws {@link InvalidArgument} when `pos` belongs to another list or was
+   * erased, or when `first` or `last` does not belong to `from` or was erased.
+   * @throws {@link OutOfRange} when `from.end()` lies in `[first, last)`,
+   * unless `pos` is `last` or lies in `[first, from.end()]`.
    */
   public splice(
     pos: List.Iterator<T>,
@@ -288,7 +377,13 @@ export class List<T>
         SORT & SWAP
     --------------------------------------------------------- */
   /**
-   * @inheritDoc
+   * Sort the elements stably by relinking their nodes.
+   *
+   * Iterators keep designating the same elements. Takes `O(N log N)`
+   * comparisons.
+   *
+   * @param comp Strict weak ordering: returns `true` when the first argument
+   * precedes the second. Defaults to {@link less}.
    */
   public sort(comp: Comparator<T> = less): void {
     const nodes: Vector<List.Iterator<T>> = new Vector();
@@ -312,7 +407,9 @@ export class List<T>
   }
 
   /**
-   * @inheritDoc
+   * Reverse the order of the elements by relinking their nodes.
+   *
+   * Iterators keep designating the same elements.
    */
   public reverse(): void {
     const begin: List.Iterator<T> = this.end_.prev();
@@ -335,7 +432,12 @@ export class List<T>
   }
 
   /**
-   * @inheritDoc
+   * Exchange the elements of this list and `obj`.
+   *
+   * Takes constant time. Iterators keep designating the same elements, which
+   * then belong to the other list.
+   *
+   * @param obj List to exchange the elements with.
    */
   public swap(obj: List<T>): void {
     // CHANGE CONTENTS
@@ -348,11 +450,13 @@ export class List<T>
 }
 
 /**
- * Iterator types for List.
+ * Iterator types of {@link List}.
  */
 export namespace List {
   /**
-   * Iterator over the elements of `List`.
+   * Bidirectional iterator of {@link List}.
+   *
+   * It is a node of the list, so it stays valid until its element is erased.
    *
    * @author Jeongho Nam - https://github.com/samchon
    */
@@ -363,11 +467,22 @@ export namespace List {
     ReverseIterator<T>,
     T
   > {
+    /**
+     * Pointer to the list holding the node.
+     */
     private source_ptr_: IPointer<List<T>>;
 
     /* ---------------------------------------------------------------
             CONSTRUCTORS
         --------------------------------------------------------------- */
+    /**
+     * Create a node between two nodes, without linking the neighbors to it.
+     *
+     * @param sourcePtr Pointer to the list holding the node.
+     * @param prev Preceding node.
+     * @param next Following node.
+     * @param value Element of the node.
+     */
     private constructor(
       sourcePtr: IPointer<List<T>>,
       prev: Iterator<T>,
@@ -379,6 +494,13 @@ export namespace List {
     }
 
     /**
+     * Create a node between two nodes, without linking the neighbors to it.
+     *
+     * @param sourcePtr Pointer to the list holding the node.
+     * @param prev Preceding node.
+     * @param next Following node.
+     * @param value Element of the node.
+     * @returns The new node.
      * @internal
      */
     public static create<T>(
@@ -391,13 +513,19 @@ export namespace List {
     }
 
     /**
-     * @inheritDoc
+     * Create the reverse iterator whose base is this iterator.
+     *
+     * @returns A reverse iterator to the element preceding this position.
      */
     public reverse(): ReverseIterator<T> {
       return new ReverseIterator(this);
     }
 
     /**
+     * Set the pointer to the list holding a node.
+     *
+     * @param it Node to change.
+     * @param ptr Pointer to the list that now holds the node.
      * @internal
      */
     public static _Set_source_ptr<T>(
@@ -411,14 +539,18 @@ export namespace List {
             ACCESSORS
         --------------------------------------------------------------- */
     /**
-     * @inheritDoc
+     * Get the list holding this node.
      */
     public source(): List<T> {
       return this.source_ptr_.value;
     }
 
     /**
-     * @inheritDoc
+     * Get the element of this node.
+     *
+     * C++ leaves dereferencing `end()` undefined.
+     *
+     * @throws {@link OutOfRange} when this iterator is `end()`.
      */
     public get value(): T {
       this._Try_value();
@@ -426,7 +558,10 @@ export namespace List {
     }
 
     /**
-     * @inheritDoc
+     * Replace the element of this node.
+     *
+     * @param val New value of the element.
+     * @throws {@link OutOfRange} when this iterator is `end()`.
      */
     public set value(val: T) {
       this._Try_value();
@@ -436,13 +571,18 @@ export namespace List {
     /* ---------------------------------------------------------------
             COMPARISON
         --------------------------------------------------------------- */
+    /**
+     * Test whether two iterators are the same node.
+     *
+     * @param obj Iterator to compare with.
+     */
     public equals(obj: Iterator<T>): boolean {
       return this === obj;
     }
   }
 
   /**
-   * Iterator for reverse traversal of `List`.
+   * Bidirectional reverse iterator of {@link List}.
    *
    * @author Jeongho Nam - https://github.com/samchon
    */
@@ -456,6 +596,12 @@ export namespace List {
     /* ---------------------------------------------------------------
             CONSTRUCTORS
         --------------------------------------------------------------- */
+    /**
+     * Create a reverse iterator of this type from a base iterator.
+     *
+     * @param base Base iterator, which follows the element to designate.
+     * @returns A reverse iterator whose base is `base`.
+     */
     protected _Create_neighbor(base: Iterator<T>): ReverseIterator<T> {
       return new ReverseIterator<T>(base);
     }
@@ -464,14 +610,19 @@ export namespace List {
             ACCESSORS
         --------------------------------------------------------- */
     /**
-     * @inheritDoc
+     * Get the designated element.
+     *
+     * @throws {@link OutOfRange} when this iterator is `rend()`.
      */
     public get value(): T {
       return this.base_.value;
     }
 
     /**
-     * @inheritDoc
+     * Replace the designated element.
+     *
+     * @param val New value of the element.
+     * @throws {@link OutOfRange} when this iterator is `rend()`.
      */
     public set value(val: T) {
       this.base_.value = val;

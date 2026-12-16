@@ -13,6 +13,20 @@ import { end } from "../../iterator/end";
 import * as base from "../../numeric/exclusive_scan";
 import { IForwardContainer } from "../container/IForwardContainer";
 
+/**
+ * Write the exclusive prefix sums of `range` to the output range.
+ *
+ * The `i`th output, counting from `0`, combines `init` with the first `i`
+ * elements from left to right, so the first output is `init`. `output` may be
+ * the start of `range`.
+ *
+ * @param range Range to scan.
+ * @param output Start of the output range.
+ * @param init Initial value.
+ * @param adder Binary operation combining the running sum with the next
+ * element. Defaults to {@link plus}.
+ * @returns End of the output range.
+ */
 export function exclusive_scan<
   Range extends Array<any> | IForwardContainer<any>,
   OutputIterator extends Writeonly<

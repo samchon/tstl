@@ -11,14 +11,15 @@ import { Writeonly } from "../internal/functional/Writeonly";
 import { IForwardIterator } from "../iterator/IForwardIterator";
 
 /**
- * Copy elements that fail `pred`, preserving their order.
+ * Copy the elements of `[first, last)` not satisfying `pred` to the output.
+ *
+ * The output range must not overlap the input.
  *
  * @param first Start of the range.
- * @param last Exclusive end of the range.
- * @param output Iterator to the start of the destination.
- * @param pred Predicate selecting elements to exclude.
- *
- * @returns The iterator immediately after the last value written.
+ * @param last End of the range.
+ * @param output Start of the output range.
+ * @param pred Predicate selecting the elements to skip.
+ * @returns End of the output range.
  */
 export function remove_copy_if<
   InputIterator extends Readonly<

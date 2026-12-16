@@ -11,10 +11,12 @@ import { end } from "../../iterator/end";
 import { IForwardContainer } from "../container/IForwardContainer";
 
 /**
- * Assign successive results of `gen()` to the range in traversal order.
+ * Assign the results of successive `gen()` calls to `range` in order.
  *
- * @param range Range modified in place.
- * @param gen Function invoked once for each assigned element.
+ * `std::ranges::generate` returns the end of the range.
+ *
+ * @param range Range to assign.
+ * @param gen Function called once per element.
  */
 export function generate<Range extends Array<any> | IForwardContainer<any>>(
   range: Range,

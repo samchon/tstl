@@ -12,15 +12,15 @@ import { end } from "../../iterator/end";
 import { IForwardContainer } from "../container/IForwardContainer";
 
 /**
- * Exchange corresponding elements. The second range must contain at least as
- * many elements as the first.
+ * Swap each element of `range1` with its counterpart in `range2`.
  *
- * @param range1 First input range.
- * @param range2 Second range, which must contain at least as many elements as
- * the first.
+ * `range2` must hold at least as many elements as `range1` and must not overlap
+ * it. `std::ranges::swap_ranges` swaps only as many elements as the shorter
+ * range holds and also returns the end of the swapped elements in `range1`.
  *
- * @returns The iterator immediately after the last element swapped in the
- * second range.
+ * @param range1 First range.
+ * @param range2 Second range.
+ * @returns End of the swapped elements in `range2`.
  */
 export function swap_ranges<
   Range1 extends Array<any> | IForwardContainer<any>,

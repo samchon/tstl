@@ -10,13 +10,15 @@ import { Comparator } from "../internal/functional/Comparator";
 import { Pair } from "../utility/Pair";
 
 /**
- * Find the first minimum and first maximum in a nonempty array under `comp`.
+ * Find the smallest and the greatest elements of `items` under `comp`.
  *
- * @param items Items to search through.
- * @param comp Strict ordering predicate. Return `true` when the first argument
+ * Performs `2 * (N - 1)` comparisons, where N is the length of `items`.
+ * `std::minmax` performs at most `3 * N / 2`.
+ *
+ * @param items Values to compare, at least one.
+ * @param comp Strict weak ordering: returns `true` when the first argument
  * precedes the second. Defaults to {@link less}.
- *
- * @returns A {@link Pair} of minimum & maximum values.
+ * @returns Leftmost smallest element and rightmost greatest element.
  */
 export function minmax<T>(items: T[], comp: Comparator<T> = less): Pair<T, T> {
   let minimum: T = items[0];

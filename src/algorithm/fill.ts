@@ -10,11 +10,11 @@ import { Writeonly } from "../internal/functional/Writeonly";
 import { IForwardIterator } from "../iterator/IForwardIterator";
 
 /**
- * Assign the same value to every element in the range.
+ * Assign `val` to every element of `[first, last)`.
  *
  * @param first Start of the range.
- * @param last Exclusive end of the range.
- * @param val The value to fill.
+ * @param last End of the range.
+ * @param val Value to assign.
  */
 export function fill<
   ForwardIterator extends Writeonly<

@@ -15,16 +15,16 @@ import { size } from "../../iterator/size";
 import { IForwardContainer } from "../container/IForwardContainer";
 
 /**
- * Check whether the first sorted range contains the elements of the second,
- * accounting for repetitions.
+ * Test whether sorted `range1` includes sorted `range2`.
  *
- * @param range1 First sorted input range.
- * @param range2 Second sorted input range.
- * @param comp Strict ordering predicate. Return `true` when the first argument
+ * Both ranges must be sorted under `comp`. The result is `true` when, for each
+ * value equivalent to k elements of `range2`, at least k elements of `range1`
+ * are equivalent to it. An empty `range2` is always included.
+ *
+ * @param range1 First sorted range.
+ * @param range2 Second sorted range.
+ * @param comp Strict weak ordering: returns `true` when the first argument
  * precedes the second. Defaults to {@link less}.
- *
- * @returns Whether the first range contains each value at least as many times
- * as the second.
  */
 export function includes<
   Range1 extends Array<any> | IForwardContainer<any>,

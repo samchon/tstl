@@ -12,6 +12,24 @@ import { IForwardIterator } from "../iterator/IForwardIterator";
 import { multiplies } from "./multiplies";
 import { plus } from "./plus";
 
+/**
+ * Fold the products of paired elements of two ranges into an initial value.
+ *
+ * Pairs each element of `[first1, last1)` with the element at the same offset
+ * from `first2`, in order.
+ *
+ * @param first1 Start of the first range.
+ * @param last1 End of the first range.
+ * @param first2 Start of the second range, which holds at least as many
+ * elements as the first.
+ * @param value Initial value.
+ * @param adder Binary operation applied as `value = adder(value, product)` for
+ * each pair. Defaults to {@link plus}.
+ * @param multiplier Binary operation computing the product of a pair, the
+ * first range's element first. Defaults to {@link multiplies}.
+ * @returns The final value of `value`, which is `value` itself for an empty
+ * first range.
+ */
 export function inner_product<
   InputIterator1 extends General<
     IForwardIterator<IPointer.ValueType<InputIterator1>, InputIterator1>

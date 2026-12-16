@@ -13,13 +13,13 @@ import { end } from "../../iterator/end";
 import { IForwardContainer } from "../container/IForwardContainer";
 
 /**
- * Find the first maximum element according to `comp`.
+ * Find the greatest element of `range` under `comp`.
  *
- * @param range Input range.
- * @param comp Strict ordering predicate. Return `true` when the first argument
+ * @param range Range to search.
+ * @param comp Strict weak ordering: returns `true` when the first argument
  * precedes the second. Defaults to {@link less}.
- *
- * @returns The first maximum, or the end of the range if it is empty.
+ * @returns Position of the first greatest element, or the end of `range` when
+ * it is empty.
  */
 export function max_element<Range extends Array<any> | IForwardContainer<any>>(
   range: Range,

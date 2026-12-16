@@ -11,14 +11,17 @@ import { UnaryPredicator } from "../internal/functional/UnaryPredicator";
 import { IForwardIterator } from "../iterator/IForwardIterator";
 
 /**
- * Compact elements that fail `pred` in place, preserving their order. Erase
- * the trailing range separately if the container should shrink.
+ * Remove the elements of `[first, last)` satisfying `pred`.
+ *
+ * The kept elements move to the front in their original order. The elements
+ * from the returned position to `last` keep their former values, which C++
+ * leaves unspecified. The container keeps its size; erase from the returned
+ * position to `last` to shrink it.
  *
  * @param first Start of the range.
- * @param last Exclusive end of the range.
- * @param pred Predicate selecting elements to exclude.
- *
- * @returns The new logical end of the retained elements.
+ * @param last End of the range.
+ * @param pred Predicate selecting the elements to remove.
+ * @returns End of the kept elements.
  */
 export function remove_if<
   InputIterator extends General<

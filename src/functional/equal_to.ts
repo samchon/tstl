@@ -8,13 +8,16 @@
 import { IComparable } from "./IComparable";
 
 /**
- * Test whether `x` equals `y`. Both operands are first converted with
- * `valueOf()`; then `x.equals(y)` is used when available, or strict equality
- * otherwise.
+ * Test whether two values are equal.
  *
- * @param x Left-hand operand.
- * @param y Right-hand operand.
- * @returns Whether the two values are equivalent.
+ * Each truthy operand is first replaced by its `valueOf()`; one without that
+ * method, such as `Object.create(null)`, makes the call throw a native
+ * `TypeError`. Then `x.equals(y)` decides when `x` is an object with an
+ * `equals` method, and strict equality `===` decides otherwise, so `NaN`
+ * equals nothing.
+ *
+ * @param x Left operand.
+ * @param y Right operand.
  */
 export function equal_to<T>(x: T, y: T): boolean {
   // CONVERT TO PRIMITIVE TYPE

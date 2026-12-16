@@ -14,12 +14,18 @@ import { IForwardContainer } from "../container/IForwardContainer";
 import { IRandomAccessContainer } from "../container/IRandomAccessContainer";
 
 /**
- * Place the smallest elements in sorted order before `middle`. The remaining
- * elements have unspecified order.
+ * Sort the smallest elements of `range` into the part before `middle`.
  *
- * @param range Range modified in place.
- * @param middle Exclusive end of the prefix to sort.
- * @param comp Strict ordering predicate. Return `true` when the first argument
+ * Equivalent elements may change their relative order. The order of the
+ * elements from `middle` on is unspecified. `std::ranges::partial_sort`
+ * returns the end of the range.
+ *
+ * Performs `O(N log max(M, 2))` comparisons, where N is the length of `range`
+ * and M the number of elements before `middle`.
+ *
+ * @param range Range to sort partially.
+ * @param middle Position in `range` that ends the part to sort.
+ * @param comp Strict weak ordering: returns `true` when the first argument
  * precedes the second. Defaults to {@link less}.
  */
 export function partial_sort<

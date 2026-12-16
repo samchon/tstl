@@ -11,14 +11,12 @@ import { IForwardIterator } from "../iterator/IForwardIterator";
 import { any_of } from "./any_of";
 
 /**
- * Test whether no element satisfies `pred`. An empty range satisfies this
- * condition.
+ * Test whether no element of `[first, last)` satisfies `pred`.
  *
  * @param first Start of the range.
- * @param last Exclusive end of the range.
- * @param pred Predicate to test each element.
- *
- * @returns Whether no element satisfies the predicate.
+ * @param last End of the range.
+ * @param pred Predicate applied to each element.
+ * @returns Whether no element satisfies `pred`; `true` for an empty range.
  */
 export function none_of<
   InputIterator extends Readonly<

@@ -9,14 +9,18 @@ import { IComparable } from "./IComparable";
 import { get_uid } from "./get_uid";
 
 /**
- * Test whether `x` precedes `y`. Both operands are first converted with
- * `valueOf()`. Then `x.less(y)` is used when available, other objects are
- * ordered by their internal identifiers, and primitive values use JavaScript's
- * `<` operator.
+ * Test whether `x` precedes `y`.
  *
- * @param x Left-hand operand.
- * @param y Right-hand operand.
- * @returns Whether `x` precedes `y`.
+ * Both operands are first replaced by their `valueOf()`, so neither may be
+ * `null`, `undefined` or an object without that method, such as
+ * `Object.create(null)`. Then `x.less(y)` decides when `x` is an object with a
+ * `less` method. Other objects are ordered by their {@link get_uid}
+ * identifiers, which follow the order in which the objects first received
+ * one; a non-extensible object that has none yet makes the call throw a
+ * native `TypeError`. Primitives are compared by the `<` operator.
+ *
+ * @param x Left operand.
+ * @param y Right operand.
  */
 export function less<T>(x: T, y: T): boolean {
   // CONVERT TO PRIMITIVE TYPE

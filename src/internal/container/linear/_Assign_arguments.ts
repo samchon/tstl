@@ -8,10 +8,9 @@
 import { IForwardIterator } from "../../../iterator/IForwardIterator";
 
 /**
- * Arguments of a linear container's `assign()` overloads: a repeated value or
- * an input range.
+ * Arguments of the `assign` overloads of a sequence container.
  *
- * @template T Element type
+ * They are a count and a value to repeat, or the bounds of an input range.
  */
 export type _Assign_arguments<T> =
   | [n: number, val: T]

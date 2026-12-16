@@ -13,16 +13,15 @@ import { end } from "../../iterator/end";
 import { IBidirectionalContainer } from "../container/IBidirectionalContainer";
 
 /**
- * Copy `range` by writing from the end of the destination toward its
- * beginning. Use this direction for overlapping ranges when the destination
- * ends at or after the end of `range`. The destination must provide enough
- * writable positions before `output`.
+ * Copy the elements of `range` to the output range ending at `output`.
  *
- * @param range Input range.
- * @param output Exclusive end of the destination range.
+ * The assignments run from the last element to the first. `output` must not lie
+ * in `(begin(range), end(range)]`. `std::ranges::copy_backward` also returns
+ * the end of the input range.
  *
- * @returns The beginning of the copied range. Returns `output` when the
- * input range is empty.
+ * @param range Range to copy.
+ * @param output End of the output range.
+ * @returns Start of the output range.
  */
 export function copy_backward<
   Range extends Array<any> | IBidirectionalContainer<any, any>,

@@ -11,12 +11,15 @@ import { ErrorGenerator } from "../exception/ErrorGenerator";
 /**
  * Iterators bound to one bucket of a hash container.
  *
- * A bucket iterator inherits from the element it points to, or from the
- * container's end for the end of the bucket, so it reads as that iterator
- * does. Only `next()`, `prev()` and `equals()` differ: they move within the
- * bucket, circling through its end as a list circles through its own, and
- * compare the elements pointed to. Containers given a bucket iterator work on
- * its element, through {@link BucketIterator.base}.
+ * A bucket iterator inherits from the iterator of the element it points
+ * to, or from the container's end for the end of the bucket, so it reads as
+ * that iterator does. Only `next()`, `prev()` and `equals()` differ: they
+ * move within the bucket, circling through its end as a list circles through
+ * its own, and compare the elements pointed to. The container's own
+ * iterators compare by identity, so `it.equals(local)` is `false` where
+ * `local.equals(it)` is `true`. Containers given a bucket iterator as a
+ * position work on its element, through `BucketIterator.base`; a range
+ * erasure walks its bucket through `BucketIterator.erase`.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
@@ -29,7 +32,8 @@ export namespace BucketIterator {
    * @param source Container, named in the error.
    * @param method Method, named in the error.
    * @returns The elements in the bucket.
-   * @throws {@link OutOfRange} if `index` does not name a bucket.
+   * @throws {@link OutOfRange} when `index` is not an integer in
+   * `[0, length())`.
    */
   export function bucket<Elem>(
     buckets: IBuckets<Elem>,
@@ -57,7 +61,8 @@ export namespace BucketIterator {
    * @param end The container's end.
    * @param at_end Whether to point to the end of the bucket.
    * @returns The bucket iterator.
-   * @throws {@link OutOfRange} if `index` does not name a bucket.
+   * @throws {@link OutOfRange} when `index` is not an integer in
+   * `[0, length())`.
    */
   export function create<Elem extends INode<Elem>>(
     buckets: IBuckets<Elem>,
@@ -88,15 +93,18 @@ export namespace BucketIterator {
   /**
    * Erase a range that may be bounded by bucket iterators.
    *
-   * Without bucket iterators, the eraser removes `[first, last)` as usual.
-   * Otherwise every element `first` meets on its way to `last` is erased one
-   * by one.
+   * When neither bound is a bucket iterator, calls `eraser(first, last)`.
+   * Otherwise collects every element `first` visits through `next()` before
+   * it reaches `last`, then calls `eraser(target)` for each; when the walk
+   * throws, nothing is erased.
    *
    * @param first Start of the range.
-   * @param last Exclusive end of the range.
+   * @param last End of the range.
    * @param eraser Erases a range, or one element when `last` is omitted.
-   * @returns The iterator following the erased elements.
-   * @throws {@link InvalidArgument} if `first` passes its end before `last`.
+   * @returns What the eraser returns for a range without bucket iterators,
+   * and `last` otherwise.
+   * @throws {@link InvalidArgument} when `first` reaches an end before `last`,
+   * or when it moves from an element that has left its bucket.
    */
   export function erase<Elem extends INode<Elem>>(
     first: Elem,
@@ -124,7 +132,16 @@ export namespace BucketIterator {
    * Buckets of a hash container.
    */
   export interface IBuckets<Elem> {
+    /**
+     * Get the elements of bucket `index`.
+     *
+     * @param index Index of the bucket.
+     * @returns The bucket, or `undefined` when `index` names no bucket.
+     */
     at(index: number): Elem[];
+    /**
+     * Get the number of buckets.
+     */
     length(): number;
   }
 
@@ -132,12 +149,35 @@ export namespace BucketIterator {
    * Iterator of a hash container.
    */
   export interface INode<Elem> {
+    /**
+     * Get the iterator to the next element in traversal order.
+     */
     next(): Elem;
+    /**
+     * Get the iterator to the previous element in traversal order.
+     */
     prev(): Elem;
+    /**
+     * Test whether two iterators point to the same position.
+     *
+     * @param obj Iterator to compare with.
+     */
     equals(obj: Elem): boolean;
+    /**
+     * Get the container, whose `end()` ends every bucket iterator.
+     */
     source(): { end(): Elem };
   }
 
+  /**
+   * Create a bucket iterator to an element of a bucket, or to its end.
+   *
+   * @param buckets Buckets of the container.
+   * @param index Index of the bucket.
+   * @param element Element to point to, or `null` for the end of the bucket.
+   * @param end The container's end.
+   * @returns The bucket iterator.
+   */
   function _Wrap<Elem extends INode<Elem>>(
     buckets: IBuckets<Elem>,
     index: number,
@@ -177,4 +217,7 @@ export namespace BucketIterator {
   }
 }
 
+/**
+ * Iterator each bucket iterator points through, by bucket iterator.
+ */
 const BASES: WeakMap<object, unknown> = new WeakMap();

@@ -13,14 +13,17 @@ import { end } from "../../iterator/end";
 import { IForwardContainer } from "../container/IForwardContainer";
 
 /**
- * Copy the elements from `middle` to the end, then copy the elements before
- * `middle`.
+ * Copy `range` to the output rotated to start at `middle`.
  *
- * @param range Input range to copy in rotated order.
- * @param middle Original position of the element that will come first.
- * @param output Iterator to the start of the destination.
+ * `middle` must be a position in `range`, its end included. Copies the
+ * elements from `middle` to the end, then those before `middle`. The output
+ * range must not overlap the input. `std::ranges::rotate_copy` also returns
+ * the end of the input range.
  *
- * @returns The iterator immediately after the last value written.
+ * @param range Range to copy from.
+ * @param middle Position in `range` of the element to copy first.
+ * @param output Start of the output range.
+ * @returns End of the output range.
  */
 export function rotate_copy<
   Range extends Array<any> | IForwardContainer<any>,

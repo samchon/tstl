@@ -13,14 +13,13 @@ import { end } from "../../iterator/end";
 import { IForwardContainer } from "../container/IForwardContainer";
 
 /**
- * Find the end of the longest sorted prefix under `comp`.
+ * Find the end of the longest sorted prefix of `range`.
  *
- * @param range Input range.
- * @param comp Strict ordering predicate. Return `true` when the first argument
+ * @param range Range to test.
+ * @param comp Strict weak ordering: returns `true` when the first argument
  * precedes the second. Defaults to {@link less}.
- *
- * @returns The first iterator out of order, or the end of the range if it is
- * sorted.
+ * @returns Position of the first element that precedes its predecessor, or the
+ * end of `range` when it is sorted.
  */
 export function is_sorted_until<
   Range extends Array<any> | IForwardContainer<any>,

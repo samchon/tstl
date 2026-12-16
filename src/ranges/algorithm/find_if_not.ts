@@ -12,13 +12,12 @@ import { end } from "../../iterator/end";
 import { IForwardContainer } from "../container/IForwardContainer";
 
 /**
- * Find the first element that fails `pred`.
+ * Find the first element of `range` that does not satisfy `pred`.
  *
  * @param range Range to search.
- * @param pred Predicate to test each element.
- *
- * @returns The first iterator whose element fails `pred`, or the end of the
- * range.
+ * @param pred Predicate applied to each element.
+ * @returns Position of the first such element, or the end of `range` when none
+ * exists.
  */
 export function find_if_not<Range extends Array<any> | IForwardContainer<any>>(
   range: Range,

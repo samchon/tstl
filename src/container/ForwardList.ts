@@ -32,8 +32,17 @@ import { IForwardContainer } from "../ranges/container/IForwardContainer";
 import { Vector } from "./Vector";
 
 /**
- * Singly linked sequence with a before-begin sentinel for operations that act
- * after a position.
+ * Singly linked list.
+ *
+ * Each iterator is a node, so it stays valid until its element is erased.
+ * `std::forward_list` has no `size`; TSTL counts the elements, so `size`
+ * takes constant time.
+ *
+ * Only `splice_after` checks its iterator arguments: that they belong to the
+ * right list, that `pos` is not `end()`, and in the four-argument form that
+ * `last` follows `first_before`, unless `pos` is or follows `first_before`.
+ * An iterator of another list passed to `insert_after` or `erase_after`
+ * changes that list but updates the size of this one.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
@@ -48,10 +57,25 @@ export class ForwardList<T>
     Iterable<T>,
     IListAlgorithm<T, ForwardList<T>>
 {
+  /**
+   * Pointer to this list, shared by its nodes to report their source.
+   *
+   * `swap` exchanges the pointers and their targets, so each node reports the
+   * list that now holds it.
+   */
   private ptr_: IPointer<ForwardList<T>>;
+  /**
+   * Number of elements.
+   */
   private size_: number;
 
+  /**
+   * Sentinel node before the first element.
+   */
   private before_begin_: ForwardList.Iterator<T>;
+  /**
+   * Sentinel node after the last element, whose next node is `null`.
+   */
   private end_: ForwardList.Iterator<T>;
 
   /* ===============================================================
@@ -62,37 +86,37 @@ export class ForwardList<T>
         CONSTURCTORS
     --------------------------------------------------------------- */
   /**
-   * Create an empty ForwardList.
+   * Create an empty list.
    */
   public constructor();
 
   /**
-   * Create a ForwardList containing the supplied elements.
+   * Create a list holding a copy of an array.
    *
-   * @param items Initial elements in traversal order.
+   * @param items Elements in order.
    */
   public constructor(items: T[]);
 
   /**
-   * Create a ForwardList from an existing instance.
+   * Create a copy of a list.
    *
-   * @param obj Source object to copy.
+   * @param obj List to copy.
    */
   public constructor(obj: ForwardList<T>);
 
   /**
-   * Create a ForwardList with `n` copies of `val`.
+   * Create a list of `n` copies of `val`.
    *
-   * @param n Number of initial elements.
-   * @param val Value assigned to each element.
+   * @param n Number of elements; a non-negative integer.
+   * @param val Value of each element.
    */
   public constructor(n: number, val: T);
 
   /**
-   * Create a ForwardList from the elements in `[first, last)`.
+   * Create a list from the elements of `[first, last)`.
    *
-   * @param first Start of the input range.
-   * @param last Exclusive end of the input range.
+   * @param first Start of the range.
+   * @param last End of the range.
    */
   public constructor(
     first: Readonly<IForwardIterator<T>>,
@@ -121,18 +145,24 @@ export class ForwardList<T>
         ASSIGN & CLEAR
     --------------------------------------------------------------- */
   /**
-   * Replace the contents with `n` copies of the supplied value.
+   * Replace the elements with `n` copies of `val`.
    *
-   * @param n Number of initial elements.
-   * @param val Value assigned to each element.
+   * Invalidates the iterators to the replaced elements.
+   *
+   * @param n Number of elements; a non-negative integer.
+   * @param val Value of each element.
    */
   public assign(n: number, val: T): void;
 
   /**
-   * Replace the contents with the elements in the half-open input range.
+   * Replace the elements with those of the range `[first, last)`.
    *
-   * @param first Start of the input range.
-   * @param last Exclusive end of the input range.
+   * Invalidates the iterators to the replaced elements.
+   *
+   * @template T Element type of the range. It shadows the element type of the
+   * list, so the compiler does not check the two against each other.
+   * @param first Start of the range.
+   * @param last End of the range.
    */
   public assign<
     T,
@@ -145,7 +175,10 @@ export class ForwardList<T>
   }
 
   /**
-   * @inheritDoc
+   * Erase every element.
+   *
+   * Takes constant time. Invalidates every iterator except `before_begin()`
+   * and `end()`.
    */
   public clear(): void {
     ForwardList.Iterator._Set_next(this.before_begin_, this.end_);
@@ -156,26 +189,33 @@ export class ForwardList<T>
         ACCESSORS
     =============================================================== */
   /**
-   * @inheritDoc
+   * Get the number of elements.
    */
   public size(): number {
     return this.size_;
   }
 
   /**
-   * @inheritDoc
+   * Test whether the list has no elements.
    */
   public empty(): boolean {
     return this.size_ === 0;
   }
 
   /**
-   * @inheritDoc
+   * Get the first element.
+   *
+   * C++ leaves reading an empty list undefined.
+   *
+   * @throws {@link OutOfRange} when the list is empty.
    */
   public front(): T;
 
   /**
-   * @inheritDoc
+   * Replace the first element.
+   *
+   * @param val New value of the first element.
+   * @throws {@link OutOfRange} when the list is empty.
    */
   public front(val: T): void;
 
@@ -188,31 +228,36 @@ export class ForwardList<T>
   }
 
   /**
-   * Get the sentinel immediately before the first element. It can be used with
-   * operations such as `insert_after`.
+   * Get the iterator before the first element.
    *
-   * @returns The before-begin sentinel. Its value cannot be read.
+   * It has no element. As the position of `insert_after`, `erase_after` and
+   * `splice_after`, it acts at the front.
    */
   public before_begin(): ForwardList.Iterator<T> {
     return this.before_begin_;
   }
 
   /**
-   * @inheritDoc
+   * Get the iterator to the first element.
+   *
+   * @returns An iterator to the first element, or `end()` when the list is
+   * empty.
    */
   public begin(): ForwardList.Iterator<T> {
     return this.before_begin_.next();
   }
 
   /**
-   * @inheritDoc
+   * Get the past-the-end iterator.
    */
   public end(): ForwardList.Iterator<T> {
     return this.end_;
   }
 
   /**
-   * @inheritDoc
+   * Get a native iterator over the elements, for `for...of`.
+   *
+   * @returns An iterator yielding the elements in order.
    */
   public [Symbol.iterator](): IterableIterator<T> {
     return new ForOfAdaptor(this.begin(), this.end());
@@ -226,17 +271,22 @@ export class ForwardList<T>
         INSERT
     --------------------------------------------------------------- */
   /**
-   * @inheritDoc
+   * Insert an element at the front.
+   *
+   * @param val Element to insert.
    */
   public push_front(val: T): void {
     this.insert_after(this.before_begin_, val);
   }
 
   /**
-   * Insert a value after `pos`.
+   * Insert an element after `pos`.
    *
-   * @param pos Position after which to insert.
-   * @param val Value to insert.
+   * Invalidates no iterator.
+   *
+   * @param pos Position to insert after: `before_begin()` or an iterator to an
+   * element of this list, not checked.
+   * @param val Element to insert.
    * @returns An iterator to the inserted element.
    */
   public insert_after(
@@ -245,12 +295,15 @@ export class ForwardList<T>
   ): ForwardList.Iterator<T>;
 
   /**
-   * Insert `n` copies of a value after `pos`.
+   * Insert `n` copies of `val` after `pos`.
    *
-   * @param pos Position after which to insert.
-   * @param n Number of elements to insert.
-   * @param val Value to insert repeatedly.
-   * @returns An iterator to the last inserted element.
+   * Invalidates no iterator.
+   *
+   * @param pos Position to insert after: `before_begin()` or an iterator to an
+   * element of this list, not checked.
+   * @param n Number of copies; a non-negative integer.
+   * @param val Element to insert.
+   * @returns An iterator to the last inserted element, or `pos` when `n` is 0.
    */
   public insert_after(
     pos: ForwardList.Iterator<T>,
@@ -259,12 +312,19 @@ export class ForwardList<T>
   ): ForwardList.Iterator<T>;
 
   /**
-   * Insert the elements in `[first, last)` after `pos`.
+   * Insert the elements of `[first, last)` after `pos`.
    *
-   * @param pos Position after which to insert.
-   * @param first Start of the input range.
-   * @param last Exclusive end of the input range.
-   * @returns An iterator to the last inserted element.
+   * Invalidates no iterator. When reading the range throws, the list is left
+   * unchanged.
+   *
+   * @template T Element type of the range. It shadows the element type of the
+   * list, so the compiler does not check the two against each other.
+   * @param pos Position to insert after: `before_begin()` or an iterator to an
+   * element of this list, not checked.
+   * @param first Start of the range.
+   * @param last End of the range.
+   * @returns An iterator to the last inserted element, or `pos` when the range
+   * is empty.
    */
   public insert_after<
     T,
@@ -285,8 +345,12 @@ export class ForwardList<T>
   }
 
   /**
-   * Insert by the arguments of an `assign()` overload.
+   * Insert after `pos` by the arguments of an `assign` overload.
    *
+   * @param pos Position to insert after.
+   * @param args Arguments of the overload.
+   * @returns An iterator to the last inserted element, or `pos` when nothing
+   * is inserted.
    * @internal
    */
   private _Insert_by_arguments(
@@ -298,6 +362,14 @@ export class ForwardList<T>
       : this._Insert_by_range(pos, args[0], args[1]);
   }
 
+  /**
+   * Insert `n` copies of `val` after `pos`.
+   *
+   * @param pos Position to insert after.
+   * @param n Number of copies; a non-negative integer.
+   * @param val Element to insert.
+   * @returns An iterator to the last inserted element, or `pos` when `n` is 0.
+   */
   private _Insert_by_repeating_val(
     pos: ForwardList.Iterator<T>,
     n: number,
@@ -309,6 +381,18 @@ export class ForwardList<T>
     return this._Insert_by_range(pos, first, last);
   }
 
+  /**
+   * Insert the elements of `[first, last)` after `pos`.
+   *
+   * Links the new nodes only after reading the whole range, so a throwing
+   * range leaves the list unchanged.
+   *
+   * @param pos Position to insert after.
+   * @param first Start of the range.
+   * @param last End of the range.
+   * @returns An iterator to the last inserted element, or `pos` when the range
+   * is empty.
+   */
   private _Insert_by_range<
     InputIterator extends Readonly<IForwardIterator<T, InputIterator>>,
   >(
@@ -344,26 +428,37 @@ export class ForwardList<T>
         ERASE
     --------------------------------------------------------------- */
   /**
-   * @inheritDoc
+   * Erase the first element.
+   *
+   * Invalidates the iterators to the erased element. Popping an empty list
+   * throws a native `TypeError`, where the other TSTL sequences throw
+   * {@link OutOfRange} and C++ leaves it undefined.
    */
   public pop_front(): void {
     this.erase_after(this.before_begin());
   }
 
   /**
-   * Erase the element immediately after `it`. The following element must be
-   * dereferenceable.
+   * Erase the element after `it`.
    *
-   * @param it Position before the element to erase.
-   * @returns The iterator following the erased element.
+   * Invalidates the iterators to the erased element. When no element follows
+   * `it`, it throws a native `TypeError`.
+   *
+   * @param it Position before the element to erase: `before_begin()` or an
+   * iterator to an element of this list, not checked.
+   * @returns An iterator to the element that followed the erased one, or
+   * `end()` when the erased element was the last.
    */
   public erase_after(it: ForwardList.Iterator<T>): ForwardList.Iterator<T>;
 
   /**
-   * Erase the elements strictly after `first` and before `last`.
+   * Erase the elements in `(first, last)`.
    *
-   * @param first Position preceding the erased range.
-   * @param last Exclusive end of the erased range.
+   * Invalidates the iterators to the erased elements.
+   *
+   * @param first Position before the range: `before_begin()` or an iterator to
+   * an element of this list, not checked.
+   * @param last End of the range, after `first`.
    * @returns The iterator `last`.
    */
   public erase_after(
@@ -392,7 +487,15 @@ export class ForwardList<T>
         UNIQUE & REMOVE(_IF)
     --------------------------------------------------------------- */
   /**
-   * @inheritDoc
+   * Erase all but the first element of each run of equal elements.
+   *
+   * `binary_pred` receives a retained element and then the element after it,
+   * the reverse of the order the C++ standard states. Invalidates the
+   * iterators to the erased elements. C++20 returns the number of erased
+   * elements; TSTL returns nothing.
+   *
+   * @param binary_pred Equivalence relation: returns `true` when the arguments
+   * are equal. Defaults to {@link equal_to}.
    */
   public unique(binary_pred: BinaryPredicator<T> = equal_to): void {
     let it: ForwardList.Iterator<T> = this.begin();
@@ -406,14 +509,25 @@ export class ForwardList<T>
   }
 
   /**
-   * @inheritDoc
+   * Erase the elements equal to `val`.
+   *
+   * Elements compare by {@link equal_to}. Invalidates the iterators to the
+   * erased elements. C++20 returns the number of erased elements; TSTL
+   * returns nothing.
+   *
+   * @param val Value to erase.
    */
   public remove(val: T): void {
     return this.remove_if((elem) => equal_to(elem, val));
   }
 
   /**
-   * @inheritDoc
+   * Erase the elements that satisfy `pred`.
+   *
+   * Invalidates the iterators to the erased elements. C++20 returns the number
+   * of erased elements; TSTL returns nothing.
+   *
+   * @param pred Predicate: returns `true` for an element to erase.
    */
   public remove_if(pred: UnaryPredicator<T>): void {
     let it: ForwardList.Iterator<T> = this.before_begin();
@@ -431,7 +545,16 @@ export class ForwardList<T>
         MERGE & SPLICE
     --------------------------------------------------------------- */
   /**
-   * @inheritDoc
+   * Move the elements of `from` into this list, merging two sorted lists.
+   *
+   * Both lists must be sorted by `comp`. The merge is stable: of equivalent
+   * elements, those of this list come first. Empties `from`, and the
+   * iterators to the moved elements designate them in this list. Merging a
+   * list with itself does nothing.
+   *
+   * @param from List to move the elements from.
+   * @param comp Strict weak ordering: returns `true` when the first argument
+   * precedes the second. Defaults to {@link less}.
    */
   public merge(from: ForwardList<T>, comp: Comparator<T> = less): void {
     if (this === from) return;
@@ -447,23 +570,36 @@ export class ForwardList<T>
   }
 
   /**
-   * Move all nodes from a separate list after `pos`, emptying the source.
-   * Moving from this same list has no effect. Iterators to moved nodes
-   * follow their elements to this list. Work is linear in the moved count.
+   * Move all elements of `from` after `pos`.
    *
-   * @param pos A dereferenceable iterator into this list or `before_begin()`.
-   * @param from Source list whose elements are moved.
+   * Empties `from`, and the iterators to the moved elements designate them in
+   * this list. Splicing a list into itself does nothing, where C++ leaves it
+   * undefined.
+   *
+   * @param pos Position to insert after: `before_begin()` or an iterator to an
+   * element of this list.
+   * @param from List to move the elements from.
+   * @throws {@link InvalidArgument} when `pos` belongs to another list.
+   * @throws {@link OutOfRange} when `pos` is `end()`.
    */
   public splice_after(pos: ForwardList.Iterator<T>, from: ForwardList<T>): void;
 
   /**
-   * Move the node immediately after `before` to the position after `pos`,
-   * preserving its iterator. When moving within this list, using `before`
-   * or the moved node as `pos` leaves the order unchanged.
+   * Move the element after `before` in `from` to after `pos`.
    *
-   * @param pos A dereferenceable iterator into this list or `before_begin()`.
-   * @param from Source list whose element is moved.
-   * @param before An iterator in `from` whose next position is dereferenceable.
+   * The iterators to the moved element designate it in this list. Does nothing
+   * when `pos` is `before` or the moved element. It also does nothing when
+   * `before` is the last element or the `before_begin()` of an empty `from`,
+   * where C++ leaves both undefined. When `before` is the `end()` of any list,
+   * it throws a native `TypeError`.
+   *
+   * @param pos Position to insert after: `before_begin()` or an iterator to an
+   * element of this list.
+   * @param from List that owns the element.
+   * @param before Position before the element to move.
+   * @throws {@link InvalidArgument} when `pos` belongs to another list, or when
+   * `before` belongs to a list other than `from` and is not its `end()`.
+   * @throws {@link OutOfRange} when `pos` is `end()`.
    */
   public splice_after(
     pos: ForwardList.Iterator<T>,
@@ -472,14 +608,22 @@ export class ForwardList<T>
   ): void;
 
   /**
-   * Move `[first_before.next(), last)` to the position after `pos`, preserving
-   * iterators to moved nodes. A destination inside the moved range or equal
-   * to `first_before` leaves the order unchanged when moving within this list.
+   * Move the elements of `(first_before, last)` in `from` to after `pos`.
    *
-   * @param pos A dereferenceable iterator into this list or `before_begin()`.
-   * @param from Source list whose elements are moved.
-   * @param first_before Iterator in `from` preceding the first node to move.
-   * @param last Exclusive end of the range in `from`.
+   * The iterators to the moved elements designate them in this list. Does
+   * nothing when the range is empty or `pos` is `first_before`. It also does
+   * nothing when `pos` is inside the range, where C++ leaves it undefined. When
+   * `first_before` is `from.end()`, it throws a native `TypeError`.
+   *
+   * @param pos Position to insert after: `before_begin()` or an iterator to an
+   * element of this list.
+   * @param from List that owns the range.
+   * @param first_before Position before the first element to move.
+   * @param last End of the range.
+   * @throws {@link InvalidArgument} when `pos` belongs to another list, or
+   * `first_before` or `last` does not belong to `from`.
+   * @throws {@link OutOfRange} when `pos` is `end()`, or when `last` does not
+   * follow `first_before` while `pos` neither is nor follows `first_before`.
    */
   public splice_after(
     pos: ForwardList.Iterator<T>,
@@ -538,7 +682,13 @@ export class ForwardList<T>
         SORT
     --------------------------------------------------------------- */
   /**
-   * @inheritDoc
+   * Sort the elements stably by relinking their nodes.
+   *
+   * Iterators keep designating the same elements. Takes `O(N log N)`
+   * comparisons.
+   *
+   * @param comp Strict weak ordering: returns `true` when the first argument
+   * precedes the second. Defaults to {@link less}.
    */
   public sort(comp: Comparator<T> = less): void {
     const nodes: Vector<ForwardList.Iterator<T>> = new Vector();
@@ -559,7 +709,9 @@ export class ForwardList<T>
   }
 
   /**
-   * @inheritDoc
+   * Reverse the order of the elements by relinking their nodes.
+   *
+   * Iterators keep designating the same elements.
    */
   public reverse(): void {
     let previous: ForwardList.Iterator<T> = this.end_;
@@ -580,7 +732,12 @@ export class ForwardList<T>
         UTILITIES
     --------------------------------------------------------------- */
   /**
-   * @inheritDoc
+   * Exchange the elements of this list and `obj`.
+   *
+   * Takes constant time. Iterators keep designating the same elements, which
+   * then belong to the other list.
+   *
+   * @param obj List to exchange the elements with.
    */
   public swap(obj: ForwardList<T>): void {
     // SIZE AND NODES
@@ -597,9 +754,7 @@ export class ForwardList<T>
   }
 
   /**
-   * Return the elements in traversal order for JSON serialization.
-   *
-   * @returns An array of the elements in traversal order.
+   * Copy the elements into a new array in traversal order.
    */
   public toJSON(): Array<T> {
     const ret: T[] = [];
@@ -610,22 +765,42 @@ export class ForwardList<T>
 }
 
 /**
- * Iterator types for ForwardList.
+ * Iterator type of {@link ForwardList}.
  */
 export namespace ForwardList {
   /**
-   * Iterator over the elements of `ForwardList`.
+   * Forward iterator of {@link ForwardList}.
+   *
+   * Each iterator is a node of the list. It stays valid until its element is
+   * erased, including across `splice_after`, `merge`, `sort`, `reverse` and
+   * `swap`.
    *
    * @author Jeongho Nam - https://github.com/samchon
    */
   export class Iterator<T> implements IForwardIterator<T, Iterator<T>> {
+    /**
+     * Pointer to the list that owns this node.
+     */
     private source_ptr_: IPointer<ForwardList<T>>;
+    /**
+     * Next node, or `null` for `end()`.
+     */
     private next_: Iterator<T>;
+    /**
+     * Stored element, or `undefined` for `before_begin()` and `end()`.
+     */
     private value_: T | undefined;
 
     /* ---------------------------------------------------------------
             CONSTRUCTORS
         --------------------------------------------------------------- */
+    /**
+     * Create a node.
+     *
+     * @param source Pointer to the owner list.
+     * @param next Next node.
+     * @param value Stored element; omitted for `before_begin()` and `end()`.
+     */
     private constructor(
       source: IPointer<ForwardList<T>>,
       next: Iterator<T>,
@@ -638,6 +813,12 @@ export namespace ForwardList {
     }
 
     /**
+     * Create a node.
+     *
+     * @param source Pointer to the owner list.
+     * @param next Next node.
+     * @param value Stored element; omitted for `before_begin()` and `end()`.
+     * @returns The new node.
      * @internal
      */
     public static create<T>(
@@ -652,16 +833,19 @@ export namespace ForwardList {
             ACCESSORS
         --------------------------------------------------------------- */
     /**
-     * Get the container associated with this iterator.
-     *
-     * @returns The source container.
+     * Get the list that owns this iterator.
      */
     public source(): ForwardList<T> {
       return this.source_ptr_.value;
     }
 
     /**
-     * @inheritDoc
+     * Get the element of this node.
+     *
+     * C++ leaves dereferencing `end()` or `before_begin()` undefined.
+     *
+     * @throws {@link OutOfRange} when this iterator is `end()` or
+     * `before_begin()`.
      */
     public get value(): T {
       this._Try_value();
@@ -669,13 +853,26 @@ export namespace ForwardList {
     }
 
     /**
-     * @inheritDoc
+     * Replace the element of this node.
+     *
+     * @param val New value of the element.
+     * @throws {@link OutOfRange} when this iterator is `end()` or
+     * `before_begin()`.
      */
     public set value(val: T) {
       this._Try_value();
       this.value_ = val;
     }
 
+    /**
+     * Check that this iterator designates an element.
+     *
+     * Only an iterator storing `undefined` is compared with `end()` and
+     * `before_begin()`.
+     *
+     * @throws {@link OutOfRange} when this iterator is `end()` or
+     * `before_begin()`.
+     */
     private _Try_value(): void {
       if (this.value_ === undefined) {
         const source: ForwardList<T> = this.source();
@@ -691,27 +888,42 @@ export namespace ForwardList {
             MOVERS
         --------------------------------------------------------- */
     /**
-     * @inheritDoc
+     * Get the iterator to the next element.
+     *
+     * @returns The next iterator: `end()` after the last element, or `null`
+     * after `end()`.
      */
     public next(): Iterator<T> {
       return this.next_;
     }
 
     /**
-     * @inheritDoc
+     * Test whether both iterators are the same node.
+     *
+     * @param obj Iterator to compare with.
      */
     public equals(obj: Iterator<T>): boolean {
       return this === obj;
     }
 
     /**
+     * Link `next` after `it`.
+     *
+     * @param it Node to change.
+     * @param next Node to follow `it`.
      * @internal
      */
     public static _Set_next<T>(it: Iterator<T>, next: Iterator<T>): void {
       it.next_ = next;
     }
 
-    /** @internal */
+    /**
+     * Set the pointer to the list that owns `it`.
+     *
+     * @param it Node to change.
+     * @param ptr Pointer to the new owner list.
+     * @internal
+     */
     public static _Set_source_ptr<T>(
       it: Iterator<T>,
       ptr: IPointer<ForwardList<T>>,

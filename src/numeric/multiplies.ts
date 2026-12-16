@@ -8,6 +8,15 @@
 import { ComputableParam } from "../internal/numeric/ComputableParam";
 import { IComputable } from "./IComputable";
 
+/**
+ * Multiply two values.
+ *
+ * Returns `x.multiplies(y)` when `x` has a `multiplies` method, and `x * y`
+ * otherwise.
+ *
+ * @param x Left operand.
+ * @param y Right operand.
+ */
 export function multiplies<
   X extends ComputableParam<Y, Ret, "multiplies">,
   Y = X,

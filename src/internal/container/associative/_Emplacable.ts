@@ -9,14 +9,16 @@ import { IBidirectionalIterator } from "../../../iterator/IBidirectionalIterator
 import { Comparator } from "../../functional/Comparator";
 
 /**
- * Test whether an element keeps an ordered container sorted when inserted
- * just before a hint.
+ * Test whether an element sorts strictly between a hint and its predecessor.
+ *
+ * Such an element keeps an ordered container sorted when inserted just
+ * before the hint. An element equivalent to either neighbor fails the test.
  *
  * @param source Ordered container of the hint.
  * @param hint Position to insert before.
  * @param elem Element to insert.
- * @returns Whether the element follows the hint's predecessor and precedes the
- * hint.
+ * @returns Whether the element follows the predecessor of `hint`, if any, and
+ * precedes `hint`, unless `hint` is `end()`.
  */
 export function _Emplacable<
   Elem,

@@ -4,21 +4,27 @@
  * @module std.internal
  */
 //================================================================
+/**
+ * Numeric helpers shared by the special functions.
+ */
 export namespace MathUtil {
   /**
-   * Most steps an iterative evaluation takes. A recurrence that would need
-   * more, over a larger degree or order, is out of reach and gives `NaN`.
+   * Most steps an iterative evaluation takes.
+   *
+   * A function whose recurrence would need more steps, for a larger degree or
+   * order, returns `NaN`. A series or continued fraction stops after this many
+   * terms.
    */
   export const MAX_ITERATIONS: number = 1_000_000;
 
   /**
-   * Evaluate `sin(pi * x)` without the rounding of `pi * x`.
+   * Evaluate `sin(πx)` without rounding `πx`.
    *
-   * The argument is reduced exactly to `[-1/2, 1/2]` first, so the result is
-   * accurate even for large `x`, and exactly zero at the integers.
+   * The argument is first reduced exactly to `[-1/2, 1/2]`, so the result is
+   * accurate for any finite `x`, and exactly zero at the integers.
    *
-   * @param x Real argument.
-   * @returns `sin(pi * x)`.
+   * @param x Argument.
+   * @returns `sin(πx)`, `NaN` for an infinite `x`.
    */
   export function sin_pi(x: number): number {
     // x % 2 IS EXACT, AND SO IS SUBTRACTING THE NEAREST EVEN INTEGER FROM
@@ -33,10 +39,16 @@ export namespace MathUtil {
   }
 
   /**
-   * Evaluate `cos(pi * x)` without the rounding of `pi * x`.
+   * Evaluate `cos(πx)` without rounding `πx`.
    *
-   * @param x Real argument.
-   * @returns `cos(pi * x)`, exactly zero at the half-integers.
+   * Computed as `sin_pi(x + 1/2)`. Rounding `x + 1/2` adds to the result an
+   * absolute error of up to `π/2` units in the last place of `x + 1/2`, so the
+   * relative error grows near the half-integers: `cos_pi(1/2 - 2^-54)` is `0`,
+   * where `cos(πx)` is `1.74e-16`.
+   *
+   * @param x Argument.
+   * @returns `cos(πx)`, exactly zero at the half-integers, `NaN` for an
+   * infinite `x`.
    */
   export function cos_pi(x: number): number {
     return sin_pi(x + 0.5);

@@ -14,15 +14,16 @@ import { end } from "../../iterator/end";
 import { IForwardContainer } from "../container/IForwardContainer";
 
 /**
- * Copy the range, substituting `new_val` for every element that satisfies
- * `pred`.
+ * Copy `range` to the output, replacing elements satisfying `pred`.
  *
- * @param range Input range.
- * @param output Iterator to the start of the destination.
- * @param pred Predicate selecting elements to replace.
- * @param new_val Replacement value.
+ * The output range must not overlap the input. `std::ranges::replace_copy_if`
+ * also returns the end of the input range.
  *
- * @returns The iterator immediately after the last value written.
+ * @param range Range to copy from.
+ * @param output Start of the output range.
+ * @param pred Predicate selecting the elements to replace.
+ * @param new_val Value to write in their place.
+ * @returns End of the output range.
  */
 export function replace_copy_if<
   Range extends Array<any> | IForwardContainer<any>,

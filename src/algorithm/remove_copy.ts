@@ -12,14 +12,16 @@ import { IForwardIterator } from "../iterator/IForwardIterator";
 import { remove_copy_if } from "./remove_copy_if";
 
 /**
- * Copy elements that are unequal to `val`, preserving their order.
+ * Copy the elements of `[first, last)` not equal to `val` to the output.
+ *
+ * Elements compare with {@link equal_to}. The output range must not overlap
+ * the input.
  *
  * @param first Start of the range.
- * @param last Exclusive end of the range.
- * @param output Iterator to the start of the destination.
- * @param val Value to exclude.
- *
- * @returns The iterator immediately after the last value written.
+ * @param last End of the range.
+ * @param output Start of the output range.
+ * @param val Value of the elements to skip.
+ * @returns End of the output range.
  */
 export function remove_copy<
   InputIterator extends Readonly<

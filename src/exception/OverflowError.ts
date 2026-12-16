@@ -8,15 +8,17 @@
 import { RuntimeError } from "./RuntimeError";
 
 /**
- * Runtime error for a result too large for its representation.
+ * Exception for an arithmetic overflow.
+ *
+ * Port of C++ `std::overflow_error`.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
 export class OverflowError extends RuntimeError {
   /**
-   * Create the exception with the supplied error details.
+   * Create an exception with a message.
    *
-   * @param message The error message.
+   * @param message Explanatory text that `what()` returns.
    */
   public constructor(message: string) {
     super(message);

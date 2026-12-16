@@ -12,6 +12,23 @@ import { General } from "../functional/General";
 import { _Promote_heap } from "./_Promote_heap";
 
 // Ported from EASTL heap.h: https://github.com/electronicarts/EASTL/blob/master/include/EASTL/heap.h
+/**
+ * Fill the hole at `position` of a heap and insert `value`.
+ *
+ * Moves the hole down to a leaf, filling it at each step with its greater
+ * child. Then moves `value` up from the leaf while its parent precedes it,
+ * never above `topPosition`, and stores it in the hole.
+ *
+ * @param first Start of the heap.
+ * @param topPosition Index of the root of the subheap that holds the hole.
+ * @param heapSize Number of elements in the heap.
+ * @param position Index of the hole.
+ * @param value Value to insert.
+ * @param comp Strict weak ordering: returns `true` when the first argument
+ * precedes the second.
+ * @see EASTL `heap.h`:
+ * https://github.com/electronicarts/EASTL/blob/master/include/EASTL/heap.h
+ */
 export function _Adjust_heap<
   RandomAccessIterator extends General<
     IRandomAccessIterator<

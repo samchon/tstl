@@ -15,13 +15,14 @@ import { Pair } from "../../utility/Pair";
 import { IForwardContainer } from "../container/IForwardContainer";
 
 /**
- * Find the first pair of corresponding elements that fails the equality test.
+ * Find the first mismatch between `range1` and `range2`.
  *
- * @param range1 First input range.
- * @param range2 Second input range.
+ * Elements compare with {@link equal_to}.
  *
- * @returns A pair at the first mismatch, or both current positions when either
- * range ends.
+ * @param range1 First range.
+ * @param range2 Second range.
+ * @returns Positions of the first mismatching pair, or the end of the shorter
+ * range and its counterpart in the other range when none exists.
  */
 export function mismatch<
   Range1 extends Array<any> | IForwardContainer<any>,
@@ -35,14 +36,13 @@ export function mismatch<
 >;
 
 /**
- * Find the first pair of corresponding elements that fails the equality test.
+ * Find the first mismatch between `range1` and `range2`.
  *
- * @param range1 First input range.
- * @param range2 Second input range.
- * @param pred Predicate for equivalence.
- *
- * @returns A pair at the first mismatch, or both current positions when either
- * range ends.
+ * @param range1 First range.
+ * @param range2 Second range.
+ * @param pred Binary predicate: returns `true` when the arguments match.
+ * @returns Positions of the first mismatching pair, or the end of the shorter
+ * range and its counterpart in the other range when none exists.
  */
 export function mismatch<
   Range1 extends Array<any> | IForwardContainer<any>,

@@ -11,7 +11,10 @@ import { IPushBack } from "../internal/container/partial/IPushBack";
 import { InsertIteratorBase } from "../internal/iterator/InsertIteratorBase";
 
 /**
- * Output iterator that appends each assigned value to its destination.
+ * Output iterator that appends each value assigned to it with `push_back()`.
+ *
+ * Port of C++ `std::back_insert_iterator`. `next()` returns the same
+ * iterator.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
@@ -21,15 +24,18 @@ export class BackInsertIterator<
   BackInsertIterator.ValueType<Source>,
   BackInsertIterator<Source>
 > {
+  /**
+   * Container that receives the values.
+   */
   private source_: Source;
 
   /* ---------------------------------------------------------
         METHODS
     --------------------------------------------------------- */
   /**
-   * Create an iterator that appends assigned values.
+   * Create an iterator that appends to `source`.
    *
-   * @param source The source container.
+   * @param source Container that receives the values.
    */
   public constructor(source: Source) {
     super();
@@ -37,14 +43,20 @@ export class BackInsertIterator<
   }
 
   /**
-   * @inheritDoc
+   * Append `val` to the container.
+   *
+   * @param val Value to append.
    */
   public set value(val: BackInsertIterator.ValueType<Source>) {
     this.source_.push_back(val);
   }
 
   /**
-   * @inheritDoc
+   * Test whether both iterators append to the same container.
+   *
+   * Compares the containers with {@link equal_to}.
+   *
+   * @param obj Iterator to compare.
    */
   public equals(obj: BackInsertIterator<Source>): boolean {
     return equal_to(this.source_, obj.source_);
@@ -52,18 +64,19 @@ export class BackInsertIterator<
 }
 
 /**
- *
+ * Output iterator that appends each value assigned to it with `push_back()`.
  */
 export namespace BackInsertIterator {
   /**
-   * Extract the element type from the supplied type.
+   * Element type of the container type `Source`.
    */
   export type ValueType<Source extends IPushBack<any>> =
     Source extends IPushBack<infer T> ? T : unknown;
 
   /**
-   * Resolve the destination container type, mapping a native array to the
-   * {@link Vector} that wraps it.
+   * Container type that {@link back_inserter} appends to for `Source`.
+   *
+   * A native array maps to the {@link Vector} that wraps it.
    */
   export type SourceType<Source extends Array<any> | IPushBack<any>> =
     Source extends Array<infer T> ? Vector<T> : Source;

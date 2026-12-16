@@ -9,11 +9,14 @@ import { Vector } from "../container/Vector";
 import { IBidirectionalContainer } from "../ranges/container/IBidirectionalContainer";
 
 /**
- * Get the start of reverse traversal.
+ * Get the reverse iterator to the last element of an array or container.
  *
- * @param container Array or reversible container to traverse.
- * @returns The reverse iterator to the last element, or the reverse end for an
- * empty range.
+ * Wraps a native array with {@link Vector.wrap}, so writes through the
+ * iterator change the array.
+ *
+ * @param container Array or bidirectional container to traverse.
+ * @returns The reverse iterator to the last element, or `rend(container)`
+ * when it is empty.
  */
 export function rbegin<
   Container extends Array<any> | IBidirectionalContainer<any, any>,

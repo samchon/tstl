@@ -11,15 +11,15 @@ import { IForwardIterator } from "../iterator/IForwardIterator";
 import { iter_swap } from "./iter_swap";
 
 /**
- * Rotate the range in place so that `middle` becomes its first position in the
- * resulting order.
+ * Rotate `[first, last)` so that the element at `middle` becomes the first.
+ *
+ * `middle` must lie in `[first, last]`.
  *
  * @param first Start of the range.
- * @param middle Original position of the element that will come first.
- * @param last Exclusive end of the range.
- *
- * @returns The new position of the original first element. If the split is at
- * the start or end, the result is the opposite boundary.
+ * @param middle Position of the element to move to `first`.
+ * @param last End of the range.
+ * @returns `first + (last - middle)`: the new position of the element
+ * originally at `first`, or `last` when `middle` is `first`.
  */
 export function rotate<
   InputIterator extends General<

@@ -12,14 +12,17 @@ import { Writeonly } from "../internal/functional/Writeonly";
 import { IForwardIterator } from "../iterator/IForwardIterator";
 
 /**
- * Copy only the first element of each consecutive run of equivalent elements.
+ * Copy the first element of each run of equal elements of `[first, last)`.
+ *
+ * Each element compares with the last element copied, as
+ * `pred(copied, element)`. The output range must not overlap the input.
  *
  * @param first Start of the range.
- * @param last Exclusive end of the range.
- * @param output Iterator to the start of the destination.
- * @param pred Predicate for equivalence. Defaults to {@link equal_to}.
- *
- * @returns The iterator immediately after the last value written.
+ * @param last End of the range.
+ * @param output Start of the output range.
+ * @param pred Equivalence relation: returns `true` when the arguments are
+ * equal. Defaults to {@link equal_to}.
+ * @returns End of the output range.
  */
 export function unique_copy<
   InputIterator extends Readonly<

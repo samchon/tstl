@@ -11,11 +11,14 @@ import { end } from "../../iterator/end";
 import { IForwardContainer } from "../container/IForwardContainer";
 
 /**
- * Replace every element equal to `old_val` with `new_val` in place.
+ * Replace every element of `range` equal to `old_val` with `new_val`.
  *
- * @param range Range modified in place.
- * @param old_val Value to replace.
- * @param new_val Replacement value.
+ * Elements compare with {@link equal_to}. `std::ranges::replace` returns the
+ * end of the range.
+ *
+ * @param range Range to modify.
+ * @param old_val Value of the elements to replace.
+ * @param new_val Value to assign.
  */
 export function replace<Range extends Array<any> | IForwardContainer<any>>(
   range: Range,

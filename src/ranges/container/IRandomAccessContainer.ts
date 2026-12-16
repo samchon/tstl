@@ -11,9 +11,8 @@ import { IRandomAccessIterator } from "../../iterator/IRandomAccessIterator";
 import { IForwardContainer } from "./IForwardContainer";
 
 /**
- * Range interface with iterators that can jump to an offset.
+ * Range whose iterators move by any offset in constant time.
  *
- * @template Iterator Iterator type
  * @author Jeongho Nam - https://github.com/samchon
  */
 export interface IRandomAccessContainer<
@@ -23,9 +22,14 @@ export interface IRandomAccessContainer<
   >,
 > extends IForwardContainer<IteratorT> {}
 
+/**
+ * Type helpers for {@link IRandomAccessContainer}.
+ */
 export namespace IRandomAccessContainer {
   /**
-   * Extract the iterator type from the supplied container type.
+   * Iterator type of an array or random-access container.
+   *
+   * An array maps to {@link Vector.Iterator}.
    */
   export type IteratorType<
     Container extends Array<any> | IRandomAccessContainer<any>,
@@ -36,7 +40,7 @@ export namespace IRandomAccessContainer {
     : unknown;
 
   /**
-   * Extract the element type from the supplied type.
+   * Element type of an array or random-access container.
    */
   export type ValueType<
     Container extends Array<any> | IRandomAccessContainer<any>,

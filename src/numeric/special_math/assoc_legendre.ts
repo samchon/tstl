@@ -10,14 +10,32 @@ import { MathUtil } from "../../internal/numeric/MathUtil";
 import { _Recurrence } from "../../internal/numeric/_Recurrence";
 
 /**
- * Evaluate the associated Legendre function of degree `n` and order `m` at `x`.
+ * Evaluate the associated Legendre function `P_n^m(x)`.
  *
- * @param n Nonnegative degree. Fractional values are rounded down.
- * @param m Nonnegative order. Fractional values are rounded down.
- * @param x Evaluation point in `[-1, 1]`.
- * @throws {@link InvalidArgument} when `n < 0`, `m < 0`, or `|x| > 1`.
+ * Fractional `n` and `m` are rounded down. The result is `NaN` when the
+ * rounded `n` exceeds `1e6`, and otherwise `0` when `m > n`; C++ leaves
+ * `n >= 128` implementation-defined.
  *
- * @reference https://en.wikipedia.org/wiki/Associated_Legendre_polynomials
+ * The result includes the Condon-Shortley phase `(-1)^m`, as the Ferrers
+ * function of DLMF 14.6.1 does. C++17 [sf.cmath.assoc.legendre] defines
+ * `P_n^m(x) = (1 - x²)^(m/2) d^m/dx^m P_n(x)` without it, so for odd `m` the
+ * sign is the opposite of C++: `assoc_legendre(1, 1, 0.5)` is `-0.866...`,
+ * where C++ gives `0.866...`.
+ *
+ * Where C++ reports a domain error, for `|x| > 1`, TSTL throws.
+ *
+ * C++ returns `NaN` for a `NaN` `x`. TSTL returns `0` for it when the rounded
+ * `m` exceeds the rounded `n`, and `1` when both are `0`. A `NaN` `n` or `m`
+ * still throws for `|x| > 1`, and a `NaN` `m` gives `1` when the rounded `n`
+ * is `0`.
+ *
+ * @param n Degree, nonnegative.
+ * @param m Order, nonnegative.
+ * @param x Argument in `[-1, 1]`.
+ * @throws {@link InvalidArgument} when `n < 0`, `m < 0` or `|x| > 1`.
+ * @see https://en.wikipedia.org/wiki/Associated_Legendre_polynomials
+ * @see https://dlmf.nist.gov/14.6.E1
+ * @see https://dlmf.nist.gov/14.10.E3
  */
 export function assoc_legendre(n: number, m: number, x: number): number {
   // VALIDATE PARAMETERS

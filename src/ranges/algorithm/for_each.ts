@@ -11,12 +11,14 @@ import { end } from "../../iterator/end";
 import { IForwardContainer } from "../container/IForwardContainer";
 
 /**
- * Invoke `fn` for each element in traversal order.
+ * Apply `fn` to each element of `range` in order.
  *
- * @param range Input range.
- * @param fn Function invoked for each element.
+ * `std::ranges::for_each` also returns the end of the range.
  *
- * @returns The function that was applied.
+ * @template Func Type of `fn`, whose return value is discarded.
+ * @param range Range to visit.
+ * @param fn Function applied to each element.
+ * @returns `fn`.
  */
 export function for_each<
   Range extends Array<any> | IForwardContainer<any>,

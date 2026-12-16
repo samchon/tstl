@@ -15,12 +15,16 @@ import { IForwardContainer } from "../container/IForwardContainer";
 /**
  * Test whether a sorted range contains an element equivalent to `val`.
  *
- * @param range Sorted input range.
- * @param val Value to look for.
- * @param comp Strict ordering predicate. Return `true` when the first argument
- * precedes the second. Defaults to {@link less}.
+ * `range` must be partitioned by `comp(element, val)` and by
+ * `!comp(val, element)`, as a range sorted under `comp` is.
  *
- * @returns Whether an equivalent element exists.
+ * Performs `O(log N)` comparisons, where N is the length of `range`. Moves an
+ * iterator that is not random-access `O(N)` times.
+ *
+ * @param range Sorted range to search.
+ * @param val Value to search for.
+ * @param comp Strict weak ordering: returns `true` when the first argument
+ * precedes the second. Defaults to {@link less}.
  */
 export function binary_search<
   Range extends Array<any> | IForwardContainer<any>,

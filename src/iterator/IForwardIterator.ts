@@ -9,7 +9,14 @@ import { IComparable } from "../functional/IComparable";
 import { IPointer } from "../functional/IPointer";
 
 /**
- * Iterator that advances through a range one position at a time.
+ * Iterator that moves forward one position at a time.
+ *
+ * Corresponds to the C++ *LegacyForwardIterator* requirements. `value` reads or
+ * writes the designated element, and moving returns another iterator instead of
+ * changing this one.
+ *
+ * @template Iterator Iterator type that `next()` returns, the implementing
+ * type itself.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
@@ -19,17 +26,14 @@ export interface IForwardIterator<
 > extends IPointer<T>,
     Pick<IComparable<Iterator>, "equals"> {
   /**
-   * Return an iterator one position forward without changing this iterator.
-   *
-   * @returns The following iterator.
+   * Get the iterator at the next position.
    */
   next(): Iterator;
 
   /**
-   * Test whether two iterators designate the same position.
+   * Test whether both iterators designate the same position.
    *
-   * @param obj Iterator to compare with this position.
-   * @returns Whether the iterators designate the same position.
+   * @param obj Iterator to compare.
    */
   equals(obj: Iterator): boolean;
 }

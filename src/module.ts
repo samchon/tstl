@@ -1,6 +1,8 @@
 //================================================================
 
 /**
+ * Namespace of every public declaration, exported as the package default.
+ *
  * @packageDocumentation
  * @module std
  */

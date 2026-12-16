@@ -15,13 +15,19 @@ import { distance } from "../iterator/distance";
 
 // Ported from EASTL heap.h: https://github.com/electronicarts/EASTL/blob/master/include/EASTL/heap.h
 /**
- * Restore heap order after appending the last element. The preceding elements
- * must already form a heap.
+ * Insert the element at `last - 1` into the heap `[first, last - 1)`.
+ *
+ * The range must be nonempty, and `[first, last - 1)` must be a heap under
+ * `comp`. Afterwards, `[first, last)` is a heap.
+ *
+ * Performs `O(log N)` comparisons, where N is the length of the range.
  *
  * @param first Start of the range.
- * @param last Exclusive end of the range.
- * @param comp Strict ordering predicate. Return `true` when the first argument
+ * @param last End of the range, one past the element to insert.
+ * @param comp Strict weak ordering: returns `true` when the first argument
  * precedes the second. Defaults to {@link less}.
+ * @see EASTL `heap.h`:
+ * https://github.com/electronicarts/EASTL/blob/master/include/EASTL/heap.h
  */
 export function push_heap<
   RandomAccessIterator extends General<

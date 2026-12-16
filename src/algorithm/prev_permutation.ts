@@ -14,15 +14,17 @@ import { iter_swap } from "./iter_swap";
 import { reverse } from "./reverse";
 
 /**
- * Rearrange the range into the previous lexicographic permutation. Wrap around
- * to the largest permutation when there is no previous one.
+ * Rearrange `[first, last)` into its previous lexicographic permutation.
+ *
+ * Before the first permutation, the range wraps to the last, reverse-sorted
+ * one.
  *
  * @param first Start of the range.
- * @param last Exclusive end of the range.
- * @param comp Strict ordering predicate. Return `true` when the first argument
+ * @param last End of the range.
+ * @param comp Strict weak ordering: returns `true` when the first argument
  * precedes the second. Defaults to {@link less}.
- *
- * @returns Whether a previous permutation existed.
+ * @returns `false` when the range wrapped to its last permutation, `true`
+ * otherwise.
  */
 export function prev_permutation<
   BidirectionalIterator extends General<

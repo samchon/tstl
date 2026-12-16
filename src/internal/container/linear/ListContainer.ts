@@ -19,7 +19,17 @@ import { _Assign_arguments } from "./_Assign_arguments";
 import { _Is_repeating } from "./_Is_repeating";
 
 /**
- * Base storage for doubly linked sequences and their node iterators.
+ * Base class of the doubly linked lists.
+ *
+ * Each iterator is a node. Insertion invalidates no iterator. Erasure
+ * invalidates the iterators to the erased elements, and `insert` and `erase`
+ * throw {@link InvalidArgument} for such an iterator, except as the `last` of
+ * `erase`. `clear` and `assign` leave the iterators they invalidate unmarked,
+ * so this check misses them: inserting or erasing through such an iterator
+ * corrupts the list without an error, leaving `size()` and the elements in
+ * disagreement.
+ *
+ * @template SourceT Container type that the iterators report as their source.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
@@ -38,16 +48,27 @@ export abstract class ListContainer<
   extends Container<T, SourceT, IteratorT, ReverseIteratorT, T>
   implements ILinearContainerBase<T, SourceT, IteratorT, ReverseIteratorT, T>
 {
+  /**
+   * Number of elements.
+   */
   private size_!: number;
 
+  /**
+   * Node of the first element, or `end_` when the list is empty.
+   */
   protected begin_!: IteratorT;
+  /**
+   * Sentinel node past the last element.
+   *
+   * Its next node is the first element and its previous node is the last.
+   */
   protected end_: IteratorT;
 
   /* ---------------------------------------------------------
         CONSTRUCTORS
     --------------------------------------------------------- */
   /**
-   * Create an empty ListContainer.
+   * Create an empty list with a new sentinel node.
    */
   protected constructor() {
     super();
@@ -57,6 +78,14 @@ export abstract class ListContainer<
     this.clear();
   }
 
+  /**
+   * Create a node between two nodes, without linking the neighbors to it.
+   *
+   * @param prev Preceding node.
+   * @param next Following node.
+   * @param val Element of the node; omitted for the sentinel node.
+   * @returns The new node.
+   */
   protected abstract _Create_iterator(
     prev: IteratorT,
     next: IteratorT,
@@ -64,12 +93,22 @@ export abstract class ListContainer<
   ): IteratorT;
 
   /**
-   * @inheritDoc
+   * Replace the elements with `n` copies of `val`.
+   *
+   * Invalidates the iterators to the replaced elements.
+   *
+   * @param n Number of elements; a non-negative integer.
+   * @param val Value of each element.
    */
   public assign(n: number, val: T): void;
 
   /**
-   * @inheritDoc
+   * Replace the elements with those of the range `[first, last)`.
+   *
+   * Invalidates the iterators to the replaced elements.
+   *
+   * @param first Start of the range.
+   * @param last End of the range.
    */
   public assign<
     InputIterator extends Readonly<IForwardIterator<T, InputIterator>>,
@@ -80,8 +119,9 @@ export abstract class ListContainer<
   }
 
   /**
-   * Replace the contents by the arguments of an `assign()` overload.
+   * Replace the elements by the arguments of an `assign` overload.
    *
+   * @param args Arguments of the overload.
    * @internal
    */
   protected _Assign_by_arguments(args: _Assign_arguments<T>): void {
@@ -90,7 +130,9 @@ export abstract class ListContainer<
   }
 
   /**
-   * @inheritDoc
+   * Erase every element.
+   *
+   * Takes constant time. Invalidates every iterator except `end()`.
    */
   public clear(): void {
     // DISCONNECT NODES
@@ -103,7 +145,13 @@ export abstract class ListContainer<
   }
 
   /**
-   * @inheritDoc
+   * Change the number of elements to `n`.
+   *
+   * Shrinking erases elements from the back. Growing appends `undefined`,
+   * where C++ appends value-initialized elements. Invalidates the iterators to
+   * the erased elements.
+   *
+   * @param n New number of elements; a non-negative integer.
    */
   public resize(n: number): void {
     const expansion: number = n - this.size();
@@ -122,21 +170,24 @@ export abstract class ListContainer<
         ACCESSORS
     --------------------------------------------------------- */
   /**
-   * @inheritDoc
+   * Get the iterator to the first element.
+   *
+   * @returns An iterator to the first element, or `end()` when the list is
+   * empty.
    */
   public begin(): IteratorT {
     return this.begin_;
   }
 
   /**
-   * @inheritDoc
+   * Get the past-the-end iterator.
    */
   public end(): IteratorT {
     return this.end_;
   }
 
   /**
-   * @inheritDoc
+   * Get the number of elements.
    */
   public size(): number {
     return this.size_;
@@ -152,21 +203,30 @@ export abstract class ListContainer<
         PUSH & POP
     --------------------------------------------------------- */
   /**
-   * @inheritDoc
+   * Insert an element at the front.
+   *
+   * @param val Element to insert.
    */
   public push_front(val: T): void {
     this.insert(this.begin_, val);
   }
 
   /**
-   * @inheritDoc
+   * Append an element at the back.
+   *
+   * @param val Element to append.
    */
   public push_back(val: T): void {
     this.insert(this.end_, val);
   }
 
   /**
-   * @inheritDoc
+   * Erase the first element.
+   *
+   * C++ leaves popping an empty list undefined. Invalidates the iterators to
+   * the erased element.
+   *
+   * @throws {@link OutOfRange} when the list is empty.
    */
   public pop_front(): void {
     if (this.empty())
@@ -176,7 +236,12 @@ export abstract class ListContainer<
   }
 
   /**
-   * @inheritDoc
+   * Erase the last element.
+   *
+   * C++ leaves popping an empty list undefined. Invalidates the iterators to
+   * the erased element.
+   *
+   * @throws {@link OutOfRange} when the list is empty.
    */
   public pop_back(): void {
     if (this.empty())
@@ -189,7 +254,12 @@ export abstract class ListContainer<
         INSERT
     --------------------------------------------------------- */
   /**
-   * @inheritDoc
+   * Append the elements in argument order.
+   *
+   * C++ containers have no `push`: TSTL adds it after `Array.prototype.push`.
+   *
+   * @param items Elements to append.
+   * @returns The number of elements after the insertion.
    */
   public push(...items: T[]): number {
     if (items.length === 0) return this.size();
@@ -208,15 +278,44 @@ export abstract class ListContainer<
   }
 
   /**
-   * @inheritDoc
+   * Insert an element before `position`.
+   *
+   * Invalidates no iterator.
+   *
+   * @param position Position to insert before.
+   * @param val Element to insert.
+   * @returns An iterator to the inserted element.
+   * @throws {@link InvalidArgument} when `position` belongs to another
+   * container or was erased.
    */
   public insert(position: IteratorT, val: T): IteratorT;
   /**
-   * @inheritDoc
+   * Insert `size` copies of `val` before `position`.
+   *
+   * Invalidates no iterator.
+   *
+   * @param position Position to insert before.
+   * @param size Number of copies; a non-negative integer.
+   * @param val Element to insert.
+   * @returns An iterator to the first inserted element, or `position` when
+   * `size` is 0.
+   * @throws {@link InvalidArgument} when `position` belongs to another
+   * container or was erased.
    */
   public insert(position: IteratorT, size: number, val: T): IteratorT;
   /**
-   * @inheritDoc
+   * Insert the elements of `[begin, end)` before `position`.
+   *
+   * Invalidates no iterator. When reading the range throws, the list is left
+   * unchanged.
+   *
+   * @param position Position to insert before.
+   * @param begin Start of the range.
+   * @param end End of the range.
+   * @returns An iterator to the first inserted element, or `position` when the
+   * range is empty.
+   * @throws {@link InvalidArgument} when `position` belongs to another
+   * container or was erased.
    */
   public insert<
     InputIterator extends Readonly<IForwardIterator<T, InputIterator>>,
@@ -239,8 +338,12 @@ export abstract class ListContainer<
   }
 
   /**
-   * Insert by the arguments of an `assign()` overload.
+   * Insert before `pos` by the arguments of an `assign` overload.
    *
+   * @param pos Position to insert before.
+   * @param args Arguments of the overload.
+   * @returns An iterator to the first inserted element, or `pos` when nothing
+   * is inserted.
    * @internal
    */
   protected _Insert_by_arguments(
@@ -252,6 +355,15 @@ export abstract class ListContainer<
       : this._Insert_by_range(pos, args[0], args[1]);
   }
 
+  /**
+   * Insert `n` copies of `val` before `position`.
+   *
+   * @param position Position to insert before.
+   * @param n Number of copies; a non-negative integer.
+   * @param val Element to insert.
+   * @returns An iterator to the first inserted element, or `position` when `n`
+   * is 0.
+   */
   private _Insert_by_repeating_val(
     position: IteratorT,
     n: number,
@@ -263,6 +375,18 @@ export abstract class ListContainer<
     return this._Insert_by_range(position, first, last);
   }
 
+  /**
+   * Insert the elements of `[begin, end)` before `position`.
+   *
+   * Does not check `position`. Links the new nodes only after reading the
+   * whole range, so a throwing range leaves the list unchanged.
+   *
+   * @param position Position to insert before.
+   * @param begin Start of the range.
+   * @param end End of the range.
+   * @returns An iterator to the first inserted element, or `position` when the
+   * range is empty.
+   */
   protected _Insert_by_range<
     InputIterator extends Readonly<IForwardIterator<T, InputIterator>>,
   >(position: IteratorT, begin: InputIterator, end: InputIterator): IteratorT {
@@ -295,17 +419,48 @@ export abstract class ListContainer<
         ERASE
     --------------------------------------------------------- */
   /**
-   * @inheritDoc
+   * Erase the element at `position`.
+   *
+   * Erasing `end()` erases nothing, where C++ leaves it undefined. Invalidates
+   * the iterators to the erased element.
+   *
+   * @param position Iterator to the element to erase.
+   * @returns `end()` when `position` is `end()`. Otherwise, an iterator to the
+   * element that followed the erased one, or `end()` when the erased element
+   * was the last.
+   * @throws {@link InvalidArgument} when `position` belongs to another
+   * container or was erased.
    */
   public erase(position: IteratorT): IteratorT;
   /**
-   * @inheritDoc
+   * Erase the elements in `[first, last)`.
+   *
+   * A `first` equal to `end()` erases nothing, where C++ leaves a `last` other
+   * than `end()` undefined. Only `first` is checked: `last` must be reachable
+   * from `first` without passing `end()`. Invalidates the iterators to the
+   * erased elements.
+   *
+   * @param first Start of the range.
+   * @param last End of the range.
+   * @returns The iterator `last`, or `end()` when `first` is `end()`.
+   * @throws {@link InvalidArgument} when `first` belongs to another container
+   * or was erased.
    */
   public erase(first: IteratorT, last: IteratorT): IteratorT;
   public erase(first: IteratorT, last: IteratorT = first.next()): IteratorT {
     return this._Erase_by_range(first, last);
   }
 
+  /**
+   * Erase the elements in `[first, last)`, checking only `first`.
+   *
+   * @param first Start of the range.
+   * @param last End of the range, reachable from `first` without passing
+   * `end()`.
+   * @returns The iterator `last`, or `end()` when `first` is `end()`.
+   * @throws {@link InvalidArgument} when `first` belongs to another container
+   * or was erased.
+   */
   protected _Erase_by_range(first: IteratorT, last: IteratorT): IteratorT {
     // VALIDATION
     if (first.source() !== this.end_.source())
@@ -330,7 +485,15 @@ export abstract class ListContainer<
     return last;
   }
 
-  /** @internal */
+  /**
+   * Move `count` from the size of `source` to the size of this list.
+   *
+   * Called after nodes were relinked from `source` to this list.
+   *
+   * @param source List that the nodes left.
+   * @param count Number of moved nodes.
+   * @internal
+   */
   protected _Transfer_size(
     source: ListContainer<T, SourceT, IteratorT, ReverseIteratorT>,
     count: number,
@@ -343,7 +506,11 @@ export abstract class ListContainer<
         SWAP
     --------------------------------------------------------- */
   /**
-   * @inheritDoc
+   * Exchange the elements of this list and `obj`.
+   *
+   * Takes constant time. Iterators keep designating the same elements.
+   *
+   * @param obj List to exchange the elements with.
    */
   public swap(obj: SourceT): void {
     // ONLY A LIST IS ITS OWN SOURCE AND SWAPPED, AS AN ASSOCIATIVE CONTAINER

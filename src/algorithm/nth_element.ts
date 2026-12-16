@@ -15,15 +15,20 @@ import { distance } from "../iterator/distance";
 import { stable_sort } from "./stable_sort";
 
 /**
- * Partition the range so that `nth` holds the element it would have after
- * sorting. No element after `nth` precedes an element before it. Passing the
- * end as `nth` leaves the range unchanged.
+ * Rearrange `[first, last)` so that `nth` holds the element a sort puts there.
+ *
+ * No element of `[nth, last)` precedes an element of `[first, nth)`. The order
+ * of the other elements within each of the two parts is unspecified. When `nth`
+ * equals `last`, the range is unchanged.
+ *
+ * Performs `O(N log N)` comparisons with `O(N)` extra storage, where N is the
+ * length of the range. `std::nth_element` performs `O(N)` comparisons on
+ * average.
  *
  * @param first Start of the range.
- * @param nth Position to select. Use the end iterator to leave the range
- * unchanged.
- * @param last Exclusive end of the range.
- * @param comp Strict ordering predicate. Return `true` when the first argument
+ * @param nth Position whose sorted element to select.
+ * @param last End of the range.
+ * @param comp Strict weak ordering: returns `true` when the first argument
  * precedes the second. Defaults to {@link less}.
  */
 export function nth_element<
@@ -49,7 +54,8 @@ export function nth_element<
     const length: number = right - left;
     remaining_work -= length;
     if (remaining_work < 0) {
-      // Bound partitioning work when consecutive pivots shrink the range slowly.
+      // Bound partitioning work when consecutive pivots shrink the range
+      // slowly.
       stable_sort(first.advance(left), first.advance(right), comp);
       return;
     }

@@ -9,11 +9,27 @@ import { ITimedLockable } from "../base/thread/ITimedLockable";
 import { SharedTimedMutex } from "./SharedTimedMutex";
 
 /**
- * Exclusive asynchronous mutex that supports acquisition timeouts.
+ * Mutex that one caller holds at a time, with timed acquisition.
+ *
+ * Port of C++ `std::timed_mutex`. Requests are granted in arrival order.
+ *
+ * The mutex records no owner. Any caller can release it, where C++ requires
+ * the owning thread. A lock request from a caller that already holds the
+ * mutex waits like any other request, where C++ leaves it undefined.
+ *
+ * A timed request waits in the queue until a release grants it or a
+ * `setTimeout()` timer fires. A nonpositive timeout or past deadline keeps the
+ * request queued until the next timer turn, and the call resolves to `true`
+ * when a release grants it before then. C++ instead makes a nonpositive
+ * timeout or past deadline act like `try_lock()`. A request that times out
+ * leaves the queue.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
 export class TimedMutex implements ITimedLockable {
+  /**
+   * Mutex that implements the operations.
+   */
   private mutex_: SharedTimedMutex;
 
   /* ---------------------------------------------------------

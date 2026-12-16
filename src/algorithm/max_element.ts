@@ -11,14 +11,14 @@ import { Comparator } from "../internal/functional/Comparator";
 import { IForwardIterator } from "../iterator/IForwardIterator";
 
 /**
- * Find the first maximum element according to `comp`.
+ * Find the greatest element of `[first, last)` under `comp`.
  *
  * @param first Start of the range.
- * @param last Exclusive end of the range.
- * @param comp Strict ordering predicate. Return `true` when the first argument
+ * @param last End of the range.
+ * @param comp Strict weak ordering: returns `true` when the first argument
  * precedes the second. Defaults to {@link less}.
- *
- * @returns The first maximum, or the end of the range if it is empty.
+ * @returns Position of the first greatest element, or `last` when the range is
+ * empty.
  */
 export function max_element<
   ForwardIterator extends Readonly<

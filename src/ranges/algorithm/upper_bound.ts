@@ -13,14 +13,20 @@ import { end } from "../../iterator/end";
 import { IForwardContainer } from "../container/IForwardContainer";
 
 /**
- * Find the first position where `val` precedes an element of the sorted range.
+ * Find the first element of a sorted range that `val` precedes.
  *
- * @param range Sorted input range.
- * @param val Value to look for.
- * @param comp Strict ordering predicate. Return `true` when the first argument
+ * `range` must be partitioned by `!comp(val, element)`, as a range sorted under
+ * `comp` is.
+ *
+ * Performs `O(log N)` comparisons, where N is the length of `range`. Moves an
+ * iterator that is not random-access `O(N)` times.
+ *
+ * @param range Sorted range to search.
+ * @param val Value to search for.
+ * @param comp Strict weak ordering: returns `true` when the first argument
  * precedes the second. Defaults to {@link less}.
- *
- * @returns The upper bound, or the end of the range.
+ * @returns Position of that element, or the end of `range` when `val` precedes
+ * no element.
  */
 export function upper_bound<Range extends Array<any> | IForwardContainer<any>>(
   range: Range,

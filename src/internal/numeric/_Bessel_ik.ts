@@ -16,21 +16,24 @@ import { _Temme_gamma } from "./_Temme_gamma";
  * The order splits into `v = mu + nl` with `|mu| <= 1/2`. A continued fraction
  * (Lentz's method) gives `I'_v / I_v`, and downward recurrence carries it to
  * `mu`. `K_mu` and `K_(mu+1)` come from Temme's series when `x < 2` and from
- * Steed's continued fraction otherwise, scaled by `e^x` there so neither
- * function overflows early; the Wronskian normalizes `I`, and upward
- * recurrence, which is stable for `K`, returns to `v`. Below
- * {@link BesselSeries.LIMIT} the power series gives `I` instead.
+ * Steed's continued fraction otherwise. The Wronskian normalizes `I`, and
+ * upward recurrence, which is stable for `K`, returns to `v`. Below
+ * `BesselSeries.LIMIT` the power series gives `I` instead.
  *
- * @param v Nonnegative order.
- * @param x Positive argument.
- * @returns `[I_v(x), K_v(x)]`.
+ * Steed's fraction gives `K` times `e^x`, so the Wronskian gives `I` times
+ * `e^-x`. The scaled `K` does not underflow and the scaled `I` does not
+ * overflow until the last step removes the factors.
  *
- * @reference N. M. Temme, "On the numerical evaluation of the modified
- * Bessel function of the third kind", Journal of Computational Physics 19
- * (1975), pp. 324-337.
- * @reference I. J. Thompson and A. R. Barnett, "Modified Bessel functions
- * I_v(z) and K_v(z) of real order and complex argument, to selected
- * accuracy", Computer Physics Communications 47 (1987), pp. 245-257.
+ * @param v Order, nonnegative.
+ * @param x Argument, positive.
+ * @returns `[I_v(x), K_v(x)]`, both `NaN` when `v >= 1e6 + 1/2`, whose `nl`
+ * exceeds `MathUtil.MAX_ITERATIONS`.
+ * @see N. M. Temme, "On the numerical evaluation of the modified Bessel
+ * function of the third kind", Journal of Computational Physics 19 (1975),
+ * pp. 324-337.
+ * @see I. J. Thompson and A. R. Barnett, "Modified Bessel functions I_v(z) and
+ * K_v(z) of real order and complex argument, to selected accuracy", Computer
+ * Physics Communications 47 (1987), pp. 245-257.
  */
 export function _Bessel_ik(v: number, x: number): [number, number] {
   const nl: number = Math.floor(v + 0.5);
@@ -94,8 +97,16 @@ export function _Bessel_ik(v: number, x: number): [number, number] {
 }
 
 /**
- * Upward recurrence of `K`, which is stable for it, from `K_mu` and
- * `K_(mu+1)` to `K_(mu+nl)`.
+ * Carry `K` by upward recurrence from orders `mu` and `mu + 1` to `mu + nl`.
+ *
+ * The upward recurrence is stable for `K`.
+ *
+ * @param mu Order of `kmu`.
+ * @param nl Number of steps.
+ * @param x Argument, positive.
+ * @param kmu `K_mu(x)`.
+ * @param k1 `K_(mu+1)(x)`.
+ * @returns `K_(mu+nl)(x)`, scaled as `kmu` and `k1` are.
  */
 function _Upward(
   mu: number,
@@ -115,7 +126,11 @@ function _Upward(
 }
 
 /**
- * Temme's series for `K_mu(x)` and `K_(mu+1)(x)`, `|mu| <= 1/2`, `x < 2`.
+ * Evaluate `K_mu(x)` and `K_(mu+1)(x)` by Temme's series.
+ *
+ * @param mu Order in `[-1/2, 1/2]`.
+ * @param x Argument in `(0, 2)`.
+ * @returns `[K_mu(x), K_(mu+1)(x)]`.
  */
 function _Temme(mu: number, x: number): [number, number] {
   const [gam1, gam2, gampl, gammi]: [number, number, number, number] =
@@ -150,8 +165,11 @@ function _Temme(mu: number, x: number): [number, number] {
 }
 
 /**
- * Steed's continued fraction for `e^x K_mu(x)` and `e^x K_(mu+1)(x)`,
- * `x >= 2`.
+ * Evaluate `e^x K_mu(x)` and `e^x K_(mu+1)(x)` by Steed's continued fraction.
+ *
+ * @param mu Order in `[-1/2, 1/2]`.
+ * @param x Argument, at least `2`.
+ * @returns `[e^x K_mu(x), e^x K_(mu+1)(x)]`.
  */
 function _Steed(mu: number, x: number): [number, number] {
   let b: number = 2 * (1 + x);
@@ -184,6 +202,15 @@ function _Steed(mu: number, x: number): [number, number] {
   return [kmu, (kmu * (mu + x + 0.5 - a1 * h)) / x];
 }
 
+/**
+ * Relative change below which a series or continued fraction stops.
+ */
 const EPSILON: number = 1e-16;
+/**
+ * Smallest starting value of the continued fraction for `I'_v / I_v`.
+ */
 const TINY: number = 1e-300;
+/**
+ * Magnitude above which the downward recurrence scales its terms down.
+ */
 const RESCALE: number = 1e250;

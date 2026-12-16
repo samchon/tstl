@@ -10,10 +10,12 @@ import { IPushBack } from "../internal/container/partial/IPushBack";
 import { BackInsertIterator } from "./BackInsertIterator";
 
 /**
- * Create an output iterator that appends each assigned value.
+ * Create an iterator that appends each value assigned to it to `source`.
  *
- * @param source Array or container receiving the appended values.
- * @returns A back insertion iterator for the destination.
+ * Wraps a native array with {@link Vector.wrap}, so the values are appended
+ * to the array.
+ *
+ * @param source Array or container that receives the values.
  */
 export function back_inserter<Source extends Array<any> | IPushBack<any>>(
   source: Source,

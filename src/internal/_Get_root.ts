@@ -9,6 +9,10 @@ import { is_node } from "../utility/is_node";
 import { IGlobal } from "./IGlobal";
 
 /**
+ * Get the global object, initializing the identifier counter on the first call.
+ *
+ * Returns `global` on Node.js and `self` elsewhere, and caches it.
+ *
  * @internal
  */
 export function _Get_root(): IGlobal {
@@ -25,6 +29,8 @@ export function _Get_root(): IGlobal {
 }
 
 /**
+ * Cached global object; `null` before the first call of `_Get_root()`.
+ *
  * @internal
  */
 let __s_pRoot: IGlobal | null = null;

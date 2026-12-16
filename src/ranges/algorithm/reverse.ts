@@ -11,9 +11,11 @@ import { end } from "../../iterator/end";
 import { IBidirectionalContainer } from "../container/IBidirectionalContainer";
 
 /**
- * Reverse the order of the elements in place.
+ * Reverse the order of the elements in `range`.
  *
- * @param range Range modified in place.
+ * `std::ranges::reverse` returns the end of the range.
+ *
+ * @param range Range to reverse.
  */
 export function reverse<
   Range extends Array<any> | IBidirectionalContainer<any, any>,

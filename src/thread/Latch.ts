@@ -8,22 +8,33 @@
 import { ConditionVariable } from "./ConditionVariable";
 
 /**
- * One-shot counter for releasing asynchronous waiters when all arrivals have
- * been registered.
+ * Single-use counter that resolves its waiters when it reaches zero.
+ *
+ * Port of C++ `std::latch`. The counter can drop below zero, where C++ makes
+ * it a precondition violation; a counter at or below zero counts as reached.
+ * `wait_for()` and `wait_until()` extend the C++ interface. The static
+ * `max()` of C++ is absent.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
 export class Latch {
+  /**
+   * Condition variable that resolves the waiters.
+   */
   private cv_: ConditionVariable;
+  /**
+   * Arrivals still missing.
+   */
   private count_: number;
 
   /* ---------------------------------------------------------
         CONSTRUCTORS
     --------------------------------------------------------- */
   /**
-   * Create a latch with the specified initial count.
+   * Create a latch whose counter starts at `size`.
    *
-   * @param size Initial number of arrivals needed to release the latch.
+   * @param size Number of arrivals that resolves the waiters; a nonnegative
+   * integer.
    */
   public constructor(size: number) {
     this.cv_ = new ConditionVariable();
@@ -34,27 +45,31 @@ export class Latch {
         WAIT FUNCTIONS
     --------------------------------------------------------- */
   /**
-   * Wait until the latch counter reaches zero or below. A completed latch
-   * resolves immediately.
+   * Wait until the counter reaches zero.
    */
   public async wait(): Promise<void> {
     if (!this._Try_wait()) await this.cv_.wait();
   }
 
   /**
-   * Check the latch without waiting.
+   * Test whether the counter has reached zero, without waiting.
    *
-   * @returns Whether the counter is zero or below.
+   * @returns Promise resolving to `true` when the counter is zero or below.
    */
   public async try_wait(): Promise<boolean> {
     return this._Try_wait();
   }
 
   /**
-   * Wait for the latch counter to reach zero before the timeout elapses.
+   * Wait until the counter reaches zero, for at most `ms` milliseconds.
    *
-   * @param ms Maximum time to wait, in milliseconds.
-   * @returns `true` if the latch is complete or completes before the timeout.
+   * The wait runs on a `setTimeout()` timer. A nonpositive, infinite or `NaN`
+   * `ms` ends it on the next timer turn, and so does an `ms` above `2^31 - 1`
+   * in Node.js, where browsers wrap such an `ms` to a signed 32-bit integer.
+   *
+   * @param ms Maximum wait in milliseconds, from `0` to `2^31 - 1`.
+   * @returns Promise resolving to `true` when the counter reaches zero in
+   * time, or `false` on timeout.
    */
   public async wait_for(ms: number): Promise<boolean> {
     if (this._Try_wait()) return true;
@@ -62,16 +77,27 @@ export class Latch {
   }
 
   /**
-   * Wait for the latch counter to reach zero by the given deadline.
+   * Wait until the counter reaches zero, until `at` at most.
    *
-   * @param at Wall-clock deadline.
-   * @returns `true` if the latch is complete or completes before the deadline.
+   * The wait runs on a `setTimeout()` timer for the delay from the call to
+   * `at`, so a later change of the system clock does not move the deadline. A
+   * past `at` or an invalid `Date` ends the wait on the next timer turn, and so
+   * does an `at` more than `2^31 - 1` ms after the call in Node.js, where
+   * browsers wrap that delay to a signed 32-bit integer.
+   *
+   * @param at Deadline on the system clock, at most `2^31 - 1` ms after the
+   * call.
+   * @returns Promise resolving to `true` when the counter reaches zero in
+   * time, or `false` when the deadline passes first.
    */
   public async wait_until(at: Date): Promise<boolean> {
     if (this._Try_wait()) return true;
     else return await this.cv_.wait_until(at);
   }
 
+  /**
+   * Test whether the counter is zero or below.
+   */
   private _Try_wait(): boolean {
     return this.count_ <= 0;
   }
@@ -80,9 +106,12 @@ export class Latch {
         ARRIVAL FUNCTIONS
     ----------------------------------------------------------- */
   /**
-   * Register `n` arrivals. A count of zero or below releases the waiters.
+   * Decrease the counter by `n`.
    *
-   * @param n Number of arrivals to register. Defaults to `1`.
+   * When the counter reaches zero, the call resolves every waiter.
+   *
+   * @param n Number of arrivals to register; a nonnegative integer. Defaults to
+   * `1`.
    */
   public async count_down(n: number = 1): Promise<void> {
     this.count_ -= n;
@@ -90,9 +119,10 @@ export class Latch {
   }
 
   /**
-   * Register `n` arrivals and wait for the counter to reach zero.
+   * Decrease the counter by `n` and wait until it reaches zero.
    *
-   * @param n Number of arrivals to register. Defaults to `1`.
+   * @param n Number of arrivals to register; a nonnegative integer. Defaults to
+   * `1`.
    */
   public async arrive_and_wait(n: number = 1): Promise<void> {
     await this.count_down(n);

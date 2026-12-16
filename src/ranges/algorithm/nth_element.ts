@@ -14,14 +14,20 @@ import { IForwardContainer } from "../container/IForwardContainer";
 import { IRandomAccessContainer } from "../container/IRandomAccessContainer";
 
 /**
- * Partition the range so that `nth` holds the element it would have after
- * sorting. No element after `nth` precedes an element before it. Passing the
- * end as `nth` leaves the range unchanged.
+ * Rearrange `range` so that `nth` holds the element a sort puts there.
  *
- * @param range Range modified in place.
- * @param nth Position to select. Use the end iterator to leave the range
- * unchanged.
- * @param comp Strict ordering predicate. Return `true` when the first argument
+ * No element at or after `nth` precedes an element before `nth`. The order of
+ * the other elements within each of the two parts is unspecified. When `nth` is
+ * the end of `range`, the range is unchanged. `std::ranges::nth_element`
+ * returns the end of the range.
+ *
+ * Performs `O(N log N)` comparisons with `O(N)` extra storage, where N is the
+ * length of `range`. `std::ranges::nth_element` performs `O(N)` comparisons on
+ * average.
+ *
+ * @param range Range to rearrange.
+ * @param nth Position in `range` whose sorted element to select.
+ * @param comp Strict weak ordering: returns `true` when the first argument
  * precedes the second. Defaults to {@link less}.
  */
 export function nth_element<

@@ -13,13 +13,22 @@ import { end } from "../../iterator/end";
 import { IForwardContainer } from "../container/IForwardContainer";
 
 /**
- * Write the smallest elements in sorted order until the output range is full
- * or the input is exhausted.
+ * Copy the smallest elements of `range` in sorted order to `output`.
  *
- * @param range Input range.
- * @param output Destination range that limits the number of copied elements.
+ * Writes the `min(N, M)` smallest elements to the front of `output`, where N
+ * is the length of `range` and M that of `output`. Equivalent elements may
+ * change their relative order. `output` must not overlap `range`.
+ * `std::ranges::partial_sort_copy` requires a random-access output range and
+ * also returns the end of the input range.
  *
- * @returns The iterator immediately after the last value written.
+ * Performs `O(N log max(min(N, M), 2))` comparisons with `O(min(N, M))` extra
+ * storage.
+ *
+ * @param range Range to copy from.
+ * @param output Range to write to.
+ * @param comp Strict weak ordering: returns `true` when the first argument
+ * precedes the second. Defaults to {@link less}.
+ * @returns End of the written elements in `output`.
  */
 export function partial_sort_copy<
   Range extends Array<any> | IForwardContainer<any>,

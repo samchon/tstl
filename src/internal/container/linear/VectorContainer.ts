@@ -12,6 +12,12 @@ import { ArrayReverseIteratorBase } from "../../iterator/ArrayReverseIteratorBas
 import { ArrayContainer } from "./ArrayContainer";
 import { _Assign_arguments } from "./_Assign_arguments";
 
+/**
+ * Base class of the sequence containers stored in a native array.
+ *
+ * @template SourceT Container type that the iterators report as their source.
+ * @template ArrayT Derived container type, which the iterators index into.
+ */
 export abstract class VectorContainer<
   T,
   SourceT extends IContainer<T, SourceT, IteratorT, ReverseT, T>,
@@ -33,24 +39,44 @@ export abstract class VectorContainer<
     T
   >,
 > extends ArrayContainer<T, SourceT, ArrayT, IteratorT, ReverseT, T> {
+  /**
+   * Native array that stores the elements in order.
+   */
   protected data_!: T[];
 
   /* ---------------------------------------------------------
         CONSTRUCTORS
     --------------------------------------------------------- */
   /**
-   * Create an empty VectorContainer.
+   * Create a container without storage.
+   *
+   * The derived constructor assigns `data_`.
    */
   protected constructor() {
     super();
   }
 
   /**
-   * @inheritDoc
+   * Replace the elements with `n` copies of `val`.
+   *
+   * Iterators keep their indexes, so each then designates the new element at
+   * its index, or lies at or past the end.
+   *
+   * @param n Number of elements; a non-negative integer.
+   * @param val Value of each element.
    */
   public assign(n: number, val: T): void;
   /**
-   * @inheritDoc
+   * Replace the elements with those of the range `[begin, end)`.
+   *
+   * Iterators keep their indexes, so each then designates the new element at
+   * its index, or lies at or past the end.
+   *
+   * As in C++, the range must not lie in this container: every element then
+   * becomes `undefined`.
+   *
+   * @param begin Start of the range.
+   * @param end End of the range.
    */
   public assign<
     InputIterator extends Readonly<IForwardIterator<T, InputIterator>>,
@@ -61,14 +87,22 @@ export abstract class VectorContainer<
   }
 
   /**
-   * @inheritDoc
+   * Erase every element.
+   *
+   * Iterators keep their indexes, so each then lies at or past the end.
    */
   public clear(): void {
     this.data_.splice(0, this.data_.length);
   }
 
   /**
-   * @inheritDoc
+   * Change the number of elements to `n`.
+   *
+   * Shrinking erases elements from the back. Growing appends `undefined`,
+   * where C++ appends value-initialized elements. Iterators keep their
+   * indexes.
+   *
+   * @param n New number of elements; a non-negative integer.
    */
   public resize(n: number): void {
     if (n < this.data_.length) this.data_.length = n;
@@ -79,32 +113,45 @@ export abstract class VectorContainer<
         ACCESSORS
     ========================================================= */
   /**
-   * @inheritDoc
+   * Get the number of elements.
    */
   public size(): number {
     return this.data_.length;
   }
 
+  /**
+   * Read the element at an index without checking the index.
+   *
+   * @param index Zero-based index.
+   * @returns The element at `index`, or `undefined` outside `[0, size())`.
+   */
   protected _At(index: number): T {
     return this.data_[index];
   }
 
+  /**
+   * Write the element at an index without checking the index.
+   *
+   * @param index Zero-based index in `[0, size())`.
+   * @param val New value of the element.
+   */
   protected _Set(index: number, val: T): void {
     this.data_[index] = val;
   }
 
   /**
-   * Get the backing array. Mutations to the returned array are visible to the
-   * container.
+   * Get the native array that stores the elements.
    *
-   * @returns The live backing array.
+   * Mutating the array mutates the container.
    */
   public data(): Array<T> {
     return this.data_;
   }
 
   /**
-   * @inheritDoc
+   * Get a native iterator over the elements, for `for...of`.
+   *
+   * @returns The iterator of the native array, yielding the elements in order.
    */
   public [Symbol.iterator](): IterableIterator<T> {
     return this.data_[Symbol.iterator]();
@@ -118,19 +165,48 @@ export abstract class VectorContainer<
         INSERT
     --------------------------------------------------------- */
   /**
-   * @inheritDoc
+   * Append the elements in argument order.
+   *
+   * C++ containers have no `push`: TSTL adds it after `Array.prototype.push`.
+   * Takes amortized constant time per element. An iterator equal to `end()`
+   * before the call designates the first appended element afterward.
+   *
+   * @param items Elements to append.
+   * @returns The number of elements after the insertion.
    */
   public push(...items: T[]): number {
     return this.data_.push(...items);
   }
 
   /**
-   * @inheritDoc
+   * Append an element at the back.
+   *
+   * Takes amortized constant time. An iterator equal to `end()` before the
+   * call designates the new element afterward.
+   *
+   * @param val Element to append.
    */
   public push_back(val: T): void {
     this.data_.push(val);
   }
 
+  /**
+   * Insert the elements of `[first, last)` before `position`.
+   *
+   * When `position` is before the end, it cuts off the elements from `position`
+   * to the end, appends the range, and then appends the cut elements back as
+   * call arguments. It throws a native `RangeError` when the cut elements
+   * outnumber the engine's limit on call arguments. A throw from that call or
+   * from reading the range loses the cut elements: the container keeps the
+   * elements before `position` and the range elements appended before the
+   * throw.
+   *
+   * @param position Position to insert before, in `[begin(), end()]`.
+   * @param first Start of the range.
+   * @param last End of the range.
+   * @returns An iterator to the first inserted element, or `position` when the
+   * range is empty.
+   */
   protected _Insert_by_range<
     InputIterator extends Readonly<IForwardIterator<T, InputIterator>>,
   >(position: IteratorT, first: InputIterator, last: InputIterator): IteratorT {
@@ -162,10 +238,21 @@ export abstract class VectorContainer<
   /* ---------------------------------------------------------
         ERASE
     --------------------------------------------------------- */
+  /**
+   * Erase the last element of the nonempty container.
+   */
   protected _Pop_back(): void {
     this.data_.pop();
   }
 
+  /**
+   * Erase the elements in `[first, last)` without checking the iterators.
+   *
+   * @param first Start of the range, with an index in `[0, size())`.
+   * @param last End of the range, at or after `first`; an index past the end
+   * stands for `end()`.
+   * @returns An iterator at the index of `first`.
+   */
   protected _Erase_by_range(first: IteratorT, last: IteratorT): IteratorT {
     // ERASE ELEMENTS
     if (last.index() >= this.size()) {
@@ -180,7 +267,13 @@ export abstract class VectorContainer<
         UTILITIES
     --------------------------------------------------------------- */
   /**
-   * @inheritDoc
+   * Test whether this container and `obj` share one native array.
+   *
+   * It compares the storage, not the elements: containers with equal elements
+   * in separate arrays are unequal. {@link equal_to} calls it, so it also
+   * decides whether iterators of the two containers can be equal.
+   *
+   * @param obj Container to compare with.
    */
   public equals(obj: SourceT): boolean {
     // ONLY A VECTOR IS ITS OWN SOURCE AND COMPARED, BUT A TYPE PARAMETER
@@ -189,7 +282,14 @@ export abstract class VectorContainer<
   }
 
   /**
-   * @inheritDoc
+   * Exchange the elements of this container and `obj`.
+   *
+   * Takes constant time. Iterators stay with their containers and keep their
+   * indexes, so each then designates the exchanged element at its index, or
+   * lies at or past the end; C++ iterators instead follow their elements into
+   * the other container.
+   *
+   * @param obj Container to exchange the elements with.
    */
   public swap(obj: SourceT): void {
     // ONLY A VECTOR IS ITS OWN SOURCE AND SWAPPED, AS AN ORDERED CONTAINER
@@ -199,7 +299,10 @@ export abstract class VectorContainer<
   }
 
   /**
-   * @inheritDoc
+   * Get the native array that stores the elements.
+   *
+   * It returns the storage itself, not a copy, so mutating the array mutates
+   * the container.
    */
   public toJSON(): Array<T> {
     return this.data_;

@@ -9,7 +9,13 @@ import { IBidirectionalIterator } from "./IBidirectionalIterator";
 import { IReversableIterator } from "./IReversableIterator";
 
 /**
- * Iterator that traverses an underlying range in reverse order.
+ * Iterator that traverses a range backward through a base iterator.
+ *
+ * Corresponds to C++ `std::reverse_iterator`: it designates the element
+ * before its base.
+ *
+ * @template Base Type of the base iterator.
+ * @template This Implementing reverse iterator type.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
@@ -19,10 +25,10 @@ export interface IReverseIterator<
   This extends IReverseIterator<T, Base, This>,
 > extends IBidirectionalIterator<T, This> {
   /**
-   * Get the underlying forward iterator. It is one forward step past the
-   * element that the reverse iterator designates.
+   * Get the base iterator.
    *
-   * @returns The base iterator of this reverse position.
+   * It designates the position after the element that this reverse iterator
+   * designates.
    */
   base(): Base;
 }

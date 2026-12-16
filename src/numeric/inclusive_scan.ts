@@ -12,6 +12,22 @@ import { IForwardIterator } from "../iterator/IForwardIterator";
 import { plus } from "./plus";
 import { transform_inclusive_scan } from "./transform_inclusive_scan";
 
+/**
+ * Write the inclusive prefix sums of `[first, last)` to the output range.
+ *
+ * The `i`th output, counting from `0`, combines the first `i + 1` elements
+ * from left to right, after `init` when it is given. `output` may equal
+ * `first`.
+ *
+ * @param first Start of the range.
+ * @param last End of the range.
+ * @param output Start of the output range.
+ * @param adder Binary operation combining the running sum with the next
+ * element. Defaults to {@link plus}.
+ * @param init Value combined before the first element. When omitted, the
+ * first output is the first element.
+ * @returns End of the output range.
+ */
 export function inclusive_scan<
   InputIterator extends Readonly<
     IForwardIterator<IPointer.ValueType<InputIterator>, InputIterator>

@@ -13,10 +13,15 @@ import { end } from "../../iterator/end";
 import { IRandomAccessContainer } from "../container/IRandomAccessContainer";
 
 /**
- * Sort an existing heap in place under the same ordering used to build it.
+ * Sort the heap `range` in place.
  *
- * @param range Input range.
- * @param comp Strict ordering predicate. Return `true` when the first argument
+ * The range must be a heap under `comp`. Equivalent elements may change their
+ * relative order. `std::ranges::sort_heap` returns the end of the range.
+ *
+ * Performs `O(N log N)` comparisons, where N is the length of `range`.
+ *
+ * @param range Heap to sort.
+ * @param comp Strict weak ordering: returns `true` when the first argument
  * precedes the second. Defaults to {@link less}.
  */
 export function sort_heap<

@@ -10,19 +10,18 @@ import { lgamma } from "./lgamma";
 import { tgamma } from "./tgamma";
 
 /**
- * Evaluate the Riemann zeta function for the real argument `arg`.
+ * Evaluate the Riemann zeta function `ζ(arg)`.
  *
- * Nonnegative arguments use Borwein's accelerated alternating series;
- * negative ones use the functional equation, which also gives exact zeros
- * at the negative even integers.
+ * Nonnegative arguments use Borwein's accelerated alternating series.
+ * Negative ones use the functional equation, which also gives exact zeros at
+ * the negative even integers.
  *
- * @param arg Real argument.
- * @returns The zeta function value, with `Infinity` at `1`.
- *
- * @reference http://en.cppreference.com/w/cpp/numeric/special_math/riemann_zeta
- * @reference P. Borwein, "An efficient algorithm for the Riemann zeta
- * function", Canadian Mathematical Society Conference Proceedings 27 (2000),
- * pp. 29-34.
+ * @param arg Argument.
+ * @returns `ζ(arg)`: `Infinity` at `1`, `1` at `Infinity` and `NaN` at
+ * `-Infinity`.
+ * @see P. Borwein, "An efficient algorithm for the Riemann zeta function",
+ * Canadian Mathematical Society Conference Proceedings 27 (2000), pp. 29-34.
+ * @see https://dlmf.nist.gov/25.4.E2
  */
 export function riemann_zeta(arg: number): number {
   if (arg === 1) return Infinity;
@@ -32,8 +31,15 @@ export function riemann_zeta(arg: number): number {
 }
 
 /**
- * Borwein's algorithm 2: an alternating series for `(1 - 2^(1-s)) ζ(s)`
- * whose error falls below `3 / (3 + √8)^n`.
+ * Evaluate `ζ(s)` for `s >= 0` by Borwein's algorithm 2.
+ *
+ * Sums the alternating series for `(1 - 2^(1-s)) ζ(s)` over `n = 30` terms,
+ * whose error falls, for `s >= 1/2`, below `3 / (3 + √8)^n`, then divides
+ * by `1 - 2^(1-s)`.
+ *
+ * @param s Argument, nonnegative.
+ * @see P. Borwein, "An efficient algorithm for the Riemann zeta function",
+ * Canadian Mathematical Society Conference Proceedings 27 (2000), pp. 29-34.
  */
 function _Borwein(s: number): number {
   const n: number = D.length - 1;
@@ -48,8 +54,13 @@ function _Borwein(s: number): number {
 }
 
 /**
- * The functional equation `ζ(s) = 2^s π^(s-1) sin(πs/2) Γ(1-s) ζ(1-s)`,
- * through logarithms once `Γ(1-s)` would overflow.
+ * Evaluate `ζ(s)` for `s < 0` by the functional equation.
+ *
+ * Computes `2^s π^(s-1) sin(πs/2) Γ(1-s) ζ(1-s)`, through logarithms once
+ * `1 - s` reaches `GAMMA_LIMIT`, below the point where `Γ(1-s)` overflows.
+ *
+ * @param s Argument, negative.
+ * @see https://eel.is/c++draft/sf.cmath.riemann.zeta
  */
 function _Negative(s: number): number {
   if (s % 2 === 0) return 0;
@@ -73,7 +84,10 @@ function _Negative(s: number): number {
 }
 
 /**
- * `d_k = n Σ_{i=0..k} (n+i-1)! 4^i / ((n-i)! (2i)!)` for `k = 0..n`.
+ * Compute the coefficients of Borwein's algorithm 2.
+ *
+ * @param n Number of terms.
+ * @returns `d_k = n Σ_{i=0..k} (n+i-1)! 4^i / ((n-i)! (2i)!)` for `k = 0..n`.
  */
 function _Borwein_coefficients(n: number): number[] {
   const output: number[] = [];
@@ -88,8 +102,16 @@ function _Borwein_coefficients(n: number): number[] {
   return output;
 }
 
-/** Terms of Borwein's series: `3 / (3 + √8)^30` is below `1e-22`. */
+/**
+ * Coefficients of Borwein's series for 30 terms.
+ *
+ * The error bound `3 / (3 + √8)^30` is below `1e-22`.
+ */
 const D: number[] = _Borwein_coefficients(30);
 
-/** Argument below which `Γ` stays finite. */
+/**
+ * Argument of `Γ` from which the functional equation uses logarithms.
+ *
+ * It lies below the point where `Γ` overflows.
+ */
 const GAMMA_LIMIT: number = 170;

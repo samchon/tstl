@@ -11,9 +11,13 @@ import { end } from "../../iterator/end";
 import { IRandomAccessContainer } from "../container/IRandomAccessContainer";
 
 /**
- * Randomly permute the range in place using `Math.random`.
+ * Randomly permute the elements of `range`.
  *
- * @param range Range modified in place.
+ * Every permutation is equally likely. Draws from `Math.random`, where C++
+ * takes a uniform random bit generator. `std::ranges::shuffle` returns the end
+ * of the range.
+ *
+ * @param range Range to permute.
  */
 export function shuffle<Range extends Array<any> | IRandomAccessContainer<any>>(
   range: Range,

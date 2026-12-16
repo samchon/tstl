@@ -11,15 +11,14 @@ import { Comparator } from "../internal/functional/Comparator";
 import { IForwardIterator } from "../iterator/IForwardIterator";
 
 /**
- * Find the end of the longest sorted prefix under `comp`.
+ * Find the end of the longest sorted prefix of `[first, last)`.
  *
  * @param first Start of the range.
- * @param last Exclusive end of the range.
- * @param comp Strict ordering predicate. Return `true` when the first argument
+ * @param last End of the range.
+ * @param comp Strict weak ordering: returns `true` when the first argument
  * precedes the second. Defaults to {@link less}.
- *
- * @returns The first iterator out of order, or the end of the range if it is
- * sorted.
+ * @returns Position of the first element that precedes its predecessor, or
+ * `last` when the range is sorted.
  */
 export function is_sorted_until<
   InputIterator extends Readonly<

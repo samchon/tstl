@@ -11,6 +11,17 @@ import { Operator } from "../internal/functional/Operator";
 import { IForwardIterator } from "../iterator/IForwardIterator";
 import { plus } from "./plus";
 
+/**
+ * Fold the elements of `[first, last)` into an initial value in order.
+ *
+ * @param first Start of the range.
+ * @param last End of the range.
+ * @param init Initial value.
+ * @param op Binary operation applied as `init = op(init, element)` for each
+ * element. Defaults to {@link plus}.
+ * @returns The final value of `init`, which is `init` itself for an empty
+ * range.
+ */
 export function accumulate<
   InputIterator extends General<
     IForwardIterator<IPointer.ValueType<InputIterator>, InputIterator>

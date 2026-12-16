@@ -12,13 +12,10 @@ import { IForwardIterator } from "../../iterator/IForwardIterator";
 import { IContainer } from "./IContainer";
 
 /**
- * Sequence that supports positional insertion and resizing.
+ * Sequence container with positional insertion and resizing.
  *
- * @template T Stored elements' type
- * @template SourceT Derived type extending this {@link ILinearContainer}
- * @template IteratorT Iterator type
- * @template ReverseT Reverse iterator type
- * @template PElem Parent type of *T*, used for inserting elements through {@link assign} and {@link insert}.
+ * @template SourceT Container type that the iterators report as their source.
+ * @template PElem Supertype of `T` that `push` accepts.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
@@ -47,18 +44,22 @@ export interface ILinearContainer<
         CONSTRUCTORS
     --------------------------------------------------------- */
   /**
-   * Replace the contents with `n` copies of the supplied value.
+   * Replace the elements with `n` copies of `val`.
    *
-   * @param n Number of initial elements.
-   * @param val Value assigned to each element.
+   * Invalidates the iterators to the replaced elements.
+   *
+   * @param n Number of elements; a non-negative integer.
+   * @param val Value of each element.
    */
   assign(n: number, val: T): void;
 
   /**
-   * Replace the contents with the elements in the half-open input range.
+   * Replace the elements with those of the range `[first, last)`.
    *
-   * @param first Start of the input range.
-   * @param last Exclusive end of the input range.
+   * Invalidates the iterators to the replaced elements.
+   *
+   * @param first Start of the range.
+   * @param last End of the range.
    */
   assign<InputIterator extends Readonly<IForwardIterator<T, InputIterator>>>(
     first: InputIterator,
@@ -66,10 +67,13 @@ export interface ILinearContainer<
   ): void;
 
   /**
-   * Resize to `n` elements, removing from the back or appending default
-   * values. The default value is determined by the concrete container.
+   * Change the number of elements to `n`.
    *
-   * @param n New number of elements.
+   * Shrinking erases elements from the back. Growing appends `undefined`,
+   * where C++ appends value-initialized elements. A {@link VectorBoolean}
+   * appends `false`, as C++ does.
+   *
+   * @param n New number of elements; a non-negative integer.
    */
   resize(n: number): void;
 
@@ -77,16 +81,18 @@ export interface ILinearContainer<
         ACCESSORS
     --------------------------------------------------------- */
   /**
-   * Read the last element of the nonempty container.
+   * Get the last element.
    *
-   * @returns The last element.
+   * The container must be nonempty.
    */
   back(): T;
 
   /**
-   * Replace the last element of the nonempty container.
+   * Replace the last element.
    *
-   * @param val New value for the last element.
+   * The container must be nonempty.
+   *
+   * @param val New value of the last element.
    */
   back(val: T): void;
 
@@ -94,41 +100,48 @@ export interface ILinearContainer<
         ELEMENTS I/O
     --------------------------------------------------------- */
   /**
-   * @inheritDoc
+   * Append an element at the back.
+   *
+   * @param val Element to append.
    */
   push_back(val: T): void;
 
   /**
-   * Remove the last element of the sequence.
+   * Erase the last element.
+   *
+   * The container must be nonempty. Invalidates the iterators to the erased
+   * element.
    */
   pop_back(): void;
 
   /**
-   * Insert one element at the given position.
+   * Insert an element before `pos`.
    *
-   * @param pos Position before which to insert.
-   * @param val Value to insert.
+   * @param pos Position to insert before.
+   * @param val Element to insert.
    * @returns An iterator to the inserted element.
    */
   insert(pos: IteratorT, val: T): IteratorT;
 
   /**
-   * Insert `n` copies of the supplied value.
+   * Insert `n` copies of `val` before `pos`.
    *
-   * @param pos Position before which to insert.
-   * @param n Number of elements to insert.
-   * @param val Value to insert repeatedly.
-   * @returns An iterator to the first inserted element.
+   * @param pos Position to insert before.
+   * @param n Number of copies; a non-negative integer.
+   * @param val Element to insert.
+   * @returns An iterator to the first inserted element, or to the insertion
+   * position when `n` is 0.
    */
   insert(pos: IteratorT, n: number, val: T): IteratorT;
 
   /**
-   * Insert the elements in the half-open input range.
+   * Insert the elements of `[first, last)` before `pos`.
    *
-   * @param pos Position before which to insert.
-   * @param first Start of the input range.
-   * @param last Exclusive end of the input range.
-   * @returns An iterator to the first inserted element.
+   * @param pos Position to insert before.
+   * @param first Start of the range.
+   * @param last End of the range.
+   * @returns An iterator to the first inserted element, or to the insertion
+   * position when the range is empty.
    */
   insert<InputIterator extends Readonly<IForwardIterator<T, InputIterator>>>(
     pos: IteratorT,
@@ -137,11 +150,17 @@ export interface ILinearContainer<
   ): IteratorT;
 }
 
+/**
+ * Iterator types of {@link ILinearContainer}.
+ */
 export namespace ILinearContainer {
   /**
-   * Iterator over the elements of `ILinearContainer`.
+   * Iterator of an {@link ILinearContainer}.
    *
-   * @author Jenogho Nam <http://samchon.org>
+   * @template ElemT Supertype of `T` that the source container's `push`
+   * accepts.
+   *
+   * @author Jeongho Nam <http://samchon.org>
    */
   export type Iterator<
     T extends ElemT,
@@ -164,9 +183,12 @@ export namespace ILinearContainer {
   > = IContainer.Iterator<T, SourceT, IteratorT, ReverseT, ElemT>;
 
   /**
-   * Iterator for reverse traversal of `ILinearContainer`.
+   * Reverse iterator of an {@link ILinearContainer}.
    *
-   * @author Jenogho Nam <http://samchon.org>
+   * @template ElemT Supertype of `T` that the source container's `push`
+   * accepts.
+   *
+   * @author Jeongho Nam <http://samchon.org>
    */
   export type ReverseIterator<
     T extends ElemT,

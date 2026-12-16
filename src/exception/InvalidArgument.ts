@@ -8,15 +8,17 @@
 import { LogicError } from "./LogicError";
 
 /**
- * Logic error for an invalid argument.
+ * Exception for an invalid argument.
+ *
+ * Port of C++ `std::invalid_argument`.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
 export class InvalidArgument extends LogicError {
   /**
-   * Create the exception with the supplied error details.
+   * Create an exception with a message.
    *
-   * @param message The error message.
+   * @param message Explanatory text that `what()` returns.
    */
   public constructor(message: string) {
     super(message);

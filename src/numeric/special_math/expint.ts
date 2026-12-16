@@ -11,15 +11,14 @@ import { MathUtil } from "../../internal/numeric/MathUtil";
  * Evaluate the real exponential integral `Ei(x)`.
  *
  * Positive arguments sum the power series up to `x = 50` and the asymptotic
- * series beyond it. Negative arguments use `Ei(-t) = -E1(t)`,
- * with the power series of `E1` up to `t = 1` and its continued fraction
- * beyond.
+ * series beyond it. Negative arguments use `Ei(-t) = -E1(t)`, with the power
+ * series of `E1` up to `t = 1` and its continued fraction beyond.
  *
- * @param x Real argument.
- * @returns `Ei(x)`, with `-Infinity` at zero.
- *
- * @reference M. Abramowitz and I. A. Stegun, "Handbook of Mathematical
- * Functions", formulas 5.1.10, 5.1.11 and 5.1.22.
+ * @param x Argument.
+ * @returns `Ei(x)`, `-Infinity` at zero.
+ * @see M. Abramowitz and I. A. Stegun, "Handbook of Mathematical Functions",
+ * formulas 5.1.10, 5.1.11 and 5.1.22.
+ * @see https://dlmf.nist.gov/6.12.E2
  */
 export function expint(x: number): number {
   if (x === 0) return -Infinity;
@@ -30,7 +29,11 @@ export function expint(x: number): number {
   else return _Ei_series(x);
 }
 
-/** `Ei(x) = γ + ln x + Σ x^k / (k k!)`. */
+/**
+ * Evaluate `Ei(x)` by its power series `γ + ln x + Σ x^k / (k k!)`.
+ *
+ * @param x Argument, positive.
+ */
 function _Ei_series(x: number): number {
   let term: number = 1;
   let sum: number = 0;
@@ -42,7 +45,13 @@ function _Ei_series(x: number): number {
   return EULER + Math.log(x) + sum;
 }
 
-/** `Ei(x) ~ (e^x / x) Σ k! / x^k`, cut where the terms stop mattering. */
+/**
+ * Evaluate `Ei(x)` by its asymptotic series `(e^x / x) Σ k! / x^k`.
+ *
+ * The sum stops before the first term below `EPSILON` times the sum.
+ *
+ * @param x Argument above `ASYMPTOTIC_LIMIT`.
+ */
 function _Ei_asymptotic(x: number): number {
   let term: number = 1;
   let sum: number = 1;
@@ -56,7 +65,14 @@ function _Ei_asymptotic(x: number): number {
   return (half / x) * half * sum;
 }
 
-/** `E1(t)` for `t > 0`. */
+/**
+ * Evaluate the exponential integral `E1(t)`.
+ *
+ * Sums the power series up to `t = 1`, and evaluates the continued fraction
+ * by Lentz's method beyond.
+ *
+ * @param t Argument, positive.
+ */
 function _E1(t: number): number {
   if (t <= 1) {
     // E1(t) = -γ - ln t - Σ (-t)^k / (k k!)
@@ -88,9 +104,20 @@ function _E1(t: number): number {
   return h * Math.exp(-t);
 }
 
+/**
+ * Euler-Mascheroni constant `γ`.
+ */
 const EULER: number = 0.5772156649015329;
+/**
+ * Relative change below which a series or continued fraction stops.
+ */
 const EPSILON: number = 1e-16;
+/**
+ * Stand-in for zero that starts Lentz's method.
+ */
 const TINY: number = 1e-300;
 
-/** Above it, the asymptotic series reaches double precision. */
+/**
+ * Argument above which the asymptotic series reaches double precision.
+ */
 const ASYMPTOTIC_LIMIT: number = 50;

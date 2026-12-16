@@ -11,7 +11,7 @@ import { Comparator } from "../../functional/Comparator";
 import { IAssociativeContainer } from "./IAssociativeContainer";
 
 /**
- * Shared operations for ordered lookup and comparator access.
+ * Interface of ordered containers, which traverse keys in comparator order.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
@@ -50,40 +50,45 @@ export interface ITreeContainer<
     Elem
   > {
   /**
-   * Get the ordering predicate used for keys.
-   *
-   * @returns The key comparator.
+   * Get the strict weak ordering of the keys.
    */
   key_comp(): Comparator<Key>;
 
   /**
-   * Get the ordering predicate used for stored values.
-   *
-   * @returns The value comparator.
+   * Get the strict weak ordering of the elements, which compares their keys.
    */
   value_comp(): Comparator<Elem>;
 
   /**
    * Find the first element whose key does not precede `key`.
    *
+   * Takes `O(log N)` time.
+   *
    * @param key Key to search for.
-   * @returns The lower bound, or the end iterator.
+   * @returns An iterator to the element, or `end()` when every key precedes
+   * `key`.
    */
   lower_bound(key: Key): IteratorT;
 
   /**
    * Find the first element whose key follows `key`.
    *
+   * Takes `O(log N)` time.
+   *
    * @param key Key to search for.
-   * @returns The upper bound, or the end iterator.
+   * @returns An iterator to the element, or `end()` when no key follows
+   * `key`.
    */
   upper_bound(key: Key): IteratorT;
 
   /**
-   * Find the half-open range of elements whose keys are equivalent to `key`.
+   * Find the range of the elements with a key equivalent to `key`.
+   *
+   * Takes `O(log N)` time.
    *
    * @param key Key to search for.
-   * @returns The lower and upper bounds. They coincide if the key is absent.
+   * @returns The pair of `lower_bound(key)` and `upper_bound(key)`, which
+   * are equal when no key is equivalent.
    */
   equal_range(key: Key): Pair<IteratorT, IteratorT>;
 }

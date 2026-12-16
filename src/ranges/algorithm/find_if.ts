@@ -12,12 +12,11 @@ import { end } from "../../iterator/end";
 import { IForwardContainer } from "../container/IForwardContainer";
 
 /**
- * Find the first element that satisfies `pred`.
+ * Find the first element of `range` that satisfies `pred`.
  *
  * @param range Range to search.
- * @param pred Predicate to test each element.
- *
- * @returns The first matching iterator, or the end of the range.
+ * @param pred Predicate applied to each element.
+ * @returns Position of the first match, or the end of `range` when none exists.
  */
 export function find_if<Range extends Array<any> | IForwardContainer<any>>(
   range: Range,

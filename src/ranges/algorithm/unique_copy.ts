@@ -15,13 +15,17 @@ import { end } from "../../iterator/end";
 import { IForwardContainer } from "../container/IForwardContainer";
 
 /**
- * Copy only the first element of each consecutive run of equivalent elements.
+ * Copy the first element of each run of equal elements of `range`.
  *
- * @param range Input range.
- * @param output Iterator to the start of the destination.
- * @param pred Predicate for equivalence. Defaults to {@link equal_to}.
+ * Each element compares with the last element copied, as
+ * `pred(copied, element)`. The output range must not overlap the input.
+ * `std::ranges::unique_copy` also returns the end of the input range.
  *
- * @returns The iterator immediately after the last value written.
+ * @param range Range to copy from.
+ * @param output Start of the output range.
+ * @param pred Equivalence relation: returns `true` when the arguments are
+ * equal. Defaults to {@link equal_to}.
+ * @returns End of the output range.
  */
 export function unique_copy<
   Range extends Array<any> | IForwardContainer<any>,

@@ -8,15 +8,17 @@
 import { LogicError } from "./LogicError";
 
 /**
- * Logic error for a requested length outside the supported limits.
+ * Exception for a length beyond the maximum that an object supports.
+ *
+ * Port of C++ `std::length_error`.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
 export class LengthError extends LogicError {
   /**
-   * Create the exception with the supplied error details.
+   * Create an exception with a message.
    *
-   * @param message The error message.
+   * @param message Explanatory text that `what()` returns.
    */
   public constructor(message: string) {
     super(message);

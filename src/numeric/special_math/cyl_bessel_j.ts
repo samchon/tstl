@@ -10,14 +10,36 @@ import { MathUtil } from "../../internal/numeric/MathUtil";
 import { _Bessel_jy } from "../../internal/numeric/_Bessel_jy";
 
 /**
- * Evaluate the cylindrical Bessel function of the first kind, `Jν(x)`.
+ * Evaluate the cylindrical Bessel function of the first kind `J_n(x)`.
  *
- * @param n Order of the Bessel function.
- * @param x Real argument.
- * @throws {@link InvalidArgument} when `x` is negative and `n` is fractional,
- * or `x` is zero and `n` is nonzero.
+ * A negative integer `n` uses `J_n = (-1)^n J_(-n)`, and a negative
+ * fractional one `J_n = cos(nπ) J_(-n) + sin(nπ) Y_(-n)`. A negative `x` uses
+ * `J_n(-x) = (-1)^n J_n(x)`, which requires an integer `n`; C++ reports a
+ * domain error for every `x < 0`. At `x = 0` the result is `1` for `n = 0`,
+ * and TSTL throws for any other `n`, where C++ returns `0` for `n > 0` and
+ * `NaN` for a `NaN` order.
  *
- * @reference https://en.wikipedia.org/wiki/Bessel_function#Bessel_functions_of_the_first_kind:_J.CE.B1
+ * For a finite `x` that the call accepts, the result is `0` for `n = Infinity`,
+ * and `NaN` when the evaluation would take more than `1e6` recurrence steps:
+ * for `|n| >= 1e6 + 1/2` when `|x| < 2`, and for `|n| - |x| >= 1e6 - 1/2`
+ * otherwise. Where `|x| >= 1`, except where `|x| >= 1000` and `n² < |x| / 4`,
+ * the result comes through a continued fraction, so its error grows with `|x|`,
+ * to about `1e-7` of the amplitude `√(J_n² + Y_n²)` at `|x| = 1e5`. The
+ * fraction stops after `1e6` terms, so such a result is wrong once `|x| - |n|`
+ * exceeds about `1e6`: `cyl_bessel_j(553, 1.2e6)` is `-4.63e-4`, where
+ * `J_553(1.2e6)` is `-6.45e-4`. C++ leaves `n >= 128` implementation-defined.
+ *
+ * C++ returns `NaN` for every `NaN` argument. TSTL throws for a `NaN` `n` with
+ * `x < 0` and returns `0` for it with `x = Infinity`, and returns `0` for a
+ * `NaN` `x` with `n = Infinity`.
+ *
+ * @param n Order.
+ * @param x Argument.
+ * @throws {@link InvalidArgument} when `x < 0` and `n` is neither an integer
+ * nor infinite, or when `x = 0` and `n` is not `0`.
+ * @see https://en.wikipedia.org/wiki/Bessel_function#Bessel_functions_of_the_first_kind:_J.CE.B1
+ * @see https://dlmf.nist.gov/10.4.E1
+ * @see https://dlmf.nist.gov/10.2.E3
  */
 export function cyl_bessel_j(n: number, x: number): number {
   // VALIDATION
@@ -42,7 +64,11 @@ export function cyl_bessel_j(n: number, x: number): number {
   return MathUtil.cos_pi(n) * j + MathUtil.sin_pi(n) * y;
 }
 
-/** `(-1)^n` for an integer `n`. */
+/**
+ * Compute `(-1)^n`.
+ *
+ * @param n Integer exponent.
+ */
 function _Parity(n: number): number {
   return n % 2 === 0 ? 1 : -1;
 }

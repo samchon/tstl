@@ -13,13 +13,20 @@ import { end } from "../../iterator/end";
 import { IForwardContainer } from "../container/IForwardContainer";
 
 /**
- * Find the last contiguous occurrence of the second range in the first range.
+ * Find the last occurrence of `range2` within `range1`.
  *
- * @param range1 First input range.
- * @param range2 Second input range.
+ * Elements compare with {@link equal_to}. `std::ranges::find_end` also returns
+ * the end of the match.
  *
- * @returns The start of the last match, or the end of the first range if no
- * match exists.
+ * Performs at most `M * (N - M + 1) + M * (M - 1) / 2` comparisons when
+ * `N >= M` and `N * (N + 1) / 2` when `N < M`, where N and M are the lengths of
+ * `range1` and `range2`. `std::ranges::find_end` bounds them at
+ * `M * (N - M + 1)` when `N >= M` and at zero otherwise.
+ *
+ * @param range1 Range to search.
+ * @param range2 Sequence to search for.
+ * @returns Start of the last occurrence, or the end of `range1` when none
+ * exists or `range2` is empty.
  */
 export function find_end<
   Range1 extends Array<any> | IForwardContainer<any>,
@@ -27,14 +34,20 @@ export function find_end<
 >(range1: Range1, range2: Range2): IForwardContainer.IteratorType<Range1>;
 
 /**
- * Find the last contiguous occurrence of the second range in the first range.
+ * Find the last occurrence of `range2` within `range1`.
  *
- * @param range1 First input range.
- * @param range2 Second input range.
- * @param pred Predicate for equivalence.
+ * `std::ranges::find_end` also returns the end of the match.
  *
- * @returns The start of the last match, or the end of the first range if no
- * match exists.
+ * Performs at most `M * (N - M + 1) + M * (M - 1) / 2` applications of `pred`
+ * when `N >= M` and `N * (N + 1) / 2` when `N < M`, where N and M are the
+ * lengths of `range1` and `range2`. `std::ranges::find_end` bounds them at
+ * `M * (N - M + 1)` when `N >= M` and at zero otherwise.
+ *
+ * @param range1 Range to search.
+ * @param range2 Sequence to search for.
+ * @param pred Binary predicate: returns `true` when the arguments match.
+ * @returns Start of the last occurrence, or the end of `range1` when none
+ * exists or `range2` is empty.
  */
 export function find_end<
   Range1 extends Array<any> | IForwardContainer<any>,

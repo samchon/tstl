@@ -12,15 +12,19 @@ import { General } from "../internal/functional/General";
 import { IForwardIterator } from "../iterator/IForwardIterator";
 
 /**
- * Compact consecutive equivalent elements in place, keeping the first element
- * of each run. Erase the trailing range separately if the container should
- * shrink.
+ * Remove all but the first of each run of equal elements in `[first, last)`.
+ *
+ * Each element compares with the last element kept, as `pred(kept, element)`.
+ * The kept elements move to the front in their original order. The elements
+ * from the returned position to `last` keep their former values, which C++
+ * leaves unspecified. The container keeps its size; erase from the returned
+ * position to `last` to shrink it.
  *
  * @param first Start of the range.
- * @param last Exclusive end of the range.
- * @param pred Predicate for equivalence. Defaults to {@link equal_to}.
- *
- * @returns The new logical end of the compacted range.
+ * @param last End of the range.
+ * @param pred Equivalence relation: returns `true` when the arguments are
+ * equal. Defaults to {@link equal_to}.
+ * @returns End of the kept elements.
  */
 export function unique<
   InputIterator extends General<

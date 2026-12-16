@@ -9,11 +9,20 @@ import { ILockable } from "../base/thread/ILockable";
 import { SharedTimedMutex } from "./SharedTimedMutex";
 
 /**
- * Asynchronous mutex with one exclusive owner at a time.
+ * Mutex that one caller holds at a time.
+ *
+ * Port of C++ `std::mutex`. Requests are granted in arrival order.
+ *
+ * The mutex records no owner. Any caller can release it, where C++ requires
+ * the owning thread. A lock request from a caller that already holds the
+ * mutex waits like any other request, where C++ leaves it undefined.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
 export class Mutex implements ILockable {
+  /**
+   * Mutex that implements the operations.
+   */
   private mutex_: SharedTimedMutex;
 
   /* ---------------------------------------------------------

@@ -10,11 +10,14 @@ import { IBidirectionalIterator } from "./IBidirectionalIterator";
 import { advance } from "./advance";
 
 /**
- * Return an iterator `n` positions before `it`.
+ * Get the iterator `n` positions before `it`.
+ *
+ * Takes constant time when `n` is `1` or `it` has `advance()`, and time
+ * linear in `n` otherwise.
  *
  * @param it Starting iterator.
- * @param n Number of steps backward. Defaults to `1`.
- * @returns The resulting iterator.
+ * @param n Integer number of positions; a negative value moves forward.
+ * Defaults to `1`.
  */
 export function prev<
   BidirectionalIterator extends IBidirectionalIterator<

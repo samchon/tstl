@@ -15,16 +15,19 @@ import { end } from "../../iterator/end";
 import { IForwardContainer } from "../container/IForwardContainer";
 
 /**
- * Write the intersection of two sorted ranges. For each equivalent value,
- * write the smaller of its two multiplicities.
+ * Copy the elements common to two sorted ranges.
  *
- * @param range1 First sorted input range.
- * @param range2 Second sorted input range.
- * @param output Iterator to the start of the destination.
- * @param comp Strict ordering predicate. Return `true` when the first argument
+ * Both ranges must be sorted under `comp`. For a value equivalent to m elements
+ * of `range1` and n of `range2`, the first `min(m, n)` of those m elements are
+ * copied. The output is sorted. The output range must not overlap either input.
+ * `std::ranges::set_intersection` also returns the ends of both input ranges.
+ *
+ * @param range1 First sorted range.
+ * @param range2 Second sorted range.
+ * @param output Start of the output range.
+ * @param comp Strict weak ordering: returns `true` when the first argument
  * precedes the second. Defaults to {@link less}.
- *
- * @returns The iterator immediately after the last value written.
+ * @returns End of the output range.
  */
 export function set_intersection<
   Range1 extends Array<any> | IForwardContainer<any>,

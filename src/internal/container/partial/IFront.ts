@@ -4,18 +4,23 @@
  * @module std.internal
  */
 //================================================================
+/**
+ * Sequence that can read and replace its first element.
+ */
 export interface IFront<T> {
   /**
-   * Read the element at the front of the sequence.
+   * Get the first element.
    *
-   * @returns The first element.
+   * The container must be nonempty.
    */
   front(): T;
 
   /**
-   * Replace the first element of the sequence.
+   * Replace the first element.
    *
-   * @param val New value for the first element.
+   * The container must be nonempty.
+   *
+   * @param val New value of the first element.
    */
   front(val: T): void;
 }

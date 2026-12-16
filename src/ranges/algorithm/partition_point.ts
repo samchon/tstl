@@ -12,13 +12,17 @@ import { end } from "../../iterator/end";
 import { IForwardContainer } from "../container/IForwardContainer";
 
 /**
- * Find where a range already partitioned by `pred` changes from matching to
- * nonmatching elements.
+ * Find the end of the first group of `range` partitioned by `pred`.
  *
- * @param range Input range.
- * @param pred Predicate selecting the elements in the first partition.
+ * Every element satisfying `pred` must precede every element that does not.
  *
- * @returns The first nonmatching iterator, or the end of the range.
+ * Performs `O(log N)` applications of `pred`, where N is the length of `range`.
+ * Moves an iterator that is not random-access `O(N)` times.
+ *
+ * @param range Partitioned range to search.
+ * @param pred Predicate selecting the elements of the first group.
+ * @returns Position of the first element not satisfying `pred`, or the end of
+ * `range` when every element satisfies it.
  */
 export function partition_point<
   Range extends Array<any> | IForwardContainer<any>,

@@ -11,11 +11,11 @@ import { ReverseIterator as _ReverseIterator } from "../../iterator/ReverseItera
 import { ListContainer } from "../linear/ListContainer";
 
 /**
- * Doubly linked storage for set elements.
+ * Doubly linked list that stores the elements of a tree or hash set.
  *
- * @template Key Key type
- * @template Unique Whether duplicated key is blocked or not
- * @template Source Source container type
+ * @template Unique `true` when equivalent keys are unique, `false` when the
+ * set permits them.
+ * @template Source Set that owns the list.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
@@ -35,17 +35,33 @@ export class SetElementList<
   SetElementList.Iterator<Key, Unique, Source>,
   SetElementList.ReverseIterator<Key, Unique, Source>
 > {
+  /**
+   * Set that owns the list.
+   */
   private associative_: Source;
 
   /* ---------------------------------------------------------
         CONSTRUCTORS
     --------------------------------------------------------- */
+  /**
+   * Create an empty list for a set.
+   *
+   * @param associative Set that owns the list.
+   */
   public constructor(associative: Source) {
     super();
 
     this.associative_ = associative;
   }
 
+  /**
+   * Create a node of the list.
+   *
+   * @param prev Node before the new one.
+   * @param next Node after the new one.
+   * @param val Element of the new node; omitted for the end node.
+   * @returns The iterator to the new node.
+   */
   protected _Create_iterator(
     prev: SetElementList.Iterator<Key, Unique, Source>,
     next: SetElementList.Iterator<Key, Unique, Source>,
@@ -55,6 +71,11 @@ export class SetElementList<
   }
 
   /**
+   * Exchange the owning sets of two lists, after the sets exchanged lists.
+   *
+   * @param x First list.
+   * @param y Second list.
+   *
    * @internal
    */
   public static _Swap_associative<
@@ -77,21 +98,24 @@ export class SetElementList<
   /* ---------------------------------------------------------
         ACCESSORS
     --------------------------------------------------------- */
+  /**
+   * Get the set that owns the list.
+   */
   public associative(): Source {
     return this.associative_;
   }
 }
 
 /**
- * Iterator types for the element storage.
+ * Iterator types of `SetElementList`.
  */
 export namespace SetElementList {
   /**
-   * Iterator over the elements of `SetElementList`.
+   * Iterator over the elements of a tree or hash set.
    *
-   * @template Key Key type
-   * @template Unique Whether duplicated key is blocked or not
-   * @template Source Source container type
+   * @template Unique `true` when equivalent keys are unique, `false` when the
+   * set permits them.
+   * @template Source Set that owns the elements.
    *
    * @author Jeongho Nam - https://github.com/samchon
    */
@@ -122,11 +146,22 @@ export namespace SetElementList {
         ReverseIterator<Key, Unique, Source>
       >
   {
+    /**
+     * List that holds the node.
+     */
     private source_: SetElementList<Key, Unique, Source>;
 
     /* ---------------------------------------------------------
             CONSTRUCTORS
         --------------------------------------------------------- */
+    /**
+     * Create a node of a list.
+     *
+     * @param list List that holds the node.
+     * @param prev Node before the new one.
+     * @param next Node after the new one.
+     * @param val Element of the new node; `undefined` for the end node.
+     */
     private constructor(
       list: SetElementList<Key, Unique, Source>,
       prev: Iterator<Key, Unique, Source>,
@@ -138,6 +173,14 @@ export namespace SetElementList {
     }
 
     /**
+     * Create a node of a list.
+     *
+     * @param list List that holds the node.
+     * @param prev Node before the new one.
+     * @param next Node after the new one.
+     * @param val Element of the new node; `undefined` for the end node.
+     * @returns The iterator to the new node.
+     *
      * @internal
      */
     public static create<
@@ -178,11 +221,11 @@ export namespace SetElementList {
   }
 
   /**
-   * Iterator over the container's elements in reverse traversal order.
+   * Reverse iterator over the elements of a tree or hash set.
    *
-   * @template Key Key type
-   * @template Unique Whether duplicated key is blocked or not
-   * @template Source Source container type
+   * @template Unique `true` when equivalent keys are unique, `false` when the
+   * set permits them.
+   * @template Source Set that owns the elements.
    *
    * @author Jeongho Nam - https://github.com/samchon
    */
@@ -213,6 +256,12 @@ export namespace SetElementList {
         ReverseIterator<Key, Unique, Source>
       >
   {
+    /**
+     * Create a reverse iterator over `base`.
+     *
+     * @param base Iterator after the element to read.
+     * @returns The new reverse iterator.
+     */
     protected _Create_neighbor(
       base: Iterator<Key, Unique, Source>,
     ): ReverseIterator<Key, Unique, Source> {

@@ -10,14 +10,16 @@ import { Writeonly } from "../internal/functional/Writeonly";
 import { IForwardIterator } from "../iterator/IForwardIterator";
 
 /**
- * Copy `n` consecutive elements from `first`. The input must contain at least
- * `n` elements, and the destination must have room for them or accept inserts.
+ * Copy the `n` elements starting at `first` to the output range.
+ *
+ * The input must hold at least `n` elements from `first`. A nonpositive `n`
+ * copies nothing. The assignments run from the first element to the last, where
+ * C++ leaves their order unspecified.
  *
  * @param first Start of the range.
  * @param n Number of elements to copy.
- * @param output Iterator to the start of the destination.
- *
- * @returns The iterator immediately after the last value written.
+ * @param output Start of the output range.
+ * @returns End of the output range.
  */
 export function copy_n<
   InputIterator extends Readonly<

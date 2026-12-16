@@ -10,14 +10,12 @@ import { UnaryPredicator } from "../internal/functional/UnaryPredicator";
 import { IForwardIterator } from "../iterator/IForwardIterator";
 
 /**
- * Test whether every element satisfies `pred`. An empty range satisfies this
- * condition.
+ * Test whether every element of `[first, last)` satisfies `pred`.
  *
  * @param first Start of the range.
- * @param last Exclusive end of the range.
- * @param pred Predicate to test each element.
- *
- * @returns Whether every element satisfies the predicate.
+ * @param last End of the range.
+ * @param pred Predicate applied to each element.
+ * @returns Whether every element satisfies `pred`; `true` for an empty range.
  */
 export function all_of<
   InputIterator extends Readonly<

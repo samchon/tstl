@@ -15,8 +15,16 @@ import { IForwardIterator } from "../iterator/IForwardIterator";
 import { IPair } from "../utility/IPair";
 
 /**
- * Ordered map that permits equivalent keys. Iterators visit keys in comparator
- * order.
+ * Ordered multimap, the counterpart of C++ `std::multimap`.
+ *
+ * Entries are kept in a linked list in key order and indexed by a red-black
+ * tree; entries with equivalent keys stay in insertion order. Lookup,
+ * insertion and erasure of one entry take `O(log N)` time. Unlike C++, this
+ * includes insertion at a correct hint and erasure by iterator, which C++
+ * does in amortized constant time. Insertion invalidates no iterator; erasure
+ * invalidates only iterators to the erased entries.
+ *
+ * @template T Type of the mapped values.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
@@ -33,42 +41,57 @@ export class TreeMultiMap<Key, T> extends MultiTreeMap<
    * @internal
    */
   protected declare data_: MapElementList<Key, T, false, TreeMultiMap<Key, T>>;
+  /**
+   * Red-black tree that indexes the entries by key.
+   */
   private tree_!: MultiMapTree<Key, T, TreeMultiMap<Key, T>>;
 
   /* ---------------------------------------------------------
         CONSTURCTORS
     --------------------------------------------------------- */
   /**
-   * Create an empty TreeMultiMap.
+   * Create an empty multimap.
    *
-   * @param comp Strict ordering predicate. Return `true` when the first
-   * argument precedes the second. Defaults to {@link less}.
+   * @param comp Strict weak ordering: returns `true` when the first argument
+   * precedes the second. Defaults to {@link less}.
    */
   public constructor(comp?: Comparator<Key>);
 
   /**
-   * Create a TreeMultiMap from the supplied elements using the given ordering.
+   * Create a multimap of the entries in `items`.
    *
-   * @param items Initial elements in traversal order.
-   * @param comp Strict ordering predicate. Return `true` when the first
-   * argument precedes the second. Defaults to {@link less}.
+   * Takes `O(N log N)` time, also for sorted entries, which C++ inserts in
+   * linear time.
+   *
+   * Passes the entries to `push` as call arguments, so it throws a native
+   * `RangeError` when they outnumber the engine's limit on call arguments.
+   *
+   * @param items Entries to insert, in order.
+   * @param comp Strict weak ordering: returns `true` when the first argument
+   * precedes the second. Defaults to {@link less}.
    */
   public constructor(items: IPair<Key, T>[], comp?: Comparator<Key>);
 
   /**
-   * Create a TreeMultiMap from an existing instance.
+   * Create a copy of `obj`.
    *
-   * @param obj Source object to copy.
+   * The copy takes the ordering of `obj`. Takes `O(N log N)` time, where C++
+   * takes linear time.
+   *
+   * @param obj Multimap to copy.
    */
   public constructor(obj: TreeMultiMap<Key, T>);
 
   /**
-   * Create a TreeMultiMap from the elements in `[first, last)`.
+   * Create a multimap of the entries in `[first, last)`.
    *
-   * @param first Start of the input range.
-   * @param last Exclusive end of the input range.
-   * @param comp Strict ordering predicate. Return `true` when the first
-   * argument precedes the second. Defaults to {@link less}.
+   * Takes `O(N log N)` time, also for a sorted range, which C++ inserts in
+   * linear time.
+   *
+   * @param first Start of the range.
+   * @param last End of the range.
+   * @param comp Strict weak ordering: returns `true` when the first argument
+   * precedes the second. Defaults to {@link less}.
    */
   public constructor(
     first: Readonly<IForwardIterator<IPair<Key, T>>>,
@@ -92,7 +115,7 @@ export class TreeMultiMap<Key, T> extends MultiTreeMap<
   }
 
   /**
-   * @inheritDoc
+   * Erase every entry.
    */
   public clear(): void {
     super.clear();
@@ -101,7 +124,11 @@ export class TreeMultiMap<Key, T> extends MultiTreeMap<
   }
 
   /**
-   * @inheritDoc
+   * Exchange the entries and orderings of this multimap and `obj`.
+   *
+   * Iterators stay valid and then belong to the other multimap.
+   *
+   * @param obj Multimap to exchange with.
    */
   public swap(obj: TreeMultiMap<Key, T>): void {
     // SWAP CONTENTS
@@ -117,21 +144,31 @@ export class TreeMultiMap<Key, T> extends MultiTreeMap<
         ACCESSORS
     --------------------------------------------------------- */
   /**
-   * @inheritDoc
+   * Get the strict weak ordering of the keys.
    */
   public key_comp(): Comparator<Key> {
     return this.tree_.key_comp();
   }
 
   /**
-   * @inheritDoc
+   * Find the first entry whose key does not precede `key`.
+   *
+   * Takes `O(log N)` time.
+   *
+   * @param key Key to search for.
+   * @returns Iterator to the entry, or `end()` when every key precedes `key`.
    */
   public lower_bound(key: Key): TreeMultiMap.Iterator<Key, T> {
     return this.tree_.lower_bound(key);
   }
 
   /**
-   * @inheritDoc
+   * Find the first entry whose key follows `key`.
+   *
+   * Takes `O(log N)` time.
+   *
+   * @param key Key to search for.
+   * @returns Iterator to the entry, or `end()` when no key follows `key`.
    */
   public upper_bound(key: Key): TreeMultiMap.Iterator<Key, T> {
     return this.tree_.upper_bound(key);
@@ -140,6 +177,12 @@ export class TreeMultiMap<Key, T> extends MultiTreeMap<
   /* ---------------------------------------------------------
         POST-PROCESS
     --------------------------------------------------------- */
+  /**
+   * Add the entries in `[first, last)` to the tree.
+   *
+   * @param first Start of the range.
+   * @param last End of the range.
+   */
   protected _Handle_insert(
     first: TreeMultiMap.Iterator<Key, T>,
     last: TreeMultiMap.Iterator<Key, T>,
@@ -147,6 +190,12 @@ export class TreeMultiMap<Key, T> extends MultiTreeMap<
     for (; !first.equals(last); first = first.next()) this.tree_.insert(first);
   }
 
+  /**
+   * Remove the entries in `[first, last)` from the tree.
+   *
+   * @param first Start of the range.
+   * @param last End of the range.
+   */
   protected _Handle_erase(
     first: TreeMultiMap.Iterator<Key, T>,
     last: TreeMultiMap.Iterator<Key, T>,
@@ -161,7 +210,7 @@ export class TreeMultiMap<Key, T> extends MultiTreeMap<
 export namespace TreeMultiMap {
   // HEAD
   /**
-   * Iterator over the elements of `TreeMultiMap`.
+   * Iterator over the entries of a `TreeMultiMap`.
    */
   export type Iterator<Key, T> = MapElementList.Iterator<
     Key,
@@ -171,7 +220,7 @@ export namespace TreeMultiMap {
   >;
 
   /**
-   * Iterator for reverse traversal of `TreeMultiMap`.
+   * Reverse iterator over the entries of a `TreeMultiMap`.
    */
   export type ReverseIterator<Key, T> = MapElementList.ReverseIterator<
     Key,
@@ -181,8 +230,14 @@ export namespace TreeMultiMap {
   >;
 
   // BODY
+  /**
+   * Class of the iterators of a `TreeMultiMap`.
+   */
   export const Iterator: typeof MapElementList.Iterator =
     MapElementList.Iterator;
+  /**
+   * Class of the reverse iterators of a `TreeMultiMap`.
+   */
   export const ReverseIterator: typeof MapElementList.ReverseIterator =
     MapElementList.ReverseIterator;
 }

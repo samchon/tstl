@@ -11,7 +11,16 @@ import { Hasher } from "../../functional/Hasher";
 import { IAssociativeContainer } from "./IAssociativeContainer";
 
 /**
- * Shared operations for hash-table capacity, buckets, hashing, and equality.
+ * Interface of hash containers, which group their elements in buckets by key.
+ *
+ * A bucket holds the elements whose key hash, truncated to an integer, is
+ * congruent to the bucket index modulo `bucket_count()`. The elements
+ * themselves stay in a doubly linked list, so a rehash invalidates no
+ * iterator except bucket iterators, where C++ invalidates every iterator.
+ * The `next()` and `prev()` of a bucket iterator throw a native `TypeError`
+ * once a rehash or `clear()` leaves no bucket at its index, also for
+ * `end(index)`. Otherwise they throw {@link InvalidArgument} once its
+ * element leaves the bucket, by an erasure or a rehash.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
@@ -53,16 +62,12 @@ export interface IHashContainer<
         PREDICATORS
     --------------------------------------------------------- */
   /**
-   * Get the function used to hash keys.
-   *
-   * @returns The configured key hash function.
+   * Get the hash function of the keys.
    */
   hash_function(): Hasher<Key>;
 
   /**
-   * Get the predicate used to compare keys for equivalence.
-   *
-   * @returns The configured key equivalence predicate.
+   * Get the equivalence relation of the keys.
    */
   key_eq(): BinaryPredicator<Key>;
 
@@ -70,37 +75,47 @@ export interface IHashContainer<
         GETTERS
     --------------------------------------------------------- */
   /**
-   * Determine the bucket selected by the hash of `key`.
+   * Get the index of the bucket for `key`.
    *
-   * @param key Target key.
-   * @returns The bucket index for the given key.
+   * @param key Key to locate.
    */
   bucket(key: Key): number;
 
   /**
-   * Get the number of buckets, including empty buckets.
+   * Get the number of buckets.
    */
   bucket_count(): number;
 
   /**
-   * Count the elements stored in a bucket.
+   * Count the elements in bucket `index`.
    *
-   * @param index Zero-based bucket index.
-   * @returns The number of elements in the selected bucket.
+   * C++ leaves an index out of range undefined.
+   *
+   * @param index Index of the bucket.
+   * @throws {@link OutOfRange} when `index` is not an integer in
+   * `[0, bucket_count())`.
    */
   bucket_size(index: number): number;
 
   /**
-   * Compute the current number of elements per bucket.
+   * Get the average number of elements per bucket.
    *
-   * @returns The element count divided by the bucket count.
+   * @returns `size() / bucket_count()`.
    */
   load_factor(): number;
 
   /**
-   * Get the configured threshold used when growing the hash table.
+   * Get the maximum load factor.
    *
-   * @returns The current maximum load factor.
+   * Inserting an element that would bring the load factor above the maximum
+   * first rehashes to at least twice the number of buckets and at least
+   * `ceil(size() / max_load_factor())` buckets, counting `size()` before the
+   * insertion. The load factor can then end above the maximum, where C++ keeps
+   * `load_factor()` at most `max_load_factor()` after an insertion. A range
+   * insertion into a `HashMultiMap` or `HashMultiSet`, also by `push()`,
+   * `assign()`, `merge()` or a constructor, instead first does what `reserve()`
+   * does for the size after the insertion, even for an empty range.
+   * `HashMultiSet.push()` without arguments does nothing. Defaults to 1.
    */
   max_load_factor(): number;
 
@@ -108,26 +123,35 @@ export interface IHashContainer<
         SETTERS
     --------------------------------------------------------- */
   /**
-   * Set the load-factor threshold used when growing the hash table.
+   * Set the maximum load factor.
    *
-   * @param z New maximum load factor.
+   * The call rehashes nothing; insertions rehash as `max_load_factor()`
+   * describes.
+   *
+   * @param z New maximum load factor, a positive number.
    */
   max_load_factor(z: number): void;
 
   /**
-   * Request enough buckets for `n` elements at the current maximum load
-   * factor.
+   * Rehash to hold `n` elements without exceeding the maximum load factor.
    *
-   * @param n Element count to accommodate.
+   * Does nothing when `n` elements fit within the maximum load factor, and
+   * otherwise does what `rehash(ceil(n / max_load_factor()))` does.
+   *
+   * @param n Number of elements to hold.
    */
   reserve(n: number): void;
 
   /**
-   * Rebuild the hash table with at least `n` buckets, and at least enough for
-   * the current elements at the maximum load factor, subject to the library
-   * minimum.
+   * Rebuild the buckets with at least `n` buckets.
    *
-   * @param n Requested number of buckets.
+   * The new bucket count is the largest of `ceil(n)`,
+   * `ceil(size() / max_load_factor())` and 10, so it can be less than the
+   * current one. The call rebuilds the buckets even when the count does not
+   * change. Unlike C++, it invalidates no iterator except bucket iterators.
+   * Takes average time linear in `size()` plus the old and new bucket counts.
+   *
+   * @param n Minimum number of buckets.
    */
   rehash(n: number): void;
 }

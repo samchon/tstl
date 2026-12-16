@@ -16,13 +16,18 @@ import { make_heap } from "./make_heap";
 import { sort_heap } from "./sort_heap";
 
 /**
- * Sort the range in place under `comp`. Equivalent elements can change
- * relative order. Uses `O(N log N)` comparisons for a range of `N` elements.
+ * Sort `[first, last)` in place.
+ *
+ * Equivalent elements may change their relative order.
+ *
+ * Performs `O(N log N)` comparisons, where N is the length of the range.
  *
  * @param first Start of the range.
- * @param last Exclusive end of the range.
- * @param comp Strict ordering predicate. Return `true` when the first argument
+ * @param last End of the range.
+ * @param comp Strict weak ordering: returns `true` when the first argument
  * precedes the second. Defaults to {@link less}.
+ * @see Musser, "Introspective Sorting and Selection Algorithms", Software:
+ * Practice and Experience 27(8), 1997.
  */
 export function sort<
   RandomAccessIterator extends General<
@@ -48,6 +53,20 @@ export function sort<
   );
 }
 
+/**
+ * Sort `[first, last)` by quicksort, switching to heap sort at depth 0.
+ *
+ * Each level partitions the range around its middle element into the elements
+ * preceding it, those equivalent to it and those following it, then recurses
+ * on the outer two parts with `depth - 1`.
+ *
+ * @param first Start of the range.
+ * @param last End of the range.
+ * @param length Length of the range.
+ * @param depth Number of partition levels left before heap sort takes over.
+ * @param comp Strict weak ordering: returns `true` when the first argument
+ * precedes the second.
+ */
 function _Intro_sort<
   Iterator extends General<
     IRandomAccessIterator<IPointer.ValueType<Iterator>, Iterator>

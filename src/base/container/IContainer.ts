@@ -14,14 +14,10 @@ import { IReverseIterator } from "../../iterator/IReverseIterator";
 import { IBidirectionalContainer } from "../../ranges/container/IBidirectionalContainer";
 
 /**
- * Common interface for containers that support iteration, assignment, and
- * erasure.
+ * Common interface of the containers with reversible iterators.
  *
- * @template T Stored elements' type
- * @template SourceT Derived type extending this {@link IContainer}
- * @template IteratorT Iterator type
- * @template ReverseT Reverse iterator type
- * @template PElem Parent type of *T* accepted by insertion and assignment operations.
+ * @template SourceT Container type that the iterators report as their source.
+ * @template PElem Supertype of `T` that insertion and assignment accept.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
@@ -49,10 +45,12 @@ export interface IContainer<
         ASSIGN & CLEAR
     --------------------------------------------------------- */
   /**
-   * Replace the contents with the elements in the half-open input range.
+   * Replace the elements with those of the range `[first, last)`.
    *
-   * @param first Start of the input range.
-   * @param last Exclusive end of the input range.
+   * Invalidates the iterators to the replaced elements.
+   *
+   * @param first Start of the range.
+   * @param last End of the range.
    */
   assign<
     InputIterator extends Readonly<IForwardIterator<PElem, InputIterator>>,
@@ -62,7 +60,9 @@ export interface IContainer<
   ): void;
 
   /**
-   * @inheritDoc
+   * Erase every element.
+   *
+   * Invalidates the iterators to the erased elements.
    */
   clear(): void;
 
@@ -74,12 +74,12 @@ export interface IContainer<
         SIZE
     --------------------------------------------------------- */
   /**
-   * @inheritDoc
+   * Get the number of elements.
    */
   size(): number;
 
   /**
-   * @inheritDoc
+   * Test whether the container has no elements.
    */
   empty(): boolean;
 
@@ -87,50 +87,73 @@ export interface IContainer<
         ITERATORS
     --------------------------------------------------------- */
   /**
-   * @inheritDoc
+   * Get the iterator to the first element.
+   *
+   * @returns An iterator to the first element, or `end()` when the container
+   * is empty.
    */
   begin(): IteratorT;
 
   /**
-   * @inheritDoc
+   * Get the past-the-end iterator.
    */
   end(): IteratorT;
 
   /**
-   * @inheritDoc
+   * Get the reverse iterator to the last element.
+   *
+   * @returns A reverse iterator to the last element, or `rend()` when the
+   * container is empty.
    */
   rbegin(): ReverseT;
 
   /**
-   * @inheritDoc
+   * Get the reverse past-the-end iterator, whose base is `begin()`.
    */
   rend(): ReverseT;
 
   /**
-   * @inheritDoc
+   * Get a native iterator over the elements, for `for...of`.
+   *
+   * @returns An iterator yielding the elements in traversal order.
    */
   [Symbol.iterator](): IterableIterator<T>;
 
   /* ---------------------------------------------------------
         ELEMENTS I/O
     --------------------------------------------------------- */
+  /**
+   * Insert the elements in argument order.
+   *
+   * A sequence appends them at the back, and a set or map inserts each as its
+   * single-element `insert` does. C++ containers have no `push`: TSTL adds it
+   * after `Array.prototype.push`.
+   *
+   * @param items Elements to insert.
+   * @returns The number of elements after the insertion.
+   */
   push(...items: PElem[]): number;
 
   /**
    * Erase the element at `pos`.
    *
+   * Invalidates the iterators to the erased element.
+   *
    * @param pos Iterator to the element to erase.
-   * @returns An iterator to the following position, or the end of the
-   * container.
+   * @returns An iterator to the element that followed the erased one, or
+   * `end()` when the erased element was the last.
    */
   erase(pos: IteratorT): IteratorT;
 
   /**
-   * Erase the elements in the half-open range `[first, last)`.
+   * Erase the elements in `[first, last)`.
    *
-   * @param first Start of the range to erase.
-   * @param last Exclusive end of the range to erase.
-   * @returns An iterator to the position following the erased range.
+   * Invalidates the iterators to the erased elements.
+   *
+   * @param first Start of the range.
+   * @param last End of the range.
+   * @returns An iterator to the element that followed the erased range, or
+   * `end()` when the range reached the last element.
    */
   erase(first: IteratorT, last: IteratorT): IteratorT;
 
@@ -138,23 +161,27 @@ export interface IContainer<
         UTILITIES
     --------------------------------------------------------------- */
   /**
-   * Exchange the contents of the two containers.
+   * Exchange the elements of this container and `obj`.
    *
-   * @param obj Other container whose contents are exchanged with this one.
+   * @param obj Container to exchange the elements with.
    */
   swap(obj: SourceT): void;
 
   /**
-   * Return the elements in traversal order for JSON serialization.
-   *
-   * @returns An array of the elements in traversal order.
+   * Get the elements as an array in traversal order.
    */
   toJSON(): Array<T>;
 }
 
+/**
+ * Iterator interfaces of {@link IContainer}.
+ */
 export namespace IContainer {
   /**
-   * Iterator over the elements of `IContainer`.
+   * Bidirectional iterator of an {@link IContainer}.
+   *
+   * @template Elem Supertype of `T` that the source container's insertion
+   * accepts.
    *
    * @author Jeongho Nam - https://github.com/samchon
    */
@@ -172,20 +199,23 @@ export namespace IContainer {
     Elem = T,
   > extends Readonly<IReversableIterator<T, IteratorT, ReverseIteratorT>> {
     /**
-     * Get the container associated with this iterator.
-     *
-     * @returns The source container.
+     * Get the container that this iterator traverses.
      */
     source(): SourceT;
 
     /**
-     * @inheritDoc
+     * Create the reverse iterator whose base is this iterator.
+     *
+     * @returns A reverse iterator to the element preceding this position.
      */
     reverse(): ReverseIteratorT;
   }
 
   /**
-   * Iterator for reverse traversal of `IContainer`.
+   * Reverse iterator of an {@link IContainer}.
+   *
+   * @template Elem Supertype of `T` that the source container's insertion
+   * accepts.
    *
    * @author Jeongho Nam - https://github.com/samchon
    */
@@ -197,9 +227,7 @@ export namespace IContainer {
     Elem = T,
   > extends Readonly<IReverseIterator<T, IteratorT, ReverseT>> {
     /**
-     * Get the container associated with this iterator.
-     *
-     * @returns The source container.
+     * Get the container that this iterator traverses.
      */
     source(): Source;
   }

@@ -11,16 +11,15 @@ import { IForwardIterator } from "../iterator/IForwardIterator";
 import { iter_swap } from "./iter_swap";
 
 /**
- * Exchange corresponding elements. The second range must contain at least as
- * many elements as the first.
+ * Swap each element of `[first1, last1)` with its counterpart from `first2`.
+ *
+ * The second range must hold at least as many elements as the first and must
+ * not overlap it.
  *
  * @param first1 Start of the first range.
- * @param last1 Exclusive end of the first range.
- * @param first2 Start of the second range, which must contain at least as many
- * elements as the first.
- *
- * @returns The iterator immediately after the last element swapped in the
- * second range.
+ * @param last1 End of the first range.
+ * @param first2 Start of the second range.
+ * @returns End of the swapped elements in the second range.
  */
 export function swap_ranges<
   ForwardIterator1 extends General<

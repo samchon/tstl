@@ -14,14 +14,16 @@ import { end } from "../../iterator/end";
 import { IForwardContainer } from "../container/IForwardContainer";
 
 /**
- * Apply a unary transformation to each input element and write the results in
- * traversal order.
+ * Write the result of `op` for each element of `range` to the output.
  *
- * @param range Input range.
- * @param result Iterator to the start of the destination.
- * @param op Unary transformation.
+ * Applies `op` to the elements in order, which `std::ranges::transform` does
+ * not guarantee. `std::ranges::transform` also returns the end of the input
+ * range. `result` may be the start of `range`.
  *
- * @returns The iterator immediately after the last value written.
+ * @param range Range to transform.
+ * @param result Start of the output range.
+ * @param op Operation applied to each element.
+ * @returns End of the output range.
  */
 export function transform<
   Range extends Array<any> | IForwardContainer<any>,
@@ -35,15 +37,20 @@ export function transform<
 ): OutputIterator;
 
 /**
- * Apply a binary transformation to corresponding input pairs and write the
- * results in traversal order.
+ * Combine corresponding elements of two ranges with `op` into the output.
  *
- * @param range Input range.
- * @param first Second input range, with at least as many elements as `range`.
- * @param result Iterator to the start of the destination.
- * @param op Binary transformation.
+ * Applies `op` to the pairs in order, which `std::ranges::transform` does not
+ * guarantee. `first` must hold at least as many elements as `range`.
+ * `std::ranges::transform` stops at the end of the shorter range and also
+ * returns the positions where it stops in both input ranges. `result` may be
+ * the start of either input.
  *
- * @returns The iterator immediately after the last value written.
+ * @param range First range.
+ * @param first Second range.
+ * @param result Start of the output range.
+ * @param op Operation applied to each pair, taking the element of `range`
+ * first.
+ * @returns End of the output range.
  */
 export function transform<
   Range1 extends Array<any> | IForwardContainer<any>,
@@ -88,6 +95,9 @@ export function transform<
   return base.transform(begin(range1), end(range1), begin(first), result, op);
 }
 
+/**
+ * Unary operation mapping an element of a range to an output element.
+ */
 type UnaryOperatorInferrer<
   Range extends Array<any> | IForwardContainer<any>,
   OutputIterator extends Writeonly<
@@ -97,6 +107,9 @@ type UnaryOperatorInferrer<
   val: IForwardContainer.ValueType<Range>,
 ) => IPointer.ValueType<OutputIterator>;
 
+/**
+ * Binary operation mapping elements of two ranges to an output element.
+ */
 type BinaryOperatorInferrer<
   Range1 extends Array<any> | IForwardContainer<any>,
   Range2 extends Array<any> | IForwardContainer<any>,

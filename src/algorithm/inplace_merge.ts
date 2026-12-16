@@ -16,13 +16,17 @@ import { copy } from "./copy";
 import { merge } from "./merge";
 
 /**
- * Stably merge the sorted ranges `[first, middle)` and `[middle, last)` in
- * place.
+ * Merge the sorted ranges `[first, middle)` and `[middle, last)`.
  *
- * @param first Start of the range.
- * @param middle Start of the second sorted range.
- * @param last Exclusive end of the range.
- * @param comp Strict ordering predicate. Return `true` when the first argument
+ * Both ranges must be sorted under `comp`. The merge is stable. Equivalent
+ * elements of the first range precede those of the second.
+ *
+ * Uses `O(N)` extra storage, where N is the length of `[first, last)`.
+ *
+ * @param first Start of the first sorted range.
+ * @param middle End of the first sorted range and start of the second.
+ * @param last End of the second sorted range.
+ * @param comp Strict weak ordering: returns `true` when the first argument
  * precedes the second. Defaults to {@link less}.
  */
 export function inplace_merge<

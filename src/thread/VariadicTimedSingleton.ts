@@ -1,28 +1,50 @@
+//================================================================
+/**
+ * @packageDocumentation
+ * @module std
+ */
+//================================================================
 import { HashMap } from "../container/HashMap";
 import { hash } from "../functional/hash";
 import { equal } from "../ranges/algorithm/equal";
 import { TimedSingleton } from "./TimedSingleton";
 
 /**
- * Maintains a separate lazily refreshed cache for each equivalent tuple of
- * arguments.
+ * Lazily constructed values that expire, one for each distinct argument list.
  *
- * @template T Type of the value to be lazy-constructed
- * @template Args Type of parameters of the lazy constructor function
+ * No entry is ever removed. An expired value stays referenced until a call
+ * with its argument list constructs a new one, and the map grows by one entry
+ * for each distinct argument list.
+ *
+ * Measures the expiration on the system clock through `Date.now()`, so a
+ * change of the clock moves the expiration of a stored value.
+ *
  * @author Jeongho Nam - https://github.com/samchon
  */
 export class VariadicTimedSingleton<T, Args extends any[]> {
+  /**
+   * Lifetime of a value in milliseconds.
+   */
   private readonly interval_: number;
+  /**
+   * Factory that constructs the value of an argument list.
+   */
   private readonly closure_: (...args: Args) => T;
+  /**
+   * Timed singleton of each argument list.
+   */
   private readonly dict_: HashMap<Args, TimedSingleton<T, Args>>;
 
   /**
-   * Create a cache in which argument tuples are keys.
+   * Create a singleton whose values expire after `interval` milliseconds.
    *
-   * @param interval Cache lifetime for each argument tuple, in milliseconds.
-   * @param closure Factory used to compute a value for an argument tuple.
-   * @param hasher Hash function for argument tuples.
-   * @param pred Equality predicate for argument tuples.
+   * @param interval Lifetime of a value in milliseconds. A `NaN` interval
+   * keeps each value forever.
+   * @param closure Factory that constructs the value of an argument list.
+   * @param hasher Hash function of argument lists. Defaults to {@link hash} of
+   * the elements.
+   * @param pred Equality of argument lists. Defaults to comparing lists of the
+   * same length element by element with {@link equal_to}.
    */
   public constructor(
     interval: number,
@@ -36,12 +58,16 @@ export class VariadicTimedSingleton<T, Args extends any[]> {
   }
 
   /**
-   * Retrieve the cached value for these arguments, recomputing it if the entry
-   * is missing or expired.
+   * Get the value of `args`, constructing it when none is valid.
    *
-   * @param args Arguments that identify the cache entry and are passed to the
+   * Constructs on the first call with an argument list and on each call at or
+   * after the expiration of its value. A value expires `interval` milliseconds
+   * after the call reads the clock, which it does after finding the argument
+   * list and before calling the factory. When the factory throws, the error
+   * propagates and the next call with an equal argument list constructs again.
+   *
+   * @param args Argument list that selects the value and is passed to the
    * factory.
-   * @returns The value for this argument tuple.
    */
   public get(...args: Args): T {
     let it: HashMap.Iterator<Args, TimedSingleton<T, Args>> = this.dict_.find(

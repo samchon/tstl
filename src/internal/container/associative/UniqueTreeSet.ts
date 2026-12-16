@@ -12,12 +12,9 @@ import { ITreeContainer } from "./ITreeContainer";
 import { _Emplacable } from "./_Emplacable";
 
 /**
- * Base tree set that stores at most one value per equivalent key.
+ * Base class for ordered sets with unique keys.
  *
- * @template Key Key type
- * @template Source Derived type extending this {@link UniqueTreeSet}
- * @template IteratorT Iterator type
- * @template ReverseT Reverse iterator type
+ * @template Source Derived set type.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
@@ -39,7 +36,12 @@ export abstract class UniqueTreeSet<
         ACCESSORS
     --------------------------------------------------------- */
   /**
-   * @inheritDoc
+   * Find the element with a key equivalent to `key`.
+   *
+   * Takes `O(log N)` time.
+   *
+   * @param key Key to search for.
+   * @returns An iterator to the element, or `end()` when there is none.
    */
   public find(key: Key): IteratorT {
     const it: IteratorT = this.lower_bound(key);
@@ -48,17 +50,35 @@ export abstract class UniqueTreeSet<
   }
 
   /**
-   * @inheritDoc
+   * Find the first element whose key does not precede `key`.
+   *
+   * Takes `O(log N)` time.
+   *
+   * @param key Key to search for.
+   * @returns An iterator to the element, or `end()` when every key precedes
+   * `key`.
    */
   public abstract lower_bound(key: Key): IteratorT;
 
   /**
-   * @inheritDoc
+   * Find the first element whose key follows `key`.
+   *
+   * Takes `O(log N)` time.
+   *
+   * @param key Key to search for.
+   * @returns An iterator to the element, or `end()` when no key follows
+   * `key`.
    */
   public abstract upper_bound(key: Key): IteratorT;
 
   /**
-   * @inheritDoc
+   * Find the range of the element with a key equivalent to `key`.
+   *
+   * Takes `O(log N)` time.
+   *
+   * @param key Key to search for.
+   * @returns The pair of `lower_bound(key)` and `upper_bound(key)`, which
+   * are equal when no key is equivalent.
    */
   public equal_range(key: Key): Pair<IteratorT, IteratorT> {
     const it: IteratorT = this.lower_bound(key);
@@ -69,17 +89,23 @@ export abstract class UniqueTreeSet<
   }
 
   /**
-   * @inheritDoc
+   * Get the strict weak ordering of the keys.
    */
   public abstract key_comp(): Comparator<Key>;
 
   /**
-   * @inheritDoc
+   * Get the strict weak ordering of the elements, which is `key_comp()`.
    */
   public value_comp(): Comparator<Key> {
     return this.key_comp();
   }
 
+  /**
+   * Test whether two keys are equivalent: neither precedes the other.
+   *
+   * @param x First key.
+   * @param y Second key.
+   */
   protected _Key_eq(x: Key, y: Key): boolean {
     return !this.key_comp()(x, y) && !this.key_comp()(y, x);
   }
@@ -87,6 +113,13 @@ export abstract class UniqueTreeSet<
   /* ---------------------------------------------------------
         INSERT
     --------------------------------------------------------- */
+  /**
+   * Insert an element at its sorted position unless its key is present.
+   *
+   * @param key Element to insert.
+   * @returns A pair of an iterator to the element with the key and whether
+   * the insertion took place.
+   */
   protected _Insert_by_key(key: Key): Pair<IteratorT, boolean> {
     // FIND POSITION TO INSERT
     let it: IteratorT = this.lower_bound(key);
@@ -100,6 +133,17 @@ export abstract class UniqueTreeSet<
     return new Pair(it, true);
   }
 
+  /**
+   * Insert an element, placing it before `hint` when the order allows.
+   *
+   * Inserts before `hint` when the key sorts strictly between the predecessor
+   * of `hint` and `hint`, and as `_Insert_by_key` does otherwise.
+   *
+   * @param hint Position the new element is suggested to precede.
+   * @param key Element to insert.
+   * @returns An iterator to the inserted element, or to the element with an
+   * equivalent key.
+   */
   protected _Insert_by_hint(hint: IteratorT, key: Key): IteratorT {
     const validate: boolean = _Emplacable(this, hint, key);
 

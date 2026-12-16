@@ -11,16 +11,16 @@ import { Writeonly } from "../internal/functional/Writeonly";
 import { IForwardIterator } from "../iterator/IForwardIterator";
 
 /**
- * Copy the range, substituting `new_val` for every element that satisfies
- * `pred`.
+ * Copy `[first, last)` to the output, replacing elements satisfying `pred`.
+ *
+ * The output range must not overlap the input.
  *
  * @param first Start of the range.
- * @param last Exclusive end of the range.
- * @param result Iterator to the start of the destination.
- * @param pred Predicate selecting elements to replace.
- * @param new_val Replacement value.
- *
- * @returns The iterator immediately after the last value written.
+ * @param last End of the range.
+ * @param result Start of the output range.
+ * @param pred Predicate selecting the elements to replace.
+ * @param new_val Value to write in their place.
+ * @returns End of the output range.
  */
 export function replace_copy_if<
   InputIterator extends Readonly<

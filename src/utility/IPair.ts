@@ -5,18 +5,18 @@
  */
 //================================================================
 /**
- * An ordered pair with independently typed `first` and `second` members.
+ * Pair of two values of independent types.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
 export interface IPair<First, Second> {
   /**
-   * The first value of the pair.
+   * First value.
    */
   first: First;
 
   /**
-   * The second value of the pair.
+   * Second value.
    */
   second: Second;
 }

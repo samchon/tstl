@@ -14,15 +14,18 @@ import { distance } from "../iterator/distance";
 // Ported from libc++ __is_heap_until (Apache-2.0 WITH LLVM-exception):
 // https://github.com/llvm/llvm-project/blob/main/libcxx/include/__algorithm/is_heap_until.h
 /**
- * Find the end of the longest prefix that is a heap under `comp`.
+ * Find the end of the longest prefix of `[first, last)` that is a heap.
+ *
+ * With the default {@link less}, the heap is a max-heap.
  *
  * @param first Start of the range.
- * @param last Exclusive end of the range.
- * @param comp Strict ordering predicate. Return `true` when the first argument
+ * @param last End of the range.
+ * @param comp Strict weak ordering: returns `true` when the first argument
  * precedes the second. Defaults to {@link less}.
- *
- * @returns The end of the heap prefix, or the end of the range when it is a
- * heap.
+ * @returns End of the longest heap prefix, which is `last` when the whole range
+ * is a heap.
+ * @see libc++ `is_heap_until.h`:
+ * https://github.com/llvm/llvm-project/blob/main/libcxx/include/__algorithm/is_heap_until.h
  */
 export function is_heap_until<
   RandomAccessIterator extends Readonly<

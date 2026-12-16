@@ -8,12 +8,12 @@
 import { equal_to } from "./equal_to";
 
 /**
- * Test whether the library's default equality comparison considers the values
- * unequal.
+ * Test whether two values are not equal.
  *
- * @param x Left-hand operand.
- * @param y Right-hand operand.
- * @returns Whether the two values are unequal.
+ * Returns `!equal_to(x, y)`, by {@link equal_to}.
+ *
+ * @param x Left operand.
+ * @param y Right operand.
  */
 export function not_equal_to<T>(x: T, y: T): boolean {
   return !equal_to(x, y);

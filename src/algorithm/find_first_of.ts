@@ -11,15 +11,19 @@ import { BinaryPredicator } from "../internal/functional/BinaryPredicator";
 import { IForwardIterator } from "../iterator/IForwardIterator";
 
 /**
- * Find the first element of the first range that matches any element of the
- * second range.
+ * Find the first element of `[first1, last1)` found in `[first2, last2)`.
+ *
+ * Elements compare with {@link equal_to}.
+ *
+ * Performs at most `N * M` comparisons, where N and M are the lengths of the
+ * first and second ranges.
  *
  * @param first1 Start of the first range.
- * @param last1 Exclusive end of the first range.
+ * @param last1 End of the first range.
  * @param first2 Start of the second range.
- * @param last2 Exclusive end of the second range.
- *
- * @returns The first matching iterator, or the end of the first range.
+ * @param last2 End of the second range.
+ * @returns Position of the first match in the first range, or `last1` when none
+ * exists.
  */
 export function find_first_of<
   Iterator1 extends Readonly<
@@ -36,16 +40,18 @@ export function find_first_of<
 ): Iterator1;
 
 /**
- * Find the first element of the first range that matches any element of the
- * second range.
+ * Find the first element of `[first1, last1)` found in `[first2, last2)`.
+ *
+ * Performs at most `N * M` applications of `pred`, where N and M are the
+ * lengths of the first and second ranges.
  *
  * @param first1 Start of the first range.
- * @param last1 Exclusive end of the first range.
+ * @param last1 End of the first range.
  * @param first2 Start of the second range.
- * @param last2 Exclusive end of the second range.
- * @param pred Predicate for equivalence.
- *
- * @returns The first matching iterator, or the end of the first range.
+ * @param last2 End of the second range.
+ * @param pred Binary predicate: returns `true` when the arguments match.
+ * @returns Position of the first match in the first range, or `last1` when none
+ * exists.
  */
 export function find_first_of<
   Iterator1 extends Readonly<

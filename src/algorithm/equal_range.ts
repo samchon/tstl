@@ -14,17 +14,21 @@ import { lower_bound } from "./lower_bound";
 import { upper_bound } from "./upper_bound";
 
 /**
- * Find the half-open subrange of a sorted range whose elements are equivalent
- * to `val`.
+ * Find the subrange of a sorted range whose elements are equivalent to `val`.
+ *
+ * The range must be partitioned by `comp(element, val)` and by
+ * `!comp(val, element)`, as a range sorted under `comp` is.
+ *
+ * Performs `O(log N)` comparisons, where N is the length of the range. Moves an
+ * iterator that is not random-access `O(N)` times.
  *
  * @param first Start of the sorted range.
- * @param last Exclusive end of the sorted range.
- * @param val Value to look for.
- * @param comp Strict ordering predicate. Return `true` when the first argument
+ * @param last End of the sorted range.
+ * @param val Value to search for.
+ * @param comp Strict weak ordering: returns `true` when the first argument
  * precedes the second. Defaults to {@link less}.
- *
- * @returns The lower and upper bounds. They coincide when there is no
- * equivalent element.
+ * @returns Lower and upper bounds of the elements equivalent to `val`, equal
+ * when no such element exists.
  */
 export function equal_range<
   ForwardIterator extends Readonly<

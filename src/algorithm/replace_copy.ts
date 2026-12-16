@@ -12,15 +12,17 @@ import { IForwardIterator } from "../iterator/IForwardIterator";
 import { replace_copy_if } from "./replace_copy_if";
 
 /**
- * Copy the range, substituting `new_val` for each element equal to `old_val`.
+ * Copy `[first, last)` to the output, replacing elements equal to `old_val`.
+ *
+ * Elements compare with {@link equal_to}. The output range must not overlap
+ * the input.
  *
  * @param first Start of the range.
- * @param last Exclusive end of the range.
- * @param output Iterator to the start of the destination.
- * @param old_val Value to replace.
- * @param new_val Replacement value.
- *
- * @returns The iterator immediately after the last value written.
+ * @param last End of the range.
+ * @param output Start of the output range.
+ * @param old_val Value of the elements to replace.
+ * @param new_val Value to write in their place.
+ * @returns End of the output range.
  */
 export function replace_copy<
   InputIterator extends Readonly<

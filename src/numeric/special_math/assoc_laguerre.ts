@@ -10,15 +10,24 @@ import { MathUtil } from "../../internal/numeric/MathUtil";
 import { _Recurrence } from "../../internal/numeric/_Recurrence";
 
 /**
- * Evaluate the associated Laguerre polynomial of degree `n` and order `m` at
- * `x`.
+ * Evaluate the associated Laguerre polynomial `L_n^m(x)`.
  *
- * @param n Nonnegative degree. Fractional values are rounded down.
- * @param m Nonnegative order. Fractional values are rounded down.
- * @param x Real argument at which to evaluate the polynomial.
+ * Fractional `n` and `m` are rounded down. The result is `NaN` when the
+ * rounded `n` exceeds `1e6`; C++ leaves `n >= 128` and `m >= 128`
+ * implementation-defined.
+ *
+ * Every `x` is accepted, where C++ reports a domain error for `x < 0`.
+ *
+ * C++ returns `NaN` for a `NaN` `x`. TSTL returns `1` for a `NaN` `m` or `x`
+ * when the rounded `n` is `0`, `(-x)^n` for a `NaN` `m` with an infinite `x`,
+ * and `Infinity` for a `NaN` `x` with `m = Infinity` and `n >= 1`.
+ *
+ * @param n Degree, nonnegative.
+ * @param m Order, nonnegative.
+ * @param x Argument.
  * @throws {@link InvalidArgument} when `n < 0` or `m < 0`.
- *
- * @reference https://en.wikipedia.org/wiki/Laguerre_polynomials#Generalized_Laguerre_polynomials
+ * @see https://en.wikipedia.org/wiki/Laguerre_polynomials#Generalized_Laguerre_polynomials
+ * @see https://dlmf.nist.gov/18.9#i
  */
 export function assoc_laguerre(n: number, m: number, x: number): number {
   // VALIDATE PARAMETERS

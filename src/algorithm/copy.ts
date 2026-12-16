@@ -10,15 +10,14 @@ import { Writeonly } from "../internal/functional/Writeonly";
 import { IForwardIterator } from "../iterator/IForwardIterator";
 
 /**
- * Copy `[first, last)` in traversal order. The destination must have room
- * for the copied elements or accept inserts. If the ranges overlap, copy
- * forward only when the destination begins at or before `first`.
+ * Copy the elements of `[first, last)` to the output range in order.
+ *
+ * `output` must not lie in `[first, last)`.
  *
  * @param first Start of the range.
- * @param last Exclusive end of the range.
- * @param output Iterator to the start of the destination.
- *
- * @returns The iterator immediately after the last value written.
+ * @param last End of the range.
+ * @param output Start of the output range.
+ * @returns End of the output range.
  */
 export function copy<
   InputIterator extends Readonly<

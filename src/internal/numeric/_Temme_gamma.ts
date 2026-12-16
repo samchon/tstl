@@ -16,12 +16,11 @@
  * @returns `[gam1, gam2, 1 / Γ(1 + mu), 1 / Γ(1 - mu)]`, where
  * `gam1 = (1/Γ(1-mu) - 1/Γ(1+mu)) / (2 mu)` and
  * `gam2 = (1/Γ(1-mu) + 1/Γ(1+mu)) / 2`.
- *
- * @reference M. Abramowitz and I. A. Stegun, "Handbook of Mathematical
- * Functions", formula 6.1.34.
- * @reference N. M. Temme, "On the numerical evaluation of the ordinary
- * Bessel function of the second kind", Journal of Computational Physics 21
- * (1976), pp. 343-350.
+ * @see M. Abramowitz and I. A. Stegun, "Handbook of Mathematical Functions",
+ * formula 6.1.34.
+ * @see N. M. Temme, "On the numerical evaluation of the ordinary Bessel
+ * function of the second kind", Journal of Computational Physics 21 (1976),
+ * pp. 343-350.
  */
 export function _Temme_gamma(mu: number): [number, number, number, number] {
   // 1 / Γ(1 + z) = Σ c_k z^(k-1): ODD k BUILD gam2, EVEN k BUILD -gam1
@@ -36,7 +35,9 @@ export function _Temme_gamma(mu: number): [number, number, number, number] {
   return [gam1, gam2, gam2 - mu * gam1, gam2 + mu * gam1];
 }
 
-/** Taylor coefficients `c_1 .. c_26` of `1 / Γ(z)`. */
+/**
+ * Taylor coefficients `c_1 .. c_26` of `1 / Γ(z)`.
+ */
 const C: number[] = [
   1.0, 0.5772156649015329, -0.6558780715202538, -0.0420026350340952,
   0.1665386113822915, -0.0421977345555443, -0.009621971527877,

@@ -9,10 +9,9 @@ import { IPushFront } from "../internal/container/partial/IPushFront";
 import { FrontInsertIterator } from "./FrontInsertIterator";
 
 /**
- * Create an output iterator that prepends each assigned value.
+ * Create an iterator that prepends each value assigned to it to `source`.
  *
- * @param source Container receiving the prepended values.
- * @returns A front insertion iterator for the destination.
+ * @param source Container that receives the values.
  */
 export function front_inserter<
   Source extends IPushFront<FrontInsertIterator.ValueType<Source>>,

@@ -11,10 +11,10 @@ import { IBidirectionalIterator } from "../iterator/IBidirectionalIterator";
 import { iter_swap } from "./iter_swap";
 
 /**
- * Reverse the order of the elements in place.
+ * Reverse the order of the elements in `[first, last)`.
  *
  * @param first Start of the range.
- * @param last Exclusive end of the range.
+ * @param last End of the range.
  */
 export function reverse<
   BidirectionalIterator extends General<

@@ -9,8 +9,7 @@ import { IForwardIterator } from "../../iterator/IForwardIterator";
 import { _Is_iterator } from "./_Is_iterator";
 
 /**
- * Test whether two arguments bound an input range, rather than a position
- * and an element, to resolve an overload.
+ * Test whether two arguments bound an input range, to resolve an overload.
  *
  * @param args The two arguments.
  * @returns Whether both arguments are iterators.

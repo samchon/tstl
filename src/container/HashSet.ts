@@ -18,11 +18,19 @@ import { IForwardIterator } from "../iterator/IForwardIterator";
 import { Pair } from "../utility/Pair";
 
 /**
- * Hash-based set with one element per equivalent key.
+ * Hash set with unique keys, the counterpart of C++ `std::unordered_set`.
  *
- * Custom equality must be an equivalence relation. Equivalent keys must have
- * the same nonnegative integer hash, and each hash must remain stable while
- * its key is stored.
+ * Elements are kept in a linked list and indexed by hash buckets. Insertion
+ * without a hint appends the new element to the traversal order; insertion
+ * with a hint places it before the hint. C++ leaves the order unspecified.
+ * Lookup, insertion and erasure of one element take average constant and
+ * worst-case linear time. Unlike C++, a rehash invalidates no iterator except
+ * bucket iterators, so any other iterator stays valid until its element is
+ * erased. Its iterators are bidirectional, so it also offers `rbegin()` and
+ * `rend()`, where C++ has forward iterators.
+ *
+ * The hash function must give equivalent keys equal finite hashes, and the
+ * hash of a stored key must not change.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
@@ -36,11 +44,14 @@ export class HashSet<Key>
   implements IHashSet<Key, true, HashSet<Key>>
 {
   /**
-   * The element storage, as the constructor's factory creates it.
+   * Element storage, a doubly linked list in traversal order.
    *
    * @internal
    */
   protected declare data_: SetElementList<Key, true, HashSet<Key>>;
+  /**
+   * Buckets that index the elements by key hash.
+   */
   private buckets_!: SetHashBuckets<Key, true, HashSet<Key>>;
 
   /* =========================================================
@@ -51,22 +62,26 @@ export class HashSet<Key>
         CONSTURCTORS
     --------------------------------------------------------- */
   /**
-   * Create an empty HashSet.
+   * Create an empty set.
    *
-   * @param hash Hash function for keys. Defaults to the library’s hash
-   * function.
-   * @param equal Predicate for equivalence. Defaults to {@link equal_to}.
+   * @param hash Hash function. Defaults to {@link tstl!hash | hash}.
+   * @param equal Equivalence relation: returns `true` when the arguments are
+   * equal. Defaults to {@link equal_to}.
    */
   public constructor(hash?: Hasher<Key>, equal?: BinaryPredicator<Key>);
 
   /**
-   * Create a HashSet from the supplied entries using the given hash and
-   * equality functions.
+   * Create a set from the elements of an array.
    *
-   * @param items Initial elements in traversal order.
-   * @param hash Hash function for keys. Defaults to the library’s hash
-   * function.
-   * @param equal Predicate for equivalence. Defaults to {@link equal_to}.
+   * Skips each element whose key is equivalent to an earlier one.
+   *
+   * Passes the elements to `push` as call arguments, so it throws a native
+   * `RangeError` when they outnumber the engine's limit on call arguments.
+   *
+   * @param items Elements to insert, in traversal order.
+   * @param hash Hash function. Defaults to {@link tstl!hash | hash}.
+   * @param equal Equivalence relation: returns `true` when the arguments are
+   * equal. Defaults to {@link equal_to}.
    */
   public constructor(
     items: Key[],
@@ -75,20 +90,25 @@ export class HashSet<Key>
   );
 
   /**
-   * Create a HashSet from an existing instance.
+   * Create a copy of a set, with its hash function and equivalence relation.
    *
-   * @param obj Source object to copy.
+   * The copy takes the elements of `obj` in traversal order. Unlike C++, it
+   * does not take the maximum load factor of `obj`, but starts with 1.
+   *
+   * @param obj Set to copy.
    */
   public constructor(obj: HashSet<Key>);
 
   /**
-   * Create a HashSet from the elements in `[first, last)`.
+   * Create a set from the elements of `[first, last)`.
    *
-   * @param first Start of the input range.
-   * @param last Exclusive end of the input range.
-   * @param hash Hash function for keys. Defaults to the library’s hash
-   * function.
-   * @param equal Predicate for equivalence. Defaults to {@link equal_to}.
+   * Skips each element whose key is equivalent to an earlier one.
+   *
+   * @param first Start of the range.
+   * @param last End of the range.
+   * @param hash Hash function. Defaults to {@link tstl!hash | hash}.
+   * @param equal Equivalence relation: returns `true` when the arguments are
+   * equal. Defaults to {@link equal_to}.
    */
   public constructor(
     first: Readonly<IForwardIterator<Key>>,
@@ -116,7 +136,9 @@ export class HashSet<Key>
         ASSIGN & CLEAR
     --------------------------------------------------------- */
   /**
-   * @inheritDoc
+   * Erase every element.
+   *
+   * Also resets the bucket count to 10.
    */
   public clear(): void {
     this.buckets_.clear();
@@ -125,7 +147,12 @@ export class HashSet<Key>
   }
 
   /**
-   * @inheritDoc
+   * Exchange the elements and buckets of this set and `obj`.
+   *
+   * The hash functions, equivalence relations and maximum load factors are
+   * exchanged too. Iterators stay valid and then belong to the other set.
+   *
+   * @param obj Set to exchange with.
    */
   public swap(obj: HashSet<Key>): void {
     // SWAP CONTENTS
@@ -145,7 +172,12 @@ export class HashSet<Key>
         MEMBER
     --------------------------------------------------------- */
   /**
-   * @inheritDoc
+   * Find the element with a key equivalent to `key`.
+   *
+   * Takes average constant and worst-case linear time.
+   *
+   * @param key Key to search for.
+   * @returns An iterator to the element, or `end()` when there is none.
    */
   public find(key: Key): HashSet.Iterator<Key> {
     return this.buckets_.find(key);
@@ -182,7 +214,16 @@ export class HashSet<Key>
    */
   public rbegin(): HashSet.ReverseIterator<Key>;
   /**
-   * @inheritDoc
+   * Get a reverse bucket iterator to the last element of bucket `index`.
+   *
+   * Not in C++, whose bucket iterators are forward iterators. It traverses
+   * the bucket backward, over the bucket iterators that `begin(index)`
+   * describes.
+   *
+   * @param index Index of the bucket.
+   * @returns Reverse iterator whose base is `end(index)`.
+   * @throws {@link OutOfRange} when `index` is not an integer in
+   * `[0, bucket_count())`.
    */
   public rbegin(index: number): HashSet.ReverseIterator<Key>;
   public rbegin(index: number | null = null): HashSet.ReverseIterator<Key> {
@@ -194,7 +235,14 @@ export class HashSet<Key>
    */
   public rend(): HashSet.ReverseIterator<Key>;
   /**
-   * @inheritDoc
+   * Get the reverse bucket iterator before the first element of bucket `index`.
+   *
+   * Not in C++, whose bucket iterators are forward iterators.
+   *
+   * @param index Index of the bucket.
+   * @returns Reverse iterator whose base is `begin(index)`.
+   * @throws {@link OutOfRange} when `index` is not an integer in
+   * `[0, bucket_count())`.
    */
   public rend(index: number): HashSet.ReverseIterator<Key>;
   public rend(index: number | null = null): HashSet.ReverseIterator<Key> {
@@ -212,7 +260,13 @@ export class HashSet<Key>
   }
 
   /**
-   * @inheritDoc
+   * Count the elements in bucket `n`.
+   *
+   * C++ leaves an index out of range undefined.
+   *
+   * @param n Index of the bucket.
+   * @throws {@link OutOfRange} when `n` is not an integer in
+   * `[0, bucket_count())`.
    */
   public bucket_size(n: number): number {
     return BucketIterator.bucket(this.buckets_, n, this, "bucket_size").length;
@@ -282,6 +336,13 @@ export class HashSet<Key>
     ============================================================
         INSERT
     --------------------------------------------------------- */
+  /**
+   * Append an element unless one with an equivalent key exists.
+   *
+   * @param key Element to insert.
+   * @returns A pair of an iterator to the element with the key and whether
+   * the insertion took place.
+   */
   protected _Insert_by_key(key: Key): Pair<HashSet.Iterator<Key>, boolean> {
     // TEST WHETHER EXIST
     let it: HashSet.Iterator<Key> = this.find(key);
@@ -297,6 +358,14 @@ export class HashSet<Key>
     return new Pair(it, true);
   }
 
+  /**
+   * Insert an element before `hint` unless one with an equivalent key exists.
+   *
+   * @param hint Position before which to insert the element.
+   * @param key Element to insert.
+   * @returns An iterator to the inserted element, or to the element with an
+   * equivalent key.
+   */
   protected _Insert_by_hint(
     hint: HashSet.Iterator<Key>,
     key: Key,
@@ -316,6 +385,15 @@ export class HashSet<Key>
   /* ---------------------------------------------------------
         POST-PROCESS
     --------------------------------------------------------- */
+  /**
+   * Add the elements of `[first, last)` to the buckets.
+   *
+   * When the hash function throws, the elements not yet added are erased from
+   * the storage and the exception propagates.
+   *
+   * @param first Start of the range.
+   * @param last End of the range.
+   */
   protected _Handle_insert(
     first: HashSet.Iterator<Key>,
     last: HashSet.Iterator<Key>,
@@ -330,6 +408,12 @@ export class HashSet<Key>
     }
   }
 
+  /**
+   * Remove the elements of `[first, last)` from the buckets.
+   *
+   * @param first Start of the range.
+   * @param last End of the range.
+   */
   protected _Handle_erase(
     first: HashSet.Iterator<Key>,
     last: HashSet.Iterator<Key>,
@@ -340,17 +424,17 @@ export class HashSet<Key>
 }
 
 /**
- * Iterator types for HashSet.
+ * Iterator types of {@link HashSet}.
  */
 export namespace HashSet {
   // HEAD
   /**
-   * Iterator over the elements of `HashSet`.
+   * Iterator over the elements of a {@link HashSet}.
    */
   export type Iterator<Key> = SetElementList.Iterator<Key, true, HashSet<Key>>;
 
   /**
-   * Iterator for reverse traversal of `HashSet`.
+   * Reverse iterator over the elements of a {@link HashSet}.
    */
   export type ReverseIterator<Key> = SetElementList.ReverseIterator<
     Key,
@@ -359,8 +443,14 @@ export namespace HashSet {
   >;
 
   // BODY
+  /**
+   * Class of the iterators of a {@link HashSet}.
+   */
   export const Iterator: typeof SetElementList.Iterator =
     SetElementList.Iterator;
+  /**
+   * Class of the reverse iterators of a {@link HashSet}.
+   */
   export const ReverseIterator: typeof SetElementList.ReverseIterator =
     SetElementList.ReverseIterator;
 }

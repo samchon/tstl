@@ -13,24 +13,29 @@ import { _Temme_gamma } from "./_Temme_gamma";
 /**
  * Evaluate the Bessel functions `J_v(x)` and `Y_v(x)` together.
  *
- * The order splits into `v = mu + nl` with `|mu| <= 1/2`. A continued fraction
- * (Lentz's method) gives `J'_v / J_v`, and downward recurrence carries it to
- * `mu`. `Y_mu` and `Y_(mu+1)` come from Temme's series when `x < 2` and from
- * Steed's complex continued fraction otherwise; the Wronskian normalizes `J`,
- * and upward recurrence, which is stable for `Y`, returns to `v`. Below
- * {@link BesselSeries.LIMIT} the power series gives `J` instead, and large
- * arguments use Hankel's asymptotic expansion for both.
+ * The order splits into `v = mu + nl`, with `|mu| <= 1/2` when `x < 2` and
+ * `0 <= mu <= x - 1/2` otherwise. A continued fraction (Lentz's method) gives
+ * `J'_v / J_v`. Its rounding error grows with `x`. The fraction stops after
+ * `MathUtil.MAX_ITERATIONS` terms, short of convergence once `x - v` exceeds
+ * about that count. Downward recurrence carries the ratio to `mu`. `Y_mu` and
+ * `Y_(mu+1)` come from Temme's series when `x < 2` and from Steed's complex
+ * continued fraction otherwise. The Wronskian normalizes `J`, and upward
+ * recurrence, which is stable for `Y`, returns to `v`. Below
+ * `BesselSeries.LIMIT` the power series gives `J` instead. When
+ * `x >= HANKEL_LIMIT` and `v² < x / 4`, Hankel's asymptotic expansion gives
+ * both.
  *
- * @param v Nonnegative order.
- * @param x Positive argument.
- * @returns `[J_v(x), Y_v(x)]`.
- *
- * @reference N. M. Temme, "On the numerical evaluation of the ordinary
- * Bessel function of the second kind", Journal of Computational Physics 21
- * (1976), pp. 343-350.
- * @reference I. J. Thompson and A. R. Barnett, "Coulomb and Bessel functions
- * of complex arguments and order", Journal of Computational Physics 64
- * (1986), pp. 490-509.
+ * @param v Order, nonnegative.
+ * @param x Argument, positive.
+ * @returns `[J_v(x), Y_v(x)]`, both `NaN` when `nl` exceeds
+ * `MathUtil.MAX_ITERATIONS`: for `v >= 1e6 + 1/2` when `x < 2`, and for
+ * `v - x >= 1e6 - 1/2` otherwise.
+ * @see N. M. Temme, "On the numerical evaluation of the ordinary Bessel
+ * function of the second kind", Journal of Computational Physics 21 (1976),
+ * pp. 343-350.
+ * @see I. J. Thompson and A. R. Barnett, "Coulomb and Bessel functions of
+ * complex arguments and order", Journal of Computational Physics 64 (1986),
+ * pp. 490-509.
  */
 export function _Bessel_jy(v: number, x: number): [number, number] {
   if (x >= HANKEL_LIMIT && v * v < x / 4) return _Hankel(v, x);
@@ -110,8 +115,16 @@ export function _Bessel_jy(v: number, x: number): [number, number] {
 }
 
 /**
- * Upward recurrence of `Y`, which is stable for it, from `Y_mu` and
- * `Y_(mu+1)` to `Y_(mu+nl)`.
+ * Carry `Y` by upward recurrence from orders `mu` and `mu + 1` to `mu + nl`.
+ *
+ * The upward recurrence is stable for `Y`.
+ *
+ * @param mu Order of `ymu`.
+ * @param nl Number of steps.
+ * @param x Argument, positive.
+ * @param ymu `Y_mu(x)`.
+ * @param y1 `Y_(mu+1)(x)`.
+ * @returns `Y_(mu+nl)(x)`.
  */
 function _Upward(
   mu: number,
@@ -131,7 +144,11 @@ function _Upward(
 }
 
 /**
- * Temme's series for `Y_mu(x)` and `Y_(mu+1)(x)`, `|mu| <= 1/2`, `x < 2`.
+ * Evaluate `Y_mu(x)` and `Y_(mu+1)(x)` by Temme's series.
+ *
+ * @param mu Order in `[-1/2, 1/2]`.
+ * @param x Argument in `(0, 2)`.
+ * @returns `[Y_mu(x), Y_(mu+1)(x)]`.
  */
 function _Temme(mu: number, x: number): [number, number] {
   const [gam1, gam2, gampl, gammi]: [number, number, number, number] =
@@ -170,8 +187,11 @@ function _Temme(mu: number, x: number): [number, number] {
 }
 
 /**
- * Steed's continued fraction for `p + iq = (J'_mu + iY'_mu) / (J_mu + iY_mu)`,
- * `x >= 2`.
+ * Evaluate `p + iq = (J'_mu + iY'_mu) / (J_mu + iY_mu)` by Steed's method.
+ *
+ * @param mu Order in `[0, x - 1/2]`.
+ * @param x Argument, at least `2`.
+ * @returns `[p, q]`.
  */
 function _Steed(mu: number, x: number): [number, number] {
   const xi: number = 1 / x;
@@ -215,7 +235,13 @@ function _Steed(mu: number, x: number): [number, number] {
 }
 
 /**
- * Hankel's asymptotic expansion, for `x` large against `v * v`.
+ * Evaluate `J_v(x)` and `Y_v(x)` by Hankel's asymptotic expansion.
+ *
+ * @param v Order, with `v² < x / 4`.
+ * @param x Argument, at least `HANKEL_LIMIT`.
+ * @returns `[J_v(x), Y_v(x)]`.
+ * @see https://dlmf.nist.gov/10.17.E3
+ * @see https://dlmf.nist.gov/10.17.E4
  */
 function _Hankel(v: number, x: number): [number, number] {
   const mu: number = 4 * v * v;
@@ -249,7 +275,19 @@ function _Hankel(v: number, x: number): [number, number] {
   ];
 }
 
+/**
+ * Relative change below which a series or continued fraction stops.
+ */
 const EPSILON: number = 1e-16;
+/**
+ * Smallest magnitude of the terms of the continued fraction for `J'_v / J_v`.
+ */
 const TINY: number = 1e-300;
+/**
+ * Magnitude above which the downward recurrence scales its terms down.
+ */
 const RESCALE: number = 1e250;
+/**
+ * Smallest argument for Hankel's asymptotic expansion.
+ */
 const HANKEL_LIMIT: number = 1000;

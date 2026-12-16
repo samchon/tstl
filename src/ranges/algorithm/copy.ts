@@ -13,14 +13,14 @@ import { end } from "../../iterator/end";
 import { IForwardContainer } from "../container/IForwardContainer";
 
 /**
- * Copy `range` in traversal order. The destination must have room for the
- * copied elements or accept inserts. If the ranges overlap, copy forward only
- * when the destination begins at or before the start of `range`.
+ * Copy the elements of `range` to the output range in order.
  *
- * @param range Input range.
- * @param output Iterator to the start of the destination.
+ * `output` must not lie in `range`. `std::ranges::copy` also returns the end of
+ * the input range.
  *
- * @returns The iterator immediately after the last value written.
+ * @param range Range to copy.
+ * @param output Start of the output range.
+ * @returns End of the output range.
  */
 export function copy<
   Range extends Array<any> | IForwardContainer<any>,

@@ -11,10 +11,12 @@ import { end } from "../../iterator/end";
 import { IForwardContainer } from "../container/IForwardContainer";
 
 /**
- * Assign the same value to every element in the range.
+ * Assign `value` to every element of `range`.
  *
- * @param range Range modified in place.
- * @param value Value to assign to each element.
+ * `std::ranges::fill` returns the end of the range.
+ *
+ * @param range Range to assign.
+ * @param value Value to assign.
  */
 export function fill<Range extends Array<any> | IForwardContainer<any>>(
   range: Range,

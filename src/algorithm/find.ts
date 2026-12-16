@@ -11,13 +11,14 @@ import { IForwardIterator } from "../iterator/IForwardIterator";
 import { find_if } from "./find_if";
 
 /**
- * Find the first occurrence of `val`.
+ * Find the first element of `[first, last)` equal to `val`.
+ *
+ * Elements compare with {@link equal_to}.
  *
  * @param first Start of the range.
- * @param last Exclusive end of the range.
- * @param val Value to look for.
- *
- * @returns The first matching iterator, or the end of the range.
+ * @param last End of the range.
+ * @param val Value to search for.
+ * @returns Position of the first match, or `last` when none exists.
  */
 export function find<
   InputIterator extends Readonly<

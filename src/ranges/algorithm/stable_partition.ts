@@ -13,14 +13,17 @@ import { IBidirectionalContainer } from "../container/IBidirectionalContainer";
 import { IForwardContainer } from "../container/IForwardContainer";
 
 /**
- * Group matching elements before nonmatching elements, preserving the order
- * within each group.
+ * Reorder `range` so that elements satisfying `pred` precede the rest.
  *
- * @param range Range modified in place.
- * @param pred Predicate selecting the elements in the first partition.
+ * Each group keeps the relative order of its elements.
+ * `std::ranges::stable_partition` also returns the end of the range.
  *
- * @returns The beginning of the nonmatching group, or the end if all elements
- * match.
+ * Uses `O(N)` extra storage, where N is the length of `range`.
+ *
+ * @param range Range to reorder.
+ * @param pred Predicate selecting the elements of the first group.
+ * @returns Start of the second group, or the end of `range` when every
+ * element satisfies `pred`.
  */
 export function stable_partition<
   Range extends Array<any> | IBidirectionalContainer<any, any>,

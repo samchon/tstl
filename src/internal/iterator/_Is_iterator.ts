@@ -8,11 +8,10 @@
 import { IForwardIterator } from "../../iterator/IForwardIterator";
 
 /**
- * Test whether an argument is an iterator, rather than an element or an
- * option, to resolve an overload.
+ * Test whether an argument is an iterator, to resolve an overload.
  *
  * @param value Argument to test.
- * @returns Whether `value` has a `next()` method.
+ * @returns Whether `value` is an object with a `next` method.
  */
 export function _Is_iterator(
   value: unknown,

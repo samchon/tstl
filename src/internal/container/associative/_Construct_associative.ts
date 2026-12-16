@@ -19,8 +19,9 @@ import { _Associative_arguments } from "./_Associative_arguments";
  * @param target Container under construction.
  * @param Source Class of the containers the copy constructor accepts.
  * @param args Arguments of the constructor.
- * @param copy Options of a copied container.
- * @param initialize Set up the empty container with the options.
+ * @param copy Function that gets the options of a copied container.
+ * @param initialize Function that sets up the empty container with the
+ * options.
  */
 export function _Construct_associative<
   Elem,
@@ -53,6 +54,12 @@ export function _Construct_associative<
   } else initialize(...args);
 }
 
+/**
+ * Test whether the arguments select the copy constructor.
+ *
+ * @param args Arguments of the constructor.
+ * @param Source Class of the containers the copy constructor accepts.
+ */
 function _Is_copy<Elem, SourceT, Options extends unknown[]>(
   args: _Associative_arguments<Elem, SourceT, Options>,
   Source: abstract new (...args: never[]) => SourceT,
@@ -60,12 +67,22 @@ function _Is_copy<Elem, SourceT, Options extends unknown[]>(
   return args.length === 1 && args[0] instanceof Source;
 }
 
+/**
+ * Test whether the arguments select the overload taking an array of items.
+ *
+ * @param args Arguments of the constructor.
+ */
 function _Is_items<Elem, SourceT, Options extends unknown[]>(
   args: _Associative_arguments<Elem, SourceT, Options>,
 ): args is [items: Elem[], ...options: Options] {
   return args[0] instanceof Array;
 }
 
+/**
+ * Test whether the arguments select the overload taking an iterator range.
+ *
+ * @param args Arguments of the constructor.
+ */
 function _Is_range<Elem, SourceT, Options extends unknown[]>(
   args: _Associative_arguments<Elem, SourceT, Options>,
 ): args is [

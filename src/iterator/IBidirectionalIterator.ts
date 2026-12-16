@@ -8,7 +8,12 @@
 import { IForwardIterator } from "./IForwardIterator";
 
 /**
- * Iterator that can advance or retreat by one position.
+ * Iterator that moves forward or backward one position at a time.
+ *
+ * Corresponds to the C++ *LegacyBidirectionalIterator* requirements.
+ *
+ * @template Iterator Iterator type that `next()` and `prev()` return, the
+ * implementing type itself.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
@@ -20,9 +25,7 @@ export interface IBidirectionalIterator<
   >,
 > extends IForwardIterator<T, Iterator> {
   /**
-   * Return an iterator one position back without changing this iterator.
-   *
-   * @returns The preceding iterator.
+   * Get the iterator at the previous position.
    */
   prev(): Iterator;
 }

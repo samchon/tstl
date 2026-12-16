@@ -11,13 +11,17 @@ import { end } from "../../iterator/end";
 import { IForwardContainer } from "../container/IForwardContainer";
 
 /**
- * Compact elements that are unequal to `val` in place, preserving their order.
- * Erase the trailing range separately if the container should shrink.
+ * Remove the elements of `range` equal to `val`.
  *
- * @param range Range modified in place.
- * @param val Value to exclude.
+ * Elements compare with {@link equal_to}. The kept elements move to the front
+ * in their original order. The elements from the returned position to the end
+ * of `range` keep their former values, which C++ leaves unspecified. `range`
+ * keeps its size; erase from the returned position to its end to shrink it.
+ * `std::ranges::remove` also returns the end of the range.
  *
- * @returns The new logical end of the retained elements.
+ * @param range Range to remove from.
+ * @param val Value of the elements to remove.
+ * @returns End of the kept elements.
  */
 export function remove<Range extends Array<any> | IForwardContainer<any>>(
   range: Range,

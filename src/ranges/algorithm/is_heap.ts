@@ -13,13 +13,13 @@ import { end } from "../../iterator/end";
 import { IRandomAccessContainer } from "../container/IRandomAccessContainer";
 
 /**
- * Test whether the entire range satisfies heap order under `comp`.
+ * Test whether `range` is a heap under `comp`.
  *
- * @param range Input range.
- * @param comp Strict ordering predicate. Return `true` when the first argument
+ * With the default {@link less}, the heap is a max-heap.
+ *
+ * @param range Range to test.
+ * @param comp Strict weak ordering: returns `true` when the first argument
  * precedes the second. Defaults to {@link less}.
- *
- * @returns Whether the entire range is a heap.
  */
 export function is_heap<Range extends Array<any> | IRandomAccessContainer<any>>(
   range: Range,

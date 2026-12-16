@@ -12,14 +12,17 @@ import { begin } from "../../iterator/begin";
 import { IForwardContainer } from "../container/IForwardContainer";
 
 /**
- * Copy the first `n` elements of `range`. The input must contain at least `n`
- * elements, and the destination must have room for them or accept inserts.
+ * Copy the first `n` elements of `range` to the output range.
  *
- * @param range Input range.
+ * `range` must hold at least `n` elements. A nonpositive `n` copies nothing.
+ * The assignments run from the first element to the last, where C++ leaves
+ * their order unspecified. `std::ranges::copy_n` takes an iterator instead of a
+ * range and also returns the input position after the copied elements.
+ *
+ * @param range Range to copy from.
  * @param n Number of elements to copy.
- * @param output Iterator to the start of the destination.
- *
- * @returns The iterator immediately after the last value written.
+ * @param output Start of the output range.
+ * @returns End of the output range.
  */
 export function copy_n<
   Range extends Array<any> | IForwardContainer<any>,

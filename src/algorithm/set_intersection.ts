@@ -12,18 +12,21 @@ import { Writeonly } from "../internal/functional/Writeonly";
 import { IForwardIterator } from "../iterator/IForwardIterator";
 
 /**
- * Write the intersection of two sorted ranges. For each equivalent value,
- * write the smaller of its two multiplicities.
+ * Copy the elements common to two sorted ranges.
+ *
+ * Both ranges must be sorted under `comp`. For a value equivalent to m elements
+ * of the first range and n of the second, the first `min(m, n)` of those m
+ * elements are copied. The output is sorted. The output range must not overlap
+ * either input.
  *
  * @param first1 Start of the first sorted range.
- * @param last1 Exclusive end of the first sorted range.
+ * @param last1 End of the first sorted range.
  * @param first2 Start of the second sorted range.
- * @param last2 Exclusive end of the second sorted range.
- * @param output Iterator to the start of the destination.
- * @param comp Strict ordering predicate. Return `true` when the first argument
+ * @param last2 End of the second sorted range.
+ * @param output Start of the output range.
+ * @param comp Strict weak ordering: returns `true` when the first argument
  * precedes the second. Defaults to {@link less}.
- *
- * @returns The iterator immediately after the last value written.
+ * @returns End of the output range.
  */
 export function set_intersection<
   InputIterator1 extends Readonly<

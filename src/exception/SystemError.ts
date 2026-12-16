@@ -10,30 +10,38 @@ import { ErrorCode } from "./ErrorCode";
 import { RuntimeError } from "./RuntimeError";
 
 /**
- * Runtime error that carries an `ErrorCode` with its message.
+ * Exception that carries an {@link ErrorCode}.
+ *
+ * Port of C++ `std::system_error`. `what()` returns the message passed to the
+ * constructor, without the message of the error code.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
 export class SystemError extends RuntimeError {
+  /**
+   * Error code that the exception carries.
+   */
   protected code_: ErrorCode;
 
   /* ---------------------------------------------------------
         CONSTRUCTORS
     --------------------------------------------------------- */
   /**
-   * Create the exception with the supplied error details.
+   * Create the exception from an error code.
    *
-   * @param code An error code.
-   * @param message A detailed error message.
+   * @param code Error code to carry.
+   * @param message Explanatory text that `what()` returns. Defaults to the
+   * empty string.
    */
   public constructor(code: ErrorCode, message?: string);
 
   /**
-   * Construct from references.
+   * Create the exception from an error value and its category.
    *
-   * @param val Identifier of an error code in *category*.
-   * @param category An error category.
-   * @param message A detailed error message.
+   * @param val Error value.
+   * @param category Category that defines the value.
+   * @param message Explanatory text that `what()` returns. Defaults to the
+   * empty string.
    */
   public constructor(val: number, category: ErrorCategory, message?: string);
 
@@ -56,16 +64,17 @@ export class SystemError extends RuntimeError {
         ACCESSORS
     --------------------------------------------------------- */
   /**
-   * Get the stored error code.
-   *
-   * @returns The error code carried by the exception.
+   * Get the error code that the exception carries.
    */
   public code(): ErrorCode {
     return this.code_;
   }
 
   /**
-   * @inheritDoc
+   * Convert the exception to a plain object for `JSON.stringify()`.
+   *
+   * @returns An object with the `name`, `message` and `stack` of the exception
+   * and the JSON form of its error code as `code`.
    */
   public toJSON(): object {
     return {
@@ -75,6 +84,11 @@ export class SystemError extends RuntimeError {
   }
 }
 
+/**
+ * Test whether the constructor received an error value and a category.
+ *
+ * @param args Arguments of the constructor.
+ */
 function _Is_value_category(
   args:
     | [code: ErrorCode, message?: string]

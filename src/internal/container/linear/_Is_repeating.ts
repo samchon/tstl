@@ -8,11 +8,12 @@
 import { _Assign_arguments } from "./_Assign_arguments";
 
 /**
- * Test whether `assign()` arguments repeat a value, rather than bound an input
- * range, to resolve an overload.
+ * Test whether `assign` arguments are a count and a value to repeat.
  *
- * @param args The two arguments.
- * @returns Whether the first argument is a count.
+ * Otherwise they bound an input range.
+ *
+ * @param args Arguments of an `assign` overload.
+ * @returns Whether the first argument is a number.
  */
 export function _Is_repeating<T>(
   args: _Assign_arguments<T>,

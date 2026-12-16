@@ -8,6 +8,15 @@
 import { ComputableParam } from "../internal/numeric/ComputableParam";
 import { IComputable } from "./IComputable";
 
+/**
+ * Divide `x` by `y`.
+ *
+ * Returns `x.divides(y)` when `x` has a `divides` method, and `x / y`
+ * otherwise.
+ *
+ * @param x Dividend.
+ * @param y Divisor.
+ */
 export function divides<
   X extends ComputableParam<Y, Ret, "divides">,
   Y = X,

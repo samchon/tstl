@@ -13,11 +13,15 @@ import { end } from "../../iterator/end";
 import { IRandomAccessContainer } from "../container/IRandomAccessContainer";
 
 /**
- * Move the root of a nonempty heap to the last position and restore heap order
- * in the remaining prefix.
+ * Move the first element of the heap `range` to its last position.
  *
- * @param range Input range.
- * @param comp Strict ordering predicate. Return `true` when the first argument
+ * The range must be a nonempty heap under `comp`. Afterwards, all but its last
+ * element form a heap. `std::ranges::pop_heap` returns the end of the range.
+ *
+ * Performs `O(log N)` comparisons, where N is the length of `range`.
+ *
+ * @param range Heap to pop from.
+ * @param comp Strict weak ordering: returns `true` when the first argument
  * precedes the second. Defaults to {@link less}.
  */
 export function pop_heap<

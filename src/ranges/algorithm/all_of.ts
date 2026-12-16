@@ -12,13 +12,11 @@ import { end } from "../../iterator/end";
 import { IForwardContainer } from "../container/IForwardContainer";
 
 /**
- * Test whether every element satisfies `pred`. An empty range satisfies this
- * condition.
+ * Test whether every element of `range` satisfies `pred`.
  *
- * @param range Input range.
- * @param pred Predicate to test each element.
- *
- * @returns Whether every element satisfies the predicate.
+ * @param range Range to test.
+ * @param pred Predicate applied to each element.
+ * @returns Whether every element satisfies `pred`; `true` for an empty range.
  */
 export function all_of<Range extends Array<any> | IForwardContainer<any>>(
   range: Range,

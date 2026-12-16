@@ -17,8 +17,22 @@ import { Entry } from "../../utility/Entry";
 import { IPair } from "../../utility/IPair";
 
 /**
- * Ordered map stored in a sorted array, with multiple entries permitted per
- * equivalent key.
+ * Ordered multimap in a sorted array, like C++23 `std::flat_multimap`.
+ *
+ * Unlike `std::flat_multimap`, which keeps keys and mapped values in two
+ * containers, it stores the entries in one array; entries with equivalent keys
+ * stay in insertion order. Lookup takes `O(log N)` time; insertion and erasure
+ * of one entry take linear time. An iterator holds an index, so after an
+ * insertion or erasure, each iterator at or after the changed position refers
+ * to another entry or lies at or past the end.
+ *
+ * Inserting before the end cuts off the entries from the position to the end,
+ * appends the new entry, and then appends the cut entries back as call
+ * arguments. It throws a native `RangeError` when the cut entries outnumber the
+ * engine's limit on call arguments, and the map then keeps only the entries
+ * before the position and the new entry.
+ *
+ * @template T Type of the mapped values.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
@@ -40,42 +54,55 @@ export class FlatMultiMap<Key, T> extends MultiTreeMap<
     false,
     FlatMultiMap<Key, T>
   >;
+  /**
+   * Strict weak ordering of the keys.
+   */
   private key_comp_!: Comparator<Key>;
 
   /* ---------------------------------------------------------
         CONSTURCTORS
     --------------------------------------------------------- */
   /**
-   * Create an empty FlatMultiMap.
+   * Create an empty multimap.
    *
-   * @param comp Strict ordering predicate. Return `true` when the first
-   * argument precedes the second. Defaults to {@link less}.
+   * @param comp Strict weak ordering: returns `true` when the first argument
+   * precedes the second. Defaults to {@link less}.
    */
   public constructor(comp?: Comparator<Key>);
 
   /**
-   * Create a FlatMultiMap from the supplied elements using the given ordering.
+   * Create a multimap of the entries in `items`.
    *
-   * @param items Initial elements in traversal order.
-   * @param comp Strict ordering predicate. Return `true` when the first
-   * argument precedes the second. Defaults to {@link less}.
+   * Takes `O(N^2)` time in the worst case, where C++ takes `O(N log N)`.
+   *
+   * Passes the entries to `push` as call arguments, so it throws a native
+   * `RangeError` when they outnumber the engine's limit on call arguments.
+   *
+   * @param items Entries to insert, in order.
+   * @param comp Strict weak ordering: returns `true` when the first argument
+   * precedes the second. Defaults to {@link less}.
    */
   public constructor(items: IPair<Key, T>[], comp?: Comparator<Key>);
 
   /**
-   * Create a FlatMultiMap from an existing instance.
+   * Create a copy of `obj`.
    *
-   * @param obj Source object to copy.
+   * The copy takes the ordering of `obj`. Takes `O(N log N)` time, where C++
+   * takes linear time.
+   *
+   * @param obj Multimap to copy.
    */
   public constructor(obj: FlatMultiMap<Key, T>);
 
   /**
-   * Create a FlatMultiMap from the elements in `[first, last)`.
+   * Create a multimap of the entries in `[first, last)`.
    *
-   * @param first Start of the input range.
-   * @param last Exclusive end of the input range.
-   * @param comp Strict ordering predicate. Return `true` when the first
-   * argument precedes the second. Defaults to {@link less}.
+   * Takes `O(N^2)` time in the worst case, where C++ takes `O(N log N)`.
+   *
+   * @param first Start of the range.
+   * @param last End of the range.
+   * @param comp Strict weak ordering: returns `true` when the first argument
+   * precedes the second. Defaults to {@link less}.
    */
   public constructor(
     first: Readonly<IForwardIterator<IPair<Key, T>>>,
@@ -98,7 +125,11 @@ export class FlatMultiMap<Key, T> extends MultiTreeMap<
   }
 
   /**
-   * @inheritDoc
+   * Exchange the entries and orderings of this multimap and `obj`.
+   *
+   * Iterators stay valid and then belong to the other multimap.
+   *
+   * @param obj Multimap to exchange with.
    */
   public swap(obj: FlatMultiMap<Key, T>): void {
     // SWAP CONTENTS
@@ -113,21 +144,31 @@ export class FlatMultiMap<Key, T> extends MultiTreeMap<
         ACCESSORS
     --------------------------------------------------------- */
   /**
-   * @inheritDoc
+   * Get an iterator to the entry at `index`.
+   *
+   * Not in C++23 `std::flat_multimap`, where `begin() + index` does the same.
+   * The index is not checked.
+   *
+   * @param index Position in `[0, size()]`; `size()` gives `end()`.
    */
   public nth(index: number): FlatMultiMap.Iterator<Key, T> {
     return this.data_.nth(index);
   }
 
   /**
-   * @inheritDoc
+   * Get the strict weak ordering of the keys.
    */
   public key_comp(): Comparator<Key> {
     return this.key_comp_;
   }
 
   /**
-   * @inheritDoc
+   * Find the first entry whose key does not precede `key`.
+   *
+   * Takes `O(log N)` time.
+   *
+   * @param key Key to search for.
+   * @returns Iterator to the entry, or `end()` when every key precedes `key`.
    */
   public lower_bound(key: Key): FlatMultiMap.Iterator<Key, T> {
     return lower_bound(
@@ -139,7 +180,12 @@ export class FlatMultiMap<Key, T> extends MultiTreeMap<
   }
 
   /**
-   * @inheritDoc
+   * Find the first entry whose key follows `key`.
+   *
+   * Takes `O(log N)` time.
+   *
+   * @param key Key to search for.
+   * @returns Iterator to the entry, or `end()` when no key follows `key`.
    */
   public upper_bound(key: Key): FlatMultiMap.Iterator<Key, T> {
     return upper_bound(
@@ -150,6 +196,12 @@ export class FlatMultiMap<Key, T> extends MultiTreeMap<
     );
   }
 
+  /**
+   * Wrap `key` in an entry that `value_comp()` can compare.
+   *
+   * @param key Key to wrap.
+   * @returns Object whose `first` is `key`, without a mapped value.
+   */
   private _Capsule_key(key: Key): Entry<Key, T> {
     // LOWER_BOUND() TAKES AN ENTRY, BUT VALUE_COMP() READS ONLY ITS KEY
     return { first: key } as Entry<Key, T>;
@@ -159,8 +211,20 @@ export class FlatMultiMap<Key, T> extends MultiTreeMap<
         POST-PROCESS
     --------------------------------------------------------- */
   // THE RELEASED DECLARATIONS TYPE THE UNUSED PARAMETERS AS {}
+  /**
+   * Do nothing, as the sorted array is the only index.
+   *
+   * @param _first Start of the inserted range; unused.
+   * @param _last End of the inserted range; unused.
+   */
   protected _Handle_insert(_first: {}, _last: {}): void {}
 
+  /**
+   * Do nothing, as the sorted array is the only index.
+   *
+   * @param _first Start of the erased range; unused.
+   * @param _last End of the erased range; unused.
+   */
   protected _Handle_erase(_first: {}, _last: {}): void {}
 }
 
@@ -169,12 +233,18 @@ export class FlatMultiMap<Key, T> extends MultiTreeMap<
  */
 export namespace FlatMultiMap {
   // HEAD
+  /**
+   * Iterator over the entries of a `FlatMultiMap`.
+   */
   export type Iterator<Key, T> = MapElementVector.Iterator<
     Key,
     T,
     false,
     FlatMultiMap<Key, T>
   >;
+  /**
+   * Reverse iterator over the entries of a `FlatMultiMap`.
+   */
   export type ReverseIterator<Key, T> = MapElementVector.ReverseIterator<
     Key,
     T,
@@ -183,10 +253,19 @@ export namespace FlatMultiMap {
   >;
 
   // BODY
+  /**
+   * Class of the iterators of a `FlatMultiMap`.
+   */
   export const Iterator: typeof MapElementVector.Iterator =
     MapElementVector.Iterator;
+  /**
+   * Class of the reverse iterators of a `FlatMultiMap`.
+   */
   export const ReverseIterator: typeof MapElementVector.ReverseIterator =
     MapElementVector.ReverseIterator;
 
+  /**
+   * Module name that error messages put before the class name.
+   */
   export const __MODULE = "experimental";
 }

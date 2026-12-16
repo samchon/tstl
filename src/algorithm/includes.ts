@@ -11,18 +11,19 @@ import { Comparator } from "../internal/functional/Comparator";
 import { IForwardIterator } from "../iterator/IForwardIterator";
 
 /**
- * Check whether the first sorted range contains the elements of the second,
- * accounting for repetitions.
+ * Test whether sorted `[first1, last1)` includes sorted `[first2, last2)`.
+ *
+ * Both ranges must be sorted under `comp`. The result is `true` when, for each
+ * value equivalent to k elements of the second range, at least k elements of
+ * the first range are equivalent to it. An empty second range is always
+ * included.
  *
  * @param first1 Start of the first sorted range.
- * @param last1 Exclusive end of the first sorted range.
+ * @param last1 End of the first sorted range.
  * @param first2 Start of the second sorted range.
- * @param last2 Exclusive end of the second sorted range.
- * @param comp Strict ordering predicate. Return `true` when the first argument
+ * @param last2 End of the second sorted range.
+ * @param comp Strict weak ordering: returns `true` when the first argument
  * precedes the second. Defaults to {@link less}.
- *
- * @returns Whether the first range contains each value at least as many times
- * as the second.
  */
 export function includes<
   InputIterator1 extends Readonly<

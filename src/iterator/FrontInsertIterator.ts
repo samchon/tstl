@@ -10,7 +10,10 @@ import { IPushFront } from "../internal/container/partial/IPushFront";
 import { InsertIteratorBase } from "../internal/iterator/InsertIteratorBase";
 
 /**
- * Output iterator that prepends each assigned value to its destination.
+ * Output iterator that prepends each value assigned to it with `push_front()`.
+ *
+ * Port of C++ `std::front_insert_iterator`. Successive values end up in
+ * reverse order. `next()` returns the same iterator.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
@@ -20,15 +23,18 @@ export class FrontInsertIterator<
   FrontInsertIterator.ValueType<Source>,
   FrontInsertIterator<Source>
 > {
+  /**
+   * Container that receives the values.
+   */
   private source_: Source;
 
   /* ---------------------------------------------------------
         METHODS
     --------------------------------------------------------- */
   /**
-   * Create an iterator that prepends assigned values.
+   * Create an iterator that prepends to `source`.
    *
-   * @param source The source container.
+   * @param source Container that receives the values.
    */
   public constructor(source: Source) {
     super();
@@ -36,22 +42,31 @@ export class FrontInsertIterator<
   }
 
   /**
-   * @inheritDoc
+   * Prepend `val` to the container.
+   *
+   * @param val Value to prepend.
    */
   public set value(val: FrontInsertIterator.ValueType<Source>) {
     this.source_.push_front(val);
   }
 
   /**
-   * @inheritDoc
+   * Test whether both iterators prepend to the same container.
+   *
+   * Compares the containers with {@link equal_to}.
+   *
+   * @param obj Iterator to compare.
    */
   public equals(obj: FrontInsertIterator<Source>): boolean {
     return equal_to(this.source_, obj.source_);
   }
 }
+/**
+ * Output iterator that prepends each value assigned to it with `push_front()`.
+ */
 export namespace FrontInsertIterator {
   /**
-   * Extract the element type from the supplied type.
+   * Element type of the container type `Source`.
    */
   export type ValueType<Source extends IPushFront<any>> =
     Source extends IPushFront<infer T> ? T : unknown;

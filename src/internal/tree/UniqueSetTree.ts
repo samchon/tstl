@@ -11,6 +11,11 @@ import { Comparator } from "../functional/Comparator";
 import { SetTree } from "./SetTree";
 import { XTreeNode } from "./XTreeNode";
 
+/**
+ * Red-black tree that indexes the elements of a tree set with unique keys.
+ *
+ * @template Source Set whose elements the tree indexes.
+ */
 export class UniqueSetTree<
   Key,
   Source extends UniqueTreeSet<
@@ -23,6 +28,12 @@ export class UniqueSetTree<
   /* ---------------------------------------------------------
         CONSTRUCTOR
     --------------------------------------------------------- */
+  /**
+   * Create an empty tree for `source`, ordering the nodes by key.
+   *
+   * @param source Set whose elements the tree indexes.
+   * @param comp Strict weak ordering of the keys.
+   */
   public constructor(source: Source, comp: Comparator<Key>) {
     super(source, comp, (x, y) => comp(x.value, y.value));
   }
@@ -30,6 +41,15 @@ export class UniqueSetTree<
   /* ---------------------------------------------------------
         FINDERS
     --------------------------------------------------------- */
+  /**
+   * Find the node where a search for `val` ends.
+   *
+   * Takes `O(log N)` time.
+   *
+   * @param val Key to search for.
+   * @returns The node whose key is equivalent to `val` when one exists,
+   * otherwise the last node on the search path; `null` for an empty tree.
+   */
   public nearest_by_key(
     val: Key,
   ): XTreeNode<SetElementList.Iterator<Key, true, Source>> | null {
@@ -61,6 +81,15 @@ export class UniqueSetTree<
     return ret; // DIFFERENT NODE
   }
 
+  /**
+   * Find the first element whose key follows `val`.
+   *
+   * Takes `O(log N)` time.
+   *
+   * @param val Key to search for.
+   * @returns An iterator to the element, or the set's `end()` when no key
+   * follows `val`.
+   */
   public upper_bound(val: Key): SetElementList.Iterator<Key, true, Source> {
     //--------
     // FIND MATCHED NODE

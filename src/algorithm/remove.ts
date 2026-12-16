@@ -12,14 +12,17 @@ import { IForwardIterator } from "../iterator/IForwardIterator";
 import { remove_if } from "./remove_if";
 
 /**
- * Compact elements that are unequal to `val` in place, preserving their order.
- * Erase the trailing range separately if the container should shrink.
+ * Remove the elements of `[first, last)` equal to `val`.
+ *
+ * Elements compare with {@link equal_to}. The kept elements move to the front
+ * in their original order. The elements from the returned position to `last`
+ * keep their former values, which C++ leaves unspecified. The container keeps
+ * its size; erase from the returned position to `last` to shrink it.
  *
  * @param first Start of the range.
- * @param last Exclusive end of the range.
- * @param val Value to exclude.
- *
- * @returns The new logical end of the retained elements.
+ * @param last End of the range.
+ * @param val Value of the elements to remove.
+ * @returns End of the kept elements.
  */
 export function remove<
   InputIterator extends General<

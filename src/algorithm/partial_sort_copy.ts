@@ -21,17 +21,26 @@ import { sort_heap } from "./sort_heap";
 // buffering the heap because the output iterator is only forward:
 // https://github.com/llvm/llvm-project/blob/main/libcxx/include/__algorithm/partial_sort_copy.h
 /**
- * Write the smallest elements in sorted order until the output range is full
- * or the input is exhausted.
+ * Copy the smallest elements of `[first, last)` in sorted order to the output.
  *
- * @param first Start of the range.
- * @param last Exclusive end of the range.
- * @param output_first Start of the destination range.
- * @param output_last Exclusive end of the destination range.
- * @param comp Strict ordering predicate. Return `true` when the first argument
+ * Writes the `min(N, M)` smallest elements to the front of
+ * `[output_first, output_last)`, where N is the length of the input range and
+ * M that of the output range. Equivalent elements may change their relative
+ * order. The output range must not overlap the input.
+ * `std::partial_sort_copy` requires random-access output iterators.
+ *
+ * Performs `O(N log max(min(N, M), 2))` comparisons with `O(min(N, M))` extra
+ * storage.
+ *
+ * @param first Start of the input range.
+ * @param last End of the input range.
+ * @param output_first Start of the output range.
+ * @param output_last End of the output range.
+ * @param comp Strict weak ordering: returns `true` when the first argument
  * precedes the second. Defaults to {@link less}.
- *
- * @returns The iterator immediately after the last value written.
+ * @returns End of the written elements, `output_first + min(N, M)`.
+ * @see libc++ `partial_sort_copy.h`:
+ * https://github.com/llvm/llvm-project/blob/main/libcxx/include/__algorithm/partial_sort_copy.h
  */
 export function partial_sort_copy<
   InputIterator extends Readonly<

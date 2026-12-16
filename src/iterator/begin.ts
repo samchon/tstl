@@ -11,10 +11,13 @@ import { IForwardContainer } from "../ranges/container/IForwardContainer";
 // BEGIN & END
 //----
 /**
- * Get the start of an array or container range.
+ * Get the iterator to the first element of an array or container.
+ *
+ * Wraps a native array with {@link Vector.wrap}, so writes through the
+ * iterator change the array.
  *
  * @param container Array or container to traverse.
- * @returns The first iterator, equal to the end iterator when the range is
+ * @returns The iterator to the first element, or `end(container)` when it is
  * empty.
  */
 export function begin<Container extends Array<any> | IForwardContainer<any>>(

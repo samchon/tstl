@@ -10,13 +10,16 @@ import { begin } from "../../iterator/begin";
 import { IForwardContainer } from "../container/IForwardContainer";
 
 /**
- * Assign `n` successive results of `gen()` in traversal order.
+ * Assign the results of `n` `gen()` calls to the first `n` elements of `range`.
  *
- * @param range Range modified in place.
- * @param n Number of elements to generate.
- * @param gen Function invoked once for each assigned element.
+ * `range` must hold at least `n` elements. A nonpositive `n` assigns nothing.
+ * `std::ranges::generate_n` takes an iterator instead of a range.
  *
- * @returns The iterator immediately after the last value written.
+ * @param range Range to assign.
+ * @param n Number of elements to assign.
+ * @param gen Function called once per element.
+ * @returns Position after the last assigned element, or the start of `range`
+ * when `n` is nonpositive.
  */
 export function generate_n<Range extends Array<any> | IForwardContainer<any>>(
   range: Range,

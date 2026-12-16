@@ -15,12 +15,16 @@ import { distance } from "../iterator/distance";
 
 // Ported from EASTL heap.h: https://github.com/electronicarts/EASTL/blob/master/include/EASTL/heap.h
 /**
- * Rearrange the range into a heap under `comp`.
+ * Rearrange `[first, last)` into a heap under `comp`.
+ *
+ * With the default {@link less}, the heap is a max-heap.
  *
  * @param first Start of the range.
- * @param last Exclusive end of the range.
- * @param comp Strict ordering predicate. Return `true` when the first argument
+ * @param last End of the range.
+ * @param comp Strict weak ordering: returns `true` when the first argument
  * precedes the second. Defaults to {@link less}.
+ * @see EASTL `heap.h`:
+ * https://github.com/electronicarts/EASTL/blob/master/include/EASTL/heap.h
  */
 export function make_heap<
   RandomAccessIterator extends General<

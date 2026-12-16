@@ -15,13 +15,13 @@ import { _Associative_arguments } from "./_Associative_arguments";
 import { _Construct_associative } from "./_Construct_associative";
 
 /**
- * Resolve the constructor overload of a hashed container, and fill it.
+ * Resolve the constructor overload of a hash container, and fill it.
  *
  * @param target Container under construction.
  * @param Source Class of the containers the copy constructor accepts.
  * @param args Arguments of the constructor.
  * @param initialize Set up the empty container with the hash function and
- * the equivalence predicate, which default to {@link hash} and
+ * the equivalence relation, which default to {@link hash} and
  * {@link equal_to}.
  */
 export function _Construct_hash<

@@ -9,13 +9,22 @@ import { Carlson } from "../../internal/numeric/Carlson";
 import { _Ellint_post_process } from "../../internal/numeric/_Ellint_post_process";
 
 /**
- * Evaluate the incomplete elliptic integral of the second kind.
+ * Evaluate the incomplete elliptic integral of the second kind `E(phi, k)`.
  *
- * @param k Elliptic modulus in `[-1, 1]`.
+ * Computes `s R_F(c², q, 1) - (k²/3) s³ R_D(c², q, 1)`, with `s = sin(phi)`,
+ * `c = cos(phi)` and `q = 1 - k² s²`, for `|phi| <= π/2`, and `s` itself at
+ * `|k| = 1`. A larger amplitude `mπ + r`, with `|r| <= π/2`, gives
+ * `2m E(k) + E(r, k)`. Where C++ reports a domain error, for `|k| > 1`, TSTL
+ * throws.
+ *
+ * C++ returns `NaN` for every `NaN` argument. TSTL still throws for `|k| > 1`
+ * with a `NaN` `phi`, and returns `0` for a `NaN` `k` with `phi = 0`.
+ *
+ * @param k Modulus in `[-1, 1]`.
  * @param phi Amplitude in radians.
  * @throws {@link InvalidArgument} when `|k| > 1`.
- *
- * @reference https://en.wikipedia.org/wiki/Elliptic_integral#Incomplete_elliptic_integral_of_the_second_kind
+ * @see https://en.wikipedia.org/wiki/Elliptic_integral#Incomplete_elliptic_integral_of_the_second_kind
+ * @see https://dlmf.nist.gov/19.25.E9
  */
 export function ellint_2(k: number, phi: number): number {
   // E(phi, k) = s R_F(c², q, 1) - (k²/3) s³ R_D(c², q, 1), q = 1 - k² s²

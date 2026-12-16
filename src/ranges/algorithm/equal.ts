@@ -14,14 +14,12 @@ import { size } from "../../iterator/size";
 import { IForwardContainer } from "../container/IForwardContainer";
 
 /**
- * Compare corresponding elements in traversal order. Both ranges must have the
- * same size to compare equal.
+ * Test whether two ranges have the same length and equal elements.
  *
- * @param range1 First input range.
- * @param range2 Second input range.
+ * Elements compare with {@link equal_to}.
  *
- * @returns Whether both ranges have the same size and all corresponding
- * elements match.
+ * @param range1 First range.
+ * @param range2 Second range.
  */
 export function equal<
   Range1 extends Array<any> | IForwardContainer<any>,
@@ -29,15 +27,11 @@ export function equal<
 >(range1: Range1, range2: Range2): boolean;
 
 /**
- * Compare corresponding elements in traversal order. Both ranges must have the
- * same size to compare equal.
+ * Test whether two ranges have the same length and equal elements.
  *
- * @param range1 First input range.
- * @param range2 Second input range.
- * @param pred Predicate for equivalence.
- *
- * @returns Whether both ranges have the same size and all corresponding
- * elements match.
+ * @param range1 First range.
+ * @param range2 Second range.
+ * @param pred Binary predicate: returns `true` when the arguments match.
  */
 export function equal<
   Range1 extends Array<any> | IForwardContainer<any>,

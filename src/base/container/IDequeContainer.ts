@@ -10,13 +10,10 @@ import { IContainer } from "./IContainer";
 import { ILinearContainer } from "./ILinearContainer";
 
 /**
- * Sequence with insertion and removal at both ends.
+ * Sequence container with insertion and erasure at both ends.
  *
- * @template T Stored elements' type
- * @template SourceT Derived type extending this {@link IDequeContainer}
- * @template IteratorT Iterator type
- * @template ReverseT Reverse iterator type
- * @template PElem Parent type of *T*, used for inserting elements through {@link assign} and {@link insert}.
+ * @template SourceT Container type that the iterators report as their source.
+ * @template PElem Supertype of `T` that `push` accepts.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
@@ -35,9 +32,15 @@ export interface IDequeContainer<
 > extends IDeque<T>,
     ILinearContainer<T, SourceT, IteratorT, ReverseT, PElem> {}
 
+/**
+ * Iterator types of {@link IDequeContainer}.
+ */
 export namespace IDequeContainer {
   /**
-   * Iterator over the elements of `IDequeContainer`.
+   * Iterator of an {@link IDequeContainer}.
+   *
+   * @template ElemT Supertype of `T` that the source container's `push`
+   * accepts.
    *
    * @author Jeongho Nam - https://github.com/samchon
    */
@@ -62,7 +65,10 @@ export namespace IDequeContainer {
   > = ILinearContainer.Iterator<T, SourceT, IteratorT, ReverseT, ElemT>;
 
   /**
-   * Iterator for reverse traversal of `IDequeContainer`.
+   * Reverse iterator of an {@link IDequeContainer}.
+   *
+   * @template ElemT Supertype of `T` that the source container's `push`
+   * accepts.
    *
    * @author Jeongho Nam - https://github.com/samchon
    */

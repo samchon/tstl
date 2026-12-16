@@ -10,14 +10,32 @@ import { MathUtil } from "../../internal/numeric/MathUtil";
 import { _Bessel_jy } from "../../internal/numeric/_Bessel_jy";
 
 /**
- * Evaluate the cylindrical Neumann function, also called the Bessel function
- * of the second kind, `Yν(x)`.
+ * Evaluate the cylindrical Neumann function `Y_v(x)`.
  *
- * @param v Order of the Bessel function.
- * @param x Positive real argument.
+ * A negative integer `v` uses `Y_v = (-1)^v Y_(-v)`, and a negative fractional
+ * one `Y_v = cos(vπ) Y_(-v) - sin(vπ) J_(-v)`. TSTL throws for `x <= 0`: C++
+ * reports a domain error for `x < 0` and accepts `x = 0`, where `Y_v` is
+ * infinite unless `v` is a negative half-integer.
+ *
+ * For a finite positive `x`, the result is `-Infinity` for `v = Infinity`, and
+ * `NaN` when the evaluation would take more than `1e6` recurrence steps: for
+ * `|v| >= 1e6 + 1/2` when `x < 2`, and for `|v| - x >= 1e6 - 1/2` otherwise.
+ * Where `x >= 2`, except where `x >= 1000` and `v² < x / 4`, the result comes
+ * through a continued fraction, so its error grows with `x`, to about `1e-7` of
+ * the amplitude `√(J_v² + Y_v²)` at `x = 1e5`. Such a result is wrong once
+ * `x - |v|` exceeds about `1e6`, as in {@link cyl_bessel_j}. C++ leaves
+ * `v >= 128` implementation-defined.
+ *
+ * C++ returns `NaN` for every `NaN` argument. TSTL still throws for a `NaN`
+ * `v` with `x <= 0`, returns `0` for it with `x = Infinity`, and returns
+ * `-Infinity` for a `NaN` `x` with `v = Infinity`.
+ *
+ * @param v Order.
+ * @param x Argument, positive.
  * @throws {@link InvalidArgument} when `x <= 0`.
- *
- * @reference https://en.wikipedia.org/wiki/Bessel_function#Bessel_functions_of_the_second_kind:_Y.CE.B1
+ * @see https://en.wikipedia.org/wiki/Bessel_function#Bessel_functions_of_the_second_kind:_Y.CE.B1
+ * @see https://dlmf.nist.gov/10.4.E1
+ * @see https://dlmf.nist.gov/10.2.E3
  */
 export function cyl_neumann(v: number, x: number): number {
   if (x <= 0)
