@@ -132,8 +132,8 @@ export abstract class UniqueTreeMap<
    *
    * Takes `O(log N)` time in a `TreeMap` and linear time in a `FlatMap`.
    * Insertion invalidates no iterator of a `TreeMap`. In a `FlatMap`, each
-   * iterator at or after the insertion position keeps its index and then
-   * refers to another entry.
+   * iterator at or after the insertion position keeps its index, so it refers
+   * to another entry or lies at or past the end.
    *
    * @param key Key of the new entry.
    * @param val Mapped value of the new entry.
@@ -164,8 +164,8 @@ export abstract class UniqueTreeMap<
    * equivalent key is present. Takes `O(log N)` time in a `TreeMap`, also at a
    * correct hint, where C++ takes amortized constant time; and linear time in a
    * `FlatMap`. Insertion invalidates no iterator of a `TreeMap`. In a
-   * `FlatMap`, each iterator at or after the insertion position keeps its index
-   * and then refers to another entry.
+   * `FlatMap`, each iterator at or after the insertion position keeps its
+   * index, so it refers to another entry or lies at or past the end.
    *
    * @param hint Position the new entry is suggested to precede.
    * @param key Key of the new entry.

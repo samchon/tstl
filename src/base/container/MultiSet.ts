@@ -39,8 +39,8 @@ export abstract class MultiSet<
    *
    * Iterators stay valid, except the bucket iterators whose element a rehash
    * moves to another bucket, and except in a flat set, where each iterator at
-   * or after the insertion position keeps its index and then refers to
-   * another element.
+   * or after the insertion position keeps its index, so it refers to another
+   * element or lies at or past the end.
    *
    * @param key Element to insert.
    * @returns An iterator to the inserted element.
@@ -70,7 +70,8 @@ export abstract class MultiSet<
    * constant time when the element goes just before the hint. Iterators stay
    * valid, except the bucket iterators whose element a rehash moves to another
    * bucket, and except in a flat set, where each iterator at or after the
-   * insertion position keeps its index and then refers to another element.
+   * insertion position keeps its index, so it refers to another element or lies
+   * at or past the end.
    *
    * @param hint Position the new element is suggested to precede.
    * @param key Element to insert.

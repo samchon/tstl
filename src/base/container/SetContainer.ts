@@ -226,8 +226,8 @@ export abstract class SetContainer<
    *
    * Iterators stay valid, except the bucket iterators whose element a rehash
    * moves to another bucket, and except in a flat set, where each iterator at
-   * or after the insertion position keeps its index and then refers to
-   * another element.
+   * or after the insertion position keeps its index, so it refers to another
+   * element or lies at or past the end.
    *
    * @param key Element to insert.
    * @returns In a unique set, a pair of an iterator to the element with the
@@ -250,7 +250,8 @@ export abstract class SetContainer<
    * time when the element goes just before the hint. Iterators stay valid,
    * except the bucket iterators whose element a rehash moves to another bucket,
    * and except in a flat set, where each iterator at or after the insertion
-   * position keeps its index and then refers to another element.
+   * position keeps its index, so it refers to another element or lies at or
+   * past the end.
    *
    * @param hint Position the new element is suggested to precede.
    * @param key Element to insert.
@@ -372,10 +373,10 @@ export abstract class SetContainer<
   /**
    * Erase the elements of `[first, last)`.
    *
-   * `[first, last)` must be a valid range of this set. In a tree or hash set,
-   * a `last` of another set or one that precedes `first` makes the call
-   * throw {@link OutOfRange} or a native `TypeError` and leaves the set
-   * corrupt.
+   * `[first, last)` must be a valid range of this set. In a tree or hash set, a
+   * `last` of another set or one that precedes `first`, in a range bounded by
+   * no bucket iterator, makes the call throw {@link OutOfRange} or a native
+   * `TypeError` and leaves the set corrupt.
    *
    * Takes `O(K log N)` time in a tree set, for `K` erased elements, where C++
    * takes `O(log N + K)`. Takes linear time in a flat set, average `O(K)` time

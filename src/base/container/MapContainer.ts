@@ -238,14 +238,14 @@ export abstract class MapContainer<
    * Insert an entry made of `key` and `val`.
    *
    * A unique-key map inserts nothing when an equivalent key is present. A
-   * multimap inserts the entry after the entries with an equivalent key.
-   * Takes `O(log N)` time in a tree map, linear time in a flat map, and average
+   * multimap inserts the entry after the entries with an equivalent key. Takes
+   * `O(log N)` time in a tree map, linear time in a flat map, and average
    * constant, worst-case linear time in a `HashMap`. A `HashMultiMap` takes
-   * average time linear in the number of entries with an equivalent key,
-   * where C++ takes average constant time. Iterators stay valid, except the
-   * bucket iterators whose entry a rehash moves to another bucket, and except
-   * in a flat map, where each iterator at or after the insertion position
-   * keeps its index and then refers to another entry.
+   * average time linear in the number of entries with an equivalent key, where
+   * C++ takes average constant time. Iterators stay valid, except the bucket
+   * iterators whose entry a rehash moves to another bucket, and except in a
+   * flat map, where each iterator at or after the insertion position keeps its
+   * index, so it refers to another entry or lies at or past the end.
    *
    * @param key Key of the new entry.
    * @param val Mapped value of the new entry.
@@ -269,7 +269,8 @@ export abstract class MapContainer<
    * constant time when the entry goes just before the hint. Iterators stay
    * valid, except the bucket iterators whose entry a rehash moves to another
    * bucket, and except in a flat map, where each iterator at or after the
-   * insertion position keeps its index and then refers to another entry.
+   * insertion position keeps its index, so it refers to another entry or lies
+   * at or past the end.
    *
    * @param hint Position the new entry is suggested to precede.
    * @param key Key of the new entry.
@@ -411,9 +412,10 @@ export abstract class MapContainer<
   /**
    * Erase the entries in `[begin, end)`.
    *
-   * `[begin, end)` must be a valid range of this map. In a tree or hash map,
-   * an `end` of another map or one that precedes `begin` makes the call throw
-   * {@link OutOfRange} or a native `TypeError` and leaves the map corrupt.
+   * `[begin, end)` must be a valid range of this map. In a tree or hash map, an
+   * `end` of another map or one that precedes `begin`, in a range bounded by no
+   * bucket iterator, makes the call throw {@link OutOfRange} or a native
+   * `TypeError` and leaves the map corrupt.
    *
    * Takes `O(K log N)` time for `K` erased entries in a tree map, where C++
    * takes `O(log N + K)`. Takes linear time in a flat map, average `O(K)` time

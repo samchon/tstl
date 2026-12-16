@@ -19,8 +19,6 @@ import { XTreeNode } from "./XTreeNode";
  * iterators, issued at insertion, so they keep insertion order.
  *
  * @template Source Set whose elements the tree indexes.
- *
- * @author Jeongho Nam - https://github.com/samchon
  */
 export class MultiSetTree<
   Key,

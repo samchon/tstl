@@ -64,8 +64,8 @@ export abstract class ArrayReverseIteratorBase<
   /**
    * Get the reverse iterator `n` positions away in the reverse order.
    *
-   * @param n Signed offset in the reverse order; a negative one moves toward
-   * `rbegin()`.
+   * @param n Signed integer offset in the reverse order; a negative one moves
+   * toward `rbegin()`.
    * @returns A reverse iterator whose base is `base().advance(-n)`.
    */
   public advance(n: number): ReverseT {

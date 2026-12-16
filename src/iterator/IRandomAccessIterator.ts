@@ -35,7 +35,8 @@ export interface IRandomAccessIterator<
   /**
    * Get the iterator `n` positions away.
    *
-   * @param n Signed number of positions; a negative value moves backward.
+   * @param n Signed integer number of positions; a negative value moves
+   * backward.
    */
   advance(n: number): Iterator;
 }

@@ -34,15 +34,15 @@ export abstract class MultiMap<
   /**
    * Insert an entry made of `key` and `value`.
    *
-   * The entry goes after the entries with an equivalent key. A tree or flat
-   * map inserts it at its sorted position. A hash map appends an entry
-   * without an equivalent key to the end of the traversal order. Takes
-   * `O(log N)` time in a tree map and linear time in a flat map. In a hash
-   * map, it takes average time linear in the number of entries with an
-   * equivalent key, where C++ takes average constant time. Iterators stay
-   * valid, except the bucket iterators whose entry a rehash moves to another
-   * bucket, and except in a flat map, where each iterator at or after the
-   * insertion position keeps its index and then refers to another entry.
+   * The entry goes after the entries with an equivalent key. A tree or flat map
+   * inserts it at its sorted position. A hash map appends an entry without an
+   * equivalent key to the end of the traversal order. Takes `O(log N)` time in
+   * a tree map and linear time in a flat map. In a hash map, it takes average
+   * time linear in the number of entries with an equivalent key, where C++
+   * takes average constant time. Iterators stay valid, except the bucket
+   * iterators whose entry a rehash moves to another bucket, and except in a
+   * flat map, where each iterator at or after the insertion position keeps its
+   * index, so it refers to another entry or lies at or past the end.
    *
    * @param key Key of the new entry.
    * @param value Mapped value of the new entry.
@@ -71,7 +71,8 @@ export abstract class MultiMap<
    * constant time when the entry goes just before the hint. Iterators stay
    * valid, except the bucket iterators whose entry a rehash moves to another
    * bucket, and except in a flat map, where each iterator at or after the
-   * insertion position keeps its index and then refers to another entry.
+   * insertion position keeps its index, so it refers to another entry or lies
+   * at or past the end.
    *
    * @param hint Position the new entry is suggested to precede.
    * @param key Key of the new entry.

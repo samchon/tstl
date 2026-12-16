@@ -114,7 +114,7 @@ export abstract class ArrayContainer<
    * C++ has no `nth`: TSTL adds it as `begin() + index`. The index is not
    * checked.
    *
-   * @param index Zero-based index; `size()` gives `end()`.
+   * @param index Zero-based integer index; `size()` gives `end()`.
    * @returns An iterator at `index`.
    */
   public abstract nth(index: number): IteratorT;
@@ -275,10 +275,10 @@ export abstract class ArrayContainer<
    *
    * A `pos` past the end stands for `end()`, where C++ leaves it undefined.
    * Takes amortized time linear in the number of elements after `pos`, except
-   * that a {@link VectorBoolean} takes time linear in the number of runs after
-   * `pos`, times a factor logarithmic in the number of runs. Iterators at or
-   * after `pos` keep their indexes, so each then designates the element at its
-   * index, or lies at or past the end.
+   * that a {@link VectorBoolean} takes time linear in one plus the number of
+   * runs after `pos`, times a factor logarithmic in the number of runs.
+   * Iterators at or after `pos` keep their indexes, so each then designates the
+   * element at its index, or lies at or past the end.
    *
    * @param pos Position to insert before.
    * @param val Element to insert.
@@ -294,9 +294,10 @@ export abstract class ArrayContainer<
    * A `pos` past the end stands for `end()`, where C++ leaves it undefined.
    * Takes amortized time linear in `n` plus the number of elements after `pos`,
    * except that a {@link VectorBoolean} inserts the copies as one run, in time
-   * linear in the number of runs after `pos`, times a factor logarithmic in the
-   * number of runs. Iterators at or after `pos` keep their indexes, so each
-   * then designates the element at its index, or lies at or past the end.
+   * linear in one plus the number of runs after `pos`, times a factor
+   * logarithmic in the number of runs. Iterators at or after `pos` keep their
+   * indexes, so each then designates the element at its index, or lies at or
+   * past the end.
    *
    * @param pos Position to insert before.
    * @param n Number of copies; a non-negative integer.

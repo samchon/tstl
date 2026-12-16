@@ -314,7 +314,7 @@ export class Deque<T>
    * C++ has no `nth`: TSTL adds it as `begin() + index`. The index is not
    * checked.
    *
-   * @param index Zero-based index; `size()` gives `end()`.
+   * @param index Zero-based integer index; `size()` gives `end()`.
    * @returns An iterator at `index`.
    */
   public nth(index: number): Deque.Iterator<T> {

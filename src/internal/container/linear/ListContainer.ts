@@ -437,7 +437,8 @@ export abstract class ListContainer<
    *
    * A `first` equal to `end()` erases nothing, where C++ leaves a `last` other
    * than `end()` undefined. Only `first` is checked: `last` must be reachable
-   * from `first`. Invalidates the iterators to the erased elements.
+   * from `first` without passing `end()`. Invalidates the iterators to the
+   * erased elements.
    *
    * @param first Start of the range.
    * @param last End of the range.
@@ -454,7 +455,8 @@ export abstract class ListContainer<
    * Erase the elements in `[first, last)`, checking only `first`.
    *
    * @param first Start of the range.
-   * @param last End of the range, reachable from `first`.
+   * @param last End of the range, reachable from `first` without passing
+   * `end()`.
    * @returns The iterator `last`, or `end()` when `first` is `end()`.
    * @throws {@link InvalidArgument} when `first` belongs to another container
    * or was erased.

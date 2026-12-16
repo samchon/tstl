@@ -24,8 +24,10 @@ import { TreeMap } from "./TreeMap";
  * A {@link TreeMap} maps the first index of each run to its value. Indexed
  * access, `push_back` and `pop_back` take time logarithmic in the number of
  * runs, and insertion or erasure before the end rewrites the runs after the
- * position. C++ `std::vector<bool>` packs the values as bits instead, with
- * constant-time indexed access.
+ * position. Building from `N` elements in `R` runs, by a constructor or
+ * `assign`, takes `O(N + R log R)` time, where C++ takes linear time. C++
+ * `std::vector<bool>` packs the values as bits instead, with constant-time
+ * indexed access.
  *
  * Each iterator holds an index, so no mutation invalidates it: afterward, it
  * designates the element at its index, or lies at or past the end. C++ instead
@@ -227,8 +229,8 @@ export class VectorBoolean
    * Takes time logarithmic in the number of runs.
    *
    * @param index Zero-based index.
-   * @returns The element at `index`, or the last element for an index past the
-   * end.
+   * @returns The element at `index`, or the last element for an index at or
+   * past the end.
    * @throws {@link OutOfRange} when `index` is negative or the vector is empty.
    */
   protected _At(index: number): boolean {
@@ -304,7 +306,7 @@ export class VectorBoolean
    * C++ has no `nth`: TSTL adds it as `begin() + index`. The index is not
    * checked.
    *
-   * @param index Zero-based index; `size()` gives `end()`.
+   * @param index Zero-based integer index; `size()` gives `end()`.
    * @returns An iterator at `index`.
    */
   public nth(index: number): VectorBoolean.Iterator {

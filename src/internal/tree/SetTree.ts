@@ -19,8 +19,6 @@ import { XTreeNode } from "./XTreeNode";
  * @template Unique `true` when equivalent keys are unique, `false` when the
  * set permits them.
  * @template Source Set whose elements the tree indexes.
- *
- * @author Jeongho Nam - https://github.com/samchon
  */
 export abstract class SetTree<
   Key,

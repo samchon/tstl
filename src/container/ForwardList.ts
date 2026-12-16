@@ -587,18 +587,18 @@ export class ForwardList<T>
   /**
    * Move the element after `before` in `from` to after `pos`.
    *
-   * The iterators to the moved element designate it in this list. Does
-   * nothing when `pos` is `before` or the moved element. It also does nothing
-   * when `before` is the last element or the `before_begin()` of an empty
-   * `from`, where C++ leaves both undefined. When `before` is `end()`, it
-   * throws a native `TypeError`.
+   * The iterators to the moved element designate it in this list. Does nothing
+   * when `pos` is `before` or the moved element. It also does nothing when
+   * `before` is the last element or the `before_begin()` of an empty `from`,
+   * where C++ leaves both undefined. When `before` is the `end()` of any list,
+   * it throws a native `TypeError`.
    *
    * @param pos Position to insert after: `before_begin()` or an iterator to an
    * element of this list.
    * @param from List that owns the element.
    * @param before Position before the element to move.
-   * @throws {@link InvalidArgument} when `pos` belongs to another list or
-   * `before` does not belong to `from`.
+   * @throws {@link InvalidArgument} when `pos` belongs to another list, or when
+   * `before` belongs to another list and is not its `end()`.
    * @throws {@link OutOfRange} when `pos` is `end()`.
    */
   public splice_after(

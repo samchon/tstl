@@ -54,8 +54,8 @@ export abstract class UniqueSet<
    *
    * Iterators stay valid, except the bucket iterators whose element a rehash
    * moves to another bucket, and except in a flat set, where each iterator at
-   * or after the insertion position keeps its index and then refers to
-   * another element.
+   * or after the insertion position keeps its index, so it refers to another
+   * element or lies at or past the end.
    *
    * @param key Element to insert.
    * @returns A pair of an iterator to the element with the key and `true`
@@ -78,7 +78,8 @@ export abstract class UniqueSet<
    * time when the element goes just before the hint. Iterators stay valid,
    * except the bucket iterators whose element a rehash moves to another bucket,
    * and except in a flat set, where each iterator at or after the insertion
-   * position keeps its index and then refers to another element.
+   * position keeps its index, so it refers to another element or lies at or
+   * past the end.
    *
    * @param hint Position the new element is suggested to precede.
    * @param key Element to insert.
@@ -160,8 +161,9 @@ export abstract class UniqueSet<
    * time and invalidates the iterators of `erase(pos)`.
    *
    * @param it Iterator to the element, or a bucket iterator of a hash set.
-   * @returns The erased element's own iterator, or `end()`. In a flat set,
-   * the returned position holds the element that followed the erased one.
+   * @returns The erased element's own iterator, or `end()`. In a flat set, the
+   * returned position then holds the element that followed the erased one, or
+   * is `end()` when the erased element was the last.
    * @throws {@link InvalidArgument} when this set holds an element with a
    * key equivalent to the value of `it`, and `it` belongs to another set with
    * the same iterator class or was already erased from a tree or hash set.

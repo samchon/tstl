@@ -162,7 +162,7 @@ export abstract class ArrayIteratorBase<
   /**
    * Get the iterator `n` positions away.
    *
-   * @param n Signed offset; a negative one moves back.
+   * @param n Signed integer offset; a negative one moves back.
    * @returns An iterator at index `index() + n`, which is not checked.
    */
   public advance(n: number): IteratorT {

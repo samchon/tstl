@@ -15,8 +15,6 @@ import { XTreeNode } from "./XTreeNode";
  * Red-black tree that indexes the elements of a tree set with unique keys.
  *
  * @template Source Set whose elements the tree indexes.
- *
- * @author Jeongho Nam - https://github.com/samchon
  */
 export class UniqueSetTree<
   Key,

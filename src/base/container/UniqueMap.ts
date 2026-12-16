@@ -101,8 +101,8 @@ export abstract class UniqueMap<
    * tree map, linear time in a flat map, and average constant, worst-case
    * linear time in a hash map. Iterators stay valid, except the bucket
    * iterators whose entry a rehash moves to another bucket, and except in a
-   * flat map, where each iterator at or after the insertion position keeps
-   * its index and then refers to another entry.
+   * flat map, where each iterator at or after the insertion position keeps its
+   * index, so it refers to another entry or lies at or past the end.
    *
    * @param key Key of the new entry.
    * @param value Mapped value of the new entry.
@@ -124,7 +124,7 @@ export abstract class UniqueMap<
    * entry goes just before the hint. Iterators stay valid, except the bucket
    * iterators whose entry a rehash moves to another bucket, and except in a
    * flat map, where each iterator at or after the insertion position keeps its
-   * index and then refers to another entry.
+   * index, so it refers to another entry or lies at or past the end.
    *
    * @param hint Position the new entry is suggested to precede.
    * @param key Key of the new entry.
