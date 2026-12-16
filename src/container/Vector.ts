@@ -59,6 +59,15 @@ export class Vector<T>
   public constructor(items: Array<T>);
 
   /**
+   * Create a vector that stores `items` itself, without copying.
+   *
+   * @internal
+   * @param items Array to store the elements in.
+   * @param move `true`.
+   */
+  public constructor(items: Array<T>, move: true);
+
+  /**
    * Create a copy of a vector.
    *
    * @param obj Vector to copy.
@@ -93,7 +102,7 @@ export class Vector<T>
       this.data_ = [];
     } else if (args[0] instanceof Array) {
       // INITIALIZER CONSTRUCTOR, WHICH STORES THE ARRAY ITSELF WHEN THE
-      // UNDECLARED SECOND ARGUMENT IS true
+      // SECOND ARGUMENT IS true
       const array: Array<T> = args[0];
       this.data_ = args[1] === true ? array : array.slice();
     } else if (args.length === 1 && args[0] instanceof Vector) {

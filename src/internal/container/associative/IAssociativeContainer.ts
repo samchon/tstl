@@ -47,8 +47,7 @@ export interface IAssociativeContainer<
    * Find an element with a key equivalent to `key`.
    *
    * @param key Key to search for.
-   * @returns An iterator to the first such element in traversal order, or
-   * `end()` when there is none.
+   * @returns An iterator to such an element, or `end()` when there is none.
    */
   find(key: Key): IteratorT;
 

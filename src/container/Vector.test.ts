@@ -35,7 +35,7 @@ void test("copies a source array unless asked to adopt it", () => {
 
 void test("stores the array itself when the second argument is true", () => {
   const source: number[] = [1, 2];
-  const adopted: Vector<number> = new Vector(source as never, true as never);
+  const adopted: Vector<number> = new Vector(source, true);
   source.push(3);
   assert.equal(adopted.data(), source);
 

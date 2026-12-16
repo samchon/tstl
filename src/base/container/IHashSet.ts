@@ -54,9 +54,9 @@ export interface IHashSet<
    * element as the ordinary iterator does, and the two are equal under
    * `equals()` either way. Its `next()` moves to the next element of the
    * bucket, and from the last to `end(index)`. Its `prev()` moves as the
-   * ordinary iterator does, so it leaves the bucket. Once an erasure, a
-   * rehash or `clear()` takes the element out of the bucket, its `next()`
-   * also moves as the ordinary iterator does.
+   * ordinary iterator does, so it leaves the bucket. After an erasure or
+   * `clear()` takes the element out of the bucket, or after any rehash, its
+   * `next()` also moves as the ordinary iterator does.
    *
    * @param index Index of the bucket.
    * @returns Bucket iterator to the first element of the bucket.

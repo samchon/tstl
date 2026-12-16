@@ -18,8 +18,8 @@ import { tgamma } from "./tgamma";
  *
  * @param arg Argument.
  * @returns `ζ(arg)`: `Infinity` at `1`, `-Infinity` for `-2^-53 <= arg < 0`,
- * where `1 - arg` rounds to `1`, `-0` for `0 < arg < 4.821637332766436e-18`,
- * and `NaN` at `±Infinity` and for `arg <= -1000`.
+ * where `1 - arg` rounds to `1`, `-0` for a subnormal positive `arg`, and
+ * `NaN` at `±Infinity` and for `arg <= -1000`.
  * @see P. Borwein, "An efficient algorithm for the Riemann zeta function",
  * Canadian Mathematical Society Conference Proceedings 27 (2000), pp. 29-34.
  * @see https://dlmf.nist.gov/25.4.E2
@@ -123,9 +123,9 @@ const D: number[] = _Borwein_coefficients(30);
 const GAMMA_LIMIT: number = 170;
 
 /**
- * Positive argument below which the result is `-0`.
+ * Smallest positive normal double, below which the result is `-0`.
  */
-const ZERO_LIMIT: number = 4.821637332766436e-18;
+const ZERO_LIMIT: number = 2 ** -1022;
 
 /**
  * Argument at and below which the result is `NaN`.

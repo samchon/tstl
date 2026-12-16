@@ -89,6 +89,23 @@ void test("calls an overriding _Handle_erase() when erasing end()", () => {
   assert.ok(map.erase(map.end()).equals(map.end()));
   assert.deepEqual(calls, [[true, false]]);
   assert.equal(map.size(), 2);
+
+  calls.length = 0;
+  class LoggedFlat extends FlatMultiMap<number, string> {
+    protected override _Handle_erase(
+      first: FlatMultiMap.Iterator<number, string>,
+      last: FlatMultiMap.Iterator<number, string>,
+    ): void {
+      calls.push([first.equals(this.end()), last.equals(this.end())]);
+      super._Handle_erase(first, last);
+    }
+  }
+  const flat: LoggedFlat = new LoggedFlat();
+  flat.push(new Pair(1, "a"), new Pair(2, "b"));
+
+  assert.ok(flat.erase(flat.end()).equals(flat.end()));
+  assert.deepEqual(calls, [[true, false]]);
+  assert.equal(flat.size(), 2);
 });
 
 void test("inserts a pair at a hint, keeping an existing unique key", () => {

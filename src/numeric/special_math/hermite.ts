@@ -70,7 +70,8 @@ export function hermite(n: number, x: number): number {
 /**
  * Smallest degree at which the recurrence rescales its terms.
  *
- * From this degree the former recursive evaluation threw a `RangeError` on the
- * default call stack of Node.js 24.
+ * Around this degree the former recursive evaluation could exhaust the default
+ * call stack of Node.js, depending on the state of the engine. From it on the
+ * function gives the result of the scaled recurrence.
  */
 const SCALING_DEGREE: number = 6565;

@@ -131,6 +131,8 @@ void test("takes one at zero and rejects what has no real value", () => {
   assert.ok(Number.isNaN(cyl_bessel_j(1, 1e15)));
   assert.ok(Number.isNaN(cyl_bessel_j(2, -1e300)));
   assert.ok(Number.isNaN(cyl_bessel_j(NaN, 1)));
+  assert.ok(Number.isNaN(cyl_bessel_j(NaN, Infinity)));
+  assert.ok(Number.isNaN(cyl_bessel_j(Infinity, NaN)));
   assert.ok(Number.isNaN(cyl_bessel_j(1, NaN)));
   assert.throws(() => cyl_bessel_j(1, 0), InvalidArgument);
   assert.throws(() => cyl_bessel_j(0.5, -1), InvalidArgument);
@@ -157,6 +159,8 @@ void test("gives up on an infinite order or one out of reach", () => {
 void test("keeps the sign of a zero at a negative argument", () => {
   assert.ok(Object.is(cyl_bessel_j(3, -1e-200), 0));
   assert.ok(Object.is(cyl_bessel_j(-49, -1e-200), -0));
+  // FROM |n| = 738.6332191019412 THE ZERO TAKES THE PARITY
+  assert.ok(Object.is(cyl_bessel_j(-999, -1e-300), 0));
 });
 
 void test("takes a failed evaluation near zero from the first terms", () => {
@@ -164,6 +168,10 @@ void test("takes a failed evaluation near zero from the first terms", () => {
   assert.equal(cyl_bessel_j(-0.5, 5e-324), Infinity);
   assert.equal(cyl_bessel_j(-2.5, 1e-310), Infinity);
   assert.equal(cyl_bessel_j(-3.3, 1e-300), -Infinity);
+  // UP TO n > -738.6332191019412
+  assert.equal(cyl_bessel_j(-637.1, 1e-310), -Infinity);
+  assert.equal(cyl_bessel_j(-700.3, 1e-300), Infinity);
+  assert.ok(Number.isNaN(cyl_bessel_j(-738.7, 1e-310)));
   assert_close(
     cyl_bessel_j(-0.9, 1e-310),
     1.961491010654979e278,

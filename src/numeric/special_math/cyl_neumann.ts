@@ -28,14 +28,19 @@ import { cyl_bessel_j } from "./cyl_bessel_j";
  * `x - |v|` exceeds about `1e6`, as in {@link cyl_bessel_j}. C++ leaves
  * `v >= 128` implementation-defined.
  *
- * Where `Y_v` overflows at `x < 2`, an integer `0 < |v| <= 637` gives a zero
- * instead of an infinity, of the sign of `Math.sin(v * Math.PI)`:
- * `cyl_neumann(2, 1e-200)` is `-0` and `cyl_neumann(1, 1e-320)` is `0`. At a
- * non-integer `|v| <= 637` other than a negative half-integer, where the
- * evaluation fails near `x = 0`, mostly at a subnormal `x`, the result is
- * `(J_v cos(vπ) - J_(-v)) / sin(vπ)` by {@link cyl_bessel_j}:
- * `cyl_neumann(0.5, 1e-310)` is `-7.98e154`, and
- * `cyl_neumann(2.5, 1e-310)` is `-Infinity`.
+ * Where `Y_v` overflows, an integer `0 < |v| < 637.6332191019412` gives a zero
+ * instead of an infinity, of the sign of `Math.sin(v * Math.PI)`, as long as
+ * `(x/2)^(|v| + 200)` is finite: `cyl_neumann(2, 1e-200)` is `-0`,
+ * `cyl_neumann(1, 1e-320)` and `cyl_neumann(200, 3)` are `0`, but
+ * `cyl_neumann(300, 10)` is `-Infinity`. At a non-integer
+ * `|v| < 637.6332191019412` other than a negative half-integer, where the
+ * evaluation gives `0` or `NaN` at `x < 1`, or the `Y` it takes comes out as
+ * `0`, the result is `(J_v cos(vπ) - J_(-v)) / sin(vπ)` by
+ * {@link cyl_bessel_j}. The evaluation fails so at a subnormal `x`, at a
+ * half-integer `v` below about `x = max(|v|, 1) * 1.1e-308`, and at other
+ * orders where `Y_|v|` overflows by far, up to about `x = 3e-206`. So
+ * `cyl_neumann(0.5, 1e-310)` is `-7.98e154`, and `cyl_neumann(2.5, 1e-310)` is
+ * `-Infinity`.
  *
  * C++ returns `NaN` for every `NaN` argument. TSTL still throws for a `NaN`
  * `v` with `x <= 0`.
@@ -61,11 +66,12 @@ export function cyl_neumann(v: number, x: number): number {
         : (v % 2 === 0 ? 1 : -1) * _Bessel_jy(-v, x)[1];
     // WHERE Y OVERFLOWS, AND THE EVALUATION GIVES ±Infinity, NaN OR A ZERO,
     // (J_v cos(vπ) - J_(-v)) / sin(vπ) WITH π ROUNDED CANCELS TO +0 OVER THE
-    // ROUNDED sin(vπ)
+    // ROUNDED sin(vπ), WHILE THE 101 TERMS OF THE SERIES OF J_v, UP TO THE
+    // POWER (x/2)^(|v| + 200), STAY FINITE
     if (
       (value === 0 || !Number.isFinite(value)) &&
-      x < 2 &&
-      Math.abs(v) <= MathUtil.BESSEL_ORDER_LIMIT
+      Math.abs(v) < MathUtil.BESSEL_ORDER_LIMIT &&
+      Math.pow(x / 2, Math.abs(v) + 200) < Infinity
     )
       return 0 / Math.sin(v * Math.PI);
     return value;
@@ -80,7 +86,7 @@ export function cyl_neumann(v: number, x: number): number {
   if (
     (y === 0 || value === 0 || Number.isNaN(value)) &&
     x < BesselSeries.LIMIT &&
-    Math.abs(v) <= MathUtil.BESSEL_ORDER_LIMIT &&
+    Math.abs(v) < MathUtil.BESSEL_ORDER_LIMIT &&
     !(v < 0 && cos === 0)
   )
     // THE EVALUATION ABOVE FAILS WHERE J_(-v) DOMINATES: TAKE IT FROM

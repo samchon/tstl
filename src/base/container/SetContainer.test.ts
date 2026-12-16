@@ -72,6 +72,22 @@ void test("calls an overriding _Handle_erase() when erasing end()", () => {
   assert.ok(set.erase(set.end()).equals(set.end()));
   assert.deepEqual(calls, [[true, false]]);
   assert.equal(set.size(), 3);
+
+  calls.length = 0;
+  class LoggedFlat extends FlatSet<number> {
+    protected override _Handle_erase(
+      first: FlatSet.Iterator<number>,
+      last: FlatSet.Iterator<number>,
+    ): void {
+      calls.push([first.equals(this.end()), last.equals(this.end())]);
+      super._Handle_erase(first, last);
+    }
+  }
+  const flat: LoggedFlat = new LoggedFlat([1, 2, 3]);
+
+  assert.ok(flat.erase(flat.end()).equals(flat.end()));
+  assert.deepEqual(calls, [[true, false]]);
+  assert.equal(flat.size(), 3);
 });
 
 void test("inserts a null or undefined key at a hint", () => {

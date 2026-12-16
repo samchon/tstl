@@ -149,8 +149,9 @@ export abstract class MapContainer<
    * worst-case linear time in a hash map.
    *
    * @param key Key to search for.
-   * @returns Iterator to the first such entry in traversal order, or `end()`
-   * when there is none.
+   * @returns Iterator to such an entry, or `end()` when there is none. Among
+   * several, a tree or flat map finds the first in traversal order and a hash
+   * map the earliest inserted.
    */
   public abstract find(key: Key): IteratorT;
 
@@ -466,8 +467,9 @@ export abstract class MapContainer<
   /**
    * Erase the entries in `[first, last)` from the storage and the index.
    *
-   * Erasing from `end()` erases nothing from the storage, but still calls
-   * `_Handle_erase()`, which throws {@link OutOfRange} in a nonempty tree map.
+   * When `first` is `end()` and `last` is omitted, the call erases nothing
+   * from the storage, but still calls `_Handle_erase()`, which throws
+   * {@link OutOfRange} in a nonempty tree map.
    *
    * @param first Start of the range; not a bucket iterator.
    * @param last End of the range. Defaults to the successor of `first`.
@@ -478,7 +480,8 @@ export abstract class MapContainer<
    * @throws {@link RangeError} when `first` follows `last` in a flat map that
    * owns both, unless `first` lies before `begin()`.
    * @throws {@link OutOfRange} when `first` of a flat map lies before
-   * `begin()`, and the map owns `first` and `last`.
+   * `begin()`, and the map owns `first` and `last`; also when `first` is
+   * `end()` of a nonempty tree map and `last` is omitted.
    */
   protected _Erase_by_range(
     first: IteratorT,

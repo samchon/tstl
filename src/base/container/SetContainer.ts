@@ -127,8 +127,9 @@ export abstract class SetContainer<
    * worst-case linear time in a hash set.
    *
    * @param key Key to search for.
-   * @returns An iterator to the first such element in traversal order, or
-   * `end()` when there is none.
+   * @returns An iterator to such an element, or `end()` when there is none.
+   * Among several, a tree or flat set finds the first in traversal order and
+   * a hash set the earliest inserted.
    */
   public abstract find(key: Key): IteratorT;
 
@@ -427,8 +428,9 @@ export abstract class SetContainer<
   /**
    * Erase the elements of `[first, last)` from the storage and the index.
    *
-   * Erasing from `end()` erases nothing from the storage, but still calls
-   * `_Handle_erase()`, which throws {@link OutOfRange} in a nonempty tree set.
+   * When `first` is `end()` and `last` is omitted, the call erases nothing
+   * from the storage, but still calls `_Handle_erase()`, which throws
+   * {@link OutOfRange} in a nonempty tree set.
    *
    * @param first Start of the range; not a bucket iterator.
    * @param last End of the range. Defaults to the successor of `first`.
@@ -439,7 +441,8 @@ export abstract class SetContainer<
    * @throws {@link RangeError} when `first` follows `last` in a flat set that
    * owns both, unless `first` lies before `begin()`.
    * @throws {@link OutOfRange} when `first` of a flat set lies before
-   * `begin()`, and the set owns `first` and `last`.
+   * `begin()`, and the set owns `first` and `last`; also when `first` is
+   * `end()` of a nonempty tree set and `last` is omitted.
    */
   protected _Erase_by_range(
     first: IteratorT,

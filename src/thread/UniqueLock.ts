@@ -128,6 +128,7 @@ export namespace UniqueLock {
   /**
    * Callback run while the lock is held; a returned promise is awaited.
    */
+  // THE RELEASED DECLARATION LETS THE CLOSURE RETURN void OR A PROMISE
   // lint-disable-next-line typescript/no-invalid-void-type
   type Closure = () => void | Promise<void>;
 }

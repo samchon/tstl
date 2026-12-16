@@ -26,11 +26,12 @@ import { IPair } from "../utility/IPair";
  * Entries are kept in a linked list and indexed by hash buckets. A new entry
  * goes last in traversal order, or before the hint of a hint overload, so
  * entries with equivalent keys can be apart, where C++ keeps them adjacent.
- * Lookup, insertion and erasure of one entry take average constant and
- * worst-case linear time. Unlike C++, a rehash invalidates no iterator, but
- * bucket iterators stop following their bucket, so any other iterator stays
- * valid until its entry is erased. Its iterators are bidirectional, so it
- * also offers `rbegin()` and `rend()`, where C++ has forward iterators.
+ * Lookup and insertion take average constant and worst-case linear time.
+ * Erasing one entry takes average time linear in the number of entries with
+ * an equivalent key. Unlike C++, a rehash invalidates no iterator: each stays
+ * valid until its entry is erased. A bucket iterator, though, stops following
+ * its bucket after a rehash. Its iterators are bidirectional, so it also
+ * offers `rbegin()` and `rend()`, where C++ has forward iterators.
  *
  * The hash function must give equivalent keys equal finite hashes, and the
  * hash of a stored key must not change.
@@ -182,8 +183,8 @@ export class HashMultiMap<Key, T>
    * Takes average constant and worst-case linear time.
    *
    * @param key Key to search for.
-   * @returns Iterator to the first such entry in traversal order, or `end()`
-   * when there is none.
+   * @returns Iterator to the earliest inserted such entry, or `end()` when
+   * there is none. It need not be the first in traversal order.
    */
   public find(key: Key): HashMultiMap.Iterator<Key, T> {
     return this.buckets_.find(key);

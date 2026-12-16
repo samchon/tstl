@@ -6,6 +6,7 @@
  */
 //================================================================
 import { InvalidArgument } from "../../exception/InvalidArgument";
+import { get_uid } from "../../functional/get_uid";
 import { ErrorGenerator } from "../exception/ErrorGenerator";
 
 /**
@@ -15,12 +16,14 @@ import { ErrorGenerator } from "../exception/ErrorGenerator";
  * or from the container's end for the end of the bucket, so it reads as that
  * iterator does. Its `equals()` compares the elements pointed to, and the
  * container's iterators recognize a bucket iterator that inherits from them.
- * Only `next()` and the end's `prev()` move differently:
+ * It also shares that iterator's {@link get_uid} identifier, so `hash()`,
+ * `less()` and `equal_to()` treat both alike. Only `next()` and the end's
+ * `prev()` move differently:
  *
  * - `next()` of an element moves to the next element of the bucket, and from
- *   its last element to the end of the bucket. Once an erasure or a rehash
- *   takes the element out of the bucket, it moves as the element's own
- *   iterator does.
+ *   its last element to the end of the bucket. After an erasure takes the
+ *   element out of the bucket, or after any rehash, it moves as the element's
+ *   own iterator does.
  * - `prev()` of an element moves as the element's own iterator does.
  * - `next()` and `prev()` of the end return the successor and the predecessor
  *   of the element that followed the bucket's last element when the end was
@@ -188,6 +191,7 @@ export namespace BucketIterator {
     Object.defineProperties(local, {
       next: { value: next },
       equals: { value: (obj: Elem) => base(obj) === element },
+      __get_m_iUID: { value: () => get_uid(element) },
     });
     return local;
   }
@@ -208,6 +212,7 @@ export namespace BucketIterator {
       next: { value: () => successor.next() },
       prev: { value: () => successor.prev() },
       equals: { value: (obj: Elem) => base(obj) === end },
+      __get_m_iUID: { value: () => get_uid(end) },
     });
     return local;
   }

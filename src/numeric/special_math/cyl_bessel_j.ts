@@ -16,9 +16,11 @@ import { _Bessel_jy } from "../../internal/numeric/_Bessel_jy";
  * A negative integer `n` uses `J_n = (-1)^n J_(-n)`, and a negative
  * fractional one `J_n = cos(nπ) J_(-n) + sin(nπ) Y_(-n)`. A negative `x` uses
  * `J_n(-x) = (-1)^n J_n(x)`, which requires an integer `n`, except that a
- * zero keeps the sign it has at `-x`; C++ reports a domain error for every
- * `x < 0`. At `x = 0` the result is `1` for `n = 0`, and TSTL throws for any
- * other `n`, where C++ returns `0` for `n > 0` and `NaN` for a `NaN` order.
+ * zero keeps the sign it has at `-x` for
+ * `-738.6332191019412 < n < 637.6332191019412`; C++ reports a domain error for
+ * every `x < 0`. At `x = 0` the result is `1` for `n = 0`, and TSTL throws for
+ * any other `n`, where C++ returns `0` for `n > 0` and `NaN` for a `NaN`
+ * order.
  *
  * The result is `NaN` for an infinite `n` or `x` and for `|x| >= 1e15`, and
  * when the evaluation would take more than `1e6` recurrence steps: for
@@ -30,10 +32,13 @@ import { _Bessel_jy } from "../../internal/numeric/_Bessel_jy";
  * exceeds about `1e6`: `cyl_bessel_j(553, 1.2e6)` is `-4.63e-4`, where
  * `J_553(1.2e6)` is `-6.45e-4`. C++ leaves `n >= 128` implementation-defined.
  *
- * At a negative non-integer `n >= -637`, where the evaluation fails near
- * `x = 0`, mostly at a subnormal `x`, the result is the sum of the first two
- * terms of the power series. It is `±Infinity` where the first term
- * `(x/2)^n / Γ(n + 1)` overflows, or where `x / 2` rounds to `0`:
+ * At a negative non-integer `n > -738.6332191019412`, where the evaluation
+ * gives `0` or `NaN` at `x < 1`, or `Y_(-n)` comes out as `0`, the result is
+ * the sum of the first two terms of the power series. The evaluation fails so
+ * at a subnormal `x`, at a half-integer `n` below about
+ * `x = max(|n|, 1) * 1.1e-308`, and at other orders where `Y_(-n)` overflows
+ * by far, up to about `x = 3e-206`. The sum is `±Infinity` where the first
+ * term `(x/2)^n / Γ(n + 1)` overflows, or where `x / 2` rounds to `0`:
  * `cyl_bessel_j(-0.5, 1e-310)` is `7.98e154`, and
  * `cyl_bessel_j(-0.5, 5e-324)` is `Infinity`.
  *
@@ -64,9 +69,14 @@ export function cyl_bessel_j(n: number, x: number): number {
   if (x === 0) return 1;
   else if (Math.abs(n) === Infinity || Math.abs(x) === Infinity) return NaN;
   else if (x < 0) {
-    // A ZERO KEEPS THE SIGN IT HAS AT -x
+    // A ZERO KEEPS THE SIGN IT HAS AT -x, WHERE THE POWER SERIES OVER 101
+    // TERMS MEETS NO GAMMA VALUE OF NaN
     const value: number = cyl_bessel_j(n, -x);
-    return value === 0 ? value : _Parity(n) * value;
+    return value === 0 &&
+      n < MathUtil.BESSEL_ORDER_LIMIT &&
+      -n < MathUtil.LANCZOS_NAN
+      ? value
+      : _Parity(n) * value;
   } else if (x >= MathUtil.BESSEL_LIMIT) return NaN;
   else if (n >= 0) return _Bessel_jy(n, x)[0];
   else if (Number.isInteger(n)) return _Parity(n) * _Bessel_jy(-n, x)[0];
@@ -77,7 +87,7 @@ export function cyl_bessel_j(n: number, x: number): number {
   if (
     (y === 0 || value === 0 || Number.isNaN(value)) &&
     x < BesselSeries.LIMIT &&
-    n >= -MathUtil.BESSEL_ORDER_LIMIT
+    -n < MathUtil.LANCZOS_NAN
   ) {
     // THE EVALUATION ABOVE FAILS WHERE THE FIRST TERM DOMINATES
     return BesselSeries.leading(n, x, -1);

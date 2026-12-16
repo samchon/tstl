@@ -16,7 +16,8 @@ import { _Bessel_ik } from "../../internal/numeric/_Bessel_ik";
  * A negative integer `n` uses `I_n = I_(-n)`, and a negative fractional one
  * `I_n = I_(-n) - (2/π) sin(nπ) K_(-n)`. A negative `x` uses
  * `I_n(-x) = (-1)^n I_n(x)`, which requires an integer `n`, except that a
- * zero stays `0` for `n >= 0`; C++ reports a domain error for every `x < 0`.
+ * zero stays `0` for `0 <= n < 637.6332191019412`; C++ reports a domain error
+ * for every `x < 0`.
  * At `x = 0` the result is `1` for `n = 0`, and TSTL throws for any other `n`,
  * where C++ returns `0` for `n > 0` and `NaN` for a `NaN` order.
  *
@@ -25,9 +26,12 @@ import { _Bessel_ik } from "../../internal/numeric/_Bessel_ik";
  * other orders give `NaN` at `x = 1e300`. C++ leaves `n >= 128`
  * implementation-defined.
  *
- * At a negative non-integer `n >= -637`, where the evaluation fails near
- * `x = 0`, mostly at a subnormal `x`, the result is the sum of the first two
- * terms of the power series. It is `±Infinity` where the first overflows, or
+ * At a negative non-integer `n > -738.6332191019412`, where the evaluation
+ * gives `0` or `NaN` at `x < 1`, or `K_(-n)` comes out as `0`, the result is
+ * the sum of the first two terms of the power series. The evaluation fails so
+ * at a subnormal `x`, at a half-integer `n` below about
+ * `x = max(|n|, 1) * 1.1e-308`, and at other large orders up to about
+ * `x = 1e-305`. The sum is `±Infinity` where the first overflows, or
  * where `x / 2` rounds to `0`, and `NaN` where the second overflows too, with
  * the opposite sign. So `cyl_bessel_i(-0.9, 1e-310)` is `1.96e278`,
  * `cyl_bessel_i(-1.5, 1e-310)` is `-Infinity` and `cyl_bessel_i(-3.3, 5e-324)`
@@ -59,9 +63,12 @@ export function cyl_bessel_i(n: number, x: number): number {
   if (x === 0) return 1;
   else if (Math.abs(n) === Infinity || Math.abs(x) === Infinity) return NaN;
   else if (x < 0) {
-    // A ZERO STAYS POSITIVE AT A NONNEGATIVE ORDER
+    // A ZERO STAYS POSITIVE AT A NONNEGATIVE ORDER, WHERE THE POWER SERIES
+    // OVER 101 TERMS MEETS NO GAMMA VALUE OF NaN
     const value: number = cyl_bessel_i(n, -x);
-    return value === 0 && n >= 0 ? value : (n % 2 === 0 ? 1 : -1) * value;
+    return value === 0 && n >= 0 && n < MathUtil.BESSEL_ORDER_LIMIT
+      ? value
+      : (n % 2 === 0 ? 1 : -1) * value;
   } else if (n === 0.5 && x >= MathUtil.BESSEL_LIMIT) return Infinity;
   else if (n >= 0 || Number.isInteger(n)) return _Bessel_ik(Math.abs(n), x)[0];
 
@@ -71,7 +78,7 @@ export function cyl_bessel_i(n: number, x: number): number {
   if (
     (k === 0 || value === 0 || Number.isNaN(value)) &&
     x < BesselSeries.LIMIT &&
-    n >= -MathUtil.BESSEL_ORDER_LIMIT
+    -n < MathUtil.LANCZOS_NAN
   ) {
     // THE EVALUATION ABOVE FAILS WHERE THE FIRST TERM DOMINATES
     return BesselSeries.leading(n, x, 1);

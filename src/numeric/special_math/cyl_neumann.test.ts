@@ -63,6 +63,12 @@ void test("overflows to a zero at an integer order", () => {
   assert.ok(Object.is(cyl_neumann(2, 1e-200), -0));
   assert.ok(Object.is(cyl_neumann(1, 1e-320), 0));
   assert.ok(Number.isNaN(cyl_neumann(0, 5e-324)));
+  // ALSO AT x >= 2 WHILE (x/2)^(|v| + 200) STAYS FINITE
+  assert.ok(Object.is(cyl_neumann(200, 3), 0));
+  assert.ok(Object.is(cyl_neumann(300, 5), -0));
+  assert.ok(Object.is(cyl_neumann(-637, 2), -0));
+  assert.equal(cyl_neumann(300, 10), -Infinity);
+  assert.equal(cyl_neumann(638, 1e-300), -Infinity);
   // Y_(-200.5) = J_200.5, WHICH UNDERFLOWS; ITS cos(200.5π) Y_200.5 TERM IS 0 · ∞
   assert.equal(cyl_neumann(-200.5, 1), 0);
 });
@@ -71,6 +77,9 @@ void test("takes a failed evaluation near zero from the first kind", () => {
   assert.equal(cyl_neumann(0.5, 1e-310), -7.97884560802847e154);
   assert.equal(cyl_neumann(2.5, 1e-310), -Infinity);
   assert.equal(cyl_neumann(-3.3, 1e-300), Infinity);
+  // UP TO |v| < 637.6332191019412
+  assert.equal(cyl_neumann(637.5, 1e-310), -Infinity);
+  assert.ok(Number.isNaN(cyl_neumann(637.9, 1e-310)));
   assert_close(
     cyl_neumann(0.9, 1e-310),
     -6.347518247734274e278,
@@ -108,6 +117,8 @@ void test("requires a positive argument", () => {
   assert.ok(Number.isNaN(cyl_neumann(1, 1e15)));
   assert.ok(Number.isNaN(cyl_neumann(1, NaN)));
   assert.ok(Number.isNaN(cyl_neumann(NaN, 1)));
+  assert.ok(Number.isNaN(cyl_neumann(Infinity, NaN)));
+  assert.ok(Number.isNaN(cyl_neumann(NaN, Infinity)));
   assert.throws(() => cyl_neumann(1, 0), InvalidArgument);
 });
 

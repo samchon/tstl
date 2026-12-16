@@ -35,6 +35,9 @@ void test("rejects a nonpositive argument", () => {
 
 void test("diverges near zero and gives up on an infinite argument", () => {
   assert.equal(sph_neumann(0, 5e-324), -Infinity);
+  assert.equal(sph_neumann(637, 1e-310), -Infinity);
+  assert.ok(Number.isNaN(sph_neumann(NaN, Infinity)));
+  assert.ok(Number.isNaN(sph_neumann(Infinity, NaN)));
   assert.ok(Number.isNaN(sph_neumann(1, Infinity)));
   assert.ok(Number.isNaN(sph_neumann(1, 1e15)));
 });

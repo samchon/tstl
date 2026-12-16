@@ -26,9 +26,9 @@ import { Pair } from "../utility/Pair";
  * without a hint appends the new entry to the traversal order; insertion
  * with a hint places it before the hint. C++ leaves the order unspecified.
  * Lookup, insertion and erasure of one entry take average constant and
- * worst-case linear time. Unlike C++, a rehash invalidates no iterator, but
- * bucket iterators stop following their bucket, so any other iterator stays
- * valid until its entry is erased. Its iterators are bidirectional, so it
+ * worst-case linear time. Unlike C++, a rehash invalidates no iterator: each
+ * stays valid until its entry is erased. A bucket iterator, though, stops
+ * following its bucket after a rehash. Its iterators are bidirectional, so it
  * also offers `rbegin()` and `rend()`, where C++ has forward iterators.
  *
  * The hash function must give equivalent keys equal finite hashes, and the

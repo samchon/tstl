@@ -40,11 +40,15 @@ export namespace MathUtil {
   export const BESSEL_LIMIT: number = 1e15;
 
   /**
-   * Largest order magnitude at which a Bessel function whose evaluation fails
-   * near `x = 0`, where its value overflows, gives `±Infinity`, or a zero for
-   * `Y` at an integer order.
+   * Order magnitude below which `Y`, `I` and `K` replace an evaluation that
+   * fails near `x = 0`, where the value overflows, by a closed form in `J` or
+   * `I`.
+   *
+   * It is `LANCZOS_NAN - 101`: the 101 terms of the power series of `J_v` at
+   * an order `v` from it meet a gamma value of `NaN`, as `Γ(v + 101)` does
+   * in the evaluation of {@link LANCZOS_OVERFLOW}.
    */
-  export const BESSEL_ORDER_LIMIT: number = 637;
+  export const BESSEL_ORDER_LIMIT: number = LANCZOS_NAN - 101;
 
   /**
    * Evaluate `sin(πx)` without rounding `πx`.

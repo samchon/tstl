@@ -23,10 +23,11 @@ import { IForwardIterator } from "../iterator/IForwardIterator";
  * Elements are kept in a linked list and indexed by hash buckets. A new
  * element goes last in traversal order, or before the hint of a hint
  * overload, so elements with equivalent keys can be apart, where C++ keeps
- * them adjacent. Lookup, insertion and erasure of one element take average
- * constant and worst-case linear time. Unlike C++, a rehash invalidates no
- * iterator, but bucket iterators stop following their bucket, so any other
- * iterator stays valid until its element is erased. Its iterators are
+ * them adjacent. Lookup and insertion take average constant and worst-case
+ * linear time. Erasing one element takes average time linear in the number of
+ * elements with an equivalent key. Unlike C++, a rehash invalidates no
+ * iterator: each stays valid until its element is erased. A bucket iterator,
+ * though, stops following its bucket after a rehash. Its iterators are
  * bidirectional, so it also offers `rbegin()` and `rend()`, where C++ has
  * forward iterators.
  *
@@ -171,13 +172,13 @@ export class HashMultiSet<Key>
         MEMBER
     --------------------------------------------------------- */
   /**
-   * Find the first element with a key equivalent to `key`.
+   * Find an element with a key equivalent to `key`.
    *
    * Takes average constant and worst-case linear time.
    *
    * @param key Key to search for.
-   * @returns An iterator to the first such element in traversal order, or
-   * `end()` when there is none.
+   * @returns An iterator to the earliest inserted such element, or `end()`
+   * when there is none. It need not be the first in traversal order.
    */
   public find(key: Key): HashMultiSet.Iterator<Key> {
     return this.buckets_.find(key);

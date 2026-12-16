@@ -213,13 +213,15 @@ export class FlatMultiMap<Key, T> extends MultiTreeMap<
   /**
    * Do nothing, as the sorted array is the only index.
    */
-  // lint-disable-next-line no-empty-pattern -- THE RELEASED DECLARATIONS
+  // THE RELEASED DECLARATIONS TYPE THE UNUSED PARAMETERS AS {}
+  // lint-disable-next-line no-empty-pattern
   protected _Handle_insert({}: {}, {}: {}): void {}
 
   /**
    * Do nothing, as the sorted array is the only index.
    */
-  // lint-disable-next-line no-empty-pattern -- THE RELEASED DECLARATIONS
+  // THE RELEASED DECLARATIONS TYPE THE UNUSED PARAMETERS AS {}
+  // lint-disable-next-line no-empty-pattern
   protected _Handle_erase({}: {}, {}: {}): void {}
 }
 

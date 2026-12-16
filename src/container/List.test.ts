@@ -6,6 +6,7 @@ import { NativeArrayIterator } from "../internal/iterator/disposable/NativeArray
 import { SeededRandom } from "../internal/test/SeededRandom";
 import { exercise_linear_container } from "../internal/test/exercise_linear_container";
 import { truthy } from "../internal/test/truthy";
+import { ForwardList } from "./ForwardList";
 import { List } from "./List";
 import { Vector } from "./Vector";
 
@@ -263,4 +264,23 @@ void test("inserts a copy of its own range", () => {
   const middle: List<number> = new List([1, 2, 3]);
   middle.insert(middle.begin().next(), middle.begin(), middle.end());
   assert.deepEqual(middle.toJSON(), [1, 1, 2, 3, 2, 3]);
+});
+
+void test("dispatches insertion by its own arguments, without shared helpers", () => {
+  const own: string[] = Object.getOwnPropertyNames(List.prototype);
+  assert.ok(!own.includes("_Assign_by_arguments"));
+  assert.ok(!own.includes("_Insert_by_arguments"));
+  assert.ok(
+    !Object.getOwnPropertyNames(ForwardList.prototype).includes(
+      "_Insert_by_arguments",
+    ),
+  );
+
+  // FOUR ARGUMENTS READ THE SECOND AS AN ITERATOR
+  const list: List<number> = new List([1]);
+  assert.throws(
+    () => Reflect.apply(list.insert, list, [list.end(), 2, 7, 0]),
+    TypeError,
+  );
+  assert.deepEqual(list.toJSON(), [1]);
 });

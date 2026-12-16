@@ -37,4 +37,6 @@ void test("rejects a nonpositive argument", () => {
 void test("gives up on an infinite argument", () => {
   assert.ok(Number.isNaN(sph_bessel(1, Infinity)));
   assert.ok(Number.isNaN(sph_bessel(1, 1e15)));
+  assert.ok(Number.isNaN(sph_bessel(NaN, Infinity)));
+  assert.ok(Number.isNaN(sph_bessel(Infinity, NaN)));
 });

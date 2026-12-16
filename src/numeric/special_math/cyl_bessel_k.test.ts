@@ -56,6 +56,8 @@ void test("requires a positive argument", () => {
   assert.ok(Number.isNaN(cyl_bessel_k(1, Infinity)));
   assert.ok(Number.isNaN(cyl_bessel_k(NaN, 1)));
   assert.ok(Number.isNaN(cyl_bessel_k(1, NaN)));
+  assert.ok(Number.isNaN(cyl_bessel_k(Infinity, NaN)));
+  assert.ok(Number.isNaN(cyl_bessel_k(NaN, Infinity)));
   assert.throws(() => cyl_bessel_k(1, 0), InvalidArgument);
 });
 
@@ -76,6 +78,18 @@ void test("gives a zero of its sign at a subnormal order", () => {
     { relative: 1e-13 },
     "K(5e-324, 100)",
   );
+});
+
+void test("overflows at an integer order where one power overflows alone", () => {
+  // (x/2)^-n OVERFLOWS, (x/2)^(2 - n) DOES NOT
+  for (const n of [2, -2])
+    assert.equal(cyl_bessel_k(n, 2.2250738585072014e-308), Infinity);
+  assert.equal(cyl_bessel_k(3, 2.2250738585072014e-308), Infinity);
+  assert.equal(cyl_bessel_k(-3, 3e-308), Infinity);
+  assert.equal(cyl_bessel_k(2, 5e-324), Infinity);
+  // BOTH (x/2)^-5 AND (x/2)^-3 OVERFLOW
+  assert.equal(cyl_bessel_k(5, 5e-308), 0);
+  assert.ok(Number.isNaN(cyl_bessel_k(1, 5e-324)));
 });
 
 void test("takes a failed evaluation near zero from the first kind", () => {

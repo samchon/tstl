@@ -8,6 +8,9 @@ import { HashSet } from "../../container/HashSet";
 import { InvalidArgument } from "../../exception/InvalidArgument";
 import { OutOfRange } from "../../exception/OutOfRange";
 import { equal_to } from "../../functional/equal_to";
+import { get_uid } from "../../functional/get_uid";
+import { hash } from "../../functional/hash";
+import { less } from "../../functional/less";
 import { IPair } from "../../utility/IPair";
 
 const KEYS: number[] = [3, 17, 13, 5, 23, 15, 7];
@@ -139,6 +142,22 @@ void test("equals the ordinary iterator to the same element either way", () => {
       assert.ok(c.begin(3).equals(c.find(3)), kind.name);
       assert.ok(equal_to(c.find(13), c.begin(3).next()), kind.name);
       assert.ok(!c.find(17).equals(c.begin(3)), kind.name);
+    },
+  );
+});
+
+void test("shares the identifier of the ordinary iterator to the same element", () => {
+  for_each_kind(
+    <Element, Container extends Bucketed<Element>>(
+      kind: Kind<Element, Container>,
+    ): void => {
+      const c: Container = fill(kind);
+      assert.equal(get_uid(c.begin(3)), get_uid(c.find(3)), kind.name);
+      assert.equal(get_uid(c.begin(3)), get_uid(c.begin(3)), kind.name);
+      assert.equal(hash(c.begin(3)), hash(c.find(3)), kind.name);
+      assert.ok(!less(c.begin(3), c.find(3)), kind.name);
+      assert.ok(!less(c.find(3), c.begin(3)), kind.name);
+      assert.equal(get_uid(c.end(3)), get_uid(c.end()), kind.name);
     },
   );
 });

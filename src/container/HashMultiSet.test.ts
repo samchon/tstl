@@ -112,19 +112,38 @@ void test("hashes each element once and compares none on insertion", () => {
   assert.deepEqual([hashes, comparisons], [1, 1]);
 });
 
-void test("inserts a range without the overridable single insertions", () => {
+void test("inserts without routing through another overridable insertion", () => {
   const log: string[] = [];
   class Logged extends HashMultiSet<number> {
     public override reserve(n: number): void {
       log.push(`reserve(${n})`);
       super.reserve(n);
     }
+    protected override _Insert_by_key(
+      key: number,
+    ): HashMultiSet.Iterator<number> {
+      log.push("key");
+      return super._Insert_by_key(key);
+    }
+    protected override _Insert_by_hint(
+      hint: HashMultiSet.Iterator<number>,
+      key: number,
+    ): HashMultiSet.Iterator<number> {
+      log.push("hint");
+      return super._Insert_by_hint(hint, key);
+    }
   }
   const set: Logged = new Logged();
   for (let key: number = 0; key < 16; ++key) set.insert(key);
-  assert.deepEqual(log, []);
+  assert.deepEqual(log, new Array<string>(16).fill("key"));
+
+  log.length = 0;
   set.push(...Array.from({ length: 20 }, (_, i: number) => i));
   assert.deepEqual(log, ["reserve(40)"]);
+
+  log.length = 0;
+  set.insert(set.begin(), 4);
+  assert.deepEqual(log, ["hint"]);
 });
 
 void test("rejects a hint of another set, or an erased one", () => {
