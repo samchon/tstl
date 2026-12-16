@@ -74,7 +74,7 @@ export namespace BesselJySeries {
    *
    * @param v Order, positive and not an integer.
    * @param x Argument, positive.
-   * @returns `[Y_v(x) / scale, scale]`, with the scale below one where
+   * @returns `[Y_v(x) · scale, scale]`, with the scale below one where
    * `Y_v(x)` alone would overflow.
    * @see https://github.com/boostorg/math/blob/boost-1.93.0/include/boost/math/special_functions/detail/bessel_jy_series.hpp
    * @see https://dlmf.nist.gov/10.2.E3
@@ -123,7 +123,7 @@ export namespace BesselJySeries {
    *
    * @param n Order, a nonnegative integer.
    * @param z Argument, positive and below the machine epsilon.
-   * @returns `[Y_n(z) / scale, scale]`, with the scale below one where
+   * @returns `[Y_n(z) · scale, scale]`, with the scale below one where
    * `Y_n(z)` alone would overflow.
    * @see https://github.com/boostorg/math/blob/boost-1.93.0/include/boost/math/special_functions/detail/bessel_jy_series.hpp
    * @see https://dlmf.nist.gov/10.8.E1

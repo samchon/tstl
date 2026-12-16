@@ -55,9 +55,9 @@ export function cyl_neumann(v: number, x: number): number {
     // Y_(-v) = (-1)^v Y_v
     const order: number = Math.abs(v);
     let y: number = _Bessel_jy(order, x, false, true)[1];
-    // THE EVALUATION REFUSES AN ORDER BEYOND THE LARGEST int. BELOW x = 1,
-    // WHERE Y_n OVERFLOWS, THE LEADING TERM -(Γ(n) / π) (2/x)^n OF THE SERIES
-    // STILL GIVES THE LIMIT
+    // THE EVALUATION REFUSES AN ORDER BEYOND THE LARGEST int, OR A RECURRENCE
+    // OF A MILLION STEPS OR MORE. BELOW x = 1, WHERE Y_n OVERFLOWS, THE
+    // LEADING TERM -(Γ(n) / π) (2/x)^n OF THE SERIES STILL GIVES THE LIMIT
     if (x < BesselSeries.LIMIT && Number.isNaN(y))
       y = BesselSeries.power(-1 / Math.PI, -order, x, order, 1);
     return (v < 0 && v % 2 !== 0 ? -1 : 1) * y;
@@ -67,8 +67,8 @@ export function cyl_neumann(v: number, x: number): number {
   // THE EVALUATION
   const value: number = _Bessel_jy(v, x, false, true)[1];
   if (x < BesselSeries.LIMIT && Number.isNaN(value)) {
-    // THE EVALUATION REFUSES AN ORDER BEYOND THE LARGEST int: BELOW x = 1,
-    // WHERE Y_v OVERFLOWS, TAKE
+    // THE EVALUATION REFUSES AN ORDER BEYOND THE LARGEST int, OR A RECURRENCE
+    // OF A MILLION STEPS OR MORE: BELOW x = 1, WHERE Y_v OVERFLOWS, TAKE
     // Y_v = (J_v cos(vπ) - J_(-v)) / sin(vπ) FROM THE SERIES
     const cos: number = MathUtil.cos_pi(v);
     const sin: number = MathUtil.sin_pi(v);

@@ -47,8 +47,9 @@ import { _Tgamma1pm1 } from "./_Tgamma1pm1";
  * overflow error where a result overflows. TSTL returns `NaN` for the first two
  * and `±Infinity` for the last.
  *
- * @param v Order.
- * @param x Argument, positive and finite.
+ * @param v Order, not a negative integer: the callers reflect those by
+ * `J_(-n) = (-1)^n J_n` and `Y_(-n) = (-1)^n Y_n`.
+ * @param x Argument, positive and finite, or `NaN`, which gives `NaN`.
  * @param need_j Whether the caller uses `J_v(x)`.
  * @param need_y Whether the caller uses `Y_v(x)`.
  * @returns `[J_v(x), Y_v(x)]`, each `NaN` when not needed.
@@ -72,6 +73,9 @@ export function _Bessel_jy(
   let cp: number = 0;
   let sp: number = 0;
 
+  // A NaN x PASSES EVERY TEST BELOW, AND THE CONTINUED FRACTION CF1 WOULD RUN
+  // ITS 10^8 TERMS WITHOUT CONVERGING
+  if (Number.isNaN(x)) return [NaN, NaN];
   if (v < 0) {
     reflect = true;
     v = -v;
@@ -154,13 +158,15 @@ export function _Bessel_jy(
       Jv = need_j ? (scale * W) / (Yv * _CF1_jy(v, x)[0] - current) : NaN;
       Yv_scale = scale;
     } else {
-      // CF1 AND BACKWARD RECURRENCE FOR J'_u / J_u, FROM A TINY START
+      // CF1 AND BACKWARD RECURRENCE FOR J'_u / J_u, FROM A TINY START. BOOST
+      // REFUSES A LONG RECURRENCE AFTER CF1, WHICH COSTS ABOUT x TERMS: THE
+      // RESULT IS THE SAME WHEN IT REFUSES FIRST
+      if (n >= MathUtil.MAX_ITERATIONS) return [NaN, NaN];
       const [fv, s]: [number, number] = _CF1_jy(v, x);
       let prev: number = fv * s * INIT;
       let current: number = s * INIT;
       let ratio: number;
       let fu: number;
-      if (n >= MathUtil.MAX_ITERATIONS) return [NaN, NaN];
       if (v < MathUtil.MAX_FACTORIAL) {
         for (let k: number = n; k > 0; --k) {
           let next: number = (2 * (u + k) * current) / x - prev;
@@ -245,7 +251,8 @@ export function _Bessel_jy(
         : sp * Jv + (cp === 0 ? 0 : (cp * Yv) / Yv_scale);
     return [J, Y];
   }
-  // J ALONE NEVER COMPUTES Y: THE SERIES OR THE CONTINUED FRACTIONS GIVE IT
+  // WHERE ONLY J IS NEEDED, Y IS NaN OR A FINITE BY-PRODUCT OF HANKEL'S
+  // EXPANSION, AND THE CALLER IGNORES IT
   const Y: number =
     Number.MAX_VALUE * Math.abs(Yv_scale) < Math.abs(Yv)
       ? Math.sign(Yv) * sign * Infinity
@@ -354,8 +361,8 @@ function _Temme_jy(v: number, x: number): [number, number] {
  *
  * @param v Order.
  * @param x Argument.
- * @returns `[J'_v / J_v - v / x, sign of the last denominator]`, the first
- * being `-J_(v+1) / J_v`.
+ * @returns `[J_(v+1)(x) / J_v(x), sign of the last denominator]`, the first
+ * being `v / x - J'_v(x) / J_v(x)`.
  * @see W. J. Lentz, "Generating Bessel functions in Mie scattering
  * calculations using continued fractions", Applied Optics 15 (1976),
  * pp. 668-671.

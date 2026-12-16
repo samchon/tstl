@@ -44,14 +44,19 @@ import { _Tgamma1pm1 } from "./_Tgamma1pm1";
  * `x >= 1000` and `v² < x`, which covers Boost's asymptotic expansion of
  * `I_v`, and `K_v` and the scale of its recurrence are positive.
  *
- * Boost raises an evaluation error where `|v|` exceeds the largest `int`, and
- * an overflow error where a result overflows. TSTL returns `NaN` for the first
+ * As Boost's `cyl_bessel_i_imp_final` does before it calls `bessel_ik`, `I`
+ * alone of a positive order takes the power series for `x < v/4` at once,
+ * without the recurrence over the order that `K` needs.
+ *
+ * Boost raises a rounding error where `|v|` exceeds the largest `int`, and an
+ * overflow error where a result overflows. TSTL returns `NaN` for the first
  * and `±Infinity` for the second.
  *
  * @param v Order.
- * @param x Argument, positive and finite.
+ * @param x Argument, positive and finite, or `NaN`, which gives `NaN`.
  * @param need_i Whether the caller uses `I_v(x)`, or only `K_v(x)`.
- * @returns `[I_v(x), K_v(x)]`, `I` being `NaN` when not needed.
+ * @returns `[I_v(x), K_v(x)]`, `I` being `NaN` when not needed, and `K` where
+ * `I` takes the power series at once.
  * @see https://github.com/boostorg/math/blob/boost-1.93.0/include/boost/math/special_functions/detail/bessel_ik.hpp
  * @see N. M. Temme, "On the numerical evaluation of the modified Bessel
  * function of the third kind", Journal of Computational Physics 19 (1975),
@@ -65,6 +70,14 @@ export function _Bessel_ik(
   x: number,
   need_i: boolean,
 ): [number, number] {
+  // A NaN x PASSES EVERY TEST BELOW, AND THE SERIES AND CONTINUED FRACTIONS
+  // WOULD RUN TO THEIR LIMITS WITHOUT CONVERGING
+  if (Number.isNaN(x)) return [NaN, NaN];
+  // AS BOOST'S cyl_bessel_i_imp_final: THE SERIES CONVERGES FAST WHERE x IS
+  // SMALL BESIDE v, AND SPARES THE RECURRENCE OVER v ORDERS
+  else if (need_i && v > 0 && x / v < 0.25)
+    return [_Bessel_i_small_z_series(v, x), NaN];
+
   let reflect: boolean = false;
   if (v < 0) {
     reflect = true;

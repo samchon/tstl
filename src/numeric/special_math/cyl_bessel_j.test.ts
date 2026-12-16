@@ -246,8 +246,6 @@ void test("matches reference values where the recurrences run long", () => {
     [553, 1.2e6, -6.447936985881957e-4],
     [1000, 1e6, 6.38565605498111e-4],
     [20.5, 200, -6.23451457532458e-4],
-    [200, 150, 8.057702198396854e-14],
-    [180, 20, 2.8623399364591777e-150],
   ];
   for (const [v, x, expected] of cases)
     assert_close(
@@ -259,6 +257,21 @@ void test("matches reference values where the recurrences run long", () => {
       },
       `J(${v}, ${x})`,
     );
+  // FROM v = x ON, J_v HAS NO ZERO, SO THE RELATIVE ERROR HOLDS ALONE
+  assert_close(
+    cyl_bessel_j(200, 150),
+    8.057702198396854e-14,
+    { relative: 2e-15 },
+    "J(200, 150)",
+  );
+  // Γ(181) OVERFLOWS, SO THE SERIES PREFIX exp(v ln(x/2) - ln Γ(v+1)) LOSES
+  // ABOUT 342 ULPS, AS IN BOOST'S FORMULA IN DOUBLE
+  assert_close(
+    cyl_bessel_j(180, 20),
+    2.8623399364591777e-150,
+    { relative: 1e-13 },
+    "J(180, 20)",
+  );
 });
 
 void test("leaves the double range with the sign of the limit", () => {
@@ -320,4 +333,22 @@ void test("gives up where a recurrence would take a million steps", () => {
   // WHERE BOOST REPORTS AN EVALUATION ERROR
   assert.ok(Number.isNaN(cyl_bessel_j(1e6, 1e6)));
   assert.ok(Number.isNaN(cyl_bessel_j(3e9, 1.5)));
+});
+
+void test("gives up before the continued fraction runs about x terms", () => {
+  // THE RECURRENCE WOULD TAKE 5e6 STEPS, AND CF1 ABOUT 4e8 TERMS, WHICH TOOK
+  // 1.2 s WHEN IT RAN FIRST
+  const start: number = performance.now();
+  assert.ok(Number.isNaN(cyl_bessel_j(5e6, 4e8)));
+  assert.ok(Number.isNaN(cyl_bessel_j(-5e6 - 0.5, 4e8)));
+  assert.ok(performance.now() - start < 500);
+});
+
+void test("returns NaN at a NaN argument without iterating", () => {
+  // A NaN x PASSES EVERY RANGE TEST, AND THE CONTINUED FRACTION CF1 WOULD RUN
+  // ITS 1e8 TERMS: EACH CALL TOOK ABOUT 2 s BEFORE THE GUARD
+  const start: number = performance.now();
+  for (const v of [2, -2.5, 20.5])
+    assert.ok(Number.isNaN(cyl_bessel_j(v, NaN)), `J(${v}, NaN)`);
+  assert.ok(performance.now() - start < 1000);
 });

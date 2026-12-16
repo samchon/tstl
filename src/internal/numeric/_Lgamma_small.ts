@@ -21,11 +21,11 @@ import { _Evaluate_polynomial } from "./_Evaluate_polynomial";
  * Evaluate `ln Γ(z)` for small `z` by rational approximations.
  *
  * Shifts `z` into `[1, 3)`, by `ln Γ(z) = ln Γ(z + 1) - ln z` below `1` and
- * by `ln Γ(z) = ln Γ(z - 1) + ln(z - 1)` from `3`, then takes
- * `ln Γ(z) = (z - 1)(z - 2)(Y + R)` with a rational `R` of small absolute
- * error beside the constant `Y`, on `[1, 3/2]`, on `[3/2, 2]` and on
- * `[2, 3)`. The factors `z - 1` and `z - 2` keep the relative precision near
- * the zeros at `1` and `2`.
+ * by `ln Γ(z) = ln Γ(z - 1) + ln(z - 1)` from `3`. It then takes
+ * `ln Γ(z) = (z - 1)(z - 2)(Y + R)` on `[1, 3/2]` and on `[3/2, 2]`, and
+ * `ln Γ(z) = (z - 2)(z + 1)(Y + R)` on `[2, 3)`, each with a rational `R` of
+ * small absolute error beside the constant `Y`. The factors `z - 1` and
+ * `z - 2` keep the relative precision near the zeros at `1` and `2`.
  *
  * @param z Argument, at least the square root of the machine epsilon.
  * @param zm1 `z - 1`, exact where `z` is near `1`.

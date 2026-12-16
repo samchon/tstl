@@ -23,7 +23,7 @@ import { _Bessel_ik } from "../../internal/numeric/_Bessel_ik";
  *
  * The result is `0` for `x = Infinity` with a finite `n`, `Infinity` for an
  * infinite `n` with a finite `x`, and `NaN` for both infinite. From `x = 1` it
- * is `NaN`, where Boost reports an evaluation error, for `|n|` beyond
+ * is `NaN`, where Boost reports a rounding error, for `|n|` beyond
  * `2^31 - 1`. The recurrence takes about `|n|` steps. C++ leaves `n >= 128`
  * implementation-defined.
  *

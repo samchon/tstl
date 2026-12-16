@@ -27,10 +27,11 @@ import { _Bessel_ik } from "../../internal/numeric/_Bessel_ik";
  *
  * The result is `±Infinity` for an infinite `x` with a finite `n`, `0` for
  * `n = Infinity` with a finite `x`, and `NaN` for `n = -Infinity` or for both
- * infinite. From `|x| = 1` it is `NaN`, where Boost reports an evaluation
- * error, for `|n|` beyond `2^31 - 1`, except where `|x| >= 1000` and
- * `n² < |x|`. The recurrence takes about `|n|` steps. C++ leaves `n >= 128`
- * implementation-defined.
+ * infinite. From `|x| = 1` it is `NaN`, where Boost reports a rounding error,
+ * for `|n|` beyond `2^31 - 1`, except where the power series applies, with
+ * `|x| < |n| / 4` and `n` positive or an integer, and where `|x| >= 1000` and
+ * `n² < |x|`. The recurrence over the order, which the power series does not
+ * need, takes about `|n|` steps. C++ leaves `n >= 128` implementation-defined.
  *
  * C++ returns `NaN` for every `NaN` argument. TSTL throws for a `NaN` `n` with
  * `x <= 0`.

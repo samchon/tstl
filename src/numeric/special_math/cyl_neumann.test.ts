@@ -248,6 +248,24 @@ void test("gives up where a recurrence would take a million steps", () => {
   assert.ok(Number.isNaN(cyl_neumann(1.5e6, 1e4)));
 });
 
+void test("gives up before the continued fraction runs about x terms", () => {
+  // THE RECURRENCE WOULD TAKE 5e6 STEPS, AND CF1 ABOUT 4e8 TERMS, WHICH TOOK
+  // 1.2 s WHEN IT RAN FIRST
+  const start: number = performance.now();
+  assert.ok(Number.isNaN(cyl_neumann(5e6, 4e8)));
+  assert.ok(Number.isNaN(cyl_neumann(5e6 + 0.5, 4e8)));
+  assert.ok(performance.now() - start < 500);
+});
+
+void test("returns NaN at a NaN argument without iterating", () => {
+  // A NaN x PASSES EVERY RANGE TEST, AND THE CONTINUED FRACTION CF1 WOULD RUN
+  // ITS 1e8 TERMS: EACH CALL TOOK ABOUT 2 s BEFORE THE GUARD
+  const start: number = performance.now();
+  for (const v of [2, -2.5, 20.5])
+    assert.ok(Number.isNaN(cyl_neumann(v, NaN)), `Y(${v}, NaN)`);
+  assert.ok(performance.now() - start < 1000);
+});
+
 void test("survives a ratio of the continued fractions that cancels to zero", () => {
   // Y_(-1/2) VANISHES AT 7π, WHERE THE RATIO Y_u / J_u OF THE EVALUATION
   // ROUNDS TO EXACTLY ZERO; THE VALUE BY mpmath AT 60 DIGITS

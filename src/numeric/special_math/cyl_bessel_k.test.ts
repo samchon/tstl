@@ -126,6 +126,15 @@ void test("propagates NaN alongside an infinite argument", () => {
   assert.ok(Number.isNaN(cyl_bessel_k(Infinity, Infinity)));
 });
 
+void test("returns NaN at a NaN argument without iterating", () => {
+  // A NaN x PASSES EVERY RANGE TEST, AND THE SERIES AND CONTINUED FRACTIONS
+  // WOULD RUN TO THEIR LIMITS: 100 CALLS TOOK 4 s BEFORE THE GUARD
+  const start: number = performance.now();
+  for (let i: number = 0; i < 100; ++i)
+    assert.ok(Number.isNaN(cyl_bessel_k(2, NaN)));
+  assert.ok(performance.now() - start < 1000);
+});
+
 void test("carries e^x K where e^-x leaves the double range", () => {
   // mpmath AT 60 DIGITS, ON THE DOUBLE ARGUMENTS
   const cases: [number, number, number][] = [

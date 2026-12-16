@@ -117,8 +117,11 @@ void test("rescales the recurrence of a large order at a small argument", () => 
 
 void test("vanishes at an infinite order and gives up on an order out of reach", () => {
   assert.equal(cyl_bessel_i(Infinity, 2.5), 0);
-  // THE RECURRENCES WOULD TAKE 1e300 STEPS; AT -Infinity I HAS NO LIMIT
-  assert.ok(Number.isNaN(cyl_bessel_i(1e300, 2.5)));
+  // THE POWER SERIES TAKES x < v/4 BEFORE ANY RECURRENCE, AND UNDERFLOWS
+  assert.equal(cyl_bessel_i(1e300, 2.5), 0);
+  // THE REFLECTION NEEDS K, WHOSE RECURRENCE WOULD TAKE 3e9 STEPS; AT
+  // -Infinity I HAS NO LIMIT
+  assert.ok(Number.isNaN(cyl_bessel_i(-3e9 - 0.5, 2.5)));
   assert.ok(Number.isNaN(cyl_bessel_i(-Infinity, 2.5)));
 });
 
@@ -151,6 +154,21 @@ void test("overflows at a huge argument", () => {
 void test("propagates NaN alongside an infinite argument", () => {
   assert.ok(Number.isNaN(cyl_bessel_i(NaN, Infinity)));
   assert.ok(Number.isNaN(cyl_bessel_i(Infinity, NaN)));
+});
+
+void test("takes the power series before the recurrence where x is small beside n", () => {
+  // AS BOOST'S cyl_bessel_i_imp_final: THE SERIES, WHICH UNDERFLOWS HERE,
+  // NEEDS NO RECURRENCE OVER THE ORDER THAT WOULD REFUSE 3e9 STEPS
+  for (const n of [3e9, -3e9]) assert.equal(cyl_bessel_i(n, 5), 0, `I(${n}, 5)`);
+});
+
+void test("returns NaN at a NaN argument without iterating", () => {
+  // A NaN x PASSES EVERY RANGE TEST, AND THE SERIES AND CONTINUED FRACTIONS
+  // WOULD RUN TO THEIR LIMITS: 100 CALLS TOOK 4 s BEFORE THE GUARD
+  const start: number = performance.now();
+  for (let i: number = 0; i < 100; ++i)
+    assert.ok(Number.isNaN(cyl_bessel_i(2.5, NaN)));
+  assert.ok(performance.now() - start < 1000);
 });
 
 void test("carries e^x K where e^-x leaves the double range", () => {

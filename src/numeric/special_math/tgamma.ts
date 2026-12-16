@@ -27,7 +27,7 @@ import { _Unchecked_factorial } from "../../internal/numeric/_Unchecked_factoria
 /**
  * Evaluate the gamma function `Γ(x)`.
  *
- * Ports Boost.Math's `tgamma` for double precision. The integers up to `170`
+ * Ports Boost.Math's `tgamma` for double precision. The integers below `170`
  * take `(x - 1)!` from a table of correctly rounded factorials, and arguments
  * below the square root of the machine epsilon take `1/x - γ`. Other positive
  * arguments use the Lanczos approximation `lanczos13m53`, which splits its
@@ -37,7 +37,8 @@ import { _Unchecked_factorial } from "../../internal/numeric/_Unchecked_factoria
  *
  * Boost reports an underflow and returns `0` where `Γ(-x)` or the product in
  * the reflection formula overflows. From `x = -170.62...` down to `-190`, where
- * `Γ(x)` is still a subnormal, TSTL steps up by `Γ(x) = Γ(x + 1) / x` instead,
+ * `Γ(x)` can still be a nonzero double, TSTL steps up by `Γ(x) = Γ(x + 1) / x`
+ * instead,
  * so the result underflows only where `Γ(x)` does, and with its sign.
  *
  * @param x Argument.
