@@ -19,7 +19,7 @@ import { IForwardContainer } from "../container/IForwardContainer";
  *
  * Both ranges must be sorted under `comp`. For a value equivalent to m elements
  * of `range1` and n of `range2`, all m elements in `range1` are copied,
- * followed by the last `max(n - m, 0)` of those in `range2`. The output is
+ * followed by the last `max(n - m, 0)` of those n elements. The output is
  * sorted. The output range must not overlap either input.
  * `std::ranges::set_union` also returns the ends of both input ranges.
  *

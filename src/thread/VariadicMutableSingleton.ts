@@ -14,7 +14,9 @@ import { MutableSingleton } from "./MutableSingleton";
  * Lazily loaded asynchronous values, one for each distinct argument list.
  *
  * Each argument list has its own {@link MutableSingleton}, so operations on
- * different argument lists do not wait for each other.
+ * different argument lists do not wait for each other. As in
+ * {@link MutableSingleton}, a `get()` that finds no value requests its load
+ * only after its read.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
@@ -111,9 +113,10 @@ export class VariadicMutableSingleton<T, Args extends any[]> {
   /**
    * Get the value of `args`, loading it when none is stored.
    *
-   * Concurrent calls with equal argument lists call the factory once and the
-   * others receive its value. When the factory rejects, that call rejects with
-   * the error and the next waiting call loads again.
+   * Waits for the loads and writes of `args` requested earlier. Concurrent
+   * calls with equal argument lists call the factory once and the others
+   * receive its value. When the factory rejects, that call rejects with the
+   * error and the next waiting call loads again.
    *
    * @param args Argument list that selects the value and is passed to the
    * factory.

@@ -424,8 +424,9 @@ export abstract class ListContainer<
    * the iterators to the erased element.
    *
    * @param position Iterator to the element to erase.
-   * @returns An iterator to the element that followed the erased one, or
-   * `end()` when the erased element was the last.
+   * @returns `end()` when `position` is `end()`. Otherwise, an iterator to the
+   * element that followed the erased one, or `end()` when the erased element
+   * was the last.
    * @throws {@link InvalidArgument} when `position` belongs to another
    * container or was erased.
    */

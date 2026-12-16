@@ -34,7 +34,8 @@ export interface ILockable {
    *
    * The call throws by rejecting the returned promise.
    *
-   * @throws {@link InvalidArgument} when the mutex is not locked exclusively.
+   * @throws {@link InvalidArgument} when the mutex is not locked exclusively,
+   * for the mutexes of TSTL.
    */
   unlock(): Promise<void>;
 }

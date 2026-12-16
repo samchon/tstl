@@ -25,6 +25,12 @@ import { IPair } from "../../utility/IPair";
  * holds an index, so after an insertion or erasure, each iterator at or after
  * the changed position refers to another entry or lies past the end.
  *
+ * Inserting before the end cuts off the entries from the position to the end,
+ * appends the new entry, and then appends the cut entries back as call
+ * arguments. It throws a native `RangeError` when the cut entries outnumber the
+ * engine's limit on call arguments, and the map then keeps only the entries
+ * before the position and the new entry.
+ *
  * @template T Type of the mapped values.
  *
  * @author Jeongho Nam - https://github.com/samchon

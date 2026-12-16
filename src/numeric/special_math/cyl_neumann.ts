@@ -15,7 +15,7 @@ import { _Bessel_jy } from "../../internal/numeric/_Bessel_jy";
  * A negative integer `v` uses `Y_v = (-1)^v Y_(-v)`, and a negative fractional
  * one `Y_v = cos(vπ) Y_(-v) - sin(vπ) J_(-v)`. TSTL throws for `x <= 0`: C++
  * reports a domain error for `x < 0` and accepts `x = 0`, where `Y_v` is
- * infinite.
+ * infinite unless `v` is a negative half-integer.
  *
  * For a finite `x`, the result is `-Infinity` for `v = Infinity`, and `NaN`
  * when the evaluation would take more than `1e6` recurrence steps: for

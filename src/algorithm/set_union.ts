@@ -17,8 +17,8 @@ import { copy } from "./copy";
  *
  * Both ranges must be sorted under `comp`. For a value equivalent to m elements
  * of the first range and n of the second, all m elements of the first range are
- * copied, followed by the last `max(n - m, 0)` of the second range's. The
- * output is sorted. The output range must not overlap either input.
+ * copied, followed by the last `max(n - m, 0)` of those n elements. The output
+ * is sorted. The output range must not overlap either input.
  *
  * @param first1 Start of the first sorted range.
  * @param last1 End of the first sorted range.

@@ -18,11 +18,11 @@ import { IForwardContainer } from "../container/IForwardContainer";
  * Copy the elements of two sorted ranges that the other range lacks.
  *
  * Both ranges must be sorted under `comp`. For a value equivalent to m elements
- * of `range1` and n of `range2`, the last `m - n` of the elements in `range1`
- * are copied when `m > n`, and the last `n - m` of those in `range2` when
- * `n > m`. The output is sorted. The output range must not overlap either
- * input. `std::ranges::set_symmetric_difference` also returns the ends of both
- * input ranges.
+ * of `range1` and n of `range2`, the last `m - n` of those m elements are
+ * copied when `m > n`, and the last `n - m` of those n elements when `n > m`.
+ * The output is sorted. The output range must not overlap either input.
+ * `std::ranges::set_symmetric_difference` also returns the ends of both input
+ * ranges.
  *
  * @param range1 First sorted range.
  * @param range2 Second sorted range.

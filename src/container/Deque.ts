@@ -43,10 +43,10 @@ import { Pair } from "../utility/Pair";
  * `insert` and `assign` count an input range with {@link distance} before
  * reading its elements. A throw while counting leaves `insert` without effect
  * and `assign` with every element erased. A throw while reading corrupts the
- * deque, unless the insertion is before the end and exceeds the capacity,
- * which builds new rows first. Otherwise the rows keep the elements read
- * before the throw, but `size()` does not count them, and an insertion before
- * the end also loses the elements after the position in its row.
+ * deque, unless the insertion is before the end and exceeds the capacity, which
+ * builds new rows first. Otherwise the rows keep the elements read before the
+ * throw, but `size()` does not count them, and an insertion before the end also
+ * loses the elements of its row from the position on.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */

@@ -277,8 +277,8 @@ export abstract class ArrayContainer<
    * Takes amortized time linear in the number of elements after `pos`, except
    * that a {@link VectorBoolean} takes time linear in the number of runs after
    * `pos`, times a factor logarithmic in the number of runs. Iterators at or
-   * after `pos` keep their indexes, so they designate other elements
-   * afterward.
+   * after `pos` keep their indexes, so each then designates the element at its
+   * index.
    *
    * @param pos Position to insert before.
    * @param val Element to insert.
@@ -292,11 +292,11 @@ export abstract class ArrayContainer<
    * Insert `n` copies of `val` before `pos`.
    *
    * A `pos` past the end inserts at the end, where C++ leaves it undefined.
-   * Takes amortized time linear in `n` plus the number of elements after
-   * `pos`, except that a {@link VectorBoolean} inserts the copies as one run,
-   * in time linear in the number of runs after `pos`, times a factor
-   * logarithmic in the number of runs. Iterators at or after `pos` keep their
-   * indexes, so they designate other elements afterward.
+   * Takes amortized time linear in `n` plus the number of elements after `pos`,
+   * except that a {@link VectorBoolean} inserts the copies as one run, in time
+   * linear in the number of runs after `pos`, times a factor logarithmic in the
+   * number of runs. Iterators at or after `pos` keep their indexes, so each
+   * then designates the element at its index.
    *
    * @param pos Position to insert before.
    * @param n Number of copies; a non-negative integer.
@@ -313,10 +313,10 @@ export abstract class ArrayContainer<
    *
    * A `pos` past the end inserts at the end, where C++ leaves it undefined.
    * Takes amortized time linear in the length of the range plus the number of
-   * elements after `pos`, except that a {@link VectorBoolean} takes time
-   * linear in the length of the range plus the number of runs after `pos`,
-   * times a factor logarithmic in the number of runs. Iterators at or after
-   * `pos` keep their indexes, so they designate other elements afterward.
+   * elements after `pos`, except that a {@link VectorBoolean} takes time linear
+   * in the length of the range plus the number of runs after `pos`, times a
+   * factor logarithmic in the number of runs. Iterators at or after `pos` keep
+   * their indexes, so each then designates the element at its index.
    *
    * As in C++, the range must not lie in this container: a {@link Vector} or
    * {@link Deque} inserting before an element can then insert wrong values

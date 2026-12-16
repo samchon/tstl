@@ -15,7 +15,7 @@ import { IForwardContainer } from "../container/IForwardContainer";
  * Assign consecutive numbers to the elements of `range`.
  *
  * C++23 `std::ranges::iota` returns the end of the range and the next value;
- * this overload returns nothing.
+ * this function returns nothing.
  *
  * @param range Range to fill.
  * @param value Number assigned to the first element; each later element

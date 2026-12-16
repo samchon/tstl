@@ -23,6 +23,12 @@ import { IForwardIterator } from "../../iterator/IForwardIterator";
  * at or after the changed position refers to another element or lies past
  * the end.
  *
+ * Inserting before the end cuts off the elements from the position to the end,
+ * appends the new element, and then appends the cut elements back as call
+ * arguments. It throws a native `RangeError` when the cut elements outnumber
+ * the engine's limit on call arguments, and the set then keeps only the
+ * elements before the position and the new element.
+ *
  * @author Jeongho Nam - https://github.com/samchon
  */
 export class FlatMultiSet<Key> extends MultiTreeSet<
