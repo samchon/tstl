@@ -9,7 +9,6 @@ import { InvalidArgument } from "../../exception/InvalidArgument";
 import { BesselSeries } from "../../internal/numeric/BesselSeries";
 import { MathUtil } from "../../internal/numeric/MathUtil";
 import { _Bessel_ik } from "../../internal/numeric/_Bessel_ik";
-import { cyl_bessel_i } from "./cyl_bessel_i";
 
 /**
  * Evaluate the modified cylindrical Bessel function of the second kind `K_n`.
@@ -17,24 +16,15 @@ import { cyl_bessel_i } from "./cyl_bessel_i";
  * A negative `n` uses `K_n = K_(-n)`. TSTL throws for `x <= 0`: C++ reports a
  * domain error for `x < 0` and accepts `x = 0`, where `K_n` is infinite.
  *
- * The result is `NaN` for an infinite `n` or `x` and for any other
- * `|n| >= 1e6 + 1/2`; C++ leaves `n >= 128` implementation-defined.
+ * The result is `0` for `x = Infinity` with a finite `n`, `Infinity` for an
+ * infinite `n` with a finite `x`, and `NaN` for both infinite. From `x = 1` it
+ * is `NaN` for `|n| >= 1e6 + 1/2`. C++ leaves `n >= 128`
+ * implementation-defined.
  *
- * The evaluation gives `0` or `NaN` at some `x < 1`: at a subnormal `x`, at a
- * half-integer `n` below about `x = max(|n|, 1) * 1.1e-308`, and at other
- * large orders up to about `x = 1e-305`. At a non-integer
- * `|n| < 637.6332191019412` the result there is
- * `(π/2) (I_(-n) - I_n) / sin(nπ)` by {@link cyl_bessel_i}, which is `NaN`
- * where `I_(-n)` is `NaN`. So `cyl_bessel_k(0.9, 1e-310)` is `9.97e278`,
- * `cyl_bessel_k(2.5, 1e-310)` is `Infinity` and `cyl_bessel_k(3.3, 5e-324)` is
- * `NaN`. At `|n| = 1/2` it takes `I_(1/2)` as `sqrt(2 / (πx)) sinh(x)`, whose
- * factor overflows below about `x = 3.5e-309`, so `cyl_bessel_k(0.5, 8e-309)`
- * is `1.40e154`, but `cyl_bessel_k(0.5, 1e-310)` is `-Infinity` where
- * `K_(1/2)(1e-310)` is `1.25e155`, and `x = 5e-324` gives `NaN`. At an
- * integer `2 <= |n| < 637.6332191019412` the result there is `Infinity` where
- * `(x/2)^-|n|` overflows but `(x/2)^(2 - |n|)` does not, as for
- * `cyl_bessel_k(2, 2.2250738585072014e-308)`. Elsewhere the `0` or `NaN`
- * stands: `cyl_bessel_k(5, 5e-308)` is `0`, where `K_5(5e-308)` overflows.
+ * From `x = 2` the evaluation carries `e^(-x) I_n(x)` and `e^x K_n(x)`, except
+ * where `x >= 1000` and `n² < x`. Where either leaves the range of a double,
+ * the result is wrong: `cyl_bessel_k(1000, 500)` is `Infinity` instead of
+ * about `e^322`, and `cyl_bessel_k(1e5, 1e5)` is `NaN` instead of `0`.
  *
  * C++ returns `NaN` for every `NaN` argument. TSTL still throws for a `NaN`
  * `n` with `x <= 0`.
@@ -51,34 +41,25 @@ export function cyl_bessel_k(n: number, x: number): number {
       `Error on std.cyl_bessel_k(): requires x > 0 -> (x = ${x}).`,
     );
 
+  // K_n(x) VANISHES AS x GROWS AND OVERFLOWS AS |n| DOES: TOGETHER THEY HAVE
+  // NO LIMIT
+  if (x === Infinity) return Math.abs(n) < Infinity ? 0 : NaN;
+  else if (Math.abs(n) === Infinity) return x > 0 ? Infinity : NaN;
+
   // K_(-v) = K_v
   const v: number = Math.abs(n);
-  if (x === Infinity || v === Infinity) return NaN;
+  const k: number = _Bessel_ik(v, x)[1];
+  // K HAS NO ROOT: BELOW x = 1 A ZERO OR NaN IS A FAILURE OF THE EVALUATION
+  // ABOVE AS x FALLS. IT NEVER FAILS FOR K_0, WHOSE TEMME SERIES HOLDS DOWN
+  // TO THE SMALLEST x
+  if (!(x < BesselSeries.LIMIT && (k === 0 || Number.isNaN(k)))) return k;
+  // K_n(x) ~ Γ(n) (2/x)^n / 2, THE REST SMALLER BY A FACTOR OF x²
+  else if (Number.isInteger(v)) return BesselSeries.power(0.5, -v, x, v, 1);
 
-  const value: number = _Bessel_ik(v, x)[1];
-  if (
-    !(value === 0 || Number.isNaN(value)) ||
-    !(x < BesselSeries.LIMIT) ||
-    !(v < MathUtil.BESSEL_ORDER_LIMIT)
-  )
-    return value;
-  else if (v === 0.5)
-    // THE FORMER (π/2) (I_(-1/2) - I_(1/2)), WITH I_(1/2) = sqrt(2 / (πx)) sinh(x)
-    // OVERFLOWING BELOW ABOUT x = 3.5e-309
-    return (Math.PI / 2) * (cyl_bessel_i(-v, x) - BesselSeries.half(x));
-  else if (Number.isInteger(v))
-    // K_v(x) ~ (Γ(v) / 2) (x/2)^-v OVERFLOWS. OF THE POWERS (x/2)^(2k - v)
-    // FOR k = 0 .. v - 2 IN THE POWER SERIES OF I_(-v), WHERE THE FIRST ONE
-    // OVERFLOWS ALONE THE RESULT IS Infinity
-    return v >= 2 &&
-      Math.pow(x / 2, -v) === Infinity &&
-      Math.pow(x / 2, 2 - v) < Infinity
-      ? Infinity
-      : value;
-  // THE EVALUATION ABOVE FAILS WHERE I_(-v) DOMINATES: TAKE IT FROM
   // K_v = (π/2) (I_(-v) - I_v) / sin(vπ)
+  const factor: number = Math.PI / 2 / MathUtil.sin_pi(v);
   return (
-    ((Math.PI / 2) * (cyl_bessel_i(-v, x) - cyl_bessel_i(v, x))) /
-    MathUtil.sin_pi(v)
+    BesselSeries.evaluate(-v, x, 1, factor) -
+    BesselSeries.evaluate(v, x, 1, factor)
   );
 }

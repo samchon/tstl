@@ -58,83 +58,10 @@ void test("keeps its precision at tiny arguments", () => {
   }
 });
 
-void test("overflows to an infinity at an integer order", () => {
-  for (const [v, x] of [
-    [200, 1],
-    [2, 1e-200],
-    [1, 1e-320],
-    [200, 3],
-    [300, 10],
-    [638, 1e-300],
-  ])
-    assert.equal(cyl_neumann(v, x), -Infinity, `Y(${v}, ${x})`);
-  // Y_(-v) = (-1)^v Y_v
-  assert.equal(cyl_neumann(-637, 2), Infinity);
-  assert.ok(Number.isNaN(cyl_neumann(0, 5e-324)));
+void test("overflows to -Infinity instead of NaN", () => {
+  assert.equal(cyl_neumann(200, 1), -Infinity);
   // Y_(-200.5) = J_200.5, WHICH UNDERFLOWS; ITS cos(200.5π) Y_200.5 TERM IS 0 · ∞
   assert.equal(cyl_neumann(-200.5, 1), 0);
-});
-
-void test("gives a zero of the sign of 1 / sin(vπ) where an integer order fails", () => {
-  for (const [v, x, expected] of [
-    [1, 5e-324, 0],
-    [-1, 5e-324, -0],
-    [2, 5e-324, -0],
-    [-2, 5e-324, 0],
-    ...[5e-324, 1e-320, 1e-315, 1e-310, 2.2250738585072014e-308].flatMap(
-      (x) => [
-        [10, x, -0],
-        [-10, x, 0],
-      ],
-    ),
-    // Y_1(8e-309) IS -7.96e307
-    [1, 8e-309, 0],
-    [-1, 1e-308, -0],
-    [9, 1e-307, 0],
-    [637, 5e-324, 0],
-  ])
-    assert.ok(Object.is(cyl_neumann(v, x), expected), `Y(${v}, ${x})`);
-  // FROM |v| = 637.6332191019412 THE NaN STANDS
-  assert.ok(Number.isNaN(cyl_neumann(638, 1e-310)));
-  assert.ok(Number.isNaN(cyl_neumann(-638, 5e-324)));
-  // WHERE THE EVALUATION SUCCEEDS, ITS VALUE STANDS
-  assert_close(
-    cyl_neumann(1, 1e-307),
-    -6.366197723675814e306,
-    { relative: 1e-14 },
-    "Y(1, 1e-307)",
-  );
-});
-
-void test("overflows at the order -1/2 where x / 2 rounds to zero", () => {
-  assert.equal(cyl_neumann(-0.5, 5e-324), -Infinity);
-  assert_close(
-    cyl_neumann(-0.5, 1e-323),
-    2.508114666398233e-162,
-    { relative: 1e-14 },
-    "Y(-0.5, 1e-323)",
-  );
-});
-
-void test("takes a failed evaluation near zero from the first kind", () => {
-  assert.equal(cyl_neumann(0.5, 1e-310), -7.97884560802847e154);
-  assert.equal(cyl_neumann(2.5, 1e-310), -Infinity);
-  assert.equal(cyl_neumann(-3.3, 1e-300), Infinity);
-  // UP TO |v| < 637.6332191019412
-  assert.equal(cyl_neumann(637.5, 1e-310), -Infinity);
-  assert.ok(Number.isNaN(cyl_neumann(637.9, 1e-310)));
-  assert_close(
-    cyl_neumann(0.9, 1e-310),
-    -6.347518247734274e278,
-    { relative: 1e-14 },
-    "Y(0.9, 1e-310)",
-  );
-  assert_close(
-    cyl_neumann(-0.9, 1e-310),
-    6.036848591810076e278,
-    { relative: 1e-14 },
-    "Y(-0.9, 1e-310)",
-  );
 });
 
 void test("matches published values at integer orders", () => {
@@ -156,18 +83,80 @@ void test("matches the Boost.Math fixture", () => {
 });
 
 void test("requires a positive argument", () => {
-  assert.ok(Number.isNaN(cyl_neumann(1, Infinity)));
-  assert.ok(Number.isNaN(cyl_neumann(1, 1e15)));
+  assert.equal(cyl_neumann(1, Infinity), 0);
   assert.ok(Number.isNaN(cyl_neumann(1, NaN)));
   assert.ok(Number.isNaN(cyl_neumann(NaN, 1)));
-  assert.ok(Number.isNaN(cyl_neumann(Infinity, NaN)));
-  assert.ok(Number.isNaN(cyl_neumann(NaN, Infinity)));
   assert.throws(() => cyl_neumann(1, 0), InvalidArgument);
 });
 
-void test("gives up on an infinite order or one out of reach", () => {
-  assert.ok(Number.isNaN(cyl_neumann(Infinity, 2.5)));
-  // THE RECURRENCES WOULD TAKE 1e300 STEPS
+void test("diverges at an infinite order and gives up on an order out of reach", () => {
+  assert.equal(cyl_neumann(Infinity, 2.5), -Infinity);
+  // THE RECURRENCES WOULD TAKE 1e300 STEPS; AT -Infinity Y HAS NO LIMIT
   assert.ok(Number.isNaN(cyl_neumann(1e300, 2.5)));
   assert.ok(Number.isNaN(cyl_neumann(-Infinity, 2.5)));
+});
+
+void test("follows the leading term where it leaves the double range", () => {
+  // Y_n(x) ~ -(n - 1)! (2/x)^n / π, AND Y_(-n) = (-1)^n Y_n
+  assert.equal(cyl_neumann(1, Number.MIN_VALUE), -Infinity);
+  assert.equal(cyl_neumann(20, 1e-300), -Infinity);
+  assert.equal(cyl_neumann(-3, 1e-310), Infinity);
+  // Y_(-v) = cos(vπ) Y_v + sin(vπ) J_v, WITH cos(20.25π) > 0
+  assert.equal(cyl_neumann(-20.25, 1e-300), -Infinity);
+
+  const tolerance = { relative: 1e-13 };
+  // Y_1(x) = -2 / (πx) + O(x ln x), NEAR THE TOP OF THE DOUBLE RANGE
+  assert_close(
+    cyl_neumann(1, 1e-308),
+    -2 / (Math.PI * 1e-308),
+    tolerance,
+    "Y(1, 1e-308)",
+  );
+  // Y_0(x) = (2/π) (ln(x/2) + γ) + O(x² ln x)
+  assert_close(
+    cyl_neumann(0, Number.MIN_VALUE),
+    (2 / Math.PI) *
+      (Math.log(Number.MIN_VALUE) - Math.LN2 + 0.5772156649015329),
+    tolerance,
+    "Y(0, MIN_VALUE)",
+  );
+  // -sqrt(2 / (πx)) cos(x) ~ -sqrt(2 / (πx)), AND
+  // sqrt(2 / (πx)) sin(x) ~ sqrt(2x / π)
+  assert_close(
+    cyl_neumann(0.5, Number.MIN_VALUE),
+    -Math.sqrt(2 / Math.PI) / Math.sqrt(Number.MIN_VALUE),
+    tolerance,
+    "Y(0.5, MIN_VALUE)",
+  );
+  assert_close(
+    cyl_neumann(-0.5, Number.MIN_VALUE),
+    Math.sqrt(2 / Math.PI) * Math.sqrt(Number.MIN_VALUE),
+    tolerance,
+    "Y(-0.5, MIN_VALUE)",
+  );
+});
+
+void test("keeps the phase of the asymptotic expansion at a huge argument", () => {
+  for (const x of [1e5, 1e6, 1e15, 1e300]) {
+    const envelope: number = Math.sqrt(2 / (Math.PI * x));
+    const tolerance = { relative: 1e-13, absolute: 1e-13 * envelope };
+    assert_close(
+      cyl_neumann(0.5, x),
+      -envelope * Math.cos(x),
+      tolerance,
+      `Y(0.5, ${x})`,
+    );
+    assert_close(
+      cyl_neumann(-0.5, x),
+      envelope * Math.sin(x),
+      tolerance,
+      `Y(-0.5, ${x})`,
+    );
+  }
+});
+
+void test("propagates NaN alongside an infinite argument", () => {
+  assert.ok(Number.isNaN(cyl_neumann(NaN, Infinity)));
+  assert.ok(Number.isNaN(cyl_neumann(Infinity, NaN)));
+  assert.ok(Number.isNaN(cyl_neumann(Infinity, Infinity)));
 });

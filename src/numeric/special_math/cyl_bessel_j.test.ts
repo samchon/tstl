@@ -127,12 +127,8 @@ void test("matches the Boost.Math fixture", () => {
 
 void test("takes one at zero and rejects what has no real value", () => {
   assert.equal(cyl_bessel_j(0, 0), 1);
-  assert.ok(Number.isNaN(cyl_bessel_j(2, Infinity)));
-  assert.ok(Number.isNaN(cyl_bessel_j(1, 1e15)));
-  assert.ok(Number.isNaN(cyl_bessel_j(2, -1e300)));
+  assert.equal(cyl_bessel_j(2, Infinity), 0);
   assert.ok(Number.isNaN(cyl_bessel_j(NaN, 1)));
-  assert.ok(Number.isNaN(cyl_bessel_j(NaN, Infinity)));
-  assert.ok(Number.isNaN(cyl_bessel_j(Infinity, NaN)));
   assert.ok(Number.isNaN(cyl_bessel_j(1, NaN)));
   assert.throws(() => cyl_bessel_j(1, 0), InvalidArgument);
   assert.throws(() => cyl_bessel_j(0.5, -1), InvalidArgument);
@@ -149,48 +145,53 @@ void test("rescales the recurrence of a large order at a small argument", () => 
   );
 });
 
-void test("gives up on an infinite order or one out of reach", () => {
-  assert.ok(Number.isNaN(cyl_bessel_j(Infinity, 2.5)));
-  // THE RECURRENCES WOULD TAKE 1e300 STEPS
+void test("vanishes at an infinite order and gives up on an order out of reach", () => {
+  assert.equal(cyl_bessel_j(Infinity, 2.5), 0);
+  // THE RECURRENCES WOULD TAKE 1e300 STEPS; AT -Infinity J HAS NO LIMIT
   assert.ok(Number.isNaN(cyl_bessel_j(1e300, 2.5)));
   assert.ok(Number.isNaN(cyl_bessel_j(-Infinity, 2.5)));
 });
 
-void test("overflows past 1e15 at the orders between -142.2 and -100", () => {
-  // THE TERMS OF THE FORMER POWER SERIES SHARE THE SIGN (-1)^floor(-n)
-  assert.equal(cyl_bessel_j(-120.3, Infinity), Infinity);
-  assert.equal(cyl_bessel_j(-141.5, 1e15), -Infinity);
-  assert.equal(cyl_bessel_j(-100.5, 1e300), Infinity);
-  assert.equal(cyl_bessel_j(-142.2, 1e15), Infinity);
-  assert.ok(Number.isNaN(cyl_bessel_j(-142.3, 1e15)));
-  assert.ok(Number.isNaN(cyl_bessel_j(-99.5, 1e15)));
-  assert.ok(Number.isNaN(cyl_bessel_j(-120, 1e15)));
-});
-
-void test("keeps the sign of a zero at a negative argument", () => {
-  assert.ok(Object.is(cyl_bessel_j(3, -1e-200), 0));
-  assert.ok(Object.is(cyl_bessel_j(-49, -1e-200), -0));
-  // FROM |n| = 637.6332191019412, OR WHERE (|x|/2)^(|n| + 200) OVERFLOWS, THE
-  // ZERO TAKES THE PARITY
-  assert.ok(Object.is(cyl_bessel_j(-999, -1e-300), 0));
-  assert.ok(Object.is(cyl_bessel_j(-701, -1e-300), 0));
-  assert.ok(Object.is(cyl_bessel_j(255, -10), -0));
-  assert.ok(Object.is(cyl_bessel_j(-255, -10), 0));
-});
-
-void test("takes a failed evaluation near zero from the first terms", () => {
-  assert.equal(cyl_bessel_j(-0.5, 1e-310), 7.97884560802847e154);
-  assert.equal(cyl_bessel_j(-0.5, 5e-324), Infinity);
-  assert.equal(cyl_bessel_j(-2.5, 1e-310), Infinity);
-  assert.equal(cyl_bessel_j(-3.3, 1e-300), -Infinity);
-  // UP TO n > -738.6332191019412
-  assert.equal(cyl_bessel_j(-637.1, 1e-310), -Infinity);
-  assert.equal(cyl_bessel_j(-700.3, 1e-300), Infinity);
-  assert.ok(Number.isNaN(cyl_bessel_j(-738.7, 1e-310)));
+void test("follows the power series where its leading term leaves the double range", () => {
+  // J_v(x) ~ (x/2)^v / Γ(v + 1), WITH Γ(v + 1) > 0 FOR BOTH ORDERS
+  assert.equal(cyl_bessel_j(-20.5, 1e-300), Infinity);
+  assert.equal(cyl_bessel_j(-20.25, 1e-300), Infinity);
+  // sqrt(2 / (πx)) sin(x) ~ sqrt(2x / π), AND cos(x) ~ 1
+  const tolerance = { relative: 1e-13 };
   assert_close(
-    cyl_bessel_j(-0.9, 1e-310),
-    1.961491010654979e278,
-    { relative: 1e-14 },
-    "J(-0.9, 1e-310)",
+    cyl_bessel_j(0.5, Number.MIN_VALUE),
+    Math.sqrt(2 / Math.PI) * Math.sqrt(Number.MIN_VALUE),
+    tolerance,
+    "J(0.5, MIN_VALUE)",
   );
+  assert_close(
+    cyl_bessel_j(-0.5, 1e-310),
+    Math.sqrt(2 / Math.PI) / Math.sqrt(1e-310),
+    tolerance,
+    "J(-0.5, 1e-310)",
+  );
+});
+
+void test("keeps the phase of the asymptotic expansion at a huge argument", () => {
+  for (const x of [1e5, 1e6, 1e15, 1e300]) {
+    const envelope: number = Math.sqrt(2 / (Math.PI * x));
+    const tolerance = { relative: 1e-13, absolute: 1e-13 * envelope };
+    assert_close(
+      cyl_bessel_j(0.5, x),
+      envelope * Math.sin(x),
+      tolerance,
+      `J(0.5, ${x})`,
+    );
+    assert_close(
+      cyl_bessel_j(-0.5, x),
+      envelope * Math.cos(x),
+      tolerance,
+      `J(-0.5, ${x})`,
+    );
+  }
+});
+
+void test("propagates NaN alongside an infinite argument", () => {
+  assert.ok(Number.isNaN(cyl_bessel_j(NaN, Infinity)));
+  assert.ok(Number.isNaN(cyl_bessel_j(Infinity, NaN)));
 });

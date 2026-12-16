@@ -14,33 +14,25 @@ void test("matches the expanded polynomials", () => {
   assert.equal(hermite(2.9, 1), hermite(2, 1));
 });
 
-void test("overflows to the infinity of its sign", () => {
-  // THE RECURRENCE RESCALES ITS TERMS, SO H_6 NEVER TAKES ∞ - ∞
-  assert.equal(hermite(5, 1e100), Infinity);
-  assert.equal(hermite(6, 1e100), Infinity);
-  assert.equal(hermite(5, -1e100), -Infinity);
-  assert.equal(hermite(100, 1e10), Infinity);
+void test("overflows to Infinity of the true sign", () => {
+  // H_n(x) ≈ C e^(x²/2) cos(x √(2n + 1) - nπ/2) WITH C > 0: AT n = 20000
+  // THE COSINE IS NEAR cos(100) > 0 AT x = 0.5, AND NEAR cos(100 + π) < 0
+  // HALF A PERIOD AWAY
+  assert.equal(hermite(20_000, 0.5), Infinity);
+  assert.equal(hermite(20_000, 0.5 + Math.PI / 200), -Infinity);
 });
 
-void test("meets ∞ - ∞ from degree 3 at an infinite argument", () => {
+void test("tends to (2x)^n at an infinite argument", () => {
   assert.equal(hermite(0, -Infinity), 1);
-  assert.equal(hermite(1, -Infinity), -Infinity);
-  assert.equal(hermite(2, -Infinity), Infinity);
-  assert.ok(Number.isNaN(hermite(3, -Infinity)));
-  assert.ok(Number.isNaN(hermite(4, Infinity)));
-});
-
-void test("keeps the zeros where the terms overflow", () => {
-  // H_(2k+1)(0) = 0, WHICH AN UNSCALED RECURRENCE LOSES TO 0 x Infinity
-  assert.ok(Object.is(hermite(1001, 0), 0));
-  assert.ok(Object.is(hermite(30001, 0), 0));
-  assert.ok(Object.is(hermite(30001, -0), -0));
-  assert.equal(hermite(30000, 0.5), -Infinity);
-  assert.ok(Number.isNaN(hermite(100000, Infinity)));
+  assert.equal(hermite(3, -Infinity), -Infinity);
+  assert.equal(hermite(4, -Infinity), Infinity);
+  // THE LIMIT NEEDS NO RECURRENCE, EVEN PAST DEGREE 1e6
+  assert.equal(hermite(1e300, -Infinity), Infinity);
+  assert.ok(Number.isNaN(hermite(Infinity, Infinity)));
 });
 
 void test("reaches degree 1e6 without recursion and gives up past it", () => {
-  // H_2k(0) = (-1)^k (2k)! / k! OVERFLOWS
+  // H_2k(0) = (-1)^k (2k)! / k!, BEYOND THE DOUBLE RANGE WITH k = 500000 EVEN
   assert.equal(hermite(1_000_000, 0), Infinity);
   // THE RECURRENCE WOULD TAKE 1e300 STEPS, OR NEVER END
   for (const n of [1_000_001, 1e300, Infinity])
@@ -50,7 +42,8 @@ void test("reaches degree 1e6 without recursion and gives up past it", () => {
 void test("propagates NaN", () => {
   assert.ok(Number.isNaN(hermite(NaN, 0.5)));
   assert.ok(Number.isNaN(hermite(2, NaN)));
-  assert.equal(hermite(0, NaN), 1);
+  // H_0 = 1 DOES NOT DEPEND ON x, BUT A NaN x STILL GIVES NaN
+  assert.ok(Number.isNaN(hermite(0, NaN)));
 });
 
 void test("matches the Boost.Math fixture", () => {

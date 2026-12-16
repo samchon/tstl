@@ -12,9 +12,9 @@ import { _Recurrence } from "../../internal/numeric/_Recurrence";
 /**
  * Evaluate the associated Legendre function `P_n^m(x)`.
  *
- * Fractional `n` and `m` are rounded down. The result is `NaN` when the
- * rounded `n` exceeds `1e6`, and otherwise `0` when `m > n`, unless `x` is
- * `NaN`; C++ leaves `n >= 128` implementation-defined.
+ * Fractional `n` and `m` are rounded down. The result is `0` when `m > n`,
+ * and otherwise `NaN` when the rounded `n` exceeds `1e6`; C++ leaves
+ * `n >= 128` implementation-defined.
  *
  * The result includes the Condon-Shortley phase `(-1)^m`, as the Ferrers
  * function of DLMF 14.6.1 does. C++17 [sf.cmath.assoc.legendre] defines
@@ -24,9 +24,8 @@ import { _Recurrence } from "../../internal/numeric/_Recurrence";
  *
  * Where C++ reports a domain error, for `|x| > 1`, TSTL throws.
  *
- * C++ returns `NaN` for a `NaN` `x`. TSTL returns `1` for it when the rounded
- * `n` and `m` are both `0`. A `NaN` `n` or `m` gives `NaN`, but still throws
- * for `|x| > 1`.
+ * C++ returns `NaN` for every `NaN` argument. TSTL still throws for a `NaN`
+ * `n` or `m` with `|x| > 1`.
  *
  * @param n Degree, nonnegative.
  * @param m Order, nonnegative.
@@ -46,11 +45,12 @@ export function assoc_legendre(n: number, m: number, x: number): number {
     throw new InvalidArgument(
       `Error on std.assoc_legendre(): must be |x| <= 1 -> (x = ${x}).`,
     );
+  // A NaN m OR x FALLS OUTSIDE THE DOMAIN
+  else if (!(m >= 0 && Math.abs(x) <= 1)) return NaN;
+  else if (m > n) return 0;
   // THE RECURRENCE TAKES n STEPS: A NaN DEGREE, OR ONE THAT NEEDS MORE THAN
   // MAX_ITERATIONS STEPS, THE INFINITE ONE INCLUDED, IS OUT OF REACH
   else if (!(n <= MathUtil.MAX_ITERATIONS)) return NaN;
-  // A NaN ORDER OR, ABOVE THE DEGREE, A NaN ARGUMENT FAILS BOTH TESTS
-  else if (!(m <= n)) return m > n && Math.abs(x) <= 1 ? 0 : NaN;
 
   // THE TERMS RUN UP THE DIAGONAL P_k^k TO k = m, WITH THE CONDON-SHORTLEY
   // PHASE, THEN ALONG P_k^m TO k = n

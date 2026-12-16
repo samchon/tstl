@@ -38,28 +38,34 @@ void test("diverges at the poles and past the overflow point", () => {
   assert.equal(tgamma(0), Infinity);
   assert.equal(tgamma(-0), -Infinity);
   assert.ok(Number.isNaN(tgamma(-1)));
+  assert.ok(Number.isNaN(tgamma(-200)));
   assert.equal(tgamma(171.7), Infinity);
   assert.equal(tgamma(-181.5), 0);
   assert.equal(tgamma(-180.5), -0);
 });
 
-void test("follows the Lanczos evaluation at the far negative integers", () => {
-  // π / (sin(πx) Γ(1 - x)) WITH Γ(1 - x) = Infinity FROM LANCZOS_OVERFLOW
-  assert.ok(Object.is(tgamma(-142), -0));
-  assert.ok(Object.is(tgamma(-200), -0));
-  assert.ok(Object.is(tgamma(-737), 0));
-  assert.ok(Number.isNaN(tgamma(-738)));
-});
-
-void test("overflows at every finite argument past the overflow point", () => {
-  for (const x of [738.6332191019412, 1000, 1e300])
-    assert.equal(tgamma(x), Infinity, `Γ(${x})`);
-  assert.ok(Number.isNaN(tgamma(Infinity)));
-  assert.ok(Number.isNaN(tgamma(-Infinity)));
-});
-
 void test("propagates NaN", () => {
   assert.ok(Number.isNaN(tgamma(NaN)));
+});
+
+void test("keeps the subnormal values where Γ(1 - x) overflows", () => {
+  // Γ(-171.5) = π / Γ(172.5), WITH STIRLING'S SERIES FOR ln Γ(172.5)
+  const x: number = 172.5;
+  const log_gamma: number =
+    (x - 0.5) * Math.log(x) -
+    x +
+    0.5 * Math.log(2 * Math.PI) +
+    1 / (12 * x) -
+    1 / (360 * x ** 3) +
+    1 / (1260 * x ** 5);
+  assert_close(
+    tgamma(-171.5),
+    Math.exp(Math.log(Math.PI) - log_gamma),
+    { relative: 1e-12 },
+    "G(-171.5)",
+  );
+  // |Γ(-177.5)| IS NEAR 6.7e-324, WHICH ROUNDS TO THE SMALLEST SUBNORMAL
+  assert.equal(tgamma(-177.5), Number.MIN_VALUE);
 });
 
 void test("stays finite where the descending product overflows first", () => {

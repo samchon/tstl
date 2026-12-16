@@ -26,24 +26,25 @@ void test("follows the pole at one", () => {
     "ζ(1 + 1e-4)",
   );
   assert.equal(riemann_zeta(1), Infinity);
+  assert.equal(riemann_zeta(Infinity), 1);
 });
 
-void test("keeps its results at the edges of the domain", () => {
-  assert.ok(Number.isNaN(riemann_zeta(Infinity)));
-  assert.ok(Number.isNaN(riemann_zeta(-Infinity)));
-  // 1 - s ROUNDS TO 1, THE POLE
-  for (const s of [-5e-324, -1e-310, -2.2250738585072014e-308, -1e-17])
-    assert.equal(riemann_zeta(s), -Infinity, `ζ(${s})`);
-  // A SUBNORMAL OR OTHER TINY POSITIVE s TAKES THE SERIES
-  for (const s of [5e-324, 1e-310, 2.225073858507201e-308, 1e-20, 4.8e-18])
-    assert.equal(riemann_zeta(s), -0.5, `ζ(${s})`);
-  // THE FUNCTIONAL EQUATION HAS NO LOWER BOUND
-  assert.equal(riemann_zeta(-998), 0);
-  assert.equal(riemann_zeta(-999.9), Infinity);
-  assert.equal(riemann_zeta(-1000), 0);
-  assert.equal(riemann_zeta(-1001), -Infinity);
-  assert.equal(riemann_zeta(-1e300), 0);
-  assert.equal(riemann_zeta(1e300), 1);
+void test("stays continuous on both sides of zero", () => {
+  // ζ(s) = -1/2 - ln(2π) s / 2 + O(s²)
+  for (const s of [
+    -1e-10,
+    -1e-16,
+    -1e-300,
+    -Number.MIN_VALUE,
+    Number.MIN_VALUE,
+    1e-10,
+  ])
+    assert_close(
+      riemann_zeta(s),
+      -0.5 - 0.9189385332046727 * s,
+      { relative: 1e-14 },
+      `ζ(${s})`,
+    );
 });
 
 void test("propagates NaN", () => {

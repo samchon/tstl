@@ -5,8 +5,9 @@
  * @module std.internal
  */
 //================================================================
-import { MathUtil } from "./MathUtil";
-import { _Gamma } from "./_Gamma";
+import { tgamma } from "../../numeric/special_math/tgamma";
+import { _Log_gamma } from "./_Log_gamma";
+import { _Normal } from "./_Normal";
 
 /**
  * Power series of the Bessel functions `J` and `I` at small arguments.
@@ -21,18 +22,27 @@ export namespace BesselSeries {
   export const LIMIT: number = 1;
 
   /**
-   * Evaluate `J_v(x)` or `I_v(x)` by its power series.
+   * Evaluate `factor` times `J_v(x)` or `I_v(x)` by the power series.
    *
    * Sums `(x/2)^v / Γ(v+1) Σ (∓x²/4)^k / (k! (v+1)(v+2)...(v+k))` until a
-   * term falls below `EPSILON` times the sum.
+   * term falls below `EPSILON` times the sum. A negative order needs no
+   * reflection, so the series also gives `J_v` and `I_v` where `Y_|v|` or
+   * `K_|v|` overflows.
    *
-   * @param v Order, nonnegative.
+   * @param v Order, other than a negative integer.
    * @param x Argument in `(0, LIMIT)`.
    * @param sign `-1` for `J`, `1` for `I`.
+   * @param factor Factor of the result, which the result keeps even where
+   * `J_v(x)` or `I_v(x)` alone overflows or underflows.
    * @see https://dlmf.nist.gov/10.2.E2
    * @see https://dlmf.nist.gov/10.25.E2
    */
-  export function evaluate(v: number, x: number, sign: -1 | 1): number {
+  export function evaluate(
+    v: number,
+    x: number,
+    sign: -1 | 1,
+    factor: number = 1,
+  ): number {
     const square: number = (sign * x * x) / 4;
     let term: number = 1;
     let sum: number = 1;
@@ -41,59 +51,60 @@ export namespace BesselSeries {
       term *= square / (k * (v + k));
       sum += term;
     }
-    return (Math.pow(x / 2, v) / _Gamma(v + 1)) * sum;
+    return power(factor * sum, v, x, v + 1, -1);
   }
 
   /**
-   * Test whether the former 101-term power series of `J_v(x)` or `I_v(x)`
-   * stays finite.
+   * Evaluate `factor (x/2)^v Γ(a)^s` without a spurious overflow or underflow.
    *
-   * That series summed `(x/2)^(2k + |v|) / (k! Γ(k + |v| + 1))` for
-   * `k = 0 .. 100`. Its gamma values are `NaN` from
-   * {@link MathUtil.BESSEL_ORDER_LIMIT}, and its last power overflows where
-   * `(x/2)^(|v| + 200)` does.
+   * Where `(x/2)^v` leaves the normal range, it is taken as the square of
+   * `(x/2)^(v/2)`, one factor at a time. Where that leaves it too, or `Γ(a)`
+   * or a partial product does, the result comes from `ln|Γ(a)|` instead,
+   * which costs about `|ln result|` units in the last place.
    *
-   * @param v Order.
+   * @param factor Factor, nonzero.
+   * @param v Exponent.
    * @param x Argument, positive.
+   * @param a Argument of `Γ`, other than a nonpositive integer.
+   * @param s `1` to multiply by `Γ(a)`, `-1` to divide by it.
    */
-  export function finite(v: number, x: number): boolean {
-    const order: number = Math.abs(v);
+  export function power(
+    factor: number,
+    v: number,
+    x: number,
+    a: number,
+    s: -1 | 1,
+  ): number {
+    const half: number = Math.pow(x / 2, v);
+    const gamma: number = tgamma(a);
+    const partial: number = factor * half;
+    const direct: number = s === 1 ? partial * gamma : partial / gamma;
+    if (_Normal(half) && _Normal(gamma) && _Normal(partial) && _Normal(direct))
+      return direct;
+
+    // (x/2)^v ALONE MAY LEAVE THE RANGE WHERE factor (x/2)^v DOES NOT: TAKE
+    // IT AS TWO SQUARE ROOTS, ONE MULTIPLIED AT A TIME
+    const root: number = Math.pow(x / 2, v / 2);
+    const first: number = factor * root;
+    const second: number = first * root;
+    const split: number = s === 1 ? second * gamma : second / gamma;
+    if (
+      _Normal(root) &&
+      _Normal(gamma) &&
+      _Normal(first) &&
+      _Normal(second) &&
+      _Normal(split)
+    )
+      return split;
+
+    // x / 2 UNDERFLOWS AT x = 5e-324: TAKE ln(x) - ln(2)
+    const [log, sign]: [number, number] = _Log_gamma(a);
     return (
-      order < MathUtil.BESSEL_ORDER_LIMIT &&
-      Math.pow(x / 2, order + 200) < Infinity
-    );
-  }
-
-  /**
-   * Evaluate `I_(1/2)(x)` by the former `sqrt(2 / (πx)) sinh(x)`.
-   *
-   * Its factor overflows below about `x = 3.5e-309`, so the result there is
-   * `Infinity`.
-   *
-   * @param x Argument, positive.
-   */
-  export function half(x: number): number {
-    return Math.sqrt(2 / (Math.PI * x)) * Math.sinh(x);
-  }
-
-  /**
-   * Sum the first two terms of the series of `J_v(x)` or `I_v(x)`.
-   *
-   * At a negative non-integer order the terms grow without bound as `x`
-   * falls, and each is about `x² / 4` times the one before, so at a tiny `x`
-   * the two carry the full precision. Where the first overflows, the sum is
-   * the `Infinity` of its sign, or `NaN` where the second overflows too with
-   * the opposite sign, as it does for `I_v` with `v < -2`.
-   *
-   * @param v Order, negative and not an integer.
-   * @param x Argument, positive.
-   * @param sign `-1` for `J`, `1` for `I`.
-   */
-  export function leading(v: number, x: number, sign: -1 | 1): number {
-    const half: number = x / 2;
-    return (
-      Math.pow(half, v) / _Gamma(v + 1) +
-      (sign * Math.pow(half, v + 2)) / _Gamma(v + 2)
+      Math.sign(factor) *
+      sign *
+      Math.exp(
+        Math.log(Math.abs(factor)) + v * (Math.log(x) - Math.LN2) + s * log,
+      )
     );
   }
 }

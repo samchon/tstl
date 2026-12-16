@@ -12,34 +12,32 @@ import { tgamma } from "./tgamma";
 /**
  * Evaluate the Riemann zeta function `ζ(arg)`.
  *
- * Nonnegative arguments use Borwein's accelerated alternating series.
- * Negative ones use the functional equation, which also gives exact zeros at
- * the negative even integers.
+ * Arguments above `-0.1` use Borwein's accelerated alternating series. Lower
+ * ones use the functional equation, which also gives exact zeros at the
+ * negative even integers.
  *
  * @param arg Argument.
- * @returns `ζ(arg)`: `Infinity` at `1`, `-Infinity` for `-2^-53 <= arg < 0`,
- * where `1 - arg` rounds to `1`, and `NaN` at `±Infinity`.
+ * @returns `ζ(arg)`: `Infinity` at `1`, `1` at `Infinity` and `NaN` at
+ * `-Infinity`.
  * @see P. Borwein, "An efficient algorithm for the Riemann zeta function",
  * Canadian Mathematical Society Conference Proceedings 27 (2000), pp. 29-34.
  * @see https://dlmf.nist.gov/25.4.E2
  */
 export function riemann_zeta(arg: number): number {
   if (arg === 1) return Infinity;
-  else if (arg === Infinity) return NaN;
-  else if (arg < 0)
-    // ζ(1 - arg) MEETS THE POLE AT 1
-    return 1 - arg === 1 ? -Infinity : _Negative(arg);
+  else if (arg === Infinity) return 1;
+  else if (arg <= NEGATIVE_LIMIT) return _Negative(arg);
   else return _Borwein(arg);
 }
 
 /**
- * Evaluate `ζ(s)` for `s >= 0` by Borwein's algorithm 2.
+ * Evaluate `ζ(s)` for `s > NEGATIVE_LIMIT` by Borwein's algorithm 2.
  *
  * Sums the alternating series for `(1 - 2^(1-s)) ζ(s)` over `n = 30` terms,
  * whose error falls, for `s >= 1/2`, below `3 / (3 + √8)^n`, then divides
  * by `1 - 2^(1-s)`.
  *
- * @param s Argument, nonnegative.
+ * @param s Argument, above `NEGATIVE_LIMIT`.
  * @see P. Borwein, "An efficient algorithm for the Riemann zeta function",
  * Canadian Mathematical Society Conference Proceedings 27 (2000), pp. 29-34.
  */
@@ -56,12 +54,12 @@ function _Borwein(s: number): number {
 }
 
 /**
- * Evaluate `ζ(s)` for `s < 0` by the functional equation.
+ * Evaluate `ζ(s)` for `s <= NEGATIVE_LIMIT` by the functional equation.
  *
  * Computes `2^s π^(s-1) sin(πs/2) Γ(1-s) ζ(1-s)`, through logarithms once
  * `1 - s` reaches `GAMMA_LIMIT`, below the point where `Γ(1-s)` overflows.
  *
- * @param s Argument, negative.
+ * @param s Argument, at most `NEGATIVE_LIMIT`.
  * @see https://eel.is/c++draft/sf.cmath.riemann.zeta
  */
 function _Negative(s: number): number {
@@ -117,3 +115,12 @@ const D: number[] = _Borwein_coefficients(30);
  * It lies below the point where `Γ` overflows.
  */
 const GAMMA_LIMIT: number = 170;
+
+/**
+ * Argument at and below which the functional equation replaces Borwein's
+ * series.
+ *
+ * Closer to `0`, `1 - s` rounds too near the pole of `ζ(1 - s)`, which the
+ * small `sin(πs/2)` must cancel. Borwein's series has no such loss there.
+ */
+const NEGATIVE_LIMIT: number = -0.1;

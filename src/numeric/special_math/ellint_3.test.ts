@@ -88,33 +88,8 @@ void test("stays accurate as the characteristic tends to minus infinity", () => 
       { relative: 1e-12 },
       `v = ${v}`,
     );
-});
-
-void test("vanishes at an infinite characteristic only below zero", () => {
-  // THE INTEGRAND IS NaN AT sin = 0, WHERE A POSITIVE AMPLITUDE STARTS
-  for (const phi of [1, Math.PI, 3e-319, 1e-320])
-    assert.ok(Number.isNaN(ellint_3(0.5, -Infinity, phi)), `phi = ${phi}`);
-  assert.ok(Number.isNaN(ellint_3(1, -Infinity, 1)));
-  for (const phi of [-1, -3, -1e-150])
-    assert.ok(Object.is(ellint_3(0.5, -Infinity, phi), -0), `phi = ${phi}`);
-  // sin² UNDERFLOWS NEAR THE END OF A TINY NEGATIVE AMPLITUDE
-  for (const phi of [-1e-160, -1e-300])
-    assert.ok(Number.isNaN(ellint_3(0.5, -Infinity, phi)), `phi = ${phi}`);
-  // k² sin² = 1 MAKES THE INTEGRAND NaN
-  assert.ok(Number.isNaN(ellint_3(1, -Infinity, -Math.PI / 2)));
-  for (const k of [1, -1])
-    assert.ok(Object.is(ellint_3(k, -Infinity, -3), -0), `k = ${k}`);
-});
-
-void test("gives NaN at a positive infinite characteristic", () => {
-  // THE VALIDATION ACCEPTS v = Infinity ONLY WHERE 1 / sin²(phi) OVERFLOWS
-  for (const phi of [1e-155, -1e-160, -7e-155])
-    for (const k of [0, 0.5, 1])
-      assert.ok(
-        Number.isNaN(ellint_3(k, Infinity, phi)),
-        `k = ${k}, phi = ${phi}`,
-      );
-  assert.throws(() => ellint_3(0.5, Infinity, 1e-150), InvalidArgument);
+  assert.equal(ellint_3(0.5, -Infinity, 1), 0);
+  assert.equal(ellint_3(0.5, -Infinity, Math.PI), 0);
 });
 
 void test("tends to the first kind as the characteristic tends to zero", () => {
@@ -133,23 +108,19 @@ void test("vanishes at a zero amplitude even with an infinite characteristic", (
   for (const v of [-Infinity, Infinity]) assert.equal(ellint_3(0.5, v, 0), 0);
 });
 
-void test("diverges only with a positive infinite amplitude", () => {
+void test("diverges with an infinite amplitude", () => {
   assert.equal(ellint_3(0.5, 0.2, Infinity), Infinity);
-  assert.equal(ellint_3(0.5, 2, Infinity), Infinity);
-  assert.ok(Number.isNaN(ellint_3(0.5, 0.2, -Infinity)));
-  assert.ok(Number.isNaN(ellint_3(0.5, -3, -Infinity)));
-  assert.ok(Number.isNaN(ellint_3(0.5, Infinity, Infinity)));
-});
-
-void test("diverges at a unit modulus and a right-angle amplitude", () => {
-  for (const v of [-1e300, -0.5, 0, 0.5, 1]) {
-    assert.equal(ellint_3(1, v, Math.PI / 2), Infinity, `v = ${v}`);
-    assert.equal(ellint_3(-1, v, -Math.PI / 2), -Infinity, `v = ${v}`);
-  }
+  assert.equal(ellint_3(0.5, 0.2, -Infinity), -Infinity);
+  assert.equal(ellint_3(0.5, -3, -Infinity), -Infinity);
+  // EACH HALF TURN ADDS THE NEGATIVE COMPLETE PRINCIPAL VALUE
+  assert.equal(ellint_3(0.5, 2, Infinity), -Infinity);
 });
 
 void test("propagates NaN from the modulus or the characteristic", () => {
   assert.ok(Number.isNaN(ellint_3(0.5, NaN, 1)));
   assert.ok(Number.isNaN(ellint_3(NaN, -2, 1)));
-  assert.equal(ellint_3(0.5, 0.5, NaN), 0);
+  // ALSO AT A ZERO AMPLITUDE, WHERE EVERY VALID ARGUMENT GIVES 0
+  assert.ok(Number.isNaN(ellint_3(NaN, 0.2, 0)));
+  assert.ok(Number.isNaN(ellint_3(0.5, NaN, 0)));
+  assert.ok(Number.isNaN(ellint_3(NaN, Infinity, 0)));
 });

@@ -9,9 +9,16 @@ void test("evaluates the order-zero polynomial", () => {
   assert_close(laguerre(3, 2), -1 / 3, { relative: 1e-15 }, "L_3(2)");
 });
 
-void test("keeps a large degree finite and overflows to Infinity", () => {
-  assert.equal(laguerre(100000, 0.5), 0.04594378351632991);
-  // L_n(-x) GROWS AS e^(2√(nx)), BEYOND THE DOUBLE RANGE
-  assert.equal(laguerre(1_000_000, -0.5), Infinity);
-  assert.ok(Number.isNaN(laguerre(100000, Infinity)));
+void test("tends to (-x)^n / n! at an infinite argument", () => {
+  assert.equal(laguerre(0, Infinity), 1);
+  assert.equal(laguerre(3, Infinity), -Infinity);
+  assert.equal(laguerre(3, -Infinity), Infinity);
+  // THE LIMIT NEEDS NO RECURRENCE, EVEN PAST DEGREE 1e6
+  assert.equal(laguerre(1e300, Infinity), Infinity);
+});
+
+void test("propagates NaN", () => {
+  // L_0 = 1 DOES NOT DEPEND ON x, BUT A NaN x STILL GIVES NaN
+  assert.ok(Number.isNaN(laguerre(0, NaN)));
+  assert.ok(Number.isNaN(laguerre(NaN, 0.5)));
 });

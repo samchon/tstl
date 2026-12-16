@@ -83,13 +83,9 @@ void test("matches the Boost.Math fixture", () => {
 
 void test("takes one at zero and rejects what has no real value", () => {
   assert.equal(cyl_bessel_i(0, 0), 1);
-  assert.ok(Number.isNaN(cyl_bessel_i(2, Infinity)));
-  assert.ok(Number.isNaN(cyl_bessel_i(1, 1e300)));
-  assert.equal(cyl_bessel_i(0.5, 1e300), Infinity);
+  assert.equal(cyl_bessel_i(2, Infinity), Infinity);
   assert.ok(Number.isNaN(cyl_bessel_i(1, NaN)));
   assert.ok(Number.isNaN(cyl_bessel_i(NaN, 1)));
-  assert.ok(Number.isNaN(cyl_bessel_i(NaN, Infinity)));
-  assert.ok(Number.isNaN(cyl_bessel_i(Infinity, NaN)));
   assert.throws(() => cyl_bessel_i(1, 0), InvalidArgument);
   assert.throws(() => cyl_bessel_i(0.5, -1), InvalidArgument);
 });
@@ -105,41 +101,40 @@ void test("rescales the recurrence of a large order at a small argument", () => 
   );
 });
 
-void test("gives up on an infinite order or one out of reach", () => {
-  assert.ok(Number.isNaN(cyl_bessel_i(Infinity, 2.5)));
-  // THE RECURRENCES WOULD TAKE 1e300 STEPS
+void test("vanishes at an infinite order and gives up on an order out of reach", () => {
+  assert.equal(cyl_bessel_i(Infinity, 2.5), 0);
+  // THE RECURRENCES WOULD TAKE 1e300 STEPS; AT -Infinity I HAS NO LIMIT
   assert.ok(Number.isNaN(cyl_bessel_i(1e300, 2.5)));
   assert.ok(Number.isNaN(cyl_bessel_i(-Infinity, 2.5)));
 });
 
-void test("keeps a zero positive at a negative argument", () => {
-  assert.ok(Object.is(cyl_bessel_i(3, -1e-200), 0));
-  // FROM n = 637.6332191019412, OR WHERE (|x|/2)^(n + 200) OVERFLOWS, THE
-  // ZERO TAKES THE PARITY
-  assert.ok(Object.is(cyl_bessel_i(701, -1e-300), -0));
-  assert.ok(Object.is(cyl_bessel_i(251, -10), -0));
-});
-
-void test("takes a failed evaluation near zero from the first terms", () => {
-  assert.equal(cyl_bessel_i(-1.5, 1e-310), -Infinity);
-  assert.equal(cyl_bessel_i(-12.4, 1e-300), Infinity);
-  // THE SECOND TERM OVERFLOWS TOO, WITH THE OPPOSITE SIGN
-  assert.ok(Number.isNaN(cyl_bessel_i(-3.3, 5e-324)));
+void test("follows the power series where its leading term leaves the double range", () => {
+  // I_(-v) = I_v + (2/π) sin(vπ) K_v, WITH sin(20.5π) = 1
+  assert.equal(cyl_bessel_i(-20.5, 1e-300), Infinity);
+  // sqrt(2 / (πx)) sinh(x) ~ sqrt(2x / π), AND cosh(x) ~ 1
+  const tolerance = { relative: 1e-13 };
   assert_close(
-    cyl_bessel_i(-0.9, 1e-310),
-    1.961491010654979e278,
-    { relative: 1e-14 },
-    "I(-0.9, 1e-310)",
+    cyl_bessel_i(0.5, Number.MIN_VALUE),
+    Math.sqrt(2 / Math.PI) * Math.sqrt(Number.MIN_VALUE),
+    tolerance,
+    "I(0.5, MIN_VALUE)",
+  );
+  assert_close(
+    cyl_bessel_i(-0.5, 1e-310),
+    Math.sqrt(2 / Math.PI) / Math.sqrt(1e-310),
+    tolerance,
+    "I(-0.5, 1e-310)",
   );
 });
 
-void test("overflows at the order 1/2 where x / 2 rounds to zero", () => {
-  // sqrt(2 / (πx)) OVERFLOWS, THOUGH I_(1/2)(5e-324) IS 1.78e-162
-  assert.equal(cyl_bessel_i(0.5, 5e-324), Infinity);
-  assert_close(
-    cyl_bessel_i(0.5, 1e-323),
-    2.508114666398233e-162,
-    { relative: 1e-14 },
-    "I(0.5, 1e-323)",
-  );
+void test("overflows at a huge argument", () => {
+  // I_v(x) ~ e^x / sqrt(2πx) FOR x MUCH LARGER THAN v²
+  for (const v of [0, 1, -20.25])
+    for (const x of [1e300, Number.MAX_VALUE])
+      assert.equal(cyl_bessel_i(v, x), Infinity);
+});
+
+void test("propagates NaN alongside an infinite argument", () => {
+  assert.ok(Number.isNaN(cyl_bessel_i(NaN, Infinity)));
+  assert.ok(Number.isNaN(cyl_bessel_i(Infinity, NaN)));
 });

@@ -16,22 +16,23 @@ import { tgamma } from "./tgamma";
  * underflows.
  *
  * C++ `std::lgamma` returns `ln|Γ(x)|`, and `Infinity` at the nonpositive
- * integers and at `±Infinity`. TSTL returns `NaN` at `±Infinity`, at `-0`
- * and where `Γ(x)` is negative, such as `lgamma(-0.5)`. At a negative integer
- * it returns the logarithm of {@link tgamma}: `-Infinity` for
- * `-737 <= x <= -142`, and `NaN` otherwise.
+ * integers and at `±Infinity`. TSTL returns `NaN` where `Γ(x)` is negative,
+ * such as `lgamma(-0.5)`, and at the negative integers, `-0` and `-Infinity`.
  *
  * @param x Argument.
  * @see https://dlmf.nist.gov/5.11.E1
  * @see https://dlmf.nist.gov/5.5.E3
  */
 export function lgamma(x: number): number {
-  if (x > STIRLING_LIMIT) return _Stirling(x);
-  else if (x < -STIRLING_LIMIT && !Number.isInteger(x))
+  if (x === Infinity) return Infinity;
+  else if (x > STIRLING_LIMIT) return _Stirling(x);
+  else if (x < -STIRLING_LIMIT && !Number.isInteger(x)) {
     // tgamma(x) UNDERFLOWS: TAKE THE LOGARITHM OF THE REFLECTION FORMULA,
-    // WHERE tgamma(1 - x) > 0 LEAVES THE SIGN, AND A NaN FOR Γ(x) < 0, TO
-    // sin(pi * x)
-    return Math.log(Math.PI / MathUtil.sin_pi(x)) - lgamma(1 - x);
+    // WHERE tgamma(1 - x) > 0 LEAVES THE SIGN TO sin(pi * x)
+    const sin: number = MathUtil.sin_pi(x);
+    if (sin < 0) return NaN;
+    return Math.log(Math.PI / sin) - lgamma(1 - x);
+  }
   return Math.log(tgamma(x));
 }
 
