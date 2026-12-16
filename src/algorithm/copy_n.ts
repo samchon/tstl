@@ -12,8 +12,8 @@ import { IForwardIterator } from "../iterator/IForwardIterator";
 /**
  * Copy the `n` elements starting at `first` to the output range.
  *
- * The input must hold at least `n` elements from `first`. A nonpositive `n`
- * copies nothing.
+ * The input must hold at least `n` elements from `first`. `output` must not lie
+ * in `(first, first + n)`. A nonpositive `n` copies nothing.
  *
  * @param first Start of the range.
  * @param n Number of elements to copy.

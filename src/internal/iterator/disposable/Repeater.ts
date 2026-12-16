@@ -28,8 +28,8 @@ export class Repeater<T> implements Readonly<IForwardIterator<T, Repeater<T>>> {
   /**
    * Create an iterator at a count.
    *
-   * @param index Count of the position; the end iterator takes the number of
-   * copies.
+   * @param index Integer count of the position; the end iterator takes the
+   * number of copies.
    * @param value Value to yield; omitted in an end iterator.
    */
   public constructor(index: number, value?: T) {

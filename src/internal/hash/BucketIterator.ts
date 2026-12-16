@@ -102,7 +102,8 @@ export namespace BucketIterator {
    * @param eraser Erases a range, or one element when `last` is omitted.
    * @returns What the eraser returns for a range without bucket iterators,
    * and `last` otherwise.
-   * @throws {@link InvalidArgument} when `first` reaches an end before `last`.
+   * @throws {@link InvalidArgument} when `first` reaches an end before `last`,
+   * or when it moves from an element that has left its bucket.
    */
   export function erase<Elem extends INode<Elem>>(
     first: Elem,

@@ -33,7 +33,8 @@ export class Latch {
   /**
    * Create a latch whose counter starts at `size`.
    *
-   * @param size Number of arrivals that resolves the waiters.
+   * @param size Number of arrivals that resolves the waiters; a nonnegative
+   * integer.
    */
   public constructor(size: number) {
     this.cv_ = new ConditionVariable();
@@ -79,11 +80,10 @@ export class Latch {
    * Wait until the counter reaches zero, until `at` at most.
    *
    * The wait runs on a `setTimeout()` timer for the delay from the call to
-   * `at`, so a later change of the system clock does not move the deadline,
-   * where C++ follows the change. A past `at` or an invalid `Date` ends the
-   * wait on the next timer turn, and so does an `at` more than `2^31 - 1` ms
-   * after the call in Node.js, where browsers wrap that delay to a signed
-   * 32-bit integer.
+   * `at`, so a later change of the system clock does not move the deadline. A
+   * past `at` or an invalid `Date` ends the wait on the next timer turn, and so
+   * does an `at` more than `2^31 - 1` ms after the call in Node.js, where
+   * browsers wrap that delay to a signed 32-bit integer.
    *
    * @param at Deadline on the system clock, at most `2^31 - 1` ms after the
    * call.
@@ -110,7 +110,8 @@ export class Latch {
    *
    * When the counter reaches zero, the call resolves every waiter.
    *
-   * @param n Number of arrivals to register, nonnegative. Defaults to `1`.
+   * @param n Number of arrivals to register; a nonnegative integer. Defaults to
+   * `1`.
    */
   public async count_down(n: number = 1): Promise<void> {
     this.count_ -= n;
@@ -120,7 +121,8 @@ export class Latch {
   /**
    * Decrease the counter by `n` and wait until it reaches zero.
    *
-   * @param n Number of arrivals to register, nonnegative. Defaults to `1`.
+   * @param n Number of arrivals to register; a nonnegative integer. Defaults to
+   * `1`.
    */
   public async arrive_and_wait(n: number = 1): Promise<void> {
     await this.count_down(n);

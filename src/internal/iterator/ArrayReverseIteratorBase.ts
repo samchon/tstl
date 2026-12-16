@@ -100,6 +100,10 @@ export abstract class ArrayReverseIteratorBase<
   /**
    * Replace the designated element.
    *
+   * In a flat set or map, the write does not restore the key order, so `val`
+   * must keep it. C++ makes the keys of a flat container read-only through its
+   * iterators.
+   *
    * @param val New value of the element.
    * @throws {@link OutOfRange} when `index()` is outside `[0, size())`.
    */

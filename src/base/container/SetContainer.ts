@@ -373,10 +373,11 @@ export abstract class SetContainer<
   /**
    * Erase the elements of `[first, last)`.
    *
-   * `[first, last)` must be a valid range of this set. In a tree or hash set, a
-   * `last` of another set or one that precedes `first`, in a range bounded by
-   * no bucket iterator, makes the call throw {@link OutOfRange} or a native
-   * `TypeError` and leaves the set corrupt.
+   * `[first, last)` must be a valid range of this set. In a tree or hash set,
+   * when `first` is a valid iterator to an element of this set, a `last` of
+   * another set or one that precedes `first`, in a range bounded by no bucket
+   * iterator, makes the call throw {@link OutOfRange} or a native `TypeError`
+   * and leaves the set corrupt.
    *
    * Takes `O(K log N)` time in a tree set, for `K` erased elements, where C++
    * takes `O(log N + K)`. Takes linear time in a flat set, average `O(K)` time
@@ -395,8 +396,8 @@ export abstract class SetContainer<
    * holds the element `last` referred to.
    * @throws {@link InvalidArgument} when `first`, or in a flat set `last`,
    * belongs to another set; when `first` was erased from a tree or hash set;
-   * or when a range bounded by a bucket iterator reaches an end before
-   * `last`.
+   * when the call moves a bucket iterator whose element has left its bucket; or
+   * when a range bounded by a bucket iterator reaches an end before `last`.
    * @throws {@link RangeError} when `first` follows `last` in a flat set that
    * owns both, unless `first` lies before `begin()`.
    * @throws {@link OutOfRange} when `first` of a flat set lies before

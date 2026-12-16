@@ -412,10 +412,11 @@ export abstract class MapContainer<
   /**
    * Erase the entries in `[begin, end)`.
    *
-   * `[begin, end)` must be a valid range of this map. In a tree or hash map, an
-   * `end` of another map or one that precedes `begin`, in a range bounded by no
-   * bucket iterator, makes the call throw {@link OutOfRange} or a native
-   * `TypeError` and leaves the map corrupt.
+   * `[begin, end)` must be a valid range of this map. In a tree or hash map,
+   * when `begin` is a valid iterator to an entry of this map, an `end` of
+   * another map or one that precedes `begin`, in a range bounded by no bucket
+   * iterator, makes the call throw {@link OutOfRange} or a native `TypeError`
+   * and leaves the map corrupt.
    *
    * Takes `O(K log N)` time for `K` erased entries in a tree map, where C++
    * takes `O(log N + K)`. Takes linear time in a flat map, average `O(K)` time
@@ -434,7 +435,8 @@ export abstract class MapContainer<
    * holds the entry `end` referred to.
    * @throws {@link InvalidArgument} when `begin`, or in a flat map `end`,
    * belongs to another map; when `begin` was erased from a tree or hash map;
-   * or when a range bounded by a bucket iterator reaches an end before `end`.
+   * when the call moves a bucket iterator whose entry has left its bucket; or
+   * when a range bounded by a bucket iterator reaches an end before `end`.
    * @throws {@link RangeError} when `begin` follows `end` in a flat map that
    * owns both, unless `begin` lies before `begin()`.
    * @throws {@link OutOfRange} when `begin` of a flat map lies before

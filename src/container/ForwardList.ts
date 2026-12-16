@@ -598,7 +598,7 @@ export class ForwardList<T>
    * @param from List that owns the element.
    * @param before Position before the element to move.
    * @throws {@link InvalidArgument} when `pos` belongs to another list, or when
-   * `before` belongs to another list and is not its `end()`.
+   * `before` belongs to a list other than `from` and is not its `end()`.
    * @throws {@link OutOfRange} when `pos` is `end()`.
    */
   public splice_after(

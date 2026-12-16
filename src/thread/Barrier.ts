@@ -35,7 +35,7 @@ export class Barrier {
   /**
    * Create a barrier that expects `size` arrivals per phase.
    *
-   * @param size Number of arrivals that completes a phase; positive.
+   * @param size Number of arrivals that completes a phase; a positive integer.
    */
   public constructor(size: number) {
     this.cv_ = new ConditionVariable();
@@ -79,11 +79,10 @@ export class Barrier {
    * Registers no arrival.
    *
    * The wait runs on a `setTimeout()` timer for the delay from the call to
-   * `at`, so a later change of the system clock does not move the deadline,
-   * where C++ follows the change. A past `at` or an invalid `Date` ends the
-   * wait on the next timer turn, and so does an `at` more than `2^31 - 1` ms
-   * after the call in Node.js, where browsers wrap that delay to a signed
-   * 32-bit integer.
+   * `at`, so a later change of the system clock does not move the deadline. A
+   * past `at` or an invalid `Date` ends the wait on the next timer turn, and so
+   * does an `at` more than `2^31 - 1` ms after the call in Node.js, where
+   * browsers wrap that delay to a signed 32-bit integer.
    *
    * @param at Deadline on the system clock, at most `2^31 - 1` ms after the
    * call.
@@ -105,7 +104,7 @@ export class Barrier {
    * count are discarded, where C++ makes them undefined behavior. C++ returns
    * an arrival token; TSTL returns none.
    *
-   * @param n Number of arrivals; positive. Defaults to `1`.
+   * @param n Number of arrivals; a positive integer. Defaults to `1`.
    */
   public async arrive(n: number = 1): Promise<void> {
     this.count_ -= n;

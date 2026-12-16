@@ -32,7 +32,7 @@ export class NativeArrayIterator<
    * Create an iterator at an index of an array.
    *
    * @param data Array to read.
-   * @param index Zero-based index; `data.length` gives the end.
+   * @param index Zero-based integer index; `data.length` gives the end.
    */
   public constructor(data: Array<T>, index: number) {
     this.data_ = data;

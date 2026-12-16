@@ -71,7 +71,7 @@ export abstract class ArrayIteratorBase<
    * Create an iterator at an index of a container.
    *
    * @param array Container to index into.
-   * @param index Zero-based index; not checked.
+   * @param index Zero-based integer index; not checked.
    */
   public constructor(array: ArrayT, index: number) {
     this.array_ = array;
@@ -129,7 +129,9 @@ export abstract class ArrayIteratorBase<
    * Replace the element at this position.
    *
    * Unlike the read, the write checks the index, as `set` of the container
-   * does.
+   * does. In a flat set or map, the write does not restore the key order, so
+   * `val` must keep it. C++ makes the keys of a flat container read-only
+   * through its iterators.
    *
    * @param val New value of the element.
    * @throws {@link OutOfRange} when the index is outside `[0, size())`.

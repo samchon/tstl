@@ -59,7 +59,7 @@ export class SetElementList<
    *
    * @param prev Node before the new one.
    * @param next Node after the new one.
-   * @param val Element to store.
+   * @param val Element of the new node; omitted for the end node.
    * @returns The iterator to the new node.
    */
   protected _Create_iterator(
@@ -160,7 +160,7 @@ export namespace SetElementList {
      * @param list List that holds the node.
      * @param prev Node before the new one.
      * @param next Node after the new one.
-     * @param val Element to store.
+     * @param val Element of the new node; omitted for the end node.
      */
     private constructor(
       list: SetElementList<Key, Unique, Source>,
@@ -178,7 +178,7 @@ export namespace SetElementList {
      * @param list List that holds the node.
      * @param prev Node before the new one.
      * @param next Node after the new one.
-     * @param val Element to store.
+     * @param val Element of the new node; omitted for the end node.
      * @returns The iterator to the new node.
      *
      * @internal
