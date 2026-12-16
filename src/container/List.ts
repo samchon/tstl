@@ -18,6 +18,7 @@ import { Comparator } from "../internal/functional/Comparator";
 import { UnaryPredicator } from "../internal/functional/UnaryPredicator";
 import { ListIterator } from "../internal/iterator/ListIterator";
 import { ReverseIterator as ReverseIteratorBase } from "../internal/iterator/ReverseIterator";
+import { NativeArrayIterator } from "../internal/iterator/disposable/NativeArrayIterator";
 import { IForwardIterator } from "../iterator/IForwardIterator";
 import { Vector } from "./Vector";
 
@@ -62,8 +63,8 @@ export class List<T>
   /**
    * Create a list holding a copy of an array.
    *
-   * Passes the elements to `push` as call arguments, so it throws a native
-   * `RangeError` when they outnumber the engine's limit on call arguments.
+   * Passes the elements to `push` as call arguments, or to `assign` as a range
+   * when they number more than 32,768.
    *
    * @param items Elements in order.
    */
@@ -117,7 +118,14 @@ export class List<T>
     ) {
       // INITIALIZER CONSTRUCTOR, WHICH ADMITS AN ARRAY OF ANOTHER REALM
       const array: Array<T> = args[0];
-      this.push(...array);
+      // push() SPREADS ITS ITEMS AS CALL ARGUMENTS, WHICH OVERFLOWS THE STACK
+      // FOR A LARGE ARRAY: assign() THE ARRAY AS A RANGE INSTEAD
+      if (array.length <= MAX_PUSH_ARGUMENTS) this.push(...array);
+      else
+        this.assign(
+          new NativeArrayIterator(array, 0),
+          new NativeArrayIterator(array, array.length),
+        );
     } else if (args.length === 1 && args[0] instanceof List) {
       // COPY CONSTRUCTOR
       const container: List<T> = args[0];
@@ -653,3 +661,12 @@ export namespace List {
     }
   }
 }
+
+/**
+ * Largest array that the array constructor passes to `push` as call arguments.
+ *
+ * Engines limit the call arguments by the stack, JavaScriptCore at 65,536 and
+ * V8 at about 120,000 on its default stack, so a smaller count also leaves room
+ * for the stack the caller already uses.
+ */
+const MAX_PUSH_ARGUMENTS: number = 32_768;

@@ -194,13 +194,12 @@ export abstract class VectorContainer<
   /**
    * Insert the elements of `[first, last)` before `position`.
    *
-   * When `position` is before the end, it cuts off the elements from `position`
-   * to the end, appends the range, and then appends the cut elements back as
-   * call arguments. It throws a native `RangeError` when the cut elements
-   * outnumber the engine's limit on call arguments. A throw from that call or
-   * from reading the range loses the cut elements: the container keeps the
-   * elements before `position` and the range elements appended before the
-   * throw.
+   * At the end, it appends each element as it reads it, so a throw from the
+   * range keeps the elements appended before the throw. Before the end, it
+   * reads the whole range first, so a throw from the range leaves the
+   * container unchanged; it then moves the elements from `position` back and
+   * copies the range into the gap. Takes time linear in the length of the
+   * range plus the number of elements from `position` to the end.
    *
    * @param position Position to insert before, in `[begin(), end()]`.
    * @param first Start of the range.
@@ -223,14 +222,19 @@ export abstract class VectorContainer<
       //----
       // INSERT TO THE MIDDLE POSITION
       //----
-      // CUT RIGHT SIDE
-      const spliced_array: T[] = this.data_.splice(position.index());
+      // READ THE RANGE BEFORE CHANGING ANY ELEMENT
+      const items: T[] = [];
+      for (; !first.equals(last); first = first.next()) items.push(first.value);
 
-      // INSERT ELEMENTS
-      for (; !first.equals(last); first = first.next())
-        this.data_.push(first.value);
-
-      this.data_.push(...spliced_array); // CONCAT THE SPLICEDS
+      // GROW BY THE RANGE, MOVE THE TAIL BACK AND FILL THE GAP, ELEMENT BY
+      // ELEMENT: SPREADING THE TAIL AS CALL ARGUMENTS OVERFLOWS THE STACK
+      const index: number = position.index();
+      const size: number = this.data_.length;
+      for (const item of items) this.data_.push(item);
+      for (let i: number = size - 1; i >= index; --i)
+        this.data_[i + items.length] = this.data_[i];
+      for (let i: number = 0; i < items.length; ++i)
+        this.data_[index + i] = items[i];
 
       return position;
     }

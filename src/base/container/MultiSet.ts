@@ -153,10 +153,9 @@ export abstract class MultiSet<
   /**
    * Transfer every element of `source` into this set.
    *
-   * `source` must not be this set: merging a hash or flat multiset into itself
-   * empties it, and merging a nonempty tree multiset into itself never returns.
-   * This set inserts each element as `insert(key)` does and clears `source`, so
-   * iterators to the transferred elements become invalid. C++ `multiset`
+   * Merging this set into itself does nothing. Otherwise, this set inserts
+   * each element as `insert(key)` does and clears `source`, so iterators to
+   * the transferred elements become invalid. C++ `multiset`
    * relinks the nodes instead, so those iterators refer into this set. C++
    * `unordered_multiset` also relinks them, but invalidates those iterators,
    * and C++ `flat_multiset` has no `merge()`. Costs one insertion per element
@@ -165,6 +164,9 @@ export abstract class MultiSet<
    * @param source Set whose elements are transferred.
    */
   public merge(source: Source): void {
+    // INSERTING ITS OWN ELEMENTS WOULD EMPTY OR NEVER END ITS TRAVERSAL
+    if ((source as object) === this) return;
+
     this.insert(source.begin(), source.end());
     source.clear();
   }

@@ -3,6 +3,7 @@ import { runInNewContext } from "node:vm";
 import { test } from "vitest";
 
 import { SeededRandom } from "../internal/test/SeededRandom";
+import { ThrowingIterator } from "../internal/test/ThrowingIterator";
 import { exercise_linear_container } from "../internal/test/exercise_linear_container";
 import { Vector } from "./Vector";
 
@@ -83,6 +84,31 @@ void test("throws a native RangeError for a negative or fractional resize()", ()
   assert.throws(() => vector.resize(2.5), RangeError);
   assert.throws(() => vector.resize(-1), RangeError);
   assert.deepEqual(vector.toJSON(), [1, 2]);
+});
+
+void test("inserts before a long tail, and keeps every element when the range throws", () => {
+  // A TAIL OF 200,000 ELEMENTS OUTNUMBERS THE CALL ARGUMENTS V8 ACCEPTS
+  const vector: Vector<number> = new Vector(
+    Array.from({ length: 200_000 }, (_, i: number) => i),
+  );
+  vector.insert(vector.nth(1), -1);
+  assert.equal(vector.size(), 200_001);
+  assert.deepEqual(
+    [vector.at(0), vector.at(1), vector.at(2), vector.back()],
+    [0, -1, 1, 199_999],
+  );
+
+  const short: Vector<number> = new Vector([10, 20, 30]);
+  assert.throws(
+    () =>
+      short.insert(
+        short.nth(1),
+        new ThrowingIterator(0, 2),
+        new ThrowingIterator(4, 2),
+      ),
+    { message: "read" },
+  );
+  assert.deepEqual(short.toJSON(), [10, 20, 30]);
 });
 
 void test("swaps contents while iterators stay with their container", () => {

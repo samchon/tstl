@@ -18,6 +18,18 @@ interface IEntry {
 
 const by_key = (x: IEntry, y: IEntry): boolean => x.key < y.key;
 
+void test("builds from an array longer than the call-argument limit", () => {
+  // 200,000 ITEMS OUTNUMBER THE CALL ARGUMENTS V8 ACCEPTS
+  const list: List<number> = new List(
+    Array.from({ length: 200_000 }, (_, i: number) => i),
+  );
+  assert.equal(list.size(), 200_000);
+  assert.deepEqual(
+    [list.front(), list.begin().next().value, list.back()],
+    [0, 1, 199_999],
+  );
+});
+
 void test("matches an array model through random edits", () => {
   exercise_linear_container({
     container: new List<number | undefined>(),

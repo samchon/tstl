@@ -24,3 +24,15 @@ void test("resolves when the duration elapses, and a nonpositive one on the next
   await vi.advanceTimersByTimeAsync(1);
   assert.deepEqual(log, ["-10", "50"]);
 });
+
+void test("waits the whole of a duration beyond the longest timer delay", async () => {
+  // 2^32 MS IS TWICE THE LONGEST DELAY OF ONE TIMER, 2^31 - 1, PLUS 2
+  let done: boolean = false;
+  void sleep_for(2 ** 32).then(() => {
+    done = true;
+  });
+  await vi.advanceTimersByTimeAsync(2 ** 32 - 1);
+  assert.equal(done, false);
+  await vi.advanceTimersByTimeAsync(1);
+  assert.equal(done, true);
+});

@@ -47,6 +47,35 @@ void test("retries a tuple whose factory threw", () => {
   assert.equal(singleton.get(4), 4);
 });
 
+void test("removes the expired argument lists once they fill the buckets", () => {
+  // ONE BUCKET FOR EVERY LIST, SO A MISSED LOOKUP COMPARES EVERY STORED LIST
+  const compared: Set<number> = new Set();
+  let calls: number = 0;
+  const singleton: VariadicTimedSingleton<number, [number]> =
+    new VariadicTimedSingleton<number, [number]>(
+      100,
+      () => ++calls,
+      () => 0,
+      ([x], [y]) => {
+        compared.add(x).add(y);
+        return x === y;
+      },
+    );
+
+  // 10 LISTS FILL THE 10 INITIAL BUCKETS; 0 TO 4 EXPIRE FIRST
+  for (let x: number = 0; x < 5; ++x) singleton.get(x);
+  vi.advanceTimersByTime(50);
+  for (let x: number = 5; x < 10; ++x) singleton.get(x);
+  vi.advanceTimersByTime(60);
+  singleton.get(10);
+
+  compared.clear();
+  singleton.get(11);
+  compared.delete(11);
+  assert.deepEqual([...compared].sort((x, y) => x - y), [5, 6, 7, 8, 9, 10]);
+  assert.equal(singleton.get(5), 6);
+});
+
 void test("returns the previous value to a factory that calls get()", () => {
   const singleton: VariadicTimedSingleton<unknown[], [number]> =
     new VariadicTimedSingleton(100, (x: number): unknown[] => [

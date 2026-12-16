@@ -4,6 +4,7 @@ import { test } from "vitest";
 
 import { InvalidArgument } from "../exception/InvalidArgument";
 import { SeededRandom } from "../internal/test/SeededRandom";
+import { ThrowingIterator } from "../internal/test/ThrowingIterator";
 import { exercise_linear_container } from "../internal/test/exercise_linear_container";
 import { Deque } from "./Deque";
 
@@ -110,6 +111,33 @@ void test("copies elements from arrays, deques and repeated values", () => {
   source.push_back(4);
   assert.deepEqual(copy.toJSON(), [1, 2, 3]);
   assert.deepEqual(new Deque(3, 7).toJSON(), [7, 7, 7]);
+});
+
+void test("leaves the deque unchanged when an inserted range throws", () => {
+  const deque: Deque<number> = new Deque([10, 20, 30, 40]);
+  for (const pos of [deque.nth(1), deque.end()])
+    assert.throws(
+      () =>
+        deque.insert(pos, new ThrowingIterator(0, 2), new ThrowingIterator(4, 2)),
+      { message: "read" },
+    );
+  assert.deepEqual([deque.size(), deque.toJSON()], [4, [10, 20, 30, 40]]);
+});
+
+void test("joins rows longer than the call-argument limit on erase", () => {
+  // ROWS OF 400,000 AND 300,000 ELEMENTS
+  const deque: Deque<number> = new Deque(
+    Array.from({ length: 700_000 }, (_, i: number) => i),
+  );
+  deque.reserve(Deque.ROW_SIZE * 400_000);
+
+  // LEAVES 1 AND 299,999 ELEMENTS IN THE TWO ROWS, WHICH THEN FIT IN ONE
+  deque.erase(deque.nth(1), deque.nth(400_001));
+  assert.equal(deque.size(), 300_000);
+  assert.deepEqual(
+    [deque.at(0), deque.at(1), deque.back()],
+    [0, 400_001, 699_999],
+  );
 });
 
 void test("swaps contents spanning several rows, and keeps both usable", () => {

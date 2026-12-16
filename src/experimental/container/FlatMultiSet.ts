@@ -23,12 +23,6 @@ import { IForwardIterator } from "../../iterator/IForwardIterator";
  * or after the changed position refers to another element or lies at or past
  * the end.
  *
- * Inserting before the end cuts off the elements from the position to the end,
- * appends the new element, and then appends the cut elements back as call
- * arguments. It throws a native `RangeError` when the cut elements outnumber
- * the engine's limit on call arguments, and the set then keeps only the
- * elements before the position and the new element.
- *
  * @author Jeongho Nam - https://github.com/samchon
  */
 export class FlatMultiSet<Key> extends MultiTreeSet<
@@ -64,8 +58,8 @@ export class FlatMultiSet<Key> extends MultiTreeSet<
    *
    * Takes `O(N^2)` time in the worst case, where C++ takes `O(N log N)`.
    *
-   * Passes the elements to `push` as call arguments, so it throws a native
-   * `RangeError` when they outnumber the engine's limit on call arguments.
+   * Passes the elements to `push` as call arguments, or to `assign` as a range
+   * when they number more than 32,768.
    *
    * @param items Elements to insert.
    * @param comp Strict weak ordering: returns `true` when the first argument

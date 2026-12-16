@@ -13,7 +13,6 @@ import { ArrayIterator } from "../internal/iterator/ArrayIterator";
 import { ArrayReverseIterator } from "../internal/iterator/ArrayReverseIterator";
 import { NativeArrayIterator } from "../internal/iterator/disposable/NativeArrayIterator";
 import { IForwardIterator } from "../iterator/IForwardIterator";
-import { distance } from "../iterator/distance";
 import { Pair } from "../utility/Pair";
 
 /**
@@ -32,19 +31,9 @@ import { Pair } from "../utility/Pair";
  * invalidates every iterator of a `std::deque` on insertion and on
  * `shrink_to_fit`, and on erasure anywhere but at either end.
  *
- * When `erase` spans rows and leaves elements in both the first and the last
- * row it touches, and those rows total at most `capacity()` divided by
- * {@link Deque.ROW_SIZE} elements, it joins them by passing the second as
- * call arguments. It then throws a native `RangeError`, after erasing, when
- * that row outnumbers the engine's limit on call arguments.
- *
- * `insert` and `assign` count an input range with {@link distance} before
- * reading its elements. A throw while counting leaves `insert` without effect
- * and `assign` with every element erased. A throw while reading corrupts the
- * deque, unless the insertion is before the end and exceeds the capacity, which
- * builds new rows first. Otherwise the rows keep the elements read before the
- * throw, but `size()` does not count them, and an insertion before the end also
- * loses the elements of its row from the position on.
+ * `insert` and `assign` read the whole input range before changing the rows. A
+ * throw from the range leaves `insert` without effect and `assign` with every
+ * element erased.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
@@ -564,10 +553,10 @@ export class Deque<T>
   /**
    * Insert the elements of `[first, last)` before `pos`.
    *
-   * Counts the range with {@link distance} before reading it, so it traverses
-   * the range twice unless the iterators have `index()`. Takes time linear in
-   * the length of the range plus the length of the row holding `pos`, or in
-   * the new size when the capacity runs out and the rows are rebuilt.
+   * Reads the whole range into an array before changing the rows, so a throw
+   * from the range leaves the deque unchanged. Takes time linear in the length
+   * of the range plus the length of the row holding `pos`, or in the new size
+   * when the capacity runs out and the rows are rebuilt.
    *
    * @param pos Position to insert before, in `[begin(), end()]`.
    * @param first Start of the range.
@@ -582,19 +571,24 @@ export class Deque<T>
     first: InputIterator,
     last: InputIterator,
   ): Deque.Iterator<T> {
-    const size: number =
-      this.size_ +
-      distance<Readonly<IForwardIterator<T, InputIterator>>>(first, last);
-    if (size === this.size_)
-      // FIRST === LAST
-      return pos;
+    // READ THE RANGE BEFORE CHANGING ANY ROW, SO A THROW LEAVES THEM INTACT
+    const items: T[] = [];
+    for (; !first.equals(last); first = first.next()) items.push(first.value);
+    if (items.length === 0) return pos;
+
+    const begin: NativeArrayIterator<T> = new NativeArrayIterator(items, 0);
+    const end: NativeArrayIterator<T> = new NativeArrayIterator(
+      items,
+      items.length,
+    );
+    const size: number = this.size_ + items.length;
 
     if (pos.equals(this.end())) {
       // EXPAND CAPACITY IF REQUIRED
       this._Try_expand_capacity(size);
 
       // INSERT TO END
-      this._Insert_to_end(first, last);
+      this._Insert_to_end(begin, end);
 
       // CHANGE POS TO RETURN
       pos = this.nth(this.size_);
@@ -609,12 +603,12 @@ export class Deque<T>
 
         // INSERT ITEM SEQUENTIALLY
         deque._Insert_to_end(this.begin(), pos);
-        deque._Insert_to_end(first, last);
+        deque._Insert_to_end(begin, end);
         deque._Insert_to_end(pos, this.end());
 
         // AND SWAP THIS WITH THE TEMP
         this._Swap(deque);
-      } else this._Insert_to_middle(pos, first, last);
+      } else this._Insert_to_middle(pos, begin, end);
     }
 
     this.size_ = size;
@@ -758,9 +752,7 @@ export class Deque<T>
    * Erase the elements in `[first, last)` without checking the iterators.
    *
    * Takes time linear in the length of the rows that the range touches. Joins
-   * the two rows around the gap when they fit in one row, passing the second
-   * as call arguments, which throws a native `RangeError` when it outnumbers
-   * the engine's limit on call arguments.
+   * the two rows around the gap when they fit in one row.
    *
    * @param first Start of the range, with an index in `[0, size())`.
    * @param last End of the range, at or after `first`; an index past the end
@@ -816,7 +808,8 @@ export class Deque<T>
       second_row !== null &&
       first_row.length + second_row.length <= this._Compute_col_size()
     ) {
-      first_row.push(...second_row);
+      // ONE BY ONE: SPREADING THE ROW AS CALL ARGUMENTS OVERFLOWS THE STACK
+      for (const elem of second_row) first_row.push(elem);
       this.matrix_.splice(this.matrix_.indexOf(second_row), 1);
     }
 

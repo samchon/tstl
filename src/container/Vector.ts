@@ -18,12 +18,10 @@ import { IForwardIterator } from "../iterator/IForwardIterator";
  * designates the element at its index, or lies at or past the end. C++ instead
  * invalidates the iterators that a mutation shifts or reallocates.
  *
- * Inserting before the end cuts off the elements from the position to the end,
- * appends the new elements, and then appends the cut elements back as call
- * arguments. It throws a native `RangeError` when the cut elements outnumber
- * the engine's limit on call arguments, and an input range can throw while it
- * is read. A throw at either point loses the cut elements: the vector keeps the
- * elements before the position and the new elements appended before the throw.
+ * Inserting an input range before the end reads the whole range first, so a
+ * throw from the range leaves the vector unchanged. Inserting it at the end
+ * appends each element as it is read, so a throw keeps the elements appended
+ * before it.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */

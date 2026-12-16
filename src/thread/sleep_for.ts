@@ -9,14 +9,26 @@
 /**
  * Wait for `ms` milliseconds.
  *
- * The wait runs on a `setTimeout()` timer. A nonpositive, infinite or `NaN`
- * `ms` ends it on the next timer turn, and so does an `ms` above `2^31 - 1` in
- * Node.js, where browsers wrap such an `ms` to a signed 32-bit integer.
+ * The wait runs on `setTimeout()` timers. A nonpositive, infinite or `NaN`
+ * `ms` ends it on the next timer turn. A finite `ms` above `2^31 - 1`, the
+ * longest delay of a timer, waits on consecutive timers until the whole
+ * duration elapses.
  *
- * @param ms Duration in milliseconds, from `0` to `2^31 - 1`.
+ * @param ms Duration in milliseconds.
  */
 export function sleep_for(ms: number): Promise<void> {
   return new Promise((resolve) => {
-    setTimeout(resolve, Math.max(0, ms));
+    const wait = (rest: number): void => {
+      // A LONGER DELAY ENDS A TIMER AT ONCE, SO WAIT IN STEPS OF THE LONGEST
+      if (rest > MAX_TIMER_DELAY && Number.isFinite(rest))
+        setTimeout(() => wait(rest - MAX_TIMER_DELAY), MAX_TIMER_DELAY);
+      else setTimeout(resolve, Math.max(0, rest));
+    };
+    wait(ms);
   });
 }
+
+/**
+ * Longest delay of a `setTimeout()` timer in milliseconds.
+ */
+const MAX_TIMER_DELAY: number = 2 ** 31 - 1;
