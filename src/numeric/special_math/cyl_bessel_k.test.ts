@@ -35,6 +35,20 @@ void test("keeps its precision at tiny arguments", () => {
   }
 });
 
+void test("keeps its precision at a fractional order near the least normal", () => {
+  // K_v(x) = Γ(v) (2/x)^v / 2 (1 + O(x^2v)) FOR 0 < v < 1
+  const cases: [number, number, number][] = [
+    [0.9, 2.2250738585072014e-308, 1.0686287021193193],
+    [0.1, 1e-290, 9.513507698668732],
+  ];
+  const tolerance = { relative: 5e-15 };
+  for (const [v, x, gamma] of cases) {
+    const expected: number = (gamma * Math.pow(2 / x, v)) / 2;
+    assert_close(cyl_bessel_k(v, x), expected, tolerance, `K(${v}, ${x})`);
+    assert_close(cyl_bessel_k(-v, x), expected, tolerance, `K(${-v}, ${x})`);
+  }
+});
+
 void test("matches published values at integer orders", () => {
   const tolerance = { relative: 1e-13 };
   assert_close(cyl_bessel_k(0, 1), 0.42102443824070834, tolerance, "K(0, 1)");

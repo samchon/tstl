@@ -23,8 +23,8 @@ import { _Bessel_ik } from "../../internal/numeric/_Bessel_ik";
  *
  * The result is `±Infinity` for an infinite `x` with a finite `n`, `0` for
  * `n = Infinity` with a finite `x`, and `NaN` for `n = -Infinity` or for both
- * infinite. From `|x| = 1` it is `NaN` for `|n| >= 1e6 + 1/2`. C++ leaves
- * `n >= 128` implementation-defined.
+ * infinite. From `|x| = 1` it is `NaN` for `|n| >= 1e6 + 1/2`, except where
+ * `|x| >= 1000` and `n² < |x|`. C++ leaves `n >= 128` implementation-defined.
  *
  * From `|x| = 2` the evaluation carries `e^(-x) I_n(x)` and `e^x K_n(x)`,
  * except where `|x| >= 1000` and `n² < |x|`. Where either leaves the range of a

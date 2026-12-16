@@ -229,15 +229,16 @@ export class Deque<T>
    *
    * Only an `n` that rounds down to `size()` or more changes the capacity, and
    * it can reduce it. An `n` of 0, or one that rounds down to a positive count
-   * below `size()`, does nothing. `std::deque` has no `reserve`: TSTL adds it after
-   * `std::vector::reserve`, which never reduces the capacity.
+   * below `size()`, does nothing. `std::deque` has no `reserve`: TSTL adds it
+   * after `std::vector::reserve`, which never reduces the capacity.
    *
    * @param n Number of elements to hold.
    * @throws {@link InvalidArgument} when `n` is not 0 and rounds down to 0 or
    * less.
    */
   public reserve(n: number): void {
-    // 0 AND POSITIVE COUNTS BELOW size() KEEP THE CAPACITY, WHICH MUST HOLD size()
+    // 0 AND POSITIVE COUNTS BELOW size() KEEP THE CAPACITY, WHICH MUST HOLD
+    // size()
     if (n === 0) return;
     n = Deque._Emend(n, "reserve");
     if (n < this.size_) return;

@@ -47,6 +47,29 @@ void test("continues analytically to negative arguments", () => {
     assert_close(beta(x, y), reference(x, y), tolerance, `B(${x}, ${y})`);
 });
 
+void test("keeps its accuracy where one argument dwarfs the other", () => {
+  const tolerance = { relative: 1e-13 };
+  // B(n, z) = (n - 1)! / (z (z + 1) ... (z + n - 1))
+  assert_close(beta(1, 1e16), 1e-16, tolerance, "B(1, 1e16)");
+  assert_close(beta(1e16, 1), 1e-16, tolerance, "B(1e16, 1)");
+  assert_close(
+    beta(3, 1e7),
+    2 / (1e7 * (1e7 + 1) * (1e7 + 2)),
+    tolerance,
+    "B(3, 1e7)",
+  );
+  // B(a, z) ~ Γ(a) z^-a, WHERE Γ(1/2) = √π AND Γ(-1/2) = -2√π
+  const root: number = Math.sqrt(Math.PI);
+  assert_close(beta(0.5, 1e300), root * 1e-150, tolerance, "B(0.5, 1e300)");
+  assert_close(
+    beta(-0.5, 1e300),
+    -2 * root * 1e150,
+    tolerance,
+    "B(-0.5, 1e300)",
+  );
+  assert.equal(beta(-2.5, 1e300), -Infinity);
+});
+
 void test("follows the poles of the gamma values", () => {
   // B(x, y) ~ 1/x AS x -> 0
   assert.equal(beta(0, 2), Infinity);

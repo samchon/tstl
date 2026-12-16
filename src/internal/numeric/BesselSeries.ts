@@ -51,6 +51,19 @@ export namespace BesselSeries {
       term *= square / (k * (v + k));
       sum += term;
     }
+    if (factor === 1) {
+      // (x/2)^v / Γ(v+1) TIMES THE SUM, IN THIS ORDER, WHERE BOTH ARE NORMAL
+      const half: number = Math.pow(x / 2, v);
+      const gamma: number = tgamma(v + 1);
+      const plain: number = (half / gamma) * sum;
+      if (
+        _Normal(half) &&
+        _Normal(gamma) &&
+        plain !== 0 &&
+        Number.isFinite(plain)
+      )
+        return plain;
+    }
     return power(factor * sum, v, x, v + 1, -1);
   }
 
@@ -79,7 +92,8 @@ export namespace BesselSeries {
     const gamma: number = tgamma(a);
     const partial: number = factor * half;
     const direct: number = s === 1 ? partial * gamma : partial / gamma;
-    if (_Normal(half) && _Normal(gamma) && _Normal(partial) && _Normal(direct))
+    // A SUBNORMAL direct ROUNDS ONLY IN ITS LAST STEP, THE BEST AVAILABLE
+    if (_Normal(half) && _Normal(gamma) && _Normal(partial) && direct !== 0)
       return direct;
 
     // (x/2)^v ALONE MAY LEAVE THE RANGE WHERE factor (x/2)^v DOES NOT: TAKE

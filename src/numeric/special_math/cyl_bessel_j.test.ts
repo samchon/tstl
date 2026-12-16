@@ -63,6 +63,20 @@ void test("keeps its precision at tiny arguments", () => {
   }
 });
 
+void test("keeps its precision at a subnormal result", () => {
+  // J_47(x) = (x/2)^47 / 47! (1 - x² / 192), SCALED BY 2^64 TO ROUND ONCE
+  const x: number = 1e-5;
+  const scale: number = 2 ** 64;
+  const expected: number =
+    (((Math.pow(x / 2, 47) * scale) / 2.5862324151116818e59) *
+      (1 - (x * x) / 192)) /
+    scale;
+  const tolerance = { relative: 1e-14 };
+  assert_close(cyl_bessel_j(47, x), expected, tolerance, "J(47, 1e-5)");
+  assert_close(cyl_bessel_j(47, -x), -expected, tolerance, "J(47, -1e-5)");
+  assert_close(cyl_bessel_j(-47, x), -expected, tolerance, "J(-47, 1e-5)");
+});
+
 void test("survives a continued-fraction denominator that rounds to zero", () => {
   // NEAR x² = 4(v + 1)(v + 2) A DENOMINATOR OF THE CONTINUED FRACTION FOR
   // J'_v / J_v VANISHES; AT THIS x IT ROUNDS TO EXACTLY ZERO FOR v = 1.5

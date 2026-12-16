@@ -65,7 +65,19 @@ void test("writes the front of the input sorted by sort", () => {
 
   const large: number[] = new SeededRandom(1).integers(1024, 0, 1_000_000);
   const front: number[] = new Array<number>(8).fill(0);
-  partial_sort_copy(begin(large), end(large), begin(front), end(front));
+  let calls: number = 0;
+  partial_sort_copy(
+    begin(large),
+    end(large),
+    begin(front),
+    end(front),
+    (x: number, y: number) => (++calls, x < y),
+  );
+  // THE WHOLE INPUT IS SORTED, SO THE COUNT IS THAT OF sort ON A COPY
+  let expected: number = 0;
+  const copied: number[] = large.slice();
+  sort(begin(copied), end(copied), (x: number, y: number) => (++expected, x < y));
+  assert.equal(calls, expected);
   assert.deepEqual(
     front,
     large

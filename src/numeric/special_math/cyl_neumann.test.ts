@@ -58,6 +58,26 @@ void test("keeps its precision at tiny arguments", () => {
   }
 });
 
+void test("keeps its precision at a fractional order near the least normal", () => {
+  // Y_v(x) = -Γ(v) (2/x)^v / π (1 + O(x^2v)) FOR 0 < v < 1, AND
+  // Y_-v(x) = cos(vπ) Y_v(x) + sin(vπ) J_v(x), WHERE J_v(x) VANISHES
+  const cases: [number, number, number][] = [
+    [0.9, 2.2250738585072014e-308, 1.0686287021193193],
+    [0.1, 1e-290, 9.513507698668732],
+  ];
+  const tolerance = { relative: 5e-15 };
+  for (const [v, x, gamma] of cases) {
+    const expected: number = -(gamma * Math.pow(2 / x, v)) / Math.PI;
+    assert_close(cyl_neumann(v, x), expected, tolerance, `Y(${v}, ${x})`);
+    assert_close(
+      cyl_neumann(-v, x),
+      Math.cos(v * Math.PI) * expected,
+      tolerance,
+      `Y(${-v}, ${x})`,
+    );
+  }
+});
+
 void test("overflows to -Infinity instead of NaN", () => {
   assert.equal(cyl_neumann(200, 1), -Infinity);
   // Y_(-200.5) = J_200.5, WHICH UNDERFLOWS; ITS cos(200.5π) Y_200.5 TERM IS 0 · ∞

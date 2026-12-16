@@ -30,9 +30,9 @@ import { IContainer } from "./IContainer";
  * `merge()` of a multimap, which clears `source`, leave the iterators they
  * invalidate unmarked, so the checks that throw {@link InvalidArgument} for an
  * erased iterator miss them. Erasing through one corrupts its map or throws
- * {@link OutOfRange} or a native `TypeError`, and inserting with one as the hint
- * can do the same. Flat maps keep their entries in a sorted array, and their
- * iterators are positions in it.
+ * {@link OutOfRange} or a native `TypeError`, and inserting with one as the
+ * hint can do the same. Flat maps keep their entries in a sorted array, and
+ * their iterators are positions in it.
  *
  * @template T Type of the mapped values.
  * @template Unique `true` when the map keeps at most one entry per key.

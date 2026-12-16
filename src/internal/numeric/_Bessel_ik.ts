@@ -29,8 +29,9 @@ import { _Temme_gamma } from "./_Temme_gamma";
  *
  * @param v Order, nonnegative.
  * @param x Argument, positive.
- * @returns `[I_v(x), K_v(x)]`, both `NaN` when `v >= 1e6 + 1/2`, whose `nl`
- * exceeds `MathUtil.MAX_ITERATIONS`.
+ * @returns `[I_v(x), K_v(x)]`. Outside the `[Infinity, 0]` case above, both
+ * are `NaN` when `v >= 1e6 + 1/2`, whose `nl` exceeds
+ * `MathUtil.MAX_ITERATIONS`.
  * @see N. M. Temme, "On the numerical evaluation of the modified Bessel
  * function of the third kind", Journal of Computational Physics 19 (1975),
  * pp. 324-337.
@@ -146,8 +147,8 @@ function _Temme(mu: number, x: number): [number, number] {
   const half: number = 0.5 * x;
   const pimu: number = Math.PI * mu;
   const fact: number = Math.abs(pimu) < EPSILON ? 1 : pimu / Math.sin(pimu);
-  // x / 2 UNDERFLOWS AT x = 5e-324: TAKE ln(2) - ln(x)
-  const d: number = Math.LN2 - Math.log(x);
+  // WHERE x / 2 ROUNDS, AS AT x = 5e-324, TAKE ln(2) - ln(x) INSTEAD
+  const d: number = half * 2 === x ? -Math.log(half) : Math.LN2 - Math.log(x);
   const e: number = mu * d;
   const fact2: number = Math.abs(e) < EPSILON ? 1 : Math.sinh(e) / e;
   let ff: number = fact * (gam1 * Math.cosh(e) + gam2 * fact2 * d);

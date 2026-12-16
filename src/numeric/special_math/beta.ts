@@ -15,12 +15,17 @@ import { tgamma } from "./tgamma";
  * Computes `tgamma(x) * tgamma(y) / tgamma(x + y)`. Where a gamma value or the
  * quotient is not a normal number, the result is
  * `±exp(lgamma(x) + lgamma(y) - lgamma(x + y))` instead, with the signs of the
- * gamma values, so it overflows or underflows only where `B(x, y)` does.
+ * gamma values. Where `|a| <= 1000` for one argument `a` and the other
+ * argument `z` is at least `1e5` and at least `1e5 |a|`, it is `Γ(a) z^-a`
+ * times the asymptotic series of `z^a Γ(z) / Γ(z + a)` instead, as
+ * `lgamma(z) - lgamma(z + a)` would cancel.
  *
  * Outside `x > 0, y > 0`, where C++ reports a domain error, the result is the
  * analytic continuation. A zero argument gives `±Infinity`, with the sign of
- * that zero. A nonpositive integer `x + y` gives `0` when neither argument is
- * a nonpositive integer. A negative integer argument gives `NaN`.
+ * that zero, unless the other argument is `NaN`, infinite or a nonpositive
+ * integer, which gives `NaN`. A nonpositive integer `x + y` gives `0` when
+ * neither argument is a nonpositive integer. A negative integer argument gives
+ * `NaN`.
  *
  * An infinite argument gives `NaN`, where C++ defines the special functions at
  * infinity and the limit for positive arguments is `0`.
@@ -45,6 +50,8 @@ export function beta(x: number, y: number): number {
   else if (!(_Regular(x) && _Regular(y))) return NaN;
   // 1 / Γ(x + y) VANISHES AT THE POLES OF Γ(x + y)
   else if (!_Regular(x + y)) return 0;
+  else if (_Dominant(y, x)) return _Asymptotic(x, y);
+  else if (_Dominant(x, y)) return _Asymptotic(y, x);
 
   const [lx, sx]: [number, number] = _Log_gamma(x);
   const [ly, sy]: [number, number] = _Log_gamma(y);
@@ -61,3 +68,50 @@ export function beta(x: number, y: number): number {
 function _Regular(x: number): boolean {
   return Math.abs(x) < Infinity && !(x <= 0 && Number.isInteger(x));
 }
+
+/**
+ * Test whether `big` dwarfs `small` enough for {@link _Asymptotic}.
+ *
+ * @param big Argument that must be large and positive.
+ * @param small Other argument.
+ */
+function _Dominant(big: number, small: number): boolean {
+  return (
+    Math.abs(small) <= ASYMPTOTIC_SMALL &&
+    big >= ASYMPTOTIC_RATIO * Math.max(1, Math.abs(small))
+  );
+}
+
+/**
+ * Evaluate `B(a, z) = Γ(a) Γ(z) / Γ(z + a)` for `z` that dwarfs `a`.
+ *
+ * Takes `ln Γ(z + a) - ln Γ(z)` from its asymptotic series
+ * `a ln z + a(a - 1) / 2z - a(a - 1)(2a - 1) / 12z² + a²(a - 1)² / 12z³`,
+ * where `lgamma(z) - lgamma(z + a)` would cancel.
+ *
+ * @param a Small argument, finite and not a nonpositive integer.
+ * @param z Large argument.
+ * @see https://dlmf.nist.gov/5.11.E8
+ */
+function _Asymptotic(a: number, z: number): number {
+  const [log, sign]: [number, number] = _Log_gamma(a);
+  const b: number = a * (a - 1);
+  const shift: number =
+    a * Math.log(z) +
+    b / (2 * z) -
+    (b * (2 * a - 1)) / (12 * z * z) +
+    (b * b) / (12 * z * z * z);
+  return sign * Math.exp(log - shift);
+}
+
+/**
+ * Largest magnitude of the small argument of {@link _Asymptotic}.
+ */
+const ASYMPTOTIC_SMALL: number = 1000;
+
+/**
+ * Least ratio of the large argument of {@link _Asymptotic} to the small one.
+ *
+ * The first omitted term of the series is then below `1e-20` times `|a|`.
+ */
+const ASYMPTOTIC_RATIO: number = 1e5;

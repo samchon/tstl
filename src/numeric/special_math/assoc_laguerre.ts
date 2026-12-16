@@ -13,10 +13,10 @@ import { _Recurrence } from "../../internal/numeric/_Recurrence";
  * Evaluate the associated Laguerre polynomial `L_n^m(x)`.
  *
  * Fractional `n` and `m` are rounded down. An infinite `x` or `m` gives the
- * limit, `1` for `n = 0` and `±Infinity` otherwise, except `NaN` for
- * `x = m = Infinity` and `n >= 1`. Otherwise the result is `NaN` when the
- * rounded `n` exceeds `1e6`; C++ leaves `n >= 128` and `m >= 128`
- * implementation-defined.
+ * limit, `1` for `n = 0` and `±Infinity` for any other finite `n`, except
+ * `NaN` for `x = m = Infinity` and `n >= 1`; an infinite `n` gives `NaN`
+ * there. Otherwise the result is `NaN` when the rounded `n` exceeds `1e6`;
+ * C++ leaves `n >= 128` and `m >= 128` implementation-defined.
  *
  * Every `x` is accepted, where C++ reports a domain error for `x < 0`.
  *

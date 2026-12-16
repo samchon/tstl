@@ -46,6 +46,20 @@ void test("keeps its precision at tiny arguments", () => {
   }
 });
 
+void test("keeps its precision at a subnormal result", () => {
+  // I_47(x) = (x/2)^47 / 47! (1 + x² / 192), SCALED BY 2^64 TO ROUND ONCE
+  const x: number = 1e-5;
+  const scale: number = 2 ** 64;
+  const expected: number =
+    (((Math.pow(x / 2, 47) * scale) / 2.5862324151116818e59) *
+      (1 + (x * x) / 192)) /
+    scale;
+  const tolerance = { relative: 1e-14 };
+  assert_close(cyl_bessel_i(47, x), expected, tolerance, "I(47, 1e-5)");
+  assert_close(cyl_bessel_i(47, -x), -expected, tolerance, "I(47, -1e-5)");
+  assert_close(cyl_bessel_i(-47, x), expected, tolerance, "I(-47, 1e-5)");
+});
+
 void test("matches published values at integer orders", () => {
   const tolerance = { relative: 1e-13 };
   assert_close(cyl_bessel_i(0, 1), 1.2660658777520084, tolerance, "I(0, 1)");
