@@ -14,7 +14,9 @@ import { ErrorCategory } from "./ErrorCategory";
  * Port of C++ `std::error_condition`. It defines no `equals()`, `less()` or
  * `hashCode()`, so {@link equal_to}, {@link less} and {@link hash} compare and
  * hash error conditions by identity, where C++ compares and hashes their
- * category and value.
+ * category and value. {@link equal_to} compares an error condition with an
+ * error code by identity too, where C++ tests them with `equivalent()` of both
+ * categories.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */

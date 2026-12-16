@@ -16,7 +16,8 @@ import { ArrayReverseIterator } from "./ArrayReverseIterator";
  * It serves {@link Vector}, {@link Deque} and {@link VectorBoolean}.
  *
  * It holds its container and an index, so no mutation invalidates it:
- * afterward, it designates the element at its index, or lies past the end.
+ * afterward, it designates the element at its index, or lies at or past the
+ * end.
  *
  * @template SourceT Container type that the iterator traverses.
  */

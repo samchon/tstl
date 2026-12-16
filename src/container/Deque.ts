@@ -30,7 +30,7 @@ import { Pair } from "../utility/Pair";
  * inserted or erased plus the distance to the nearer end.
  *
  * Each iterator holds an index, so no mutation invalidates it: afterward, it
- * designates the element at its index, or lies past the end. C++ instead
+ * designates the element at its index, or lies at or past the end. C++ instead
  * invalidates every iterator of a `std::deque` on insertion and on
  * `shrink_to_fit`, and on erasure anywhere but at either end.
  *
@@ -151,7 +151,7 @@ export class Deque<T>
    * Replace the elements with `n` copies of `val`.
    *
    * Iterators keep their indexes, so each then designates the new element at
-   * its index, or lies past the end.
+   * its index, or lies at or past the end.
    *
    * @param n Number of elements; a non-negative integer.
    * @param val Value of each element.
@@ -162,7 +162,7 @@ export class Deque<T>
    * Replace the elements with those of the range `[first, last)`.
    *
    * Iterators keep their indexes, so each then designates the new element at
-   * its index, or lies past the end.
+   * its index, or lies at or past the end.
    *
    * As in C++, the range must not lie in this deque: every element then
    * becomes `undefined`.
@@ -264,8 +264,8 @@ export class Deque<T>
    *
    * Takes constant time. Iterators stay with their containers and keep their
    * indexes, so each then designates the exchanged element at its index, or
-   * lies past the end; C++ iterators instead follow their elements into the
-   * other container.
+   * lies at or past the end; C++ iterators instead follow their elements into
+   * the other container.
    *
    * @param obj Deque to exchange the elements with.
    */
@@ -433,8 +433,9 @@ export class Deque<T>
    * Insert an element at the front.
    *
    * Takes amortized time linear in the length of the first row, where
-   * `std::deque::push_front` takes constant time. Iterators keep their
-   * indexes, so each designates the element preceding its former one.
+   * `std::deque::push_front` takes constant time. Iterators keep their indexes,
+   * so each designates the element preceding its former position, or lies at or
+   * past the end.
    *
    * @param val Element to insert.
    */
@@ -472,7 +473,7 @@ export class Deque<T>
    * Takes time linear in the length of the first row, where
    * `std::deque::pop_front` takes constant time. C++ leaves popping an empty
    * deque undefined. Iterators keep their indexes, so each designates the
-   * element following its former one, or lies past the end.
+   * element following its former one, or lies at or past the end.
    *
    * @throws {@link OutOfRange} when the deque is empty.
    */

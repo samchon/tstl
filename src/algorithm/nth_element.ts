@@ -21,8 +21,9 @@ import { stable_sort } from "./stable_sort";
  * within each of the two parts is unspecified. When `nth` equals `last`, the
  * range is unchanged.
  *
- * Performs `O(N)` comparisons on average and `O(N log N)` with `O(N)` extra
- * storage in the worst case, where N is the length of the range.
+ * Performs `O(N log N)` comparisons with `O(N)` extra storage, where N is the
+ * length of the range. `std::nth_element` performs `O(N)` comparisons on
+ * average.
  *
  * @param first Start of the range.
  * @param nth Position whose sorted element to select.

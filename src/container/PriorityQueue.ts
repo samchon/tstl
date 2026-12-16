@@ -121,8 +121,8 @@ export class PriorityQueue<T> extends AdaptorContainer<
   /**
    * Insert the elements in argument order.
    *
-   * Each insertion takes logarithmic time. `std::priority_queue::push` takes
-   * one element and returns nothing.
+   * Each insertion takes amortized logarithmic time.
+   * `std::priority_queue::push` takes one element and returns nothing.
    *
    * @param elems Elements to insert.
    * @returns The number of elements after the insertion.

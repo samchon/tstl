@@ -16,8 +16,8 @@ import { advance } from "./advance";
  * linear in `n` otherwise.
  *
  * @param it Starting iterator.
- * @param n Number of positions; a negative value moves backward. Defaults to
- * `1`.
+ * @param n Integer number of positions; a negative value moves backward.
+ * Defaults to `1`.
  * @throws {@link InvalidArgument} when `n` is negative and `it` has no
  * `prev()`, where C++ leaves the behavior undefined.
  */

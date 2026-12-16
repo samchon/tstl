@@ -20,7 +20,7 @@ import { IForwardIterator } from "../../iterator/IForwardIterator";
  * Lookup takes `O(log N)` time; insertion and erasure of one element take
  * linear time. An iterator holds an index, so after an insertion or erasure,
  * each iterator at or after the changed position refers to another element or
- * lies past the end.
+ * lies at or past the end.
  *
  * Inserting before the end cuts off the elements from the position to the end,
  * appends the new element, and then appends the cut elements back as call

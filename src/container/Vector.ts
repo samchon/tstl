@@ -17,7 +17,7 @@ import { IForwardIterator } from "../iterator/IForwardIterator";
  * Sequence container stored in a native array.
  *
  * Each iterator holds an index, so no mutation invalidates it: afterward, it
- * designates the element at its index, or lies past the end. C++ instead
+ * designates the element at its index, or lies at or past the end. C++ instead
  * invalidates the iterators that a mutation shifts or reallocates.
  *
  * Inserting before the end cuts off the elements from the position to the end,

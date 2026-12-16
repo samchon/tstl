@@ -19,8 +19,8 @@ import { IForwardIterator } from "../../iterator/IForwardIterator";
  *
  * Elements with equivalent keys stay in insertion order. Lookup takes
  * `O(log N)` time; insertion and erasure of one element take linear time. An
- * iterator holds an index, so after an insertion or erasure, each iterator
- * at or after the changed position refers to another element or lies past
+ * iterator holds an index, so after an insertion or erasure, each iterator at
+ * or after the changed position refers to another element or lies at or past
  * the end.
  *
  * Inserting before the end cuts off the elements from the position to the end,

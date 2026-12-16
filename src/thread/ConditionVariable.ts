@@ -65,6 +65,8 @@ export class ConditionVariable {
    * The wait runs on a `setTimeout()` timer. A nonpositive, infinite or `NaN`
    * `ms` ends it on the next timer turn, and so does an `ms` above `2^31 - 1`
    * in Node.js, where browsers wrap such an `ms` to a signed 32-bit integer.
+   * A notification before that turn resolves the call to `true`, where C++
+   * returns `std::cv_status::timeout` for a nonpositive `ms`.
    *
    * @param ms Maximum wait in milliseconds, from `0` to `2^31 - 1`.
    * @returns Promise resolving to `true` when notified, or `false` on timeout.
@@ -112,7 +114,8 @@ export class ConditionVariable {
    * where C++ follows the change. A past `at` or an invalid `Date` ends the
    * wait on the next timer turn, and so does an `at` more than `2^31 - 1` ms
    * after the call in Node.js, where browsers wrap that delay to a signed
-   * 32-bit integer.
+   * 32-bit integer. A notification before that turn resolves the call to
+   * `true`, where C++ returns `std::cv_status::timeout` for a past `at`.
    *
    * @param at Deadline on the system clock, at most `2^31 - 1` ms after the
    * call.

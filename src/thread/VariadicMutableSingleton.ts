@@ -99,7 +99,9 @@ export class VariadicMutableSingleton<T, Args extends any[]> {
   /**
    * Discard the value of `args`, so the next `get()` with them loads it again.
    *
-   * Waits for the reads, loads and writes of `args` requested earlier.
+   * Waits for the reads, loads and writes of `args` requested earlier. An empty
+   * `args` discards the values of every argument list at once, as `clear()`
+   * does.
    *
    * @param args Argument list whose value to discard.
    */

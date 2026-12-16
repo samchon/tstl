@@ -15,7 +15,13 @@ import { ArrayReverseIteratorBase } from "./ArrayReverseIteratorBase";
  * Base class of the iterators of the indexed containers.
  *
  * It holds its container and an index, so no mutation invalidates it:
- * afterward, it designates the element at its index, or lies past the end.
+ * afterward, it designates the element at its index, or lies at or past the
+ * end.
+ *
+ * It defines no `less()`, so {@link less} orders iterators by their
+ * {@link get_uid} identifiers, where C++ orders random-access iterators by
+ * position. It defines no `hashCode()` either, so {@link hash} hashes iterators
+ * by identity, and two that `equals()` finds equal can hash differently.
  *
  * @template SourceT Container type that `source()` returns.
  * @template ArrayT Container type that the iterator indexes into.

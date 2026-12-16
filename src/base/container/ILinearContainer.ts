@@ -130,8 +130,8 @@ export interface ILinearContainer<
    * @param pos Position to insert before.
    * @param n Number of copies; a non-negative integer.
    * @param val Element to insert.
-   * @returns An iterator to the first inserted element, or `pos` when `n` is
-   * 0.
+   * @returns An iterator to the first inserted element, or to the insertion
+   * position when `n` is 0.
    */
   insert(pos: IteratorT, n: number, val: T): IteratorT;
 
@@ -141,8 +141,8 @@ export interface ILinearContainer<
    * @param pos Position to insert before.
    * @param first Start of the range.
    * @param last End of the range.
-   * @returns An iterator to the first inserted element, or `pos` when the
-   * range is empty.
+   * @returns An iterator to the first inserted element, or to the insertion
+   * position when the range is empty.
    */
   insert<InputIterator extends Readonly<IForwardIterator<T, InputIterator>>>(
     pos: IteratorT,

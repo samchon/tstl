@@ -18,7 +18,7 @@ import { IRandomAccessIterator } from "./IRandomAccessIterator";
  * time linear in `n` otherwise.
  *
  * @param it Starting iterator.
- * @param n Signed number of positions; a negative value moves backward.
+ * @param n Signed integer number of positions; a negative value moves backward.
  * @throws {@link InvalidArgument} when `n` is negative and `it` has no
  * `prev()`, where C++ leaves the behavior undefined.
  */

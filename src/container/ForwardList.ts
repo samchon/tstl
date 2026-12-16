@@ -612,8 +612,8 @@ export class ForwardList<T>
    *
    * The iterators to the moved elements designate them in this list. Does
    * nothing when the range is empty or `pos` is `first_before`. It also does
-   * nothing when `pos` is inside the range, where C++ leaves it undefined.
-   * When `first_before` is `end()`, it throws a native `TypeError`.
+   * nothing when `pos` is inside the range, where C++ leaves it undefined. When
+   * `first_before` is `from.end()`, it throws a native `TypeError`.
    *
    * @param pos Position to insert after: `before_begin()` or an iterator to an
    * element of this list.

@@ -28,7 +28,7 @@ import { TreeMap } from "./TreeMap";
  * constant-time indexed access.
  *
  * Each iterator holds an index, so no mutation invalidates it: afterward, it
- * designates the element at its index, or lies past the end. C++ instead
+ * designates the element at its index, or lies at or past the end. C++ instead
  * invalidates the iterators that a mutation shifts or reallocates.
  *
  * @author Jeongho Nam - https://github.com/samchon
@@ -131,7 +131,7 @@ export class VectorBoolean
    * Replace the elements with `n` copies of `val`.
    *
    * Iterators keep their indexes, so each then designates the new element at
-   * its index, or lies past the end.
+   * its index, or lies at or past the end.
    *
    * @param n Number of elements; a non-negative integer.
    * @param val Value of each element.
@@ -141,7 +141,7 @@ export class VectorBoolean
    * Replace the elements with those of the range `[first, last)`.
    *
    * Iterators keep their indexes, so each then designates the new element at
-   * its index, or lies past the end.
+   * its index, or lies at or past the end.
    *
    * @param first Start of the range.
    * @param last End of the range.
@@ -194,8 +194,8 @@ export class VectorBoolean
    *
    * Takes constant time. Iterators stay with their containers and keep their
    * indexes, so each then designates the exchanged element at its index, or
-   * lies past the end; C++ iterators instead follow their elements into the
-   * other container.
+   * lies at or past the end; C++ iterators instead follow their elements into
+   * the other container.
    *
    * @param obj Vector of booleans to exchange the elements with.
    */
@@ -334,9 +334,9 @@ export class VectorBoolean
    * Append the elements in argument order.
    *
    * C++ containers have no `push`: TSTL adds it after `Array.prototype.push`.
-   * Each new run takes time logarithmic in the number of runs. An iterator
-   * equal to `end()` before the call designates the first appended element
-   * afterward.
+   * Takes time linear in the number of elements, plus time logarithmic in the
+   * number of runs for each new run. An iterator equal to `end()` before the
+   * call designates the first appended element afterward.
    *
    * @param items Elements to append.
    * @returns The number of elements after the insertion.

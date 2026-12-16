@@ -19,11 +19,11 @@ import { IPair } from "../../utility/IPair";
 /**
  * Ordered map with unique keys in a sorted array, like C++23 `std::flat_map`.
  *
- * Unlike `std::flat_map`, which keeps keys and mapped values in two
- * containers, it stores the entries in one array. Lookup takes `O(log N)`
- * time; insertion and erasure of one entry take linear time. An iterator
- * holds an index, so after an insertion or erasure, each iterator at or after
- * the changed position refers to another entry or lies past the end.
+ * Unlike `std::flat_map`, which keeps keys and mapped values in two containers,
+ * it stores the entries in one array. Lookup takes `O(log N)` time; insertion
+ * and erasure of one entry take linear time. An iterator holds an index, so
+ * after an insertion or erasure, each iterator at or after the changed position
+ * refers to another entry or lies at or past the end.
  *
  * Inserting before the end cuts off the entries from the position to the end,
  * appends the new entry, and then appends the cut entries back as call

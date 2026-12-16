@@ -21,7 +21,7 @@ import { _Is_repeating } from "./_Is_repeating";
  * Base class of the sequence containers with indexed storage.
  *
  * Each iterator holds an index, so no mutation invalidates it: afterward, it
- * designates the element at its index, or lies past the end. C++ instead
+ * designates the element at its index, or lies at or past the end. C++ instead
  * invalidates the iterators that a mutation shifts or reallocates, and every
  * iterator of a `std::deque` on insertion and on `shrink_to_fit`, and on
  * erasure anywhere but at either end.
@@ -278,7 +278,7 @@ export abstract class ArrayContainer<
    * that a {@link VectorBoolean} takes time linear in the number of runs after
    * `pos`, times a factor logarithmic in the number of runs. Iterators at or
    * after `pos` keep their indexes, so each then designates the element at its
-   * index, or lies past the end.
+   * index, or lies at or past the end.
    *
    * @param pos Position to insert before.
    * @param val Element to insert.
@@ -296,13 +296,13 @@ export abstract class ArrayContainer<
    * except that a {@link VectorBoolean} inserts the copies as one run, in time
    * linear in the number of runs after `pos`, times a factor logarithmic in the
    * number of runs. Iterators at or after `pos` keep their indexes, so each
-   * then designates the element at its index, or lies past the end.
+   * then designates the element at its index, or lies at or past the end.
    *
    * @param pos Position to insert before.
    * @param n Number of copies; a non-negative integer.
    * @param val Element to insert.
-   * @returns An iterator to the first inserted element, or `pos` when `n` is
-   * 0.
+   * @returns An iterator to the first inserted element, or to the insertion
+   * position when `n` is 0.
    * @throws {@link InvalidArgument} when `pos` belongs to another container.
    * @throws {@link OutOfRange} when `pos` has a negative index.
    */
@@ -316,8 +316,8 @@ export abstract class ArrayContainer<
    * elements after `pos`, except that a {@link VectorBoolean} takes time linear
    * in the length of the range plus the number of runs after `pos`, times a
    * factor logarithmic in the number of runs. Iterators at or after `pos` keep
-   * their indexes, so each then designates the element at its index, or lies
-   * past the end.
+   * their indexes, so each then designates the element at its index, or lies at
+   * or past the end.
    *
    * As in C++, the range must not lie in this container: a {@link Vector} or
    * {@link Deque} inserting before an element can then insert wrong values
@@ -326,8 +326,8 @@ export abstract class ArrayContainer<
    * @param pos Position to insert before.
    * @param first Start of the range.
    * @param last End of the range.
-   * @returns An iterator to the first inserted element, or `pos` when the
-   * range is empty.
+   * @returns An iterator to the first inserted element, or to the insertion
+   * position when the range is empty.
    * @throws {@link InvalidArgument} when `pos` belongs to another container.
    * @throws {@link OutOfRange} when `pos` has a negative index.
    */
@@ -411,8 +411,8 @@ export abstract class ArrayContainer<
    * @param pos Position to insert before, in `[begin(), end()]`.
    * @param first Start of the range.
    * @param last End of the range.
-   * @returns An iterator to the first inserted element, or `pos` when the
-   * range is empty.
+   * @returns An iterator to the first inserted element, or to the insertion
+   * position when the range is empty.
    */
   protected abstract _Insert_by_range<
     InputIterator extends Readonly<IForwardIterator<T, InputIterator>>,
@@ -447,7 +447,7 @@ export abstract class ArrayContainer<
    * {@link VectorBoolean} takes time linear in the number of runs from `it` to
    * the end, times a factor logarithmic in the number of runs. Iterators at or
    * after `it` keep their indexes, so each then designates the element at its
-   * index, or lies past the end.
+   * index, or lies at or past the end.
    *
    * @param it Iterator to the element to erase.
    * @returns `end()` when `it` is at or past the end. Otherwise, an iterator at
@@ -466,7 +466,7 @@ export abstract class ArrayContainer<
    * takes time linear in the number of runs from `first` to the end, times a
    * factor logarithmic in the number of runs. Iterators at or after `first`
    * keep their indexes, so each then designates the element at its index, or
-   * lies past the end.
+   * lies at or past the end.
    *
    * @param first Start of the range.
    * @param last End of the range.

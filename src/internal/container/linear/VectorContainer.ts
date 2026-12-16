@@ -60,7 +60,7 @@ export abstract class VectorContainer<
    * Replace the elements with `n` copies of `val`.
    *
    * Iterators keep their indexes, so each then designates the new element at
-   * its index, or lies past the end.
+   * its index, or lies at or past the end.
    *
    * @param n Number of elements; a non-negative integer.
    * @param val Value of each element.
@@ -70,7 +70,7 @@ export abstract class VectorContainer<
    * Replace the elements with those of the range `[begin, end)`.
    *
    * Iterators keep their indexes, so each then designates the new element at
-   * its index, or lies past the end.
+   * its index, or lies at or past the end.
    *
    * As in C++, the range must not lie in this container: every element then
    * becomes `undefined`.
@@ -285,8 +285,8 @@ export abstract class VectorContainer<
    *
    * Takes constant time. Iterators stay with their containers and keep their
    * indexes, so each then designates the exchanged element at its index, or
-   * lies past the end; C++ iterators instead follow their elements into the
-   * other container.
+   * lies at or past the end; C++ iterators instead follow their elements into
+   * the other container.
    *
    * @param obj Container to exchange the elements with.
    */

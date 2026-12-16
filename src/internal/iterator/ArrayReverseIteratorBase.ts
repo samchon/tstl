@@ -14,6 +14,11 @@ import { ReverseIterator } from "./ReverseIterator";
 /**
  * Base class of the reverse iterators of the indexed containers.
  *
+ * It defines no `less()`, so {@link less} orders reverse iterators by their
+ * {@link get_uid} identifiers, where C++ orders them by the reverse of their
+ * base positions. It defines no `hashCode()` either, so {@link hash} hashes
+ * them by identity, and two that `equals()` finds equal can hash differently.
+ *
  * @template SourceT Container type that `source()` returns.
  * @template ArrayT Container type that the base iterator indexes into.
  * @template ElemT Supertype of `T` that the source container's insertion

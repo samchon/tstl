@@ -111,10 +111,11 @@ export interface IHashContainer<
    * first rehashes to at least twice the number of buckets and at least
    * `ceil(size() / max_load_factor())` buckets, counting `size()` before the
    * insertion. The load factor can then end above the maximum, where C++ keeps
-   * `load_factor()` at most `max_load_factor()` after an insertion. A nonempty
-   * range insertion into a `HashMultiMap` or `HashMultiSet`, also by `push()`,
+   * `load_factor()` at most `max_load_factor()` after an insertion. A range
+   * insertion into a `HashMultiMap` or `HashMultiSet`, also by `push()`,
    * `assign()`, `merge()` or a constructor, instead first does what `reserve()`
-   * does for the size after the insertion. Defaults to 1.
+   * does for the size after the insertion, even for an empty range.
+   * `HashMultiSet.push()` without arguments does nothing. Defaults to 1.
    */
   max_load_factor(): number;
 

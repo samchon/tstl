@@ -16,8 +16,8 @@ import { advance } from "./advance";
  * linear in `n` otherwise.
  *
  * @param it Starting iterator.
- * @param n Number of positions; a negative value moves forward. Defaults to
- * `1`.
+ * @param n Integer number of positions; a negative value moves forward.
+ * Defaults to `1`.
  */
 export function prev<
   BidirectionalIterator extends IBidirectionalIterator<
