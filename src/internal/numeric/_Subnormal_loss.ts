@@ -15,10 +15,13 @@ import { MathUtil } from "./MathUtil";
  * error of `result` counts, since a subnormal `result` is rounded at least
  * that coarsely itself. A normal value counts nothing.
  *
+ * The product is a chain of multiplications and divisions, so an intermediate
+ * value that is zero, infinite or `NaN` makes `result` so too.
+ *
  * @param result Value of the product.
  * @param values Intermediate values of the product, one entry per use.
  * @returns Relative error that the intermediate values add to `result`, or
- * `Infinity` when `result` or any of them is zero, infinite or `NaN`.
+ * `Infinity` when `result` is zero, infinite or `NaN`.
  */
 export function _Subnormal_loss(result: number, values: number[]): number {
   const magnitude: number = Math.abs(result);
@@ -28,8 +31,7 @@ export function _Subnormal_loss(result: number, values: number[]): number {
   let loss: number = 0;
   for (const value of values) {
     const size: number = Math.abs(value);
-    if (!(size > 0 && size < Infinity)) return Infinity;
-    else if (size < MathUtil.MIN_NORMAL)
+    if (size < MathUtil.MIN_NORMAL)
       loss += Math.max(0, _Rounding(size) - floor);
   }
   return loss;

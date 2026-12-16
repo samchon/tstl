@@ -71,8 +71,8 @@ void test("keeps its accuracy where one argument dwarfs the other", () => {
 });
 
 void test("keeps a subnormal gamma value where it costs little", () => {
-  // Γ(-170.6) = -2.08e-308 AND Γ(-85.3)² / Γ(-170.6) ARE SUBNORMAL STEPS;
-  // REFERENCES BY STIRLING'S SERIES, CHECKED AGAINST THE STIRLING RATIO
+  // Γ(-170.6) = -2.08e-308, A FACTOR OF EVERY CASE, IS SUBNORMAL; REFERENCES
+  // BY STIRLING'S SERIES, CHECKED AGAINST THE STIRLING RATIO
   const tolerance = { relative: 1e-14 };
   assert_close(
     beta(-170.6, 171.5),
