@@ -80,14 +80,14 @@ export class ConditionVariable {
    * Evaluates `predicator` before the first wait, after each notification and
    * once more on timeout.
    *
-   * The wait runs on a `setTimeout()` timer. A nonpositive, infinite or `NaN`
-   * `ms` ends it on the next timer turn, and so does an `ms` above `2^31 - 1`
-   * in Node.js, where browsers wrap such an `ms` to a signed 32-bit integer.
-   *
    * The call converts `ms` to a deadline on the system clock. Each wait starts
-   * after an evaluation of `predicator` that returns `false` and runs until
-   * that deadline, so a change of the clock takes effect when a wait starts,
-   * where C++ measures `ms` on a steady clock.
+   * after an evaluation of `predicator` that returns `false` and runs on a
+   * `setTimeout()` timer until that deadline, so a change of the clock takes
+   * effect when a wait starts, where C++ measures `ms` on a steady clock.
+   *
+   * A nonpositive, infinite or `NaN` `ms` ends a wait on the next timer turn,
+   * and so does a deadline more than `2^31 - 1` ms after the start of a wait
+   * in Node.js, where browsers wrap that delay to a signed 32-bit integer.
    *
    * @param ms Maximum wait in milliseconds, from `0` to `2^31 - 1`.
    * @param predicator Condition that ends the wait.

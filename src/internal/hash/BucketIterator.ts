@@ -17,8 +17,9 @@ import { ErrorGenerator } from "../exception/ErrorGenerator";
  * move within the bucket, circling through its end as a list circles through
  * its own, and compare the elements pointed to. The container's own
  * iterators compare by identity, so `it.equals(local)` is `false` where
- * `local.equals(it)` is `true`. Containers given a bucket iterator work on
- * its element, through `BucketIterator.base`.
+ * `local.equals(it)` is `true`. Containers given a bucket iterator as a
+ * position work on its element, through `BucketIterator.base`; a range
+ * erasure walks its bucket through `BucketIterator.erase`.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */

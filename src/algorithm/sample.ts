@@ -17,7 +17,7 @@ import { randint } from "./randint";
  * Selects `min(n, N)` elements without replacement, where N is the length of
  * the range, with every subset of that size equally likely. The selected
  * elements keep their input order. A fractional `n` rounds up, and a
- * nonpositive `n` selects nothing. The output range must not overlap the input.
+ * nonpositive `n` selects nothing. `output` must not lie in `[first, last)`.
  *
  * Draws from `Math.random`, where C++ takes a uniform random bit generator.
  *

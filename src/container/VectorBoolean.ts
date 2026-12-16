@@ -27,7 +27,7 @@ import { TreeMap } from "./TreeMap";
  * position. Building from `N` elements in `R` runs, by a constructor or
  * `assign`, takes `O(N + R log R)` time, where C++ takes linear time. C++
  * `std::vector<bool>` packs the values as bits instead, with constant-time
- * indexed access.
+ * indexed access and `pop_back`, and amortized constant-time `push_back`.
  *
  * Each iterator holds an index, so no mutation invalidates it: afterward, it
  * designates the element at its index, or lies at or past the end. C++ instead

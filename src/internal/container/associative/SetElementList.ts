@@ -160,7 +160,7 @@ export namespace SetElementList {
      * @param list List that holds the node.
      * @param prev Node before the new one.
      * @param next Node after the new one.
-     * @param val Element of the new node; omitted for the end node.
+     * @param val Element of the new node; `undefined` for the end node.
      */
     private constructor(
       list: SetElementList<Key, Unique, Source>,
@@ -178,7 +178,7 @@ export namespace SetElementList {
      * @param list List that holds the node.
      * @param prev Node before the new one.
      * @param next Node after the new one.
-     * @param val Element of the new node; omitted for the end node.
+     * @param val Element of the new node; `undefined` for the end node.
      * @returns The iterator to the new node.
      *
      * @internal

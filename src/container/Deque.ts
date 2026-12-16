@@ -452,8 +452,10 @@ export class Deque<T>
   /**
    * Append an element at the back.
    *
-   * Takes amortized constant time. An iterator equal to `end()` before the
-   * call designates the new element afterward.
+   * Takes amortized constant time, where `std::deque::push_back` takes constant
+   * time: when the capacity runs out, it rebuilds the rows in time linear in
+   * the new size. An iterator equal to `end()` before the call designates the
+   * new element afterward.
    *
    * @param val Element to append.
    */

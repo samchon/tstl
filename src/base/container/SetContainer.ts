@@ -88,9 +88,11 @@ export abstract class SetContainer<
    * Replace the elements with those of `[first, last)`.
    *
    * Not in C++. Erases every element, then inserts the range as
-   * `insert(first, last)` does, so a unique set keeps the first element of
-   * each key. In a flat set, `[first, last)` must not be a nonempty range of
-   * this set, whose elements the call erases before reading them.
+   * `insert(first, last)` does, so a unique set keeps the first element of each
+   * key. `[first, last)` must not be a nonempty range of this set in a flat
+   * set, whose elements the call erases before reading them, nor in a hash set
+   * when `first` is a bucket iterator, whose bucket the call empties before
+   * walking it.
    *
    * @param first Start of the range.
    * @param last End of the range.
@@ -377,7 +379,8 @@ export abstract class SetContainer<
    * when `first` is a valid iterator to an element of this set, a `last` of
    * another set or one that precedes `first`, in a range bounded by no bucket
    * iterator, makes the call throw {@link OutOfRange} or a native `TypeError`
-   * and leaves the set corrupt.
+   * and leaves the set corrupt. A `last` of another set leaves that set corrupt
+   * too.
    *
    * Takes `O(K log N)` time in a tree set, for `K` erased elements, where C++
    * takes `O(log N + K)`. Takes linear time in a flat set, average `O(K)` time

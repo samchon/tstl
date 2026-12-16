@@ -9,8 +9,8 @@ import { MathUtil } from "../../internal/numeric/MathUtil";
 /**
  * Evaluate the gamma function `Γ(x)`.
  *
- * The integers up to `23` give the exact factorial. Other arguments from
- * `1/2` use the Lanczos approximation, after `Γ(x) = (x - 1) Γ(x - 1)`
+ * The positive integers up to `23` give the exact factorial. Other arguments
+ * from `1/2` use the Lanczos approximation, after `Γ(x) = (x - 1) Γ(x - 1)`
  * reduces an `x > 2` into `(1, 2]`. From `x = 171.6025...` the product of the
  * reduction factors overflows, so the approximation takes `x` unreduced.
  * Arguments below `1/2` use the reflection formula.

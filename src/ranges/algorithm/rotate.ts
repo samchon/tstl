@@ -18,8 +18,8 @@ import { IForwardContainer } from "../container/IForwardContainer";
  *
  * @param range Range to rotate.
  * @param middle Position of the element to move to the front.
- * @returns New position of the element originally first; the end of
- * `range` when `middle` is its start.
+ * @returns New position of the element originally first, or the end of `range`
+ * when `middle` is its start.
  */
 export function rotate<Range extends Array<any> | IForwardContainer<any>>(
   range: Range,

@@ -109,8 +109,10 @@ export abstract class MapContainer<
    *
    * Not in C++. Erases every entry, then inserts the range as
    * `insert(first, last)` does, so a unique-key map keeps the first entry of
-   * each key. In a flat map, `[first, last)` must not be a nonempty range of
-   * this map, whose entries the call erases before reading them.
+   * each key. `[first, last)` must not be a nonempty range of this map in a
+   * flat map, whose entries the call erases before reading them, nor in a hash
+   * map when `first` is a bucket iterator, whose bucket the call empties before
+   * walking it.
    *
    * @param first Start of the range.
    * @param last End of the range.
@@ -416,7 +418,8 @@ export abstract class MapContainer<
    * when `begin` is a valid iterator to an entry of this map, an `end` of
    * another map or one that precedes `begin`, in a range bounded by no bucket
    * iterator, makes the call throw {@link OutOfRange} or a native `TypeError`
-   * and leaves the map corrupt.
+   * and leaves the map corrupt. An `end` of another map leaves that map corrupt
+   * too.
    *
    * Takes `O(K log N)` time for `K` erased entries in a tree map, where C++
    * takes `O(log N + K)`. Takes linear time in a flat map, average `O(K)` time

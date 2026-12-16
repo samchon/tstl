@@ -15,12 +15,13 @@ import { _Temme_gamma } from "./_Temme_gamma";
  *
  * The order splits into `v = mu + nl`, with `|mu| <= 1/2` when `x < 2` and
  * `0 <= mu <= x - 1/2` otherwise. A continued fraction (Lentz's method) gives
- * `J'_v / J_v`; it stops after `MathUtil.MAX_ITERATIONS` terms, short of
- * convergence once `x - v` exceeds about that count. Downward recurrence
- * carries it to `mu`. `Y_mu` and `Y_(mu+1)` come from Temme's series when
- * `x < 2` and from Steed's complex continued fraction otherwise. The Wronskian
- * normalizes `J`, and upward recurrence, which is stable for `Y`, returns to
- * `v`. Below `BesselSeries.LIMIT` the power series gives `J` instead. When
+ * `J'_v / J_v`. Its rounding error grows with `x`, and it stops after
+ * `MathUtil.MAX_ITERATIONS` terms, short of convergence once `x - v` exceeds
+ * about that count. Downward recurrence carries it to `mu`. `Y_mu` and
+ * `Y_(mu+1)` come from Temme's series when `x < 2` and from Steed's complex
+ * continued fraction otherwise. The Wronskian normalizes `J`, and upward
+ * recurrence, which is stable for `Y`, returns to `v`. Below
+ * `BesselSeries.LIMIT` the power series gives `J` instead. When
  * `x >= HANKEL_LIMIT` and `v² < x / 4`, Hankel's asymptotic expansion gives
  * both.
  *

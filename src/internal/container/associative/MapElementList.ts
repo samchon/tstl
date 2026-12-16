@@ -169,7 +169,7 @@ export namespace MapElementList {
      * @param list List that holds the node.
      * @param prev Node before the new one.
      * @param next Node after the new one.
-     * @param val Entry of the node.
+     * @param val Entry of the node; `undefined` for the end node.
      */
     private constructor(
       list: MapElementList<Key, T, Unique, Source>,
@@ -187,7 +187,7 @@ export namespace MapElementList {
      * @param list List that holds the node.
      * @param prev Node before the new one.
      * @param next Node after the new one.
-     * @param val Entry of the node.
+     * @param val Entry of the node; `undefined` for the end node.
      * @returns The new node.
      *
      * @internal

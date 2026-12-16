@@ -50,7 +50,7 @@ export class Semaphore<Max extends number = number> {
   /**
    * Create a semaphore with every permit available.
    *
-   * @param max Number of permits, a nonnegative integer.
+   * @param max Number of permits; a nonnegative integer.
    */
   public constructor(max: Max) {
     this.queue_ = new List();
