@@ -81,8 +81,9 @@ export namespace BesselSeries {
     s: -1 | 1,
   ): number {
     const gamma: number = tgamma(a);
-    const half: number = Math.pow(x / 2, v);
-    const root: number = Math.pow(x / 2, v / 2);
+    // x / 2 ROUNDS AT A SUBNORMAL x WHOSE LAST BIT IS SET
+    const half: number = MathUtil.pow_half(x, v);
+    const root: number = MathUtil.pow_half(x, v / 2);
 
     // EACH ORDER WITH ITS INTERMEDIATE VALUES. A SQUARE ROOT ROUNDS TWICE, SO
     // THE ORDERS THAT TAKE IT COST ONE MORE UNIT IN THE LAST PLACE

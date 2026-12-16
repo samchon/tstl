@@ -117,8 +117,11 @@ void test("rescales the recurrence of a large order at a small argument", () => 
 
 void test("vanishes at an infinite order and gives up on an order out of reach", () => {
   assert.equal(cyl_bessel_i(Infinity, 2.5), 0);
-  // THE RECURRENCES WOULD TAKE 1e300 STEPS; AT -Infinity I HAS NO LIMIT
-  assert.ok(Number.isNaN(cyl_bessel_i(1e300, 2.5)));
+  // THE POWER SERIES TAKES x < v/4 BEFORE ANY RECURRENCE, AND UNDERFLOWS
+  assert.equal(cyl_bessel_i(1e300, 2.5), 0);
+  // THE REFLECTION NEEDS K, WHOSE RECURRENCE WOULD TAKE 3e9 STEPS; AT
+  // -Infinity I HAS NO LIMIT
+  assert.ok(Number.isNaN(cyl_bessel_i(-3e9 - 0.5, 2.5)));
   assert.ok(Number.isNaN(cyl_bessel_i(-Infinity, 2.5)));
 });
 
@@ -151,4 +154,83 @@ void test("overflows at a huge argument", () => {
 void test("propagates NaN alongside an infinite argument", () => {
   assert.ok(Number.isNaN(cyl_bessel_i(NaN, Infinity)));
   assert.ok(Number.isNaN(cyl_bessel_i(Infinity, NaN)));
+});
+
+void test("takes the power series before the recurrence where x is small beside n", () => {
+  // AS BOOST'S cyl_bessel_i_imp_final: THE SERIES, WHICH UNDERFLOWS HERE,
+  // NEEDS NO RECURRENCE OVER THE ORDER THAT WOULD REFUSE 3e9 STEPS
+  for (const n of [3e9, -3e9]) assert.equal(cyl_bessel_i(n, 5), 0, `I(${n}, 5)`);
+});
+
+void test("returns NaN at a NaN argument without iterating", () => {
+  // A NaN x PASSES EVERY RANGE TEST, AND THE SERIES AND CONTINUED FRACTIONS
+  // WOULD RUN TO THEIR LIMITS: 100 CALLS TOOK 4 s BEFORE THE GUARD
+  const start: number = performance.now();
+  for (let i: number = 0; i < 100; ++i)
+    assert.ok(Number.isNaN(cyl_bessel_i(2.5, NaN)));
+  assert.ok(performance.now() - start < 1000);
+});
+
+void test("carries e^x K where e^-x leaves the double range", () => {
+  // mpmath AT 60 DIGITS, ON THE DOUBLE ARGUMENTS
+  const cases: [number, number, number][] = [
+    [1000, 746, 7.933367327865218e60],
+    [1000, 500, 4.674525236594426e-144],
+    [-1000.25, 746, 6.020971267397482e60],
+  ];
+  for (const [v, x, expected] of cases)
+    assert_close(
+      cyl_bessel_i(v, x),
+      expected,
+      { relative: 3e-15 },
+      `I(${v}, ${x})`,
+    );
+  assert.equal(cyl_bessel_i(1e5, 1e5), Infinity);
+});
+
+void test("follows the power series of a large order", () => {
+  // mpmath AT 60 DIGITS. FROM v = 170 THE PREFIX (x/2)^v / Γ(v+1) COMES FROM
+  // exp(v ln(x/2) - lnΓ(v+1)), WHICH LOSES ABOUT |v ln(x/2) - lnΓ(v+1)| = 536
+  // UNITS IN THE LAST PLACE HERE
+  assert_close(
+    cyl_bessel_i(200, 10),
+    8.935365817380948e-236,
+    { relative: 1e-13 },
+    "I(200, 10)",
+  );
+  assert.equal(cyl_bessel_i(1000, 1.5), 0);
+});
+
+void test("overflows through the reflection", () => {
+  // I_(-v) = I_v + (2/π) sin(vπ) K_v, WHERE K_v OVERFLOWS OR I_v DOES
+  assert.equal(cyl_bessel_i(-200.5, 1.5), Infinity);
+  assert.equal(cyl_bessel_i(-0.5, 800), Infinity);
+});
+
+void test("keeps its precision at a subnormal argument whose half rounds", () => {
+  // I_-1/2(x) = √(2/πx) cosh(x) AND I_1/2(x) = √(2/πx) sinh(x)
+  const x: number = 1.5e-323;
+  const tolerance = { relative: 1e-15 };
+  assert_close(
+    cyl_bessel_i(-0.5, x),
+    Math.sqrt(2 / Math.PI) / Math.sqrt(x),
+    tolerance,
+    `I(-0.5, ${x})`,
+  );
+  assert_close(
+    cyl_bessel_i(0.5, x),
+    Math.sqrt(2 / Math.PI) * Math.sqrt(x),
+    tolerance,
+    `I(0.5, ${x})`,
+  );
+});
+
+void test("keeps the power and gamma in the series while gamma is finite", () => {
+  // Γ(171.3) IS FINITE; THE VALUE BY mpmath AT 60 DIGITS
+  assert_close(
+    cyl_bessel_i(170.3, 2),
+    2.965658847110027e-308,
+    { relative: 1e-15 },
+    "I(170.3, 2)",
+  );
 });

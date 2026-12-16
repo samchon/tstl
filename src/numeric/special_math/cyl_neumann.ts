@@ -18,15 +18,17 @@ import { _Bessel_jy } from "../../internal/numeric/_Bessel_jy";
  * reports a domain error for `x < 0` and accepts `x = 0`, where `Y_v` is
  * infinite unless `v` is a negative half-integer.
  *
+ * The evaluation ports Boost.Math's `bessel_jy`: the power series below
+ * `x = 1` where its second part is negligible, the asymptotic amplitude and
+ * phase for `x` large beside `v`, Hankel's expansion, and otherwise Temme's
+ * series or Steed's continued fractions with a recurrence over the order.
+ *
  * The result is `0` for `x = Infinity` with a finite `v`, `-Infinity` for
  * `v = Infinity` with a finite `x`, and `NaN` for `v = -Infinity` or for both
- * infinite. From `x = 1` it is `NaN` where the evaluation would take more than
- * `1e6` recurrence steps: for `|v| >= 1e6 + 1/2` when `x < 2`, and for
- * `|v| - x >= 1e6 - 1/2` otherwise. Where `x >= 2`, except where `x >= 1000`
- * and `v² < x / 4`, the result comes through a continued fraction, so its
- * error grows with `x`, to about `1e-7` of the amplitude `√(J_v² + Y_v²)` at
- * `x = 1e5`. Such a result is wrong once `x - |v|` exceeds about `1e6`, as in
- * {@link cyl_bessel_j}. C++ leaves `v >= 128` implementation-defined.
+ * infinite. From `x = 1` it is `NaN`, where Boost reports an evaluation error,
+ * for `|v|` beyond `2^31 - 1` and where a recurrence over the order would take
+ * `1e6` steps or more: `cyl_neumann(1e6 + 0.5, 1.5)` is `NaN`. C++ leaves
+ * `v >= 128` implementation-defined.
  *
  * C++ returns `NaN` for every `NaN` argument. TSTL still throws for a `NaN`
  * `v` with `x <= 0`.
@@ -34,6 +36,7 @@ import { _Bessel_jy } from "../../internal/numeric/_Bessel_jy";
  * @param v Order.
  * @param x Argument, positive.
  * @throws {@link InvalidArgument} when `x <= 0`.
+ * @see https://github.com/boostorg/math/blob/boost-1.93.0/include/boost/math/special_functions/detail/bessel_jy.hpp
  * @see https://en.wikipedia.org/wiki/Bessel_function#Bessel_functions_of_the_second_kind:_Y.CE.B1
  * @see https://dlmf.nist.gov/10.4.E1
  * @see https://dlmf.nist.gov/10.2.E3
@@ -51,28 +54,23 @@ export function cyl_neumann(v: number, x: number): number {
   else if (Number.isInteger(v)) {
     // Y_(-v) = (-1)^v Y_v
     const order: number = Math.abs(v);
-    let y: number = _Bessel_jy(order, x)[1];
-    // THE EVALUATION ABOVE FAILS AS x FALLS, WHERE Y_n OVERFLOWS OR ITS
-    // LEADING TERM -(Γ(n) / π) (2/x)^n DOMINATES, THE REST SMALLER BY A
-    // FACTOR OF x² OR x^(2n) ln(x). IT NEVER FAILS FOR Y_0, WHICH HAS A ROOT
-    // BELOW 1, AT 0.89
-    if (x < BesselSeries.LIMIT && (Number.isNaN(y) || (y === 0 && order > 0)))
+    let y: number = _Bessel_jy(order, x, false, true)[1];
+    // THE EVALUATION REFUSES AN ORDER BEYOND THE LARGEST int, OR A RECURRENCE
+    // OF A MILLION STEPS OR MORE. BELOW x = 1, WHERE Y_n OVERFLOWS, THE
+    // LEADING TERM -(Γ(n) / π) (2/x)^n OF THE SERIES STILL GIVES THE LIMIT
+    if (x < BesselSeries.LIMIT && Number.isNaN(y))
       y = BesselSeries.power(-1 / Math.PI, -order, x, order, 1);
     return (v < 0 && v % 2 !== 0 ? -1 : 1) * y;
   }
 
-  // Y_(-u) = sin(uπ) J_u + cos(uπ) Y_u, WITH u = -v
-  const [j, y]: [number, number] = _Bessel_jy(Math.abs(v), x);
-  const cos: number = MathUtil.cos_pi(v);
-  // AT A HALF-INTEGER ORDER THE Y TERM VANISHES, EVEN WHERE Y HAS OVERFLOWED
-  const value: number =
-    v > 0 ? y : (cos === 0 ? 0 : cos * y) - MathUtil.sin_pi(v) * j;
-  if (
-    x < BesselSeries.LIMIT &&
-    (y === 0 || Number.isNaN(y) || Number.isNaN(value))
-  ) {
-    // THE EVALUATION ABOVE FAILS AS x FALLS: TAKE
+  // Y_(-u) = sin(uπ) J_u + cos(uπ) Y_u, WITH u = -v, BY THE REFLECTION OF
+  // THE EVALUATION
+  const value: number = _Bessel_jy(v, x, false, true)[1];
+  if (x < BesselSeries.LIMIT && Number.isNaN(value)) {
+    // THE EVALUATION REFUSES AN ORDER BEYOND THE LARGEST int, OR A RECURRENCE
+    // OF A MILLION STEPS OR MORE: BELOW x = 1, WHERE Y_v OVERFLOWS, TAKE
     // Y_v = (J_v cos(vπ) - J_(-v)) / sin(vπ) FROM THE SERIES
+    const cos: number = MathUtil.cos_pi(v);
     const sin: number = MathUtil.sin_pi(v);
     return (
       (cos === 0 ? 0 : BesselSeries.evaluate(v, x, -1, cos / sin)) +

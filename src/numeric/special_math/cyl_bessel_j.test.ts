@@ -238,3 +238,117 @@ void test("propagates NaN alongside an infinite argument", () => {
   assert.ok(Number.isNaN(cyl_bessel_j(NaN, Infinity)));
   assert.ok(Number.isNaN(cyl_bessel_j(Infinity, NaN)));
 });
+
+void test("matches reference values where the recurrences run long", () => {
+  // mpmath AT 60 DIGITS, ON THE DOUBLE ARGUMENTS. NEAR A ZERO THE RELATIVE
+  // ERROR IS UNBOUNDED, SO THE ENVELOPE √(2/πx) SETS THE SCALE
+  const cases: [number, number, number][] = [
+    [553, 1.2e6, -6.447936985881957e-4],
+    [1000, 1e6, 6.38565605498111e-4],
+    [20.5, 200, -6.23451457532458e-4],
+  ];
+  for (const [v, x, expected] of cases)
+    assert_close(
+      cyl_bessel_j(v, x),
+      expected,
+      {
+        relative: 2e-15,
+        absolute: 2e-16 * Math.sqrt(2 / (Math.PI * x)),
+      },
+      `J(${v}, ${x})`,
+    );
+  // FROM v = x ON, J_v HAS NO ZERO, SO THE RELATIVE ERROR HOLDS ALONE
+  assert_close(
+    cyl_bessel_j(200, 150),
+    8.057702198396854e-14,
+    { relative: 2e-15 },
+    "J(200, 150)",
+  );
+  // Γ(181) OVERFLOWS, SO THE SERIES PREFIX exp(v ln(x/2) - ln Γ(v+1)) LOSES
+  // ABOUT 342 ULPS, AS IN BOOST'S FORMULA IN DOUBLE
+  assert_close(
+    cyl_bessel_j(180, 20),
+    2.8623399364591777e-150,
+    { relative: 1e-13 },
+    "J(180, 20)",
+  );
+});
+
+void test("leaves the double range with the sign of the limit", () => {
+  assert.equal(cyl_bessel_j(2000, 200), 0);
+  assert.equal(cyl_bessel_j(200, 1.5), 0);
+  assert.equal(cyl_bessel_j(2000, 1.5), 0);
+  // J_(-v) = cos(vπ) J_v - sin(vπ) Y_v, WHERE Y_v OVERFLOWS TO -Infinity
+  for (const [v, x] of [
+    [200.5, 1.5],
+    [200.25, 1.5],
+    [1000.25, 200],
+    [2000.25, 200],
+  ])
+    assert.equal(cyl_bessel_j(-v, x), Infinity, `J(${-v}, ${x})`);
+});
+
+void test("keeps its precision at a subnormal argument whose half rounds", () => {
+  // J_-1/2(x) = √(2/πx) cos(x) AND J_1/2(x) = √(2/πx) sin(x)
+  const x: number = 1.5e-323;
+  const tolerance = { relative: 1e-15 };
+  assert_close(
+    cyl_bessel_j(-0.5, x),
+    Math.sqrt(2 / Math.PI) / Math.sqrt(x),
+    tolerance,
+    `J(-0.5, ${x})`,
+  );
+  assert_close(
+    cyl_bessel_j(0.5, x),
+    Math.sqrt(2 / Math.PI) * Math.sqrt(x),
+    tolerance,
+    `J(0.5, ${x})`,
+  );
+});
+
+void test("survives a continued-fraction numerator that rounds to zero", () => {
+  // NEAR x² = 4(v + 2)(v + 3) A NUMERATOR OF THE CONTINUED FRACTION FOR
+  // J_(v+1) / J_v VANISHES; AT THIS x IT ROUNDS TO EXACTLY ZERO FOR v = 1.5.
+  // THE VALUE BY mpmath AT 60 DIGITS
+  const x: number = 7.937253933193771;
+  assert_close(
+    cyl_bessel_j(1.5, x),
+    0.05911326963390223,
+    { relative: 2e-15 },
+    `J(1.5, ${x})`,
+  );
+});
+
+void test("keeps the power and gamma in the series while gamma is finite", () => {
+  // Γ(171.3) IS FINITE; THE VALUE BY mpmath AT 60 DIGITS
+  assert_close(
+    cyl_bessel_j(170.3, 2),
+    2.9312348731511496e-308,
+    { relative: 1e-15 },
+    "J(170.3, 2)",
+  );
+});
+
+void test("gives up where a recurrence would take a million steps", () => {
+  // WHERE BOOST REPORTS AN EVALUATION ERROR
+  assert.ok(Number.isNaN(cyl_bessel_j(1e6, 1e6)));
+  assert.ok(Number.isNaN(cyl_bessel_j(3e9, 1.5)));
+});
+
+void test("gives up before the continued fraction runs about x terms", () => {
+  // THE RECURRENCE WOULD TAKE 5e6 STEPS, AND CF1 ABOUT 4e8 TERMS, WHICH TOOK
+  // 1.2 s WHEN IT RAN FIRST
+  const start: number = performance.now();
+  assert.ok(Number.isNaN(cyl_bessel_j(5e6, 4e8)));
+  assert.ok(Number.isNaN(cyl_bessel_j(-5e6 - 0.5, 4e8)));
+  assert.ok(performance.now() - start < 500);
+});
+
+void test("returns NaN at a NaN argument without iterating", () => {
+  // A NaN x PASSES EVERY RANGE TEST, AND THE CONTINUED FRACTION CF1 WOULD RUN
+  // ITS 1e8 TERMS: EACH CALL TOOK ABOUT 2 s BEFORE THE GUARD
+  const start: number = performance.now();
+  for (const v of [2, -2.5, 20.5])
+    assert.ok(Number.isNaN(cyl_bessel_j(v, NaN)), `J(${v}, NaN)`);
+  assert.ok(performance.now() - start < 1000);
+});

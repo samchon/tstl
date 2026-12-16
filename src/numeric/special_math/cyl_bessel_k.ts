@@ -13,18 +13,19 @@ import { _Bessel_ik } from "../../internal/numeric/_Bessel_ik";
 /**
  * Evaluate the modified cylindrical Bessel function of the second kind `K_n`.
  *
- * A negative `n` uses `K_n = K_(-n)`. TSTL throws for `x <= 0`: C++ reports a
- * domain error for `x < 0` and accepts `x = 0`, where `K_n` is infinite.
+ * Ports Boost.Math's `bessel_ik`: the first terms of the asymptotic expansion
+ * for `x` large beside `n`, and otherwise Temme's series up to `x = 2` or
+ * Steed's continued fraction above it, with a recurrence over the order.
+ * Where `e^(-x)` leaves the range of a double, the evaluation carries
+ * `e^x K_n(x)` scaled by powers of two. A negative `n` uses `K_n = K_(-n)`.
+ * TSTL throws for `x <= 0`: C++ reports a domain error for `x < 0` and accepts
+ * `x = 0`, where `K_n` is infinite.
  *
  * The result is `0` for `x = Infinity` with a finite `n`, `Infinity` for an
  * infinite `n` with a finite `x`, and `NaN` for both infinite. From `x = 1` it
- * is `NaN` for `|n| >= 1e6 + 1/2`, except where `x >= 1000` and `n² < x`. C++
- * leaves `n >= 128` implementation-defined.
- *
- * From `x = 2` the evaluation carries `e^(-x) I_n(x)` and `e^x K_n(x)`, except
- * where `x >= 1000` and `n² < x`. Where either leaves the range of a double,
- * the result is wrong: `cyl_bessel_k(1000, 500)` is `Infinity` instead of
- * about `e^322`, and `cyl_bessel_k(1e5, 1e5)` is `NaN` instead of `0`.
+ * is `NaN`, where Boost reports a rounding error, for `|n|` beyond
+ * `2^31 - 1`. The recurrence takes about `|n|` steps. C++ leaves `n >= 128`
+ * implementation-defined.
  *
  * C++ returns `NaN` for every `NaN` argument. TSTL still throws for a `NaN`
  * `n` with `x <= 0`.
@@ -32,6 +33,7 @@ import { _Bessel_ik } from "../../internal/numeric/_Bessel_ik";
  * @param n Order.
  * @param x Argument, positive.
  * @throws {@link InvalidArgument} when `x <= 0`.
+ * @see https://github.com/boostorg/math/blob/boost-1.93.0/include/boost/math/special_functions/detail/bessel_ik.hpp
  * @see https://en.wikipedia.org/wiki/Bessel_function#Modified_Bessel_functions:_I.CE.B1_.2C_K.CE.B1
  * @see https://dlmf.nist.gov/10.27.E3
  */
@@ -48,11 +50,10 @@ export function cyl_bessel_k(n: number, x: number): number {
 
   // K_(-v) = K_v
   const v: number = Math.abs(n);
-  const k: number = _Bessel_ik(v, x)[1];
-  // K HAS NO ROOT: BELOW x = 1 A ZERO OR NaN IS A FAILURE OF THE EVALUATION
-  // ABOVE AS x FALLS. IT NEVER FAILS FOR K_0, WHOSE TEMME SERIES HOLDS DOWN
-  // TO THE SMALLEST x
-  if (!(x < BesselSeries.LIMIT && (k === 0 || Number.isNaN(k)))) return k;
+  const k: number = _Bessel_ik(v, x, false)[1];
+  // THE EVALUATION REFUSES AN ORDER BEYOND THE LARGEST int: BELOW x = 1,
+  // WHERE K_v OVERFLOWS, THE SERIES STILL GIVES THE LIMIT
+  if (!(x < BesselSeries.LIMIT && Number.isNaN(k))) return k;
   // K_n(x) ~ Γ(n) (2/x)^n / 2, THE REST SMALLER BY A FACTOR OF x²
   else if (Number.isInteger(v)) return BesselSeries.power(0.5, -v, x, v, 1);
 
