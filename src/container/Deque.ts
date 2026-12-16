@@ -472,7 +472,7 @@ export class Deque<T>
    * Takes time linear in the length of the first row, where
    * `std::deque::pop_front` takes constant time. C++ leaves popping an empty
    * deque undefined. Iterators keep their indexes, so each designates the
-   * element following its former one.
+   * element following its former one, or lies past the end.
    *
    * @throws {@link OutOfRange} when the deque is empty.
    */
@@ -806,7 +806,7 @@ export namespace Deque {
   export const ROW_SIZE = 8;
 
   /**
-   * Capacity of a new or cleared deque.
+   * Capacity that `clear()` resets to and that every constructor starts from.
    */
   export const MIN_CAPACITY = 36;
 

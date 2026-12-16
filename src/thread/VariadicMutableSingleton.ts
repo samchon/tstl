@@ -90,8 +90,10 @@ export class VariadicMutableSingleton<T, Args extends any[]> {
   /**
    * Discard the values of every argument list.
    *
-   * Runs without waiting for the loads and writes in progress. Those still
-   * settle their promises, but their values are not kept.
+   * Runs at once, without waiting for the reads, loads and writes requested
+   * earlier. Those still settle their promises, but the values they load or
+   * store are not kept. A later `get()` loads again, even while an earlier load
+   * of the same argument list still runs.
    */
   public clear(): Promise<void>;
   /**

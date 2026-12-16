@@ -23,8 +23,8 @@ import { sort_heap } from "./sort_heap";
  * Equivalent elements may change their relative order. The order of the
  * elements left in `[middle, last)` is unspecified.
  *
- * Performs `O(N log M)` comparisons, where N is the length of `[first, last)`
- * and M that of `[first, middle)`.
+ * Performs `O(N log max(M, 2))` comparisons, where N is the length of
+ * `[first, last)` and M that of `[first, middle)`.
  *
  * @param first Start of the range.
  * @param middle End of the part to sort.

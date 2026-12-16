@@ -12,7 +12,10 @@ import { ErrorCondition } from "./ErrorCondition";
 /**
  * Platform-specific error value with the category that defines it.
  *
- * Port of C++ `std::error_code`.
+ * Port of C++ `std::error_code`. It defines no `equals()`, `less()` or
+ * `hashCode()`, so {@link equal_to}, {@link less} and {@link hash} compare and
+ * hash error codes by identity, where C++ compares and hashes their category
+ * and value.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */

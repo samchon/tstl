@@ -81,7 +81,8 @@ export namespace SharedLock {
    * error of `mutex.unlock_shared()` replaces one of `closure`.
    *
    * @param mutex Lock to acquire.
-   * @param ms Maximum wait for the lock in milliseconds.
+   * @param ms Maximum wait for the lock in milliseconds, in the domain that
+   * `mutex.try_lock_shared_for()` accepts.
    * @param closure Callback to run while the lock is held.
    * @returns Promise resolving to `false` without running `closure` when the
    * time elapses first, or to `true` after `closure` completes and the lock is
@@ -109,7 +110,8 @@ export namespace SharedLock {
    * error of `mutex.unlock_shared()` replaces one of `closure`.
    *
    * @param mutex Lock to acquire.
-   * @param at Deadline for the lock on the system clock.
+   * @param at Deadline for the lock on the system clock, in the domain that
+   * `mutex.try_lock_shared_until()` accepts.
    * @param closure Callback to run while the lock is held.
    * @returns Promise resolving to `false` without running `closure` when the
    * deadline passes first, or to `true` after `closure` completes and the

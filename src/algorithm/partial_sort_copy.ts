@@ -29,7 +29,8 @@ import { sort_heap } from "./sort_heap";
  * order. The output range must not overlap the input.
  * `std::partial_sort_copy` requires random-access output iterators.
  *
- * Performs `O(N log min(N, M))` comparisons with `O(min(N, M))` extra storage.
+ * Performs `O(N log max(min(N, M), 2))` comparisons with `O(min(N, M))` extra
+ * storage.
  *
  * @param first Start of the input range.
  * @param last End of the input range.

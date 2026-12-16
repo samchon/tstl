@@ -156,7 +156,7 @@ export abstract class UniqueMap<
    * nothing when an equivalent key is present, and `hint` must be an iterator
    * of this map in `[begin(), end()]` that was not erased. A `pair` with a
    * `next` method, such as a map iterator, makes the call insert the range
-   * `[hint, pair)` instead.
+   * `[hint, pair)` and return `undefined` instead.
    *
    * @param hint Position the new entry is suggested to precede.
    * @param pair Key and mapped value of the new entry.

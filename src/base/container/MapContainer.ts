@@ -302,7 +302,7 @@ export abstract class MapContainer<
    * Does what `emplace_hint(hint, pair.first, pair.second)` does, so `hint`
    * must be an iterator of this map in `[begin(), end()]` that was not erased.
    * A `pair` with a `next` method, such as a map iterator, makes the call
-   * insert the range `[hint, pair)` instead.
+   * insert the range `[hint, pair)` and return `undefined` instead.
    *
    * @param hint Position the new entry is suggested to precede.
    * @param pair Key and mapped value of the new entry.

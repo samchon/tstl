@@ -21,7 +21,8 @@ import { IForwardContainer } from "../container/IForwardContainer";
  * `std::ranges::partial_sort_copy` requires a random-access output range and
  * also returns the end of the input range.
  *
- * Performs `O(N log min(N, M))` comparisons with `O(min(N, M))` extra storage.
+ * Performs `O(N log max(min(N, M), 2))` comparisons with `O(min(N, M))` extra
+ * storage.
  *
  * @param range Range to copy from.
  * @param output Range to write to.

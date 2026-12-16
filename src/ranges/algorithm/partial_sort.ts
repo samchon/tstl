@@ -20,8 +20,8 @@ import { IRandomAccessContainer } from "../container/IRandomAccessContainer";
  * elements from `middle` on is unspecified. `std::ranges::partial_sort`
  * returns the end of the range.
  *
- * Performs `O(N log M)` comparisons, where N is the length of `range` and M the
- * number of elements before `middle`.
+ * Performs `O(N log max(M, 2))` comparisons, where N is the length of `range`
+ * and M the number of elements before `middle`.
  *
  * @param range Range to sort partially.
  * @param middle Position in `range` that ends the part to sort.
