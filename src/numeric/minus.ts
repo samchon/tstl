@@ -5,7 +5,6 @@
  * @module std
  */
 //================================================================
-import { ComputableParam } from "../internal/numeric/ComputableParam";
 import { IComputable } from "./IComputable";
 
 /**
@@ -16,11 +15,10 @@ import { IComputable } from "./IComputable";
  * @param x Left operand.
  * @param y Right operand.
  */
-export function minus<
-  X extends ComputableParam<Y, Ret, "minus">,
-  Y = X,
-  Ret = X,
->(x: X, y: Y): Ret {
+export function minus<X extends Param<Y, Ret, "minus">, Y = X, Ret = X>(
+  x: X,
+  y: Y,
+): Ret {
   const computable: Partial<IComputable<Y, Ret>> = x as Partial<
     IComputable<Y, Ret>
   >;
@@ -29,3 +27,10 @@ export function minus<
   // WITHOUT THE METHOD, BOTH OPERANDS ARE NUMBERS
   return ((x as number) - (y as number)) as Ret;
 }
+
+/**
+ * Left operand type: a number, or an object with the method named `Key`.
+ */
+type Param<Y, Ret, Key extends keyof IComputable<Y, Ret>> =
+  | number
+  | Pick<IComputable<Y, Ret>, Key>;

@@ -46,3 +46,12 @@ void test("retries a tuple whose factory threw", () => {
   assert.throws(() => singleton.get(4), { message: "factory" });
   assert.equal(singleton.get(4), 4);
 });
+
+void test("returns the previous value to a factory that calls get()", () => {
+  const singleton: VariadicTimedSingleton<unknown[], [number]> =
+    new VariadicTimedSingleton(100, (x: number): unknown[] => [
+      x,
+      singleton.get(x),
+    ]);
+  assert.deepEqual(singleton.get(1), [1, null]);
+});

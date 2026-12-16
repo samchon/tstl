@@ -14,11 +14,15 @@ import { InvalidArgument } from "../../exception/InvalidArgument";
  * `cos(phi)`. Every elliptic integral is odd in `phi` and gains its complete
  * value twice over each half turn, so `I(mπ + r) = 2m I(π/2) + I(r)`.
  *
+ * A `NaN` amplitude gives `0` and `-Infinity` gives `NaN`. `Infinity` gives
+ * `Infinity` when `k` and `characteristic` are finite, and `NaN` otherwise.
+ *
  * @param func Name of the public function, for the error message.
  * @param k Elliptic modulus.
  * @param phi Amplitude in radians.
  * @param integral Integral from `0` to an amplitude in `[-π/2, π/2]`, given
  * that amplitude's sine and cosine.
+ * @param characteristic Characteristic of the third kind, `0` for the others.
  * @returns The integral from `0` to `phi`.
  * @throws {@link InvalidArgument} when `|k| > 1`.
  */
@@ -27,6 +31,7 @@ export function _Ellint_post_process(
   k: number,
   phi: number,
   integral: (sin: number, cos: number) => number,
+  characteristic: number = 0,
 ): number {
   if (Math.abs(k) > 1)
     throw new InvalidArgument(
@@ -34,11 +39,13 @@ export function _Ellint_post_process(
     );
 
   if (Math.abs(phi) <= Math.PI / 2) return _Reduced(phi, integral);
+  // THE INTEGRAND AT 0 IS 1 FOR FINITE ARGUMENTS, AND NaN OTHERWISE
+  else if (phi === Infinity)
+    return k * 0 === 0 && characteristic * 0 === 0 ? Infinity : NaN;
+  else if (!(phi > -Infinity)) return phi === -Infinity ? NaN : 0;
 
   const turns: number = Math.round(phi / Math.PI);
-  // AN INFINITE AMPLITUDE LEAVES NO REMAINDER (∞ - ∞ WOULD BE NaN): ITS
-  // LIMIT IS CARRIED BY THE TURNS ALONE
-  const remainder: number = Number.isFinite(phi) ? phi - turns * Math.PI : 0;
+  const remainder: number = phi - turns * Math.PI;
   return 2 * turns * integral(1, 0) + _Reduced(remainder, integral);
 }
 

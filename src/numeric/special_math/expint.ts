@@ -15,7 +15,8 @@ import { MathUtil } from "../../internal/numeric/MathUtil";
  * series of `E1` up to `t = 1` and its continued fraction beyond.
  *
  * @param x Argument.
- * @returns `Ei(x)`, `-Infinity` at zero.
+ * @returns `Ei(x)`: `-Infinity` for `-3.123222048739076e-309 < x <= 0`, and
+ * `NaN` for `x <= -2.0092813275152206e282`, `-Infinity` included.
  * @see M. Abramowitz and I. A. Stegun, "Handbook of Mathematical Functions",
  * formulas 5.1.10, 5.1.11 and 5.1.22.
  * @see https://dlmf.nist.gov/6.12.E2
@@ -23,8 +24,8 @@ import { MathUtil } from "../../internal/numeric/MathUtil";
 export function expint(x: number): number {
   if (x === 0) return -Infinity;
   else if (x === Infinity) return Infinity;
-  else if (x === -Infinity) return 0;
-  else if (x < 0) return -_E1(-x);
+  else if (x <= NAN_LIMIT) return NaN;
+  else if (x < 0) return x > POLE_LIMIT ? -Infinity : -_E1(-x);
   else if (x > ASYMPTOTIC_LIMIT) return _Ei_asymptotic(x);
   else return _Ei_series(x);
 }
@@ -121,3 +122,13 @@ const TINY: number = 1e-300;
  * Argument above which the asymptotic series reaches double precision.
  */
 const ASYMPTOTIC_LIMIT: number = 50;
+
+/**
+ * Argument at and below which the result is `NaN`.
+ */
+const NAN_LIMIT: number = -2.0092813275152206e282;
+
+/**
+ * Negative argument above which the result is `-Infinity`.
+ */
+const POLE_LIMIT: number = -3.123222048739076e-309;

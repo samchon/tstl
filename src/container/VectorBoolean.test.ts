@@ -68,3 +68,8 @@ void test("flips every element and swaps or copies storage", () => {
   assert.equal(copy.begin().source(), copy);
   assert.deepEqual(new VectorBoolean(3, true).toJSON(), [true, true, true]);
 });
+
+void test("builds an empty vector from one argument other than an array or vector", () => {
+  assert.deepEqual(new VectorBoolean(5 as never).toJSON(), []);
+  assert.deepEqual(new VectorBoolean(undefined as never).toJSON(), []);
+});

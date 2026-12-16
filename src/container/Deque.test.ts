@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
 
+import { InvalidArgument } from "../exception/InvalidArgument";
 import { SeededRandom } from "../internal/test/SeededRandom";
 import { exercise_linear_container } from "../internal/test/exercise_linear_container";
 import { Deque } from "./Deque";
@@ -32,6 +33,48 @@ void test("resizes to zero and reserves without changing contents", () => {
     deque.toJSON(),
     new Array<number>(100).fill(0).map((_, i) => i),
   );
+});
+
+void test("rounds resize() counts down and rejects a nonzero one below 1", () => {
+  const deque: Deque<number> = new Deque([1, 2, 3, 4]);
+  deque.resize(2.7);
+  assert.deepEqual(deque.toJSON(), [1, 2]);
+  assert.throws(() => deque.resize(-1), {
+    name: "InvalidArgument",
+    message: "Error on Deque.resize(): n must be positive integer -> (n = -1)",
+  });
+  assert.throws(() => deque.resize(0.5), /\(n = 0\)/);
+  assert.deepEqual(deque.toJSON(), [1, 2]);
+});
+
+void test("rebuilds reserve() to a rounded capacity above size()", () => {
+  const deque: Deque<number> = new Deque([1, 2, 3]);
+  deque.reserve(50.5);
+  assert.equal(deque.capacity(), 50);
+
+  // A CAPACITY BETWEEN size() AND capacity() REDUCES IT
+  deque.reserve(10);
+  assert.equal(deque.capacity(), 10);
+
+  // UP TO size(), THE CAPACITY STAYS
+  deque.reserve(0);
+  deque.reserve(2.7);
+  deque.reserve(3);
+  assert.equal(deque.capacity(), 10);
+
+  assert.throws(() => deque.reserve(-5), {
+    name: "InvalidArgument",
+    message: "Error on Deque.reserve(): n must be positive integer -> (n = -5)",
+  });
+  assert.throws(() => deque.reserve(0.5), InvalidArgument);
+  assert.deepEqual(deque.toJSON(), [1, 2, 3]);
+  assert.ok(Object.getOwnPropertyNames(Deque).includes("_Emend"));
+});
+
+void test("leaves a deque built from one non-array argument without rows", () => {
+  const deque: Deque<number> = new Deque(5 as never);
+  assert.equal(deque.size(), undefined);
+  assert.throws(() => deque.push_back(1), TypeError);
 });
 
 void test("keeps a for-of pass consistent when the ends grow", () => {

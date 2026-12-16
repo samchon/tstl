@@ -30,11 +30,11 @@ void test("returns the first pair of positions that differ", () => {
   assert.deepEqual([differs.first.index(), differs.second.index()], [1, 1]);
 });
 
-void test("reads the ranges predicate result by truthiness", () => {
+void test("stops the ranges form only on a predicate result of false", () => {
   const found = ranges.mismatch(
     [1, 2],
     [1, 3, 4],
     truthy((a: number, b: number) => (a === b ? 1 : 0)),
   );
-  assert.deepEqual([found.first.index(), found.second.index()], [1, 1]);
+  assert.deepEqual([found.first.index(), found.second.index()], [2, 2]);
 });

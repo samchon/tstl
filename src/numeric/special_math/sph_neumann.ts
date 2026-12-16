@@ -16,8 +16,7 @@ import { cyl_neumann } from "./cyl_neumann";
  *
  * C++ takes an unsigned `n`. TSTL neither rounds nor checks it, so a negative
  * or fractional `n` goes into the same formula: `sph_neumann(-1, 1)` is
- * `sin(1)`. A `NaN` `n` gives `0` for `x = Infinity`, where C++ has no `NaN`
- * degree.
+ * `sin(1)`. An infinite `n` or `x` gives `NaN`, as `x >= 1e15` does.
  *
  * TSTL throws for `x <= 0`: C++ reports a domain error for `x < 0` and
  * accepts `x = 0`, where `y_n` is infinite.

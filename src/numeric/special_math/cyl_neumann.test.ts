@@ -58,10 +58,31 @@ void test("keeps its precision at tiny arguments", () => {
   }
 });
 
-void test("overflows to -Infinity instead of NaN", () => {
-  assert.equal(cyl_neumann(200, 1), -Infinity);
+void test("overflows to a zero at an integer order", () => {
+  assert.ok(Object.is(cyl_neumann(200, 1), 0));
+  assert.ok(Object.is(cyl_neumann(2, 1e-200), -0));
+  assert.ok(Object.is(cyl_neumann(1, 1e-320), 0));
+  assert.ok(Number.isNaN(cyl_neumann(0, 5e-324)));
   // Y_(-200.5) = J_200.5, WHICH UNDERFLOWS; ITS cos(200.5π) Y_200.5 TERM IS 0 · ∞
   assert.equal(cyl_neumann(-200.5, 1), 0);
+});
+
+void test("takes a failed evaluation near zero from the first kind", () => {
+  assert.equal(cyl_neumann(0.5, 1e-310), -7.97884560802847e154);
+  assert.equal(cyl_neumann(2.5, 1e-310), -Infinity);
+  assert.equal(cyl_neumann(-3.3, 1e-300), Infinity);
+  assert_close(
+    cyl_neumann(0.9, 1e-310),
+    -6.347518247734274e278,
+    { relative: 1e-14 },
+    "Y(0.9, 1e-310)",
+  );
+  assert_close(
+    cyl_neumann(-0.9, 1e-310),
+    6.036848591810076e278,
+    { relative: 1e-14 },
+    "Y(-0.9, 1e-310)",
+  );
 });
 
 void test("matches published values at integer orders", () => {
@@ -83,15 +104,16 @@ void test("matches the Boost.Math fixture", () => {
 });
 
 void test("requires a positive argument", () => {
-  assert.equal(cyl_neumann(1, Infinity), 0);
+  assert.ok(Number.isNaN(cyl_neumann(1, Infinity)));
+  assert.ok(Number.isNaN(cyl_neumann(1, 1e15)));
   assert.ok(Number.isNaN(cyl_neumann(1, NaN)));
   assert.ok(Number.isNaN(cyl_neumann(NaN, 1)));
   assert.throws(() => cyl_neumann(1, 0), InvalidArgument);
 });
 
-void test("diverges at an infinite order and gives up on an order out of reach", () => {
-  assert.equal(cyl_neumann(Infinity, 2.5), -Infinity);
-  // THE RECURRENCES WOULD TAKE 1e300 STEPS; AT -Infinity Y HAS NO LIMIT
+void test("gives up on an infinite order or one out of reach", () => {
+  assert.ok(Number.isNaN(cyl_neumann(Infinity, 2.5)));
+  // THE RECURRENCES WOULD TAKE 1e300 STEPS
   assert.ok(Number.isNaN(cyl_neumann(1e300, 2.5)));
   assert.ok(Number.isNaN(cyl_neumann(-Infinity, 2.5)));
 });

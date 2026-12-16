@@ -43,6 +43,12 @@ void test("propagates NaN", () => {
   assert.ok(Number.isNaN(assoc_legendre(NaN, 0, 0.5)));
   assert.ok(Number.isNaN(assoc_legendre(2, NaN, 0.5)));
   assert.ok(Number.isNaN(assoc_legendre(2, 1, NaN)));
+  assert.ok(Number.isNaN(assoc_legendre(0, NaN, 0.5)));
+  assert.ok(Number.isNaN(assoc_legendre(1, 1_000_000, NaN)));
+});
+
+void test("keeps a large degree finite", () => {
+  assert.equal(assoc_legendre(100000, 0, 0.5), -0.0019171627205303101);
 });
 
 void test("matches the Boost.Math fixture", () => {

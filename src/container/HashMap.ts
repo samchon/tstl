@@ -26,10 +26,10 @@ import { Pair } from "../utility/Pair";
  * without a hint appends the new entry to the traversal order; insertion
  * with a hint places it before the hint. C++ leaves the order unspecified.
  * Lookup, insertion and erasure of one entry take average constant and
- * worst-case linear time. Unlike C++, a rehash invalidates no iterator except
- * bucket iterators, so any other iterator stays valid until its entry is
- * erased. Its iterators are bidirectional, so it also offers `rbegin()` and
- * `rend()`, where C++ has forward iterators.
+ * worst-case linear time. Unlike C++, a rehash invalidates no iterator, but
+ * bucket iterators stop following their bucket, so any other iterator stays
+ * valid until its entry is erased. Its iterators are bidirectional, so it
+ * also offers `rbegin()` and `rend()`, where C++ has forward iterators.
  *
  * The hash function must give equivalent keys equal finite hashes, and the
  * hash of a stored key must not change.
@@ -203,7 +203,7 @@ export class HashMap<Key, T>
   public begin(index: number): HashMap.Iterator<Key, T>;
   public begin(index: number | null = null): HashMap.Iterator<Key, T> {
     if (index === null) return super.begin();
-    else return BucketIterator.create(this.buckets_, index, super.end(), false);
+    else return BucketIterator.begin(this.buckets_, index, super.end());
   }
 
   /**
@@ -216,7 +216,7 @@ export class HashMap<Key, T>
   public end(index: number): HashMap.Iterator<Key, T>;
   public end(index: number | null = null): HashMap.Iterator<Key, T> {
     if (index === null) return super.end();
-    else return BucketIterator.create(this.buckets_, index, super.end(), true);
+    else return BucketIterator.end(this.buckets_, index, super.end());
   }
 
   /**
@@ -227,16 +227,14 @@ export class HashMap<Key, T>
    */
   public rbegin(): HashMap.ReverseIterator<Key, T>;
   /**
-   * Get a reverse bucket iterator to the last entry of bucket `index`.
+   * Get a reverse iterator to the last entry of bucket `index`.
    *
    * Not in C++, whose bucket iterators are forward iterators. It traverses
-   * the bucket backward, over the bucket iterators that `begin(index)`
-   * describes.
+   * the entries before it in reverse traversal order, which include the
+   * entries of other buckets. Bucket `index` must exist and hold an entry.
    *
    * @param index Index of the bucket.
    * @returns Reverse iterator whose base is `end(index)`.
-   * @throws {@link OutOfRange} when `index` is not an integer in
-   * `[0, bucket_count())`.
    */
   public rbegin(index: number): HashMap.ReverseIterator<Key, T>;
   public rbegin(index: number | null = null): HashMap.ReverseIterator<Key, T> {
@@ -248,14 +246,13 @@ export class HashMap<Key, T>
    */
   public rend(): HashMap.ReverseIterator<Key, T>;
   /**
-   * Get the reverse bucket iterator before the first entry of bucket `index`.
+   * Get the reverse iterator before the first entry of bucket `index`.
    *
-   * Not in C++, whose bucket iterators are forward iterators.
+   * Not in C++, whose bucket iterators are forward iterators. Bucket `index`
+   * must exist and hold an entry.
    *
    * @param index Index of the bucket.
    * @returns Reverse iterator whose base is `begin(index)`.
-   * @throws {@link OutOfRange} when `index` is not an integer in
-   * `[0, bucket_count())`.
    */
   public rend(index: number): HashMap.ReverseIterator<Key, T>;
   public rend(index: number | null = null): HashMap.ReverseIterator<Key, T> {
@@ -275,15 +272,12 @@ export class HashMap<Key, T>
   /**
    * Count the entries in bucket `index`.
    *
-   * C++ leaves an index out of range undefined.
+   * Bucket `index` must exist.
    *
    * @param index Index of the bucket.
-   * @throws {@link OutOfRange} when `index` is not an integer in
-   * `[0, bucket_count())`.
    */
   public bucket_size(index: number): number {
-    return BucketIterator.bucket(this.buckets_, index, this, "bucket_size")
-      .length;
+    return this.buckets_.at(index).length;
   }
 
   /**

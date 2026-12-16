@@ -17,13 +17,19 @@ import { _Ellint_post_process } from "../../internal/numeric/_Ellint_post_proces
  * `2m Π(v, k) + Π(v; r, k)`, where the complete integral `Π(v, k)` is its
  * Cauchy principal value for `v > 1`.
  *
- * For arguments the call accepts, the result is `NaN` instead of an infinity
- * where the integral diverges: at `|k| = 1` and `|phi| >= π/2` when
- * `-1 <= v <= 0` or `v > 1`, and at `|k| = 1` or `v = 1` for a positive `phi`
- * whose computed `r` is exactly `-π/2`, as for `phi = 3π/2`. At
+ * At `|k| = 1` and `|phi| = π/2` the result is the `Infinity` of the sign of
+ * `phi` for every `v` but `-Infinity`. Elsewhere, for arguments the call
+ * accepts, the result is `NaN` instead of an infinity where the integral
+ * diverges: at `|k| = 1` and `|phi| > π/2` when `-1 <= v <= 0` or `v > 1`,
+ * and at `|k| = 1` or `v = 1` for a positive `phi` whose computed `r` is
+ * exactly `-π/2`, as for `phi = 3π/2`. At
  * `v = 1 / sin²(phi)`, where the integral diverges too, the result depends on
  * rounding: it is `5.94` for `k = 0.5` and `phi = 0.3`, and other amplitudes
  * give `±Infinity` or another finite value of either sign.
+ *
+ * At `v = -Infinity` the result is `NaN` for `phi >= 2.4704e-319`, and `-0`
+ * for a finite negative `phi` when `|k| < 1`. An infinite `phi` gives `NaN`,
+ * except `Infinity` for `phi = Infinity` with finite `k` and `v`.
  *
  * Where C++ reports a domain error, for `|k| > 1`, TSTL throws. TSTL also
  * throws for `v > 1 / sin²(phi)`, computed from the given `phi`; C++ states no
@@ -31,7 +37,7 @@ import { _Ellint_post_process } from "../../internal/numeric/_Ellint_post_proces
  *
  * C++ returns `NaN` for every `NaN` argument. TSTL still throws for `|k| > 1`
  * with a `NaN` `v` or `phi`, and for `v > 1 / sin²(phi)` with a `NaN` `k`. It
- * returns `0` for a `NaN` `k` or `v` with `phi = 0`.
+ * returns `0` for a `NaN` `phi`, and for a `NaN` `k` or `v` with `phi = 0`.
  *
  * @param k Modulus in `[-1, 1]`.
  * @param v Characteristic, at most `1 / sin²(phi)`.
@@ -48,11 +54,28 @@ export function ellint_3(k: number, v: number, phi: number): number {
       `Error on std.ellint_3(): must be v < (1 / sin^2(phi)) -> (v = ${v}, 1 / sin^2(phi) = ${predicator}).`,
     );
 
-  return _Ellint_post_process("ellint_3", k, phi, (sin, cos) =>
-    // THE VALIDATION LEAVES 1 - v sin² < 0 ONLY TO THE COMPLETE INTEGRAL
-    1 - v * sin * sin < 0
-      ? _Complete_principal_value(k, v)
-      : _Pi(k, v, sin, cos),
+  // AT |k| = 1 THE COMPLETE INTEGRAL DIVERGES FOR EVERY FINITE v
+  if (k * k === 1 && Math.abs(phi) === Math.PI / 2 && v > -Infinity && v <= 1)
+    return Math.sign(phi) * Infinity;
+  else if (
+    v === -Infinity &&
+    k * k <= 1 &&
+    (phi >= NAN_LIMIT || (phi < 0 && phi > -Infinity && k * k < 1))
+  )
+    // THE INTEGRAND VANISHES WHERE sin² > 0 BUT IS NaN AT sin = 0, WHERE
+    // THE INTEGRATION OF A POSITIVE AMPLITUDE STARTS
+    return phi > 0 ? NaN : -0;
+
+  return _Ellint_post_process(
+    "ellint_3",
+    k,
+    phi,
+    (sin, cos) =>
+      // THE VALIDATION LEAVES 1 - v sin² < 0 ONLY TO THE COMPLETE INTEGRAL
+      1 - v * sin * sin < 0
+        ? _Complete_principal_value(k, v)
+        : _Pi(k, v, sin, cos),
+    v,
   );
 }
 
@@ -103,3 +126,8 @@ function _Pi(k: number, v: number, sin: number, cos: number): number {
 function _Complete_principal_value(k: number, v: number): number {
   return _Pi(k, 0, 1, 0) - _Pi(k, (k * k) / v, 1, 0);
 }
+
+/**
+ * Smallest positive amplitude at which `v = -Infinity` gives `NaN`.
+ */
+const NAN_LIMIT: number = 2.4704e-319;

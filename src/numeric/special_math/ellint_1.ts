@@ -17,8 +17,12 @@ import { _Ellint_post_process } from "../../internal/numeric/_Ellint_post_proces
  * a positive `phi` whose computed `r` is exactly `-π/2`, as for `phi = 3π/2`.
  * Where C++ reports a domain error, for `|k| > 1`, TSTL throws.
  *
+ * An infinite `phi` gives `NaN`, except `Infinity` for `phi = Infinity` with a
+ * finite `k`.
+ *
  * C++ returns `NaN` for every `NaN` argument. TSTL still throws for `|k| > 1`
- * with a `NaN` `phi`, and returns `0` for a `NaN` `k` with `phi = 0`.
+ * with a `NaN` `phi`, and returns `0` for a `NaN` `phi`, and for a `NaN` `k`
+ * with `phi = 0`.
  *
  * @param k Modulus in `[-1, 1]`.
  * @param phi Amplitude in radians.

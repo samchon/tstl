@@ -57,12 +57,14 @@ void test("rejects a modulus beyond one", () => {
   assert.throws(() => ellint_1(1.1, 1), InvalidArgument);
 });
 
-void test("propagates NaN from the modulus or the amplitude", () => {
+void test("propagates NaN from the modulus, but not from the amplitude", () => {
   assert.ok(Number.isNaN(ellint_1(NaN, 1)));
-  assert.ok(Number.isNaN(ellint_1(0.5, NaN)));
+  assert.equal(ellint_1(0.5, NaN), 0);
 });
 
-void test("diverges with an infinite amplitude", () => {
+void test("diverges only with a positive infinite amplitude", () => {
   assert.equal(ellint_1(0.5, Infinity), Infinity);
-  assert.equal(ellint_1(0.5, -Infinity), -Infinity);
+  assert.equal(ellint_1(1, Infinity), Infinity);
+  assert.ok(Number.isNaN(ellint_1(0.5, -Infinity)));
+  assert.ok(Number.isNaN(ellint_1(NaN, Infinity)));
 });

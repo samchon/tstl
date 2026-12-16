@@ -5,6 +5,7 @@
  * @module std.base
  */
 //================================================================
+import { ScatteredEquivalents } from "../../internal/container/associative/ScatteredEquivalents";
 import { _Insert_arguments } from "../../internal/container/associative/_Insert_arguments";
 import { IForwardIterator } from "../../iterator/IForwardIterator";
 import { SetContainer } from "./SetContainer";
@@ -12,8 +13,9 @@ import { SetContainer } from "./SetContainer";
 /**
  * Base class for sets that permit multiple elements with equivalent keys.
  *
- * Elements with equivalent keys are adjacent in traversal order, in the order
- * of their insertion.
+ * In a tree or flat set, elements with equivalent keys are adjacent in
+ * traversal order, in the order of their insertion. A hash set keeps the
+ * traversal order of the insertions, so such elements can be apart.
  *
  * @template Source Derived set type.
  *
@@ -29,17 +31,16 @@ export abstract class MultiSet<
         INSERT
     --------------------------------------------------------- */
   /**
-   * Insert an element after the elements with equivalent keys.
+   * Insert an element.
    *
-   * A tree or flat set inserts the element at its sorted position. A hash set
-   * appends an element without an equivalent key to the end of the traversal
-   * order. Takes `O(log N)` time in a tree set and linear time in a flat
-   * set. A hash set takes average time linear in the number of elements with
-   * an equivalent key, where C++ takes average constant time.
+   * A tree or flat set inserts the element at its sorted position, after the
+   * elements with equivalent keys. A hash set appends it to the end of the
+   * traversal order. Takes `O(log N)` time in a tree set, linear time in a
+   * flat set, and average constant time in a hash set.
    *
-   * Iterators stay valid, except the bucket iterators whose element a rehash
-   * moves to another bucket, and except in a flat set, where each iterator at
-   * or after the insertion position keeps its index, so it refers to another
+   * Iterators stay valid, except that bucket iterators stop following their
+   * bucket after a rehash, and except in a flat set, where each iterator at or
+   * after the insertion position keeps its index, so it refers to another
    * element or lies at or past the end.
    *
    * @param key Element to insert.
@@ -55,21 +56,18 @@ export abstract class MultiSet<
    * `insert(key)` does. A C++ `multiset` inserts as close before `hint` as the
    * order allows, which includes positions among equivalent elements.
    *
-   * A hash set inserts an element with an equivalent key after the last such
-   * element, ignoring `hint`. It inserts any other element before `hint` in
-   * traversal order. When `hint` and its predecessor have equivalent keys, it
-   * inserts after their run of equivalent elements instead.
+   * A hash set inserts the element before `hint` in traversal order, or before
+   * the element of `hint` when it is a bucket iterator. The end of a bucket
+   * stands for `end()`.
    *
    * `hint` must be an iterator of this set in `[begin(), end()]` that was not
    * erased; otherwise the call can also throw {@link OutOfRange} or a native
    * `TypeError`. A `key` with a `next` method, such as an iterator, makes the
    * call insert the range `[hint, key)` and return `undefined` instead. The
-   * call takes the time of `insert(key)`, plus, in a hash set given a new key,
-   * time linear in the number of elements from `hint` to the end of a run of
-   * equivalent keys that `hint` splits. A C++ `multiset` takes amortized
+   * call takes the time of `insert(key)`. A C++ `multiset` takes amortized
    * constant time when the element goes just before the hint. Iterators stay
-   * valid, except the bucket iterators whose element a rehash moves to another
-   * bucket, and except in a flat set, where each iterator at or after the
+   * valid, except that bucket iterators stop following their bucket after a
+   * rehash, and except in a flat set, where each iterator at or after the
    * insertion position keeps its index, so it refers to another element or lies
    * at or past the end.
    *
@@ -77,9 +75,8 @@ export abstract class MultiSet<
    * @param key Element to insert.
    * @returns An iterator to the inserted element.
    * @throws {@link InvalidArgument} when the set is to insert the element
-   * just before a position that belongs to another set or was erased from a
-   * tree or hash set: `hint`, or in a hash multiset the end of the run of
-   * equivalent keys that `hint` splits.
+   * just before a `hint` that belongs to another set or was erased from a tree
+   * or hash set.
    */
   public insert(hint: IteratorT, key: Key): IteratorT;
 
@@ -122,23 +119,30 @@ export abstract class MultiSet<
   protected abstract _Key_eq(x: Key, y: Key): boolean;
 
   /**
-   * Erase the run of elements with a key equivalent to `key`.
+   * Erase the elements with a key equivalent to `key`.
+   *
+   * Erases the run of such elements that starts at `find(key)`. A hash set
+   * repeats it until `find(key)` returns `end()`, as its equivalent elements
+   * can be apart.
    *
    * @param key Key to search for.
    * @returns The number of erased elements.
    */
   protected _Erase_by_val(key: Key): number {
-    const first: IteratorT = this.find(key);
-    if (first.equals(this.end())) return 0;
+    let ret: number = 0;
+    do {
+      const first: IteratorT = this.find(key);
+      if (first.equals(this.end())) break;
 
-    let last: IteratorT = first.next();
-    let ret: number = 1;
-
-    while (!last.equals(this.end()) && this._Key_eq(key, last.value)) {
-      last = last.next();
+      let last: IteratorT = first.next();
       ++ret;
-    }
-    this._Erase_by_range(first, last);
+
+      while (!last.equals(this.end()) && this._Key_eq(key, last.value)) {
+        last = last.next();
+        ++ret;
+      }
+      this._Erase_by_range(first, last);
+    } while (ScatteredEquivalents.has(this));
     return ret;
   }
 

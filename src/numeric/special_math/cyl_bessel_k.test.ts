@@ -53,15 +53,38 @@ void test("matches the Boost.Math fixture", () => {
 });
 
 void test("requires a positive argument", () => {
-  assert.equal(cyl_bessel_k(1, Infinity), 0);
+  assert.ok(Number.isNaN(cyl_bessel_k(1, Infinity)));
   assert.ok(Number.isNaN(cyl_bessel_k(NaN, 1)));
   assert.ok(Number.isNaN(cyl_bessel_k(1, NaN)));
   assert.throws(() => cyl_bessel_k(1, 0), InvalidArgument);
 });
 
-void test("diverges at an infinite order and gives up on an order out of reach", () => {
-  assert.equal(cyl_bessel_k(Infinity, 2.5), Infinity);
-  assert.equal(cyl_bessel_k(-Infinity, 2.5), Infinity);
+void test("gives up on an infinite order or one out of reach", () => {
+  assert.ok(Number.isNaN(cyl_bessel_k(Infinity, 2.5)));
+  assert.ok(Number.isNaN(cyl_bessel_k(-Infinity, 2.5)));
   // THE RECURRENCES WOULD TAKE 1e300 STEPS
   assert.ok(Number.isNaN(cyl_bessel_k(1e300, 2.5)));
+});
+
+void test("gives a zero of its sign at a subnormal order", () => {
+  assert.ok(Object.is(cyl_bessel_k(5e-324, 0.5), 0));
+  assert.ok(Object.is(cyl_bessel_k(-5e-324, 1), -0));
+  assert.equal(cyl_bessel_k(5e-324, 5e-324), Infinity);
+  assert_close(
+    cyl_bessel_k(5e-324, 100),
+    cyl_bessel_k(0, 100),
+    { relative: 1e-13 },
+    "K(5e-324, 100)",
+  );
+});
+
+void test("takes a failed evaluation near zero from the first kind", () => {
+  assert.equal(cyl_bessel_k(2.5, 1e-310), Infinity);
+  assert.ok(Number.isNaN(cyl_bessel_k(3.3, 5e-324)));
+  assert_close(
+    cyl_bessel_k(0.9, 1e-310),
+    9.970658347804577e278,
+    { relative: 1e-14 },
+    "K(0.9, 1e-310)",
+  );
 });

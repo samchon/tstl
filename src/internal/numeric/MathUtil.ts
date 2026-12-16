@@ -18,6 +18,35 @@ export namespace MathUtil {
   export const MAX_ITERATIONS: number = 1_000_000;
 
   /**
+   * Smallest `x` at which `Γ(x)`, evaluated as `√(2π) t^(x - 1/2) e^-t A(x)`
+   * with `t = x + 6.5` and `A` the Lanczos sum for `g = 7`, overflows to
+   * `Infinity`.
+   *
+   * The results of the gamma functions at their edges follow this
+   * evaluation, whose power overflows before `Γ(x)` does.
+   */
+  export const LANCZOS_OVERFLOW: number = 142.21514253470363;
+
+  /**
+   * Smallest `x` at which the evaluation of {@link LANCZOS_OVERFLOW} gives
+   * `NaN`: `e^-t` underflows to `0` there and meets the infinite power.
+   */
+  export const LANCZOS_NAN: number = 738.6332191019412;
+
+  /**
+   * Argument from which `J`, `Y` and their spherical forms are `NaN`, and
+   * `I_(1/2)` is `Infinity`.
+   */
+  export const BESSEL_LIMIT: number = 1e15;
+
+  /**
+   * Largest order magnitude at which a Bessel function whose evaluation fails
+   * near `x = 0`, where its value overflows, gives `±Infinity`, or a zero for
+   * `Y` at an integer order.
+   */
+  export const BESSEL_ORDER_LIMIT: number = 637;
+
+  /**
    * Evaluate `sin(πx)` without rounding `πx`.
    *
    * The argument is first reduced exactly to `[-1/2, 1/2]`, so the result is

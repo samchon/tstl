@@ -7,6 +7,7 @@ import { SeededRandom } from "../internal/test/SeededRandom";
 import { exercise_linear_container } from "../internal/test/exercise_linear_container";
 import { truthy } from "../internal/test/truthy";
 import { List } from "./List";
+import { Vector } from "./Vector";
 
 interface IEntry {
   key: number;
@@ -239,11 +240,27 @@ void test("sorts an empty and a one-element list into usable lists", () => {
   assert.equal(single.end().prev().prev().prev(), single.begin());
 });
 
-void test("reads the predicate results by truthiness", () => {
+void test("erases only on a predicate result of true", () => {
   const odd: List<number> = new List([1, 2, 3]);
   odd.remove_if(truthy((x: number) => x % 2));
-  assert.deepEqual(odd.toJSON(), [2]);
+  assert.deepEqual(odd.toJSON(), [1, 2, 3]);
   const repeated: List<number> = new List([1, 1, 2]);
   repeated.unique(truthy((x: number, y: number) => (x === y ? 1 : 0)));
-  assert.deepEqual(repeated.toJSON(), [1, 2]);
+  assert.deepEqual(repeated.toJSON(), [1, 1, 2]);
+});
+
+void test("builds an empty list from one argument other than an array or list", () => {
+  assert.deepEqual(new List(new Vector([1, 2]) as never).toJSON(), []);
+  assert.deepEqual(new List(undefined as never).toJSON(), []);
+});
+
+void test("inserts a copy of its own range", () => {
+  // ITS NODES ARE READ BEFORE ANY IS LINKED, SO THE COPY ENDS
+  const list: List<number> = new List([1, 2, 3]);
+  list.insert(list.end(), list.begin(), list.end());
+  assert.deepEqual(list.toJSON(), [1, 2, 3, 1, 2, 3]);
+
+  const middle: List<number> = new List([1, 2, 3]);
+  middle.insert(middle.begin().next(), middle.begin(), middle.end());
+  assert.deepEqual(middle.toJSON(), [1, 1, 2, 3, 2, 3]);
 });

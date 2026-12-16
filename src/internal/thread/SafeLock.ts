@@ -39,16 +39,18 @@ export namespace SafeLock {
    * @param unlocker Function that releases the lock.
    * @param lambda Callback to run while the lock is held; a returned promise
    * is awaited.
-   * @returns Promise resolving to `false` without running `lambda` when the
-   * lock is not acquired, or to `true` after `lambda` completes and the lock
-   * is released.
+   * @returns Promise resolving to `false` without running `lambda` when
+   * `locker` resolves to `false`, or to `true` after `lambda` completes and the
+   * lock is released.
    */
   export async function try_lock(
     locker: () => Promise<boolean>,
     unlocker: () => Promise<void>,
     lambda: () => unknown,
   ): Promise<boolean> {
-    if (!(await locker())) return false;
+    // AN UNTYPED NON-BOOLEAN RESULT COUNTS AS ACQUIRED
+    // lint-disable-next-line typescript/no-unnecessary-boolean-literal-compare
+    if ((await locker()) === false) return false;
 
     await _Process(unlocker, lambda);
     return true;

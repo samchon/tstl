@@ -39,13 +39,10 @@ export default {
       caseSensitive: true,
       unsafeSortRuntimeImports: true,
     },
-    // Sort export lists and re-exports, and put exports above private
-    // declarations where they can move without changing evaluation.
-    sortExports: {
-      order: ["<THIRD_PARTY_MODULES>", "", "^[./]"],
-      caseSensitive: true,
-      exportedFirst: true,
-    },
+    // Exports keep their source order: the barrels list their re-exports in
+    // the order that fixes the CommonJS key order of `std`, which sorting
+    // would change.
+    sortExports: false,
     jsDoc: true,
   },
   rules: {

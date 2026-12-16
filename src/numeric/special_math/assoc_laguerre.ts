@@ -18,9 +18,13 @@ import { _Recurrence } from "../../internal/numeric/_Recurrence";
  *
  * Every `x` is accepted, where C++ reports a domain error for `x < 0`.
  *
- * C++ returns `NaN` for a `NaN` `x`. TSTL returns `1` for a `NaN` `m` or `x`
- * when the rounded `n` is `0`, `(-x)^n` for a `NaN` `m` with an infinite `x`,
- * and `Infinity` for a `NaN` `x` with `m = Infinity` and `n >= 1`.
+ * Below degree `5941` the recurrence runs without scaling, so a term that
+ * overflows makes the result `±Infinity` or `NaN`. An infinite `x` gives `NaN`
+ * for `n >= 3`, and `m = Infinity` gives `NaN` for `n >= 2`. From degree
+ * `5941` it rescales its terms, so every finite result is kept, and a result
+ * beyond the double range, or at an infinite `x` or `m`, is `NaN`. A `NaN` `m`
+ * or `x` gives `1` for a rounded `n` of `0`, where C++ returns `NaN` for a
+ * `NaN` `x`.
  *
  * @param n Degree, nonnegative.
  * @param m Order, nonnegative.
@@ -39,16 +43,39 @@ export function assoc_laguerre(n: number, m: number, x: number): number {
   // THE RECURRENCE TAKES n STEPS: A NaN DEGREE, OR ONE THAT NEEDS MORE THAN
   // MAX_ITERATIONS STEPS, THE INFINITE ONE INCLUDED, IS OUT OF REACH
   if (!(n <= MathUtil.MAX_ITERATIONS)) return NaN;
-  // L_n^m(x) TENDS TO (-x)^n / n! AS |x| GROWS, AND TO m^n / n! AS m DOES
-  else if (Math.abs(x) === Infinity) return Math.pow(-x, n);
-  else if (m === Infinity) return Math.pow(m, n);
+  else if (n === 0) return 1;
+  else if (n >= SCALING_DEGREE) {
+    // THE RESCALED RECURRENCE KEEPS EVERY FINITE RESULT, AND AN INFINITE
+    // ONE, LIKE AN INFINITE x OR m, BECOMES NaN
+    const value: number =
+      Number.isFinite(x) && m !== Infinity
+        ? _Recurrence(
+            1,
+            1 + m - x,
+            n,
+            (k: number, current: number, previous: number): number =>
+              ((2 * k + 1 + m - x) * current - (k + m) * previous) / (k + 1),
+          )
+        : NaN;
+    return Number.isFinite(value) ? value : NaN;
+  }
 
-  // (k + 1) L_(k+1) = (2k + 1 + m - x) L_k - (k + m) L_(k-1)
-  return _Recurrence(
-    1,
-    1 + m - x,
-    n,
-    (k: number, current: number, previous: number): number =>
-      ((2 * k + 1 + m - x) * current - (k + m) * previous) / (k + 1),
-  );
+  // k L_k = (2k - 1 + m - x) L_(k-1) - (k + m - 1) L_(k-2)
+  let previous: number = 1;
+  let current: number = -x + m + 1;
+  for (let k: number = 2; k <= n; ++k) {
+    const next: number =
+      ((2 * k - 1 + m - x) * current - (k + m - 1) * previous) / k;
+    previous = current;
+    current = next;
+  }
+  return current;
 }
+
+/**
+ * Smallest degree at which the recurrence rescales its terms.
+ *
+ * From this degree the former recursive evaluation threw a `RangeError` on the
+ * default call stack of Node.js 24.
+ */
+const SCALING_DEGREE: number = 5941;

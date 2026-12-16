@@ -210,11 +210,19 @@ export abstract class XTree<T> {
    * A node with two children takes the value of its in-order predecessor,
    * whose node is removed instead.
    *
-   * @param val Value to remove, which the tree holds.
+   * Does nothing when no node holds a value equivalent to `val`. After the
+   * search, checks the equivalence with up to two more comparisons.
+   *
+   * @param val Value to remove.
    */
   public erase(val: T): void {
-    // THE CONTAINERS ERASE ONLY THE ELEMENTS THE TREE HOLDS
-    let node: XTreeNode<T> = this.nearest(val)!;
+    let node: XTreeNode<T> | null = this.nearest(val);
+    if (
+      node === null ||
+      this.comp_(val, node.value) ||
+      this.comp_(node.value, val)
+    )
+      return; // UNABLE TO FIND THE MATCHED NODE
 
     if (node.left !== null && node.right !== null) {
       const pred: XTreeNode<T> = this._Fetch_maximum(node.left);

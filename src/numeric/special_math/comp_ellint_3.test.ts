@@ -28,8 +28,14 @@ void test("reduces to the first kind and to the circular form", () => {
   );
 });
 
-void test("vanishes as the characteristic tends to minus infinity", () => {
-  assert.equal(comp_ellint_3(0.5, -Infinity), 0);
+void test("is NaN at an infinite characteristic", () => {
+  assert.ok(Number.isNaN(comp_ellint_3(0.5, -Infinity)));
+});
+
+void test("diverges at a unit modulus", () => {
+  for (const n of [-1e300, -0.5, 0, 1])
+    assert.equal(comp_ellint_3(1, n), Infinity, `n = ${n}`);
+  assert.equal(comp_ellint_3(-1, 0.5), Infinity);
 });
 
 void test("diverges at a unit characteristic and rejects one beyond", () => {

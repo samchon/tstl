@@ -6,6 +6,7 @@
  */
 //================================================================
 import { InvalidArgument } from "../../exception/InvalidArgument";
+import { BesselSeries } from "../../internal/numeric/BesselSeries";
 import { MathUtil } from "../../internal/numeric/MathUtil";
 import { _Bessel_jy } from "../../internal/numeric/_Bessel_jy";
 
@@ -14,14 +15,14 @@ import { _Bessel_jy } from "../../internal/numeric/_Bessel_jy";
  *
  * A negative integer `n` uses `J_n = (-1)^n J_(-n)`, and a negative
  * fractional one `J_n = cos(nπ) J_(-n) + sin(nπ) Y_(-n)`. A negative `x` uses
- * `J_n(-x) = (-1)^n J_n(x)`, which requires an integer `n`; C++ reports a
- * domain error for every `x < 0`. At `x = 0` the result is `1` for `n = 0`,
- * and TSTL throws for any other `n`, where C++ returns `0` for `n > 0` and
- * `NaN` for a `NaN` order.
+ * `J_n(-x) = (-1)^n J_n(x)`, which requires an integer `n`, except that a
+ * zero keeps the sign it has at `-x`; C++ reports a domain error for every
+ * `x < 0`. At `x = 0` the result is `1` for `n = 0`, and TSTL throws for any
+ * other `n`, where C++ returns `0` for `n > 0` and `NaN` for a `NaN` order.
  *
- * For a finite `x` that the call accepts, the result is `0` for `n = Infinity`,
- * and `NaN` when the evaluation would take more than `1e6` recurrence steps:
- * for `|n| >= 1e6 + 1/2` when `|x| < 2`, and for `|n| - |x| >= 1e6 - 1/2`
+ * The result is `NaN` for an infinite `n` or `x` and for `|x| >= 1e15`, and
+ * when the evaluation would take more than `1e6` recurrence steps: for
+ * `|n| >= 1e6 + 1/2` when `|x| < 2`, and for `|n| - |x| >= 1e6 - 1/2`
  * otherwise. Where `|x| >= 1`, except where `|x| >= 1000` and `n² < |x| / 4`,
  * the result comes through a continued fraction, so its error grows with `|x|`,
  * to about `1e-7` of the amplitude `√(J_n² + Y_n²)` at `|x| = 1e5`. The
@@ -29,14 +30,21 @@ import { _Bessel_jy } from "../../internal/numeric/_Bessel_jy";
  * exceeds about `1e6`: `cyl_bessel_j(553, 1.2e6)` is `-4.63e-4`, where
  * `J_553(1.2e6)` is `-6.45e-4`. C++ leaves `n >= 128` implementation-defined.
  *
+ * At a negative non-integer `n >= -637`, where the evaluation fails near
+ * `x = 0`, mostly at a subnormal `x`, the result is the sum of the first two
+ * terms of the power series. It is `±Infinity` where the first term
+ * `(x/2)^n / Γ(n + 1)` overflows, or where `x / 2` rounds to `0`:
+ * `cyl_bessel_j(-0.5, 1e-310)` is `7.98e154`, and
+ * `cyl_bessel_j(-0.5, 5e-324)` is `Infinity`.
+ *
  * C++ returns `NaN` for every `NaN` argument. TSTL throws for a `NaN` `n` with
- * `x < 0` and returns `0` for it with `x = Infinity`, and returns `0` for a
- * `NaN` `x` with `n = Infinity`.
+ * `x < 0`.
  *
  * @param n Order.
  * @param x Argument.
  * @throws {@link InvalidArgument} when `x < 0` and `n` is neither an integer
  * nor infinite, or when `x = 0` and `n` is not `0`.
+ * @see https://dlmf.nist.gov/10.2.E2
  * @see https://en.wikipedia.org/wiki/Bessel_function#Bessel_functions_of_the_first_kind:_J.CE.B1
  * @see https://dlmf.nist.gov/10.4.E1
  * @see https://dlmf.nist.gov/10.2.E3
@@ -54,14 +62,27 @@ export function cyl_bessel_j(n: number, x: number): number {
 
   // COMPUTATION
   if (x === 0) return 1;
-  else if (x < 0) return _Parity(n) * cyl_bessel_j(n, -x);
-  else if (x === Infinity || n === Infinity) return 0;
+  else if (Math.abs(n) === Infinity || Math.abs(x) === Infinity) return NaN;
+  else if (x < 0) {
+    // A ZERO KEEPS THE SIGN IT HAS AT -x
+    const value: number = cyl_bessel_j(n, -x);
+    return value === 0 ? value : _Parity(n) * value;
+  } else if (x >= MathUtil.BESSEL_LIMIT) return NaN;
   else if (n >= 0) return _Bessel_jy(n, x)[0];
   else if (Number.isInteger(n)) return _Parity(n) * _Bessel_jy(-n, x)[0];
 
   // J_(-v) = cos(vπ) J_v - sin(vπ) Y_v
   const [j, y]: [number, number] = _Bessel_jy(-n, x);
-  return MathUtil.cos_pi(n) * j + MathUtil.sin_pi(n) * y;
+  const value: number = MathUtil.cos_pi(n) * j + MathUtil.sin_pi(n) * y;
+  if (
+    (y === 0 || value === 0 || Number.isNaN(value)) &&
+    x < BesselSeries.LIMIT &&
+    n >= -MathUtil.BESSEL_ORDER_LIMIT
+  ) {
+    // THE EVALUATION ABOVE FAILS WHERE THE FIRST TERM DOMINATES
+    return BesselSeries.leading(n, x, -1);
+  }
+  return value;
 }
 
 /**

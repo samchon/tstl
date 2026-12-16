@@ -24,10 +24,9 @@ import { _Recurrence } from "../../internal/numeric/_Recurrence";
  *
  * Where C++ reports a domain error, for `|x| > 1`, TSTL throws.
  *
- * C++ returns `NaN` for a `NaN` `x`. TSTL returns `0` for it when the rounded
- * `m` exceeds the rounded `n`, and `1` when both are `0`. A `NaN` `n` or `m`
- * still throws for `|x| > 1`, and a `NaN` `m` gives `1` when the rounded `n`
- * is `0`.
+ * C++ returns `NaN` for a `NaN` `x`. TSTL returns `1` for it when the rounded
+ * `n` and `m` are both `0`. A `NaN` `n` or `m` gives `NaN`, but still throws
+ * for `|x| > 1`.
  *
  * @param n Degree, nonnegative.
  * @param m Order, nonnegative.
@@ -50,7 +49,8 @@ export function assoc_legendre(n: number, m: number, x: number): number {
   // THE RECURRENCE TAKES n STEPS: A NaN DEGREE, OR ONE THAT NEEDS MORE THAN
   // MAX_ITERATIONS STEPS, THE INFINITE ONE INCLUDED, IS OUT OF REACH
   else if (!(n <= MathUtil.MAX_ITERATIONS)) return NaN;
-  else if (m > n) return 0;
+  // A NaN ORDER OR, ABOVE THE DEGREE, A NaN ARGUMENT FAILS BOTH TESTS
+  else if (!(m <= n)) return m > n && Math.abs(x) <= 1 ? 0 : NaN;
 
   // THE TERMS RUN UP THE DIAGONAL P_k^k TO k = m, WITH THE CONDON-SHORTLEY
   // PHASE, THEN ALONG P_k^m TO k = n

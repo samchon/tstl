@@ -16,7 +16,7 @@ void test("holds once any element meets the predicate", () => {
   assert.equal(ranges.any_of(values, even), true);
 });
 
-void test("reads the predicate result by truthiness", () => {
+void test("holds only on a predicate result of true", () => {
   const values: number[] = [0, 0, 3];
   assert.equal(
     any_of(
@@ -24,6 +24,6 @@ void test("reads the predicate result by truthiness", () => {
       end(values),
       truthy((x: number) => x),
     ),
-    true,
+    false,
   );
 });

@@ -11,9 +11,7 @@ import { equal_to } from "../functional/equal_to";
 import { less } from "../functional/less";
 import { IListAlgorithm } from "../internal/container/linear/IListAlgorithm";
 import { _Assign_arguments } from "../internal/container/linear/_Assign_arguments";
-import { _Construct_linear } from "../internal/container/linear/_Construct_linear";
 import { _Is_repeating } from "../internal/container/linear/_Is_repeating";
-import { _Linear_arguments } from "../internal/container/linear/_Linear_arguments";
 import { IClear } from "../internal/container/partial/IClear";
 import { IDeque } from "../internal/container/partial/IDeque";
 import { IEmpty } from "../internal/container/partial/IEmpty";
@@ -123,7 +121,7 @@ export class ForwardList<T>
     last: Readonly<IForwardIterator<T>>,
   );
 
-  public constructor(...args: _Linear_arguments<T, ForwardList<T>>) {
+  public constructor(...args: any[]) {
     this.ptr_ = { value: this };
 
     // THE END NODE HAS NO SUCCESSOR
@@ -131,14 +129,14 @@ export class ForwardList<T>
     this.before_begin_ = ForwardList.Iterator.create(this.ptr_, this.end_);
     this.size_ = 0;
 
-    _Construct_linear<T, ForwardList<T>>(ForwardList, args, {
-      items: (items) => {
-        let it: ForwardList.Iterator<T> = this.before_begin();
-        for (const val of items) it = this.insert_after(it, val);
-      },
-      copy: (container) => this.assign(container.begin(), container.end()),
-      assign: (args) => this._Insert_by_arguments(this.before_begin_, args),
-    });
+    if (args.length === 1 && args[0] instanceof Array) {
+      const array: Array<T> = args[0];
+      let it: ForwardList.Iterator<T> = this.before_begin();
+
+      for (const val of array) it = this.insert_after(it, val);
+    } else if (args.length === 1 && args[0] instanceof ForwardList) {
+      this.assign(args[0].begin(), args[0].end());
+    } else if (args.length === 2) this.assign(args[0], args[1]);
   }
 
   /* ---------------------------------------------------------------
@@ -169,9 +167,9 @@ export class ForwardList<T>
     InputIterator extends Readonly<IForwardIterator<T, InputIterator>>,
   >(first: InputIterator, last: InputIterator): void;
 
-  public assign(...args: _Assign_arguments<T>): void {
+  public assign(first: any, last: any): void {
     this.clear();
-    this._Insert_by_arguments(this.before_begin_, args);
+    this.insert_after(this.before_begin_, first, last);
   }
 
   /**
@@ -341,25 +339,9 @@ export class ForwardList<T>
   ): ForwardList.Iterator<T> {
     if (args.length === 1)
       return this._Insert_by_repeating_val(pos, 1, args[0]);
-    else return this._Insert_by_arguments(pos, args);
-  }
-
-  /**
-   * Insert after `pos` by the arguments of an `assign` overload.
-   *
-   * @param pos Position to insert after.
-   * @param args Arguments of the overload.
-   * @returns An iterator to the last inserted element, or `pos` when nothing
-   * is inserted.
-   * @internal
-   */
-  private _Insert_by_arguments(
-    pos: ForwardList.Iterator<T>,
-    args: _Assign_arguments<T>,
-  ): ForwardList.Iterator<T> {
-    return _Is_repeating(args)
-      ? this._Insert_by_repeating_val(pos, args[0], args[1])
-      : this._Insert_by_range(pos, args[0], args[1]);
+    else if (_Is_repeating(args))
+      return this._Insert_by_repeating_val(pos, args[0], args[1]);
+    else return this._Insert_by_range(pos, args[0], args[1]);
   }
 
   /**
@@ -527,13 +509,17 @@ export class ForwardList<T>
    * Invalidates the iterators to the erased elements. C++20 returns the number
    * of erased elements; TSTL returns nothing.
    *
-   * @param pred Predicate: returns `true` for an element to erase.
+   * @param pred Predicate: returns `true` for an element to erase. Only a
+   * result of `true` erases the element, where C++ converts the result to
+   * `bool`.
    */
   public remove_if(pred: UnaryPredicator<T>): void {
     let it: ForwardList.Iterator<T> = this.before_begin();
     let next: ForwardList.Iterator<T> = it.next();
     while (!next.equals(this.end())) {
-      if (pred(next.value)) next = this.erase_after(it);
+      // ONLY true ERASES, NOT ANOTHER TRUTHY RESULT OF AN UNTYPED PREDICATE
+      const erasing: unknown = pred(next.value);
+      if (erasing === true) next = this.erase_after(it);
       else {
         it = next;
         next = it.next();

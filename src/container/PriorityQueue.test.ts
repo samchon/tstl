@@ -57,7 +57,7 @@ void test("builds a heap from an unordered range", () => {
   assert.deepEqual(drain(ascending), [1, 2, 3, 4, 5]);
 });
 
-void test("takes the default comparator for an explicit undefined", () => {
+void test("keeps an explicit undefined comparator and orders by less", () => {
   const items: number[] = [1, 3, 2];
   const queues: PriorityQueue<number>[] = [
     new PriorityQueue(),
@@ -70,8 +70,29 @@ void test("takes the default comparator for an explicit undefined", () => {
   ];
   assert.deepEqual(
     queues.map((queue: PriorityQueue<number>) => queue.value_comp()),
-    [less, less, less],
+    [less, undefined, undefined],
   );
+  queues[1].push(...items);
+  queues[2].push(0, 4);
+  assert.deepEqual(
+    [drain(queues[1]), drain(queues[2])],
+    [
+      [3, 2, 1],
+      [4, 3, 2, 1, 0],
+    ],
+  );
+});
+
+void test("takes only iterators as range bounds", () => {
+  assert.throws(
+    () => new PriorityQueue(null as never, null as never),
+    TypeError,
+  );
+  const queue: PriorityQueue<number> = new PriorityQueue(
+    greater as never,
+    2 as never,
+  );
+  assert.equal(queue.value_comp(), less);
 });
 
 void test("swaps elements together with their ordering", () => {

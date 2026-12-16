@@ -7,6 +7,7 @@
 //================================================================
 import { IHashSet } from "../base/container/IHashSet";
 import { MultiSet } from "../base/container/MultiSet";
+import { ScatteredEquivalents } from "../internal/container/associative/ScatteredEquivalents";
 import { SetElementList } from "../internal/container/associative/SetElementList";
 import { _Associative_arguments } from "../internal/container/associative/_Associative_arguments";
 import { _Construct_hash } from "../internal/container/associative/_Construct_hash";
@@ -19,19 +20,15 @@ import { IForwardIterator } from "../iterator/IForwardIterator";
 /**
  * Hash multiset, the counterpart of C++ `std::unordered_multiset`.
  *
- * Elements are kept in a linked list and indexed by hash buckets. Elements
- * with equivalent keys are adjacent in traversal order: a new element goes
- * after the last element with an equivalent key, and an element with a new
- * key goes last, or before the hint of a hint overload unless that would
- * split a run of equivalent keys, and then after that run. C++ leaves the
- * order unspecified. Lookup takes average constant and worst-case linear
- * time. Insertion and erasure of one element take average time linear in
- * the number of elements with an equivalent key, where C++ takes average
- * constant time. A hint that splits a run of equivalent keys adds time
- * linear in the rest of that run. Unlike C++, a rehash invalidates no
- * iterator except bucket iterators, so any other iterator stays valid until
- * its element is erased. Its iterators are bidirectional, so it also offers
- * `rbegin()` and `rend()`, where C++ has forward iterators.
+ * Elements are kept in a linked list and indexed by hash buckets. A new
+ * element goes last in traversal order, or before the hint of a hint
+ * overload, so elements with equivalent keys can be apart, where C++ keeps
+ * them adjacent. Lookup, insertion and erasure of one element take average
+ * constant and worst-case linear time. Unlike C++, a rehash invalidates no
+ * iterator, but bucket iterators stop following their bucket, so any other
+ * iterator stays valid until its element is erased. Its iterators are
+ * bidirectional, so it also offers `rbegin()` and `rend()`, where C++ has
+ * forward iterators.
  *
  * The hash function must give equivalent keys equal finite hashes, and the
  * hash of a stored key must not change.
@@ -128,6 +125,7 @@ export class HashMultiSet<Key>
     super((thisArg) => new SetElementList(thisArg));
 
     const container: HashMultiSet<Key> = this;
+    ScatteredEquivalents.register(container);
     _Construct_hash(container, HashMultiSet, args, (hash, pred) => {
       this.buckets_ = new SetHashBuckets(container, hash, pred);
     });
@@ -215,7 +213,7 @@ export class HashMultiSet<Key>
   public begin(index: number): HashMultiSet.Iterator<Key>;
   public begin(index: number | null = null): HashMultiSet.Iterator<Key> {
     if (index === null) return super.begin();
-    else return BucketIterator.create(this.buckets_, index, super.end(), false);
+    else return BucketIterator.begin(this.buckets_, index, super.end());
   }
 
   /**
@@ -228,7 +226,7 @@ export class HashMultiSet<Key>
   public end(index: number): HashMultiSet.Iterator<Key>;
   public end(index: number | null = null): HashMultiSet.Iterator<Key> {
     if (index === null) return super.end();
-    else return BucketIterator.create(this.buckets_, index, super.end(), true);
+    else return BucketIterator.end(this.buckets_, index, super.end());
   }
 
   /**
@@ -236,16 +234,14 @@ export class HashMultiSet<Key>
    */
   public rbegin(): HashMultiSet.ReverseIterator<Key>;
   /**
-   * Get a reverse bucket iterator to the last element of bucket `index`.
+   * Get a reverse iterator to the last element of bucket `index`.
    *
    * Not in C++, whose bucket iterators are forward iterators. It traverses
-   * the bucket backward, over the bucket iterators that `begin(index)`
-   * describes.
+   * the elements before it in reverse traversal order, which include the
+   * elements of other buckets. Bucket `index` must exist and hold an element.
    *
    * @param index Index of the bucket.
    * @returns Reverse iterator whose base is `end(index)`.
-   * @throws {@link OutOfRange} when `index` is not an integer in
-   * `[0, bucket_count())`.
    */
   public rbegin(index: number): HashMultiSet.ReverseIterator<Key>;
   public rbegin(
@@ -259,14 +255,13 @@ export class HashMultiSet<Key>
    */
   public rend(): HashMultiSet.ReverseIterator<Key>;
   /**
-   * Get the reverse bucket iterator before the first element of bucket `index`.
+   * Get the reverse iterator before the first element of bucket `index`.
    *
-   * Not in C++, whose bucket iterators are forward iterators.
+   * Not in C++, whose bucket iterators are forward iterators. Bucket `index`
+   * must exist and hold an element.
    *
    * @param index Index of the bucket.
    * @returns Reverse iterator whose base is `begin(index)`.
-   * @throws {@link OutOfRange} when `index` is not an integer in
-   * `[0, bucket_count())`.
    */
   public rend(index: number): HashMultiSet.ReverseIterator<Key>;
   public rend(index: number | null = null): HashMultiSet.ReverseIterator<Key> {
@@ -286,14 +281,12 @@ export class HashMultiSet<Key>
   /**
    * Count the elements in bucket `n`.
    *
-   * C++ leaves an index out of range undefined.
+   * Bucket `n` must exist.
    *
    * @param n Index of the bucket.
-   * @throws {@link OutOfRange} when `n` is not an integer in
-   * `[0, bucket_count())`.
    */
   public bucket_size(n: number): number {
-    return BucketIterator.bucket(this.buckets_, n, this, "bucket_size").length;
+    return this.buckets_.at(n).length;
   }
 
   /**
@@ -346,9 +339,19 @@ export class HashMultiSet<Key>
   }
 
   /**
-   * @inheritDoc
+   * Rebuild the buckets with at least `n` buckets.
+   *
+   * Does nothing when `n` does not exceed `bucket_count()`, where C++ can
+   * reduce the bucket count. Otherwise the new bucket count is the larger of
+   * `ceil(n)` and `ceil(size() / max_load_factor())`. Unlike C++, it
+   * invalidates no iterator, but bucket iterators stop following their bucket.
+   * Takes average time linear in `size()` plus the old and new bucket counts.
+   *
+   * @param n Minimum number of buckets.
    */
   public rehash(n: number): void {
+    if (n <= this.bucket_count()) return;
+
     this.buckets_.rehash(n);
   }
 
@@ -370,19 +373,27 @@ export class HashMultiSet<Key>
         INSERT
     --------------------------------------------------------- */
   /**
-   * Insert an element after the elements with equivalent keys, or append it.
+   * Append an element to the traversal order.
    *
    * @param key Element to insert.
    * @returns An iterator to the inserted element.
    */
   protected _Insert_by_key(key: Key): HashMultiSet.Iterator<Key> {
-    return this._Insert_by_hint(this.end(), key);
+    // INSERT
+    const it: HashMultiSet.Iterator<Key> = this.data_.insert(
+      this.data_.end(),
+      key,
+    );
+
+    this._Handle_insert(it, it.next()); // POST-PROCESS
+    return it;
   }
 
   /**
-   * Insert an element at the position `_Group_end` finds from `hint`.
+   * Insert an element before `hint`, or before the element of a bucket
+   * iterator.
    *
-   * @param hint Position before which to insert a new key.
+   * @param hint Position to insert before.
    * @param key Element to insert.
    * @returns An iterator to the inserted element.
    */
@@ -392,7 +403,7 @@ export class HashMultiSet<Key>
   ): HashMultiSet.Iterator<Key> {
     // INSERT
     const it: HashMultiSet.Iterator<Key> = this.data_.insert(
-      this._Group_end(BucketIterator.base(hint), key),
+      BucketIterator.base(hint),
       key,
     );
 
@@ -403,10 +414,12 @@ export class HashMultiSet<Key>
   }
 
   /**
-   * Insert the elements of `[first, last)` with `_Insert_by_key()`.
+   * Append the elements of `[first, last)` to the traversal order.
    *
-   * Copies the range first and reserves buckets for all its elements before
-   * inserting them.
+   * Links all the elements first. Then, when the size exceeds
+   * `bucket_count() * max_load_factor()`, it calls `reserve()` with the
+   * larger of the size and twice that product, before adding the elements to
+   * the buckets.
    *
    * @param first Start of the range.
    * @param last End of the range.
@@ -414,42 +427,21 @@ export class HashMultiSet<Key>
   protected _Insert_by_range<
     InputIterator extends Readonly<IForwardIterator<Key, InputIterator>>,
   >(first: InputIterator, last: InputIterator): void {
-    // COPY THE INPUT FIRST, SO THE BUCKETS GROW ONCE
-    const keys: Key[] = [];
-    for (let it: InputIterator = first; !it.equals(last); it = it.next())
-      keys.push(it.value);
+    // INSERT ELEMENTS
+    const my_first: HashMultiSet.Iterator<Key> = this.data_.insert(
+      this.data_.end(),
+      first,
+      last,
+    );
 
-    this.reserve(this.size() + keys.length);
-    for (const key of keys) this._Insert_by_key(key);
+    // IF NEEDED, HASH_BUCKET TO HAVE SUITABLE SIZE
+    if (this.size() > this.buckets_.capacity())
+      this.reserve(Math.max(this.size(), this.buckets_.capacity() * 2));
+
+    // POST-PROCESS
+    this._Handle_insert(my_first, this.end());
   }
 
-  /**
-   * Find where to insert an element so that equivalent keys stay adjacent.
-   *
-   * A key already stored goes after the last equivalent one. A new key goes
-   * before `hint`, or when `hint` and its predecessor have equivalent keys,
-   * after their run.
-   *
-   * @param hint Position before which to insert a new key.
-   * @param key Key of the element to insert.
-   * @returns The position to insert before.
-   */
-  private _Group_end(
-    hint: HashMultiSet.Iterator<Key>,
-    key: Key,
-  ): HashMultiSet.Iterator<Key> {
-    let it: HashMultiSet.Iterator<Key> = this.find(key);
-    let run: Key = key;
-    if (it.equals(this.end())) {
-      // A NEW KEY MAY GO TO THE HINT, BUT NEVER INSIDE ANOTHER RUN
-      if (hint.equals(this.begin()) || hint.equals(this.end())) return hint;
-      it = hint;
-      run = hint.prev().value;
-    }
-    while (!it.equals(this.end()) && this._Key_eq(it.value, run))
-      it = it.next();
-    return it;
-  }
   /* ---------------------------------------------------------
         POST-PROCESS
     --------------------------------------------------------- */

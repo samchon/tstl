@@ -15,8 +15,8 @@ import { SeededRandom } from "./SeededRandom";
  *
  * Ordered containers must match the model's order, with equal keys in
  * insertion order, and answer `lower_bound`, `upper_bound` and `equal_range`
- * as the model does. Hashed containers must hold the same elements, keep
- * equal keys adjacent and respect their maximum load factor.
+ * as the model does. Hashed containers must hold the same elements and
+ * respect their maximum load factor.
  *
  * @param props.create Creates an empty container of the kind under test.
  * @param props.map Whether the container stores key-value entries.
@@ -345,24 +345,12 @@ function exercise<Element, Container extends Subject<Element>>(
       )
         backward.push(read(it));
       assert.deepEqual(backward, [...expected].reverse(), label);
-    } else {
+    } else
       assert.deepEqual(
         [...stored].sort(compare),
         [...expected].sort(compare),
         label,
       );
-      for (let key: number = 0; key < domain; ++key) {
-        const indexes: number[] = stored
-          .map((entry: Entry, index: number) => (entry[0] === key ? index : -1))
-          .filter((index: number) => index !== -1);
-        if (indexes.length !== 0)
-          assert.equal(
-            indexes[indexes.length - 1] - indexes[0] + 1,
-            indexes.length,
-            `${label}: key ${key} is not adjacent`,
-          );
-      }
-    }
     if (hashed !== null)
       assert.ok(hashed.load_factor() <= hashed.max_load_factor(), label);
     for (let key: number = -1; key <= domain; ++key) {

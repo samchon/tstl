@@ -195,6 +195,9 @@ export abstract class ListIterator<
   /**
    * Test whether two iterators are the same node.
    *
+   * A bucket iterator of a hash container inherits from the iterator of its
+   * element, so this iterator also equals a bucket iterator to its element.
+   *
    * @param obj Iterator to compare with.
    */
   public equals(obj: IteratorT): boolean {
@@ -205,6 +208,8 @@ export abstract class ListIterator<
       ReverseIteratorT,
       Elem
     > = this;
-    return iterator === obj;
+    return (
+      iterator === obj || Object.prototype.isPrototypeOf.call(iterator, obj)
+    );
   }
 }

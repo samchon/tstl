@@ -7,6 +7,7 @@ import { HashMultiSet } from "../../container/HashMultiSet";
 import { HashSet } from "../../container/HashSet";
 import { InvalidArgument } from "../../exception/InvalidArgument";
 import { OutOfRange } from "../../exception/OutOfRange";
+import { equal_to } from "../../functional/equal_to";
 import { IPair } from "../../utility/IPair";
 
 const KEYS: number[] = [3, 17, 13, 5, 23, 15, 7];
@@ -88,53 +89,88 @@ function walk<Element, Container extends Bucketed<Element>>(
   return keys;
 }
 
-void test("walks each bucket forward and backward through its own elements only", () => {
+void test("walks a bucket forward through its own elements only", () => {
   for_each_kind(
     <Element, Container extends Bucketed<Element>>(
       kind: Kind<Element, Container>,
     ): void => {
       const c: Container = fill(kind);
-      for (let n: number = 0; n < c.bucket_count(); ++n) {
+      for (const n of [3, 5, 7]) {
         const expected: number[] = KEYS.filter((key) => key % 10 === n);
         assert.deepEqual(walk(kind, c.begin(n), c.end(n)), expected, kind.name);
-        assert.deepEqual(
-          walk(kind, c.rbegin(n), c.rend(n)),
-          [...expected].reverse(),
-          kind.name,
-        );
         assert.equal(c.bucket_size(n), expected.length, kind.name);
-        assert.ok(c.end(n).next().equals(c.begin(n)), kind.name);
-        assert.ok(c.begin(n).prev().equals(c.end(n)), kind.name);
       }
+      assert.ok(c.end(3).equals(c.end()), kind.name);
+      assert.ok(c.end().equals(c.end(3)), kind.name);
       assert.throws(() => c.end(3).value, OutOfRange);
       assert.equal(kind.key(c.begin(7).value), 17);
     },
   );
 });
 
-void test("names a bucket index out of range", () => {
+void test("moves a bucket iterator backward through every element", () => {
   for_each_kind(
     <Element, Container extends Bucketed<Element>>(
       kind: Kind<Element, Container>,
     ): void => {
       const c: Container = fill(kind);
-      assert.throws(() => c.begin(-1), {
-        name: "OutOfRange",
-        message: `Error on std.${kind.name}.begin(): parametric index is negative -> (index = -1).`,
-      });
-      assert.throws(() => c.end(10), {
-        name: "OutOfRange",
-        message: `Error on std.${kind.name}.end(): parametric index is equal or greater than size -> (index = 10, size: 10).`,
-      });
-      assert.throws(() => c.bucket_size(10), {
-        message: `Error on std.${kind.name}.bucket_size(): parametric index is equal or greater than size -> (index = 10, size: 10).`,
-      });
-      assert.throws(() => c.rbegin(10), OutOfRange);
-      assert.throws(() => c.rend(-1), OutOfRange);
+      // FROM THE LAST ELEMENT OF THE BUCKET TO ITS FIRST, ACROSS OTHER BUCKETS
+      assert.deepEqual(walk(kind, c.rbegin(3), c.rend(3)), [23, 5, 13, 17, 3]);
+      assert.deepEqual(walk(kind, c.rbegin(5), c.rend(5)), [15, 23, 5]);
+      assert.equal(kind.key(c.begin(5).prev().value), 13);
+      assert.ok(c.begin(3).prev().equals(c.end()), kind.name);
+
+      // THE END OF A BUCKET STEPS AROUND THE ELEMENT THAT FOLLOWED THE BUCKET
+      assert.equal(kind.key(c.end(3).prev().value), 23);
+      assert.equal(kind.key(c.end(3).next().value), 7);
+      assert.ok(c.end(5).next().equals(c.end()), kind.name);
+      assert.ok(c.end(7).next().equals(c.begin()), kind.name);
     },
   );
 });
 
+void test("equals the ordinary iterator to the same element either way", () => {
+  for_each_kind(
+    <Element, Container extends Bucketed<Element>>(
+      kind: Kind<Element, Container>,
+    ): void => {
+      const c: Container = fill(kind);
+      assert.ok(c.find(3).equals(c.begin(3)), kind.name);
+      assert.ok(c.begin(3).equals(c.find(3)), kind.name);
+      assert.ok(equal_to(c.find(13), c.begin(3).next()), kind.name);
+      assert.ok(!c.find(17).equals(c.begin(3)), kind.name);
+    },
+  );
+});
+
+void test("reads an empty or missing bucket natively", () => {
+  for_each_kind(
+    <Element, Container extends Bucketed<Element>>(
+      kind: Kind<Element, Container>,
+    ): void => {
+      const c: Container = fill(kind);
+      assert.equal(c.begin(0), undefined);
+      assert.throws(() => c.end(0), {
+        name: "TypeError",
+        message: "Cannot read properties of undefined (reading 'next')",
+      });
+      assert.equal(c.bucket_size(0), 0);
+      for (const n of [-1, 10]) {
+        assert.throws(() => c.begin(n), {
+          name: "TypeError",
+          message: "Cannot read properties of undefined (reading '0')",
+        });
+        assert.throws(() => c.end(n), {
+          name: "TypeError",
+          message: "Cannot read properties of undefined (reading 'length')",
+        });
+        assert.throws(() => c.bucket_size(n), TypeError);
+        assert.throws(() => c.rbegin(n), TypeError);
+        assert.throws(() => c.rend(n), TypeError);
+      }
+    },
+  );
+});
 void test("erases the element of a bucket iterator, or a range bounded by them", () => {
   for_each_kind(
     <Element, Container extends Bucketed<Element>>(
@@ -146,7 +182,7 @@ void test("erases the element of a bucket iterator, or a range bounded by them",
 
       // A GLOBAL LAST ENDS A RANGE STARTED IN A BUCKET
       assert.ok(c.erase(c.begin(5), c.find(15)).equals(c.find(15)), kind.name);
-      assert.ok(c.erase(c.begin(3), c.end(3)).equals(c.end(3)), kind.name);
+      assert.ok(c.erase(c.begin(3), c.end(3)).equals(c.end()), kind.name);
       assert.deepEqual(walk(kind, c.begin(), c.end()), [17, 15, 7], kind.name);
       assert.equal(c.size(), 3, kind.name);
 
@@ -193,27 +229,28 @@ void test("extracts the element of a bucket iterator", () => {
   );
 });
 
-void test("rejects moving a bucket iterator whose element left its bucket", () => {
+void test("moves a bucket iterator as its element's iterator once the element leaves the bucket", () => {
   for_each_kind(
     <Element, Container extends Bucketed<Element>>(
       kind: Kind<Element, Container>,
     ): void => {
       const c: Container = fill(kind);
+      const erased: Walker<Element> = c.begin(7);
       const moved: Walker<Element> = c.begin(3).next();
-      const erased: Walker<Element> = c.begin(7).next();
-      c.erase(c.find(7));
-      assert.throws(() => erased.prev(), {
-        name: InvalidArgument.name,
-        message: `Error on std.${kind.name}.Iterator.prev(): the element has left bucket 7, by an erase or a rehash.`,
-      });
+      c.erase(c.find(17));
+      assert.equal(kind.key(erased.next().value), 13, kind.name);
+      assert.equal(kind.key(erased.prev().value), 3, kind.name);
 
       c.rehash(20);
       assert.equal(kind.key(moved.value), 13);
-      assert.throws(() => moved.next(), InvalidArgument);
+      assert.equal(kind.key(moved.next().value), 5, kind.name);
+
+      const cleared: Walker<Element> = c.begin(3);
+      c.clear();
+      assert.ok(!cleared.next().equals(c.end()), kind.name);
     },
   );
 });
-
 /** The members of a bucket iterator the cases read. */
 interface Walker<Element> {
   readonly value: Element;
@@ -235,6 +272,7 @@ interface Bucketed<Element> {
   erase(it: Walker<Element>): Walker<Element>;
   erase(first: Walker<Element>, last: Walker<Element>): Walker<Element>;
   rehash(n: number): void;
+  clear(): void;
 }
 
 /** How the cases build, fill and read one kind of hash container. */

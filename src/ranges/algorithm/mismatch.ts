@@ -75,7 +75,9 @@ export function mismatch<
   let y: IForwardContainer.IteratorType<Range2> = begin(range2);
 
   for (let i: number = 0; i < limit; ++i) {
-    if (!pred(x.value, y.value)) break;
+    // AN UNTYPED NON-BOOLEAN RESULT COUNTS AS A MATCH
+    // lint-disable-next-line typescript/no-unnecessary-boolean-literal-compare
+    if (pred(x.value, y.value) === false) break;
 
     x = x.next();
     y = y.next();

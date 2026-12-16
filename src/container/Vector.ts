@@ -7,8 +7,6 @@
 //================================================================
 import { IArrayContainer } from "../base/container/IArrayContainer";
 import { VectorContainer } from "../internal/container/linear/VectorContainer";
-import { _Construct_linear } from "../internal/container/linear/_Construct_linear";
-import { _Linear_arguments } from "../internal/container/linear/_Linear_arguments";
 import { ArrayIterator } from "../internal/iterator/ArrayIterator";
 import { ArrayReverseIterator } from "../internal/iterator/ArrayReverseIterator";
 import { IForwardIterator } from "../iterator/IForwardIterator";
@@ -86,23 +84,27 @@ export class Vector<T>
     last: Readonly<IForwardIterator<T>>,
   );
 
-  public constructor(...args: _Linear_arguments<T, Vector<T>>) {
+  public constructor(...args: any[]) {
     super();
-    _Construct_linear<T, Vector<T>>(Vector, args, {
-      empty: () => {
-        this.data_ = [];
-      },
-      items: (items) => {
-        this.data_ = items.slice();
-      },
-      copy: (container) => {
-        this.data_ = container.data_.slice();
-      },
-      assign: (args) => {
-        this.data_ = [];
-        this._Assign_by_arguments(args);
-      },
-    });
+
+    // CONSTRUCTORS BRANCH
+    if (args.length === 0) {
+      // DEFAULT CONSTRUCTOR
+      this.data_ = [];
+    } else if (args[0] instanceof Array) {
+      // INITIALIZER CONSTRUCTOR, WHICH STORES THE ARRAY ITSELF WHEN THE
+      // UNDECLARED SECOND ARGUMENT IS true
+      const array: Array<T> = args[0];
+      this.data_ = args[1] === true ? array : array.slice();
+    } else if (args.length === 1 && args[0] instanceof Vector) {
+      // COPY CONSTRUCTOR
+      const v: Vector<T> = args[0];
+      this.data_ = v.data_.slice();
+    } else if (args.length === 2) {
+      // ASSIGN CONSTRUCTOR
+      this.data_ = [];
+      this.assign(args[0], args[1]);
+    }
   }
 
   /* ---------------------------------------------------------

@@ -8,12 +8,14 @@
 import { IHashMap } from "../base/container/IHashMap";
 import { MultiMap } from "../base/container/MultiMap";
 import { MapElementList } from "../internal/container/associative/MapElementList";
+import { ScatteredEquivalents } from "../internal/container/associative/ScatteredEquivalents";
 import { _Associative_arguments } from "../internal/container/associative/_Associative_arguments";
 import { _Construct_hash } from "../internal/container/associative/_Construct_hash";
 import { BinaryPredicator } from "../internal/functional/BinaryPredicator";
 import { Hasher } from "../internal/functional/Hasher";
 import { BucketIterator } from "../internal/hash/BucketIterator";
 import { MapHashBuckets } from "../internal/hash/MapHashBuckets";
+import { NativeArrayIterator } from "../internal/iterator/disposable/NativeArrayIterator";
 import { IForwardIterator } from "../iterator/IForwardIterator";
 import { Entry } from "../utility/Entry";
 import { IPair } from "../utility/IPair";
@@ -21,19 +23,14 @@ import { IPair } from "../utility/IPair";
 /**
  * Hash multimap, the counterpart of C++ `std::unordered_multimap`.
  *
- * Entries are kept in a linked list and indexed by hash buckets. Entries with
- * equivalent keys are adjacent in traversal order: a new entry goes after the
- * last entry with an equivalent key, and an entry with a new key goes last,
- * or before the hint of a hint overload unless that would split a run of
- * equivalent keys, and then after that run. C++ leaves the order
- * unspecified. Lookup takes average constant and worst-case linear time.
- * Insertion and erasure of one entry take average time linear in the number
- * of entries with an equivalent key, where C++ takes average constant time.
- * A hint that splits a run of equivalent keys adds time linear in the rest of
- * that run. Unlike C++, a rehash invalidates no iterator except bucket
- * iterators, so any other iterator stays valid until its entry is erased.
- * Its iterators are bidirectional, so it also offers `rbegin()` and `rend()`,
- * where C++ has forward iterators.
+ * Entries are kept in a linked list and indexed by hash buckets. A new entry
+ * goes last in traversal order, or before the hint of a hint overload, so
+ * entries with equivalent keys can be apart, where C++ keeps them adjacent.
+ * Lookup, insertion and erasure of one entry take average constant and
+ * worst-case linear time. Unlike C++, a rehash invalidates no iterator, but
+ * bucket iterators stop following their bucket, so any other iterator stays
+ * valid until its entry is erased. Its iterators are bidirectional, so it
+ * also offers `rbegin()` and `rend()`, where C++ has forward iterators.
  *
  * The hash function must give equivalent keys equal finite hashes, and the
  * hash of a stored key must not change.
@@ -133,6 +130,7 @@ export class HashMultiMap<Key, T>
     super((thisArg) => new MapElementList(thisArg));
 
     const container: HashMultiMap<Key, T> = this;
+    ScatteredEquivalents.register(container);
     _Construct_hash(container, HashMultiMap, args, (hash, pred) => {
       this.buckets_ = new MapHashBuckets(container, hash, pred);
     });
@@ -224,7 +222,7 @@ export class HashMultiMap<Key, T>
   public begin(index: number): HashMultiMap.Iterator<Key, T>;
   public begin(index: number | null = null): HashMultiMap.Iterator<Key, T> {
     if (index === null) return super.begin();
-    else return BucketIterator.create(this.buckets_, index, super.end(), false);
+    else return BucketIterator.begin(this.buckets_, index, super.end());
   }
 
   /**
@@ -237,7 +235,7 @@ export class HashMultiMap<Key, T>
   public end(index: number): HashMultiMap.Iterator<Key, T>;
   public end(index: number | null = null): HashMultiMap.Iterator<Key, T> {
     if (index === null) return super.end();
-    else return BucketIterator.create(this.buckets_, index, super.end(), true);
+    else return BucketIterator.end(this.buckets_, index, super.end());
   }
 
   /**
@@ -248,16 +246,14 @@ export class HashMultiMap<Key, T>
    */
   public rbegin(): HashMultiMap.ReverseIterator<Key, T>;
   /**
-   * Get a reverse bucket iterator to the last entry of bucket `index`.
+   * Get a reverse iterator to the last entry of bucket `index`.
    *
    * Not in C++, whose bucket iterators are forward iterators. It traverses
-   * the bucket backward, over the bucket iterators that `begin(index)`
-   * describes.
+   * the entries before it in reverse traversal order, which include the
+   * entries of other buckets. Bucket `index` must exist and hold an entry.
    *
    * @param index Index of the bucket.
    * @returns Reverse iterator whose base is `end(index)`.
-   * @throws {@link OutOfRange} when `index` is not an integer in
-   * `[0, bucket_count())`.
    */
   public rbegin(index: number): HashMultiMap.ReverseIterator<Key, T>;
   public rbegin(
@@ -271,14 +267,13 @@ export class HashMultiMap<Key, T>
    */
   public rend(): HashMultiMap.ReverseIterator<Key, T>;
   /**
-   * Get the reverse bucket iterator before the first entry of bucket `index`.
+   * Get the reverse iterator before the first entry of bucket `index`.
    *
-   * Not in C++, whose bucket iterators are forward iterators.
+   * Not in C++, whose bucket iterators are forward iterators. Bucket `index`
+   * must exist and hold an entry.
    *
    * @param index Index of the bucket.
    * @returns Reverse iterator whose base is `begin(index)`.
-   * @throws {@link OutOfRange} when `index` is not an integer in
-   * `[0, bucket_count())`.
    */
   public rend(index: number): HashMultiMap.ReverseIterator<Key, T>;
   public rend(
@@ -300,15 +295,12 @@ export class HashMultiMap<Key, T>
   /**
    * Count the entries in bucket `index`.
    *
-   * C++ leaves an index out of range undefined.
+   * Bucket `index` must exist.
    *
    * @param index Index of the bucket.
-   * @throws {@link OutOfRange} when `index` is not an integer in
-   * `[0, bucket_count())`.
    */
   public bucket_size(index: number): number {
-    return BucketIterator.bucket(this.buckets_, index, this, "bucket_size")
-      .length;
+    return this.buckets_.at(index).length;
   }
 
   /**
@@ -361,9 +353,19 @@ export class HashMultiMap<Key, T>
   }
 
   /**
-   * @inheritDoc
+   * Rebuild the buckets with at least `n` buckets.
+   *
+   * Does nothing when `n` does not exceed `bucket_count()`, where C++ can
+   * reduce the bucket count. Otherwise the new bucket count is the larger of
+   * `ceil(n)` and `ceil(size() / max_load_factor())`. Unlike C++, it
+   * invalidates no iterator, but bucket iterators stop following their bucket.
+   * Takes average time linear in `size()` plus the old and new bucket counts.
+   *
+   * @param n Minimum number of buckets.
    */
   public rehash(n: number): void {
+    if (n <= this.bucket_count()) return;
+
     this.buckets_.rehash(n);
   }
 
@@ -387,39 +389,37 @@ export class HashMultiMap<Key, T>
   /**
    * Insert an entry made of `key` and `val`.
    *
-   * The entry goes after the last entry with an equivalent key, or last in
-   * traversal order when the key is new. Takes worst-case linear time, and
-   * average time linear in the number of entries with an equivalent key, where
-   * C++ takes average constant time.
+   * The entry goes last in traversal order. Takes average constant and
+   * worst-case linear time.
    *
    * @param key Key of the new entry.
    * @param val Mapped value of the new entry.
    * @returns Iterator to the new entry.
    */
   public emplace(key: Key, val: T): HashMultiMap.Iterator<Key, T> {
-    return this.emplace_hint(this.end(), key, val);
+    // INSERT
+    const it: HashMultiMap.Iterator<Key, T> = this.data_.insert(
+      this.data_.end(),
+      new Entry(key, val),
+    );
+
+    this._Handle_insert(it, it.next()); // POST-PROCESS
+    return it;
   }
 
   /**
-   * Insert an entry made of `key` and `val`, suggesting `hint` as its place.
+   * Insert an entry made of `key` and `val` before `hint`.
    *
-   * When the key is present, the entry goes after the last entry with an
-   * equivalent key, and `hint` is ignored. An entry with a new key goes
-   * before `hint` in traversal order. When `hint` and its predecessor have
-   * equivalent keys, it goes after their run of equivalent entries instead.
-   * `hint` must be an iterator of this multimap that was not erased; otherwise,
-   * when the key is new, the call can also throw {@link OutOfRange}. Takes the
-   * time of `emplace()`, plus, for a new key, time linear in the number of
-   * entries from `hint` to the end of a run of equivalent keys that `hint`
-   * splits.
+   * The entry goes before `hint` in traversal order, or before the entry of
+   * `hint` when it is a bucket iterator. The end of a bucket stands for
+   * `end()`. Takes the time of `emplace()`.
    *
-   * @param hint Position the new entry is suggested to precede.
+   * @param hint Position to insert before.
    * @param key Key of the new entry.
    * @param val Mapped value of the new entry.
    * @returns Iterator to the new entry.
-   * @throws {@link InvalidArgument} when the key is new and the position the
-   * entry is to precede, `hint` or the end of the run of equivalent keys that
-   * `hint` splits, belongs to another multimap or was erased.
+   * @throws {@link InvalidArgument} when `hint` belongs to another multimap or
+   * was erased.
    */
   public emplace_hint(
     hint: HashMultiMap.Iterator<Key, T>,
@@ -428,7 +428,7 @@ export class HashMultiMap<Key, T>
   ): HashMultiMap.Iterator<Key, T> {
     // INSERT
     const it: HashMultiMap.Iterator<Key, T> = this.data_.insert(
-      this._Group_end(BucketIterator.base(hint), key),
+      BucketIterator.base(hint),
       new Entry(key, val),
     );
 
@@ -439,10 +439,12 @@ export class HashMultiMap<Key, T>
   }
 
   /**
-   * Insert the entries in `[first, last)` with `emplace()`.
+   * Append the entries in `[first, last)` to the traversal order.
    *
-   * Copies the range first and reserves buckets for all its entries before
-   * inserting them.
+   * Copies and links all the entries first. Then, when the size exceeds
+   * `bucket_count() * max_load_factor()`, it calls `reserve()` with the
+   * larger of the size and twice that product, before adding the entries to
+   * the buckets.
    *
    * @param first Start of the range.
    * @param last End of the range.
@@ -452,42 +454,32 @@ export class HashMultiMap<Key, T>
       IForwardIterator<IPair<Key, T>, InputIterator>
     >,
   >(first: InputIterator, last: InputIterator): void {
-    // COPY THE INPUT FIRST, SO THE BUCKETS GROW ONCE
+    //--------
+    // INSERTIONS
+    //--------
+    // PRELIMINARIES
     const entries: Array<Entry<Key, T>> = [];
     for (let it: InputIterator = first; !it.equals(last); it = it.next())
       entries.push(new Entry(it.value.first, it.value.second));
 
-    this.reserve(this.size() + entries.length);
-    for (const entry of entries) this.emplace(entry.first, entry.second);
+    // INSERT ELEMENTS
+    const my_first: HashMultiMap.Iterator<Key, T> = this.data_.insert(
+      this.data_.end(),
+      new NativeArrayIterator(entries, 0),
+      new NativeArrayIterator(entries, entries.length),
+    );
+
+    //--------
+    // HASHING INSERTED ITEMS
+    //--------
+    // IF NEEDED, HASH_BUCKET TO HAVE SUITABLE SIZE
+    if (this.size() > this.buckets_.capacity())
+      this.reserve(Math.max(this.size(), this.buckets_.capacity() * 2));
+
+    // POST-PROCESS
+    this._Handle_insert(my_first, this.end());
   }
 
-  /**
-   * Find where to insert an entry so that equivalent keys stay adjacent.
-   *
-   * A key already stored goes after the last equivalent one. A new key goes
-   * before `hint`, or when `hint` and its predecessor have equivalent keys,
-   * after their run.
-   *
-   * @param hint Position before which to insert a new key.
-   * @param key Key of the element to insert.
-   * @returns The position to insert before.
-   */
-  private _Group_end(
-    hint: HashMultiMap.Iterator<Key, T>,
-    key: Key,
-  ): HashMultiMap.Iterator<Key, T> {
-    let it: HashMultiMap.Iterator<Key, T> = this.find(key);
-    let run: Key = key;
-    if (it.equals(this.end())) {
-      // A NEW KEY MAY GO TO THE HINT, BUT NEVER INSIDE ANOTHER RUN
-      if (hint.equals(this.begin()) || hint.equals(this.end())) return hint;
-      it = hint;
-      run = hint.prev().first;
-    }
-    while (!it.equals(this.end()) && this._Key_eq(it.first, run))
-      it = it.next();
-    return it;
-  }
   /* ---------------------------------------------------------
         POST-PROCESS
     --------------------------------------------------------- */

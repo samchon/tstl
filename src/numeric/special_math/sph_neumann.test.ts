@@ -32,3 +32,9 @@ void test("matches the Boost.Math fixture", () => {
 void test("rejects a nonpositive argument", () => {
   assert.throws(() => sph_neumann(0, 0), InvalidArgument);
 });
+
+void test("diverges near zero and gives up on an infinite argument", () => {
+  assert.equal(sph_neumann(0, 5e-324), -Infinity);
+  assert.ok(Number.isNaN(sph_neumann(1, Infinity)));
+  assert.ok(Number.isNaN(sph_neumann(1, 1e15)));
+});

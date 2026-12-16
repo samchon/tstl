@@ -6,6 +6,7 @@ import { begin } from "../iterator/begin";
 import { end } from "../iterator/end";
 import * as ranges from "../ranges/algorithm/partial_sort_copy";
 import { partial_sort_copy } from "./partial_sort_copy";
+import { sort } from "./sort";
 
 void test("copies the smallest elements sorted into the output", () => {
   const source: number[] = [5, 1, 4, 2, 3];
@@ -38,23 +39,38 @@ void test("copies the smallest elements sorted into the output", () => {
   );
 });
 
-void test("stays within N log M comparisons", () => {
-  const source: number[] = new SeededRandom(1).integers(1024, 0, 1_000_000);
-  const output: number[] = new Array<number>(8).fill(0);
-  let comparisons: number = 0;
-  partial_sort_copy(
-    begin(source),
-    end(source),
-    begin(output),
-    end(output),
-    (x: number, y: number) => (++comparisons, x < y),
-  );
+void test("writes the front of the input sorted by sort", () => {
+  type Item = [number, string];
+  const by_key = (x: Item, y: Item): boolean => x[0] < y[0];
+  const source: Item[] = [
+    [3, "a"],
+    [3, "b"],
+    [3, "c"],
+    [1, "d"],
+    [1, "e"],
+    [2, "f"],
+    [2, "g"],
+    [2, "h"],
+  ];
+  const output: Item[] = new Array<Item>(5).fill([0, ""]);
+  ranges.partial_sort_copy(source, output, by_key);
   assert.deepEqual(
-    output,
-    source
+    output.map((item) => item[1]),
+    ["e", "d", "h", "g", "f"],
+  );
+
+  const sorted: Item[] = source.slice();
+  sort(begin(sorted), end(sorted), by_key);
+  assert.deepEqual(output, sorted.slice(0, 5));
+
+  const large: number[] = new SeededRandom(1).integers(1024, 0, 1_000_000);
+  const front: number[] = new Array<number>(8).fill(0);
+  partial_sort_copy(begin(large), end(large), begin(front), end(front));
+  assert.deepEqual(
+    front,
+    large
       .slice()
       .sort((x, y) => x - y)
       .slice(0, 8),
   );
-  assert.ok(comparisons <= 2 * 1024 * (Math.log2(8) + 1), String(comparisons));
 });

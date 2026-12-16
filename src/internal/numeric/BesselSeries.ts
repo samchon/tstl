@@ -5,7 +5,7 @@
  * @module std.internal
  */
 //================================================================
-import { tgamma } from "../../numeric/special_math/tgamma";
+import { _Gamma } from "./_Gamma";
 
 /**
  * Power series of the Bessel functions `J` and `I` at small arguments.
@@ -40,7 +40,28 @@ export namespace BesselSeries {
       term *= square / (k * (v + k));
       sum += term;
     }
-    return (Math.pow(x / 2, v) / tgamma(v + 1)) * sum;
+    return (Math.pow(x / 2, v) / _Gamma(v + 1)) * sum;
+  }
+
+  /**
+   * Sum the first two terms of the series of `J_v(x)` or `I_v(x)`.
+   *
+   * At a negative non-integer order the terms grow without bound as `x`
+   * falls, and each is about `x² / 4` times the one before, so at a tiny `x`
+   * the two carry the full precision. Where the first overflows, the sum is
+   * the `Infinity` of its sign, or `NaN` where the second overflows too with
+   * the opposite sign, as it does for `I_v` with `v < -2`.
+   *
+   * @param v Order, negative and not an integer.
+   * @param x Argument, positive.
+   * @param sign `-1` for `J`, `1` for `I`.
+   */
+  export function leading(v: number, x: number, sign: -1 | 1): number {
+    const half: number = x / 2;
+    return (
+      Math.pow(half, v) / _Gamma(v + 1) +
+      (sign * Math.pow(half, v + 2)) / _Gamma(v + 2)
+    );
   }
 }
 

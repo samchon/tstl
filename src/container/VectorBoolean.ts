@@ -8,9 +8,6 @@
 import { IArrayContainer } from "../base/container/IArrayContainer";
 import { not_equal_to } from "../functional/not_equal_to";
 import { ArrayContainer } from "../internal/container/linear/ArrayContainer";
-import { _Assign_arguments } from "../internal/container/linear/_Assign_arguments";
-import { _Construct_linear } from "../internal/container/linear/_Construct_linear";
-import { _Linear_arguments } from "../internal/container/linear/_Linear_arguments";
 import { ArrayIterator } from "../internal/iterator/ArrayIterator";
 import { ArrayReverseIterator } from "../internal/iterator/ArrayReverseIterator";
 import { NativeArrayIterator } from "../internal/iterator/disposable/NativeArrayIterator";
@@ -110,20 +107,24 @@ export class VectorBoolean
     last: Readonly<IForwardIterator<boolean>>,
   );
 
-  public constructor(...args: _Linear_arguments<boolean, VectorBoolean>) {
+  public constructor(...args: any[]) {
     super();
-    _Construct_linear<boolean, VectorBoolean>(VectorBoolean, args, {
-      empty: () => this.clear(),
-      items: (items) => {
-        this.clear();
-        this.push(...items);
-      },
-      copy: (obj) => {
-        this.data_ = new TreeMap(obj.data_.begin(), obj.data_.end());
-        this.size_ = obj.size_;
-      },
-      assign: (args) => this._Assign_by_arguments(args),
-    });
+
+    if (args.length === 1 && args[0] instanceof VectorBoolean) {
+      // COPY CONSTRUCTOR
+      const obj: VectorBoolean = args[0];
+
+      this.data_ = new TreeMap(obj.data_.begin(), obj.data_.end());
+      this.size_ = obj.size_;
+    } else if (args.length === 1 && args[0] instanceof Array) {
+      // INITIALIZER
+      this.clear();
+      this.push(...args[0]);
+    } else if (args.length === 2) {
+      // ASSIGNER
+      this.assign(args[0], args[1]);
+    } // DEFAULT CONSTRUCTOR
+    else this.clear();
   }
 
   /* ---------------------------------------------------------
@@ -154,8 +155,9 @@ export class VectorBoolean
     InputIterator extends Readonly<IForwardIterator<boolean, InputIterator>>,
   >(first: InputIterator, last: InputIterator): void;
 
-  public assign(...args: _Assign_arguments<boolean>): void {
-    this._Assign_by_arguments(args);
+  public assign(first: any, last: any): void {
+    this.clear();
+    this.insert(this.end(), first, last);
   }
 
   /**

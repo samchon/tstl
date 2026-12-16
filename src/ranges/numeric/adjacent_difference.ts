@@ -5,7 +5,6 @@
  * @module std.ranges
  */
 //================================================================
-import { RangeOperator } from "../../internal/functional/RangeOperator";
 import { Writeonly } from "../../internal/functional/Writeonly";
 import { IForwardIterator } from "../../iterator/IForwardIterator";
 import { begin } from "../../iterator/begin";
@@ -34,7 +33,18 @@ export function adjacent_difference<
 >(
   range: Range,
   output: OutputIterator,
-  subtracter?: RangeOperator<Range>,
+  subtracter?: Operator<Range>,
 ): OutputIterator {
   return base.adjacent_difference(begin(range), end(range), output, subtracter);
 }
+
+/**
+ * Binary operation combining elements of two ranges into the first's type.
+ */
+type Operator<
+  Range1 extends Array<any> | IForwardContainer<any>,
+  Range2 extends Array<any> | IForwardContainer<any> = Range1,
+> = (
+  x: IForwardContainer.ValueType<Range1>,
+  y: IForwardContainer.ValueType<Range2>,
+) => IForwardContainer.ValueType<Range1>;

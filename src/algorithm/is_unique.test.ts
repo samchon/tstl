@@ -22,7 +22,7 @@ void test("holds when no two adjacent elements match", () => {
   );
 });
 
-void test("reads the predicate result by truthiness", () => {
+void test("finds a duplicate only on a predicate result of true", () => {
   const values: number[] = [1, 1];
   assert.equal(
     is_unique(
@@ -30,6 +30,6 @@ void test("reads the predicate result by truthiness", () => {
       end(values),
       truthy((x: number, y: number) => (x === y ? 1 : 0)),
     ),
-    false,
+    true,
   );
 });

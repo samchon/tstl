@@ -5,6 +5,7 @@ import { HashMap } from "../../container/HashMap";
 import { HashMultiMap } from "../../container/HashMultiMap";
 import { TreeMap } from "../../container/TreeMap";
 import { TreeMultiMap } from "../../container/TreeMultiMap";
+import { OutOfRange } from "../../exception/OutOfRange";
 import { FlatMap } from "../../experimental/container/FlatMap";
 import { FlatMultiMap } from "../../experimental/container/FlatMultiMap";
 import { Pair } from "../../utility/Pair";
@@ -52,12 +53,16 @@ function entries(map: Map_): Array<[number, string]> {
     .sort((x, y) => x[0] - y[0] || x[1].localeCompare(y[1]));
 }
 
-void test("erases nothing at end(), in every map kind", () => {
+void test("erases nothing at end(), but a nonempty tree map throws", () => {
   for (const [Container] of MAPS) {
+    const tree: boolean = Container === TreeMap || Container === TreeMultiMap;
+    const empty: Map_ = new Container();
+    assert.ok(empty.erase(empty.end()).equals(empty.end()));
+
     const map: Map_ = new Container();
     map.push(new Pair(1, "a"), new Pair(2, "b"), new Pair(3, "c"));
-
-    assert.ok(map.erase(map.end()).equals(map.end()));
+    if (tree) assert.throws(() => map.erase(map.end()), OutOfRange);
+    else assert.ok(map.erase(map.end()).equals(map.end()));
     assert.deepEqual(entries(map), [
       [1, "a"],
       [2, "b"],
@@ -65,6 +70,25 @@ void test("erases nothing at end(), in every map kind", () => {
     ]);
     for (const key of [1, 2, 3]) assert.equal(map.count(key), 1);
   }
+});
+
+void test("calls an overriding _Handle_erase() when erasing end()", () => {
+  const calls: boolean[][] = [];
+  class Logged extends HashMultiMap<number, string> {
+    protected override _Handle_erase(
+      first: HashMultiMap.Iterator<number, string>,
+      last: HashMultiMap.Iterator<number, string>,
+    ): void {
+      calls.push([first.equals(this.end()), last.equals(this.end())]);
+      super._Handle_erase(first, last);
+    }
+  }
+  const map: Logged = new Logged();
+  map.push(new Pair(1, "a"), new Pair(2, "b"));
+
+  assert.ok(map.erase(map.end()).equals(map.end()));
+  assert.deepEqual(calls, [[true, false]]);
+  assert.equal(map.size(), 2);
 });
 
 void test("inserts a pair at a hint, keeping an existing unique key", () => {

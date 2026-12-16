@@ -8,3 +8,8 @@ void test("evaluates the order-zero polynomial", () => {
   assert.equal(legendre(3, 0.5), -0.4375);
   assert.equal(legendre(0, 0.3), 1);
 });
+
+void test("keeps a large degree finite and propagates NaN", () => {
+  assert.equal(legendre(100000, 0.5), -0.0019171627205303101);
+  assert.ok(Number.isNaN(legendre(100000, NaN)));
+});

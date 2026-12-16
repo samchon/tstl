@@ -5,7 +5,6 @@
  * @module std
  */
 //================================================================
-import { ComputableParam } from "../internal/numeric/ComputableParam";
 import { IComputable } from "./IComputable";
 
 /**
@@ -17,11 +16,10 @@ import { IComputable } from "./IComputable";
  * @param x Dividend.
  * @param y Divisor.
  */
-export function divides<
-  X extends ComputableParam<Y, Ret, "divides">,
-  Y = X,
-  Ret = X,
->(x: X, y: Y): Ret {
+export function divides<X extends Param<Y, Ret, "divides">, Y = X, Ret = X>(
+  x: X,
+  y: Y,
+): Ret {
   const computable: Partial<IComputable<Y, Ret>> = x as Partial<
     IComputable<Y, Ret>
   >;
@@ -30,3 +28,10 @@ export function divides<
   // WITHOUT THE METHOD, BOTH OPERANDS ARE NUMBERS
   return ((x as number) / (y as number)) as Ret;
 }
+
+/**
+ * Left operand type: a number, or an object with the method named `Key`.
+ */
+type Param<Y, Ret, Key extends keyof IComputable<Y, Ret>> =
+  | number
+  | Pick<IComputable<Y, Ret>, Key>;

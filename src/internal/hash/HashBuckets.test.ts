@@ -18,6 +18,19 @@ void test("files negative and fractional hashes into valid buckets", () => {
   }
 });
 
+void test("erases nothing for an element it does not hold", () => {
+  const buckets: HashBuckets<number, number> = new HashBuckets(
+    (elem) => elem,
+    (key) => key,
+  );
+  buckets.insert(3);
+  buckets.erase(13);
+  buckets.erase(3);
+  buckets.erase(3);
+  assert.deepEqual(buckets.at(3), []);
+  assert.equal(buckets.load_factor(), 0);
+});
+
 void test("reserves room for the requested count without growing again", () => {
   const buckets: HashBuckets<number, number> = new HashBuckets(
     (elem) => elem,

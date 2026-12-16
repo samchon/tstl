@@ -127,7 +127,9 @@ void test("matches the Boost.Math fixture", () => {
 
 void test("takes one at zero and rejects what has no real value", () => {
   assert.equal(cyl_bessel_j(0, 0), 1);
-  assert.equal(cyl_bessel_j(2, Infinity), 0);
+  assert.ok(Number.isNaN(cyl_bessel_j(2, Infinity)));
+  assert.ok(Number.isNaN(cyl_bessel_j(1, 1e15)));
+  assert.ok(Number.isNaN(cyl_bessel_j(2, -1e300)));
   assert.ok(Number.isNaN(cyl_bessel_j(NaN, 1)));
   assert.ok(Number.isNaN(cyl_bessel_j(1, NaN)));
   assert.throws(() => cyl_bessel_j(1, 0), InvalidArgument);
@@ -145,9 +147,27 @@ void test("rescales the recurrence of a large order at a small argument", () => 
   );
 });
 
-void test("vanishes at an infinite order and gives up on an order out of reach", () => {
-  assert.equal(cyl_bessel_j(Infinity, 2.5), 0);
-  // THE RECURRENCES WOULD TAKE 1e300 STEPS; AT -Infinity J HAS NO LIMIT
+void test("gives up on an infinite order or one out of reach", () => {
+  assert.ok(Number.isNaN(cyl_bessel_j(Infinity, 2.5)));
+  // THE RECURRENCES WOULD TAKE 1e300 STEPS
   assert.ok(Number.isNaN(cyl_bessel_j(1e300, 2.5)));
   assert.ok(Number.isNaN(cyl_bessel_j(-Infinity, 2.5)));
+});
+
+void test("keeps the sign of a zero at a negative argument", () => {
+  assert.ok(Object.is(cyl_bessel_j(3, -1e-200), 0));
+  assert.ok(Object.is(cyl_bessel_j(-49, -1e-200), -0));
+});
+
+void test("takes a failed evaluation near zero from the first terms", () => {
+  assert.equal(cyl_bessel_j(-0.5, 1e-310), 7.97884560802847e154);
+  assert.equal(cyl_bessel_j(-0.5, 5e-324), Infinity);
+  assert.equal(cyl_bessel_j(-2.5, 1e-310), Infinity);
+  assert.equal(cyl_bessel_j(-3.3, 1e-300), -Infinity);
+  assert_close(
+    cyl_bessel_j(-0.9, 1e-310),
+    1.961491010654979e278,
+    { relative: 1e-14 },
+    "J(-0.9, 1e-310)",
+  );
 });

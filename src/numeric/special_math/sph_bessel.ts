@@ -16,8 +16,7 @@ import { cyl_bessel_j } from "./cyl_bessel_j";
  *
  * C++ takes an unsigned `n`. TSTL neither rounds nor checks it, so a negative
  * or fractional `n` goes into the same formula: `sph_bessel(-1, 1)` is
- * `cos(1)`. A `NaN` `n` gives `0` for `x = Infinity`, where C++ has no `NaN`
- * degree.
+ * `cos(1)`. An infinite `n` or `x` gives `NaN`, as `x >= 1e15` does.
  *
  * TSTL throws for `x <= 0` when `n` is an integer or `NaN`. C++ reports a
  * domain error only for `x < 0`; at `x = 0` it returns `1` for `n = 0` and `0`

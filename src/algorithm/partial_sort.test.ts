@@ -23,19 +23,46 @@ void test("sorts the smallest elements into the front", () => {
   assert.deepEqual(values.slice(0, 2), [5, 4]);
 });
 
-void test("stays within N log M comparisons", () => {
-  const values: number[] = new SeededRandom(1).integers(1024, 0, 1_000_000);
+void test("swaps the leftmost smallest of the rest into each position", () => {
+  const values: number[] = [2, 4, 3, 4, 0, 1, 0, 0, 2];
+  partial_sort(begin(values), begin(values).advance(3), end(values));
+  assert.deepEqual(values, [0, 0, 0, 4, 2, 1, 4, 3, 2]);
+  const sorted: number[] = [1, 2, 3];
+  partial_sort(begin(sorted), end(sorted), end(sorted));
+  assert.deepEqual(sorted, [1, 2, 3]);
+
+  type Item = [number, string];
+  const items: Item[] = [
+    [4, "a"],
+    [0, "b"],
+    [4, "c"],
+    [3, "d"],
+    [0, "e"],
+  ];
+  ranges.partial_sort(
+    items,
+    begin(items).advance(3),
+    (x: Item, y: Item) => x[0] < y[0],
+  );
+  assert.deepEqual(
+    items.map((item) => item[1]),
+    ["b", "e", "d", "c", "a"],
+  );
+});
+
+void test("performs M * N - M * (M + 1) / 2 comparisons", () => {
+  const values: number[] = new SeededRandom(1).integers(64, 0, 1_000_000);
   const expected: number[] = values
     .slice()
     .sort((x, y) => x - y)
-    .slice(0, 512);
+    .slice(0, 16);
   let comparisons: number = 0;
   partial_sort(
     begin(values),
-    begin(values).advance(512),
+    begin(values).advance(16),
     end(values),
     (x: number, y: number) => (++comparisons, x < y),
   );
-  assert.deepEqual(values.slice(0, 512), expected);
-  assert.ok(comparisons <= 4 * 1024 * Math.log2(512), String(comparisons));
+  assert.deepEqual(values.slice(0, 16), expected);
+  assert.equal(comparisons, 16 * 64 - (16 * 17) / 2);
 });

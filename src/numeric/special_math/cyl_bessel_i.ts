@@ -6,6 +6,7 @@
  */
 //================================================================
 import { InvalidArgument } from "../../exception/InvalidArgument";
+import { BesselSeries } from "../../internal/numeric/BesselSeries";
 import { MathUtil } from "../../internal/numeric/MathUtil";
 import { _Bessel_ik } from "../../internal/numeric/_Bessel_ik";
 
@@ -14,18 +15,26 @@ import { _Bessel_ik } from "../../internal/numeric/_Bessel_ik";
  *
  * A negative integer `n` uses `I_n = I_(-n)`, and a negative fractional one
  * `I_n = I_(-n) - (2/π) sin(nπ) K_(-n)`. A negative `x` uses
- * `I_n(-x) = (-1)^n I_n(x)`, which requires an integer `n`; C++ reports a
- * domain error for every `x < 0`. At `x = 0` the result is `1` for `n = 0`,
- * and TSTL throws for any other `n`, where C++ returns `0` for `n > 0` and
- * `NaN` for a `NaN` order.
+ * `I_n(-x) = (-1)^n I_n(x)`, which requires an integer `n`, except that a
+ * zero stays `0` for `n >= 0`; C++ reports a domain error for every `x < 0`.
+ * At `x = 0` the result is `1` for `n = 0`, and TSTL throws for any other `n`,
+ * where C++ returns `0` for `n > 0` and `NaN` for a `NaN` order.
  *
- * For a finite `x` that the call accepts, the result is `0` for `n = Infinity`,
- * and `NaN` for any other `|n| >= 1e6 + 1/2`. C++ leaves `n >= 128`
+ * The result is `NaN` for an infinite `n` or `x` and for any other
+ * `|n| >= 1e6 + 1/2`, and `Infinity` for `n = 1/2` and `x >= 1e15`, though
+ * other orders give `NaN` at `x = 1e300`. C++ leaves `n >= 128`
  * implementation-defined.
  *
+ * At a negative non-integer `n >= -637`, where the evaluation fails near
+ * `x = 0`, mostly at a subnormal `x`, the result is the sum of the first two
+ * terms of the power series. It is `±Infinity` where the first overflows, or
+ * where `x / 2` rounds to `0`, and `NaN` where the second overflows too, with
+ * the opposite sign. So `cyl_bessel_i(-0.9, 1e-310)` is `1.96e278`,
+ * `cyl_bessel_i(-1.5, 1e-310)` is `-Infinity` and `cyl_bessel_i(-3.3, 5e-324)`
+ * is `NaN`, but `cyl_bessel_i(-12.4, 1e-300)` is `Infinity`.
+ *
  * C++ returns `NaN` for every `NaN` argument. TSTL throws for a `NaN` `n` with
- * `x < 0` and returns `Infinity` for it with `x = Infinity`, and returns `0`
- * for a `NaN` `x` with `n = Infinity`.
+ * `x < 0`.
  *
  * @param n Order.
  * @param x Argument.
@@ -33,6 +42,7 @@ import { _Bessel_ik } from "../../internal/numeric/_Bessel_ik";
  * nor infinite, or when `x = 0` and `n` is not `0`.
  * @see https://en.wikipedia.org/wiki/Bessel_function#Modified_Bessel_functions:_I.CE.B1_.2C_K.CE.B1
  * @see https://dlmf.nist.gov/10.27.E2
+ * @see https://dlmf.nist.gov/10.25.E2
  */
 export function cyl_bessel_i(n: number, x: number): number {
   // VALIDATION
@@ -47,12 +57,24 @@ export function cyl_bessel_i(n: number, x: number): number {
 
   // COMPUTATION
   if (x === 0) return 1;
-  else if (x < 0) return (n % 2 === 0 ? 1 : -1) * cyl_bessel_i(n, -x);
-  else if (x === Infinity) return Infinity;
-  else if (n === Infinity) return 0;
+  else if (Math.abs(n) === Infinity || Math.abs(x) === Infinity) return NaN;
+  else if (x < 0) {
+    // A ZERO STAYS POSITIVE AT A NONNEGATIVE ORDER
+    const value: number = cyl_bessel_i(n, -x);
+    return value === 0 && n >= 0 ? value : (n % 2 === 0 ? 1 : -1) * value;
+  } else if (n === 0.5 && x >= MathUtil.BESSEL_LIMIT) return Infinity;
   else if (n >= 0 || Number.isInteger(n)) return _Bessel_ik(Math.abs(n), x)[0];
 
   // I_(-v) = I_v + (2/π) sin(vπ) K_v
   const [i, k]: [number, number] = _Bessel_ik(-n, x);
-  return i - (2 / Math.PI) * MathUtil.sin_pi(n) * k;
+  const value: number = i - (2 / Math.PI) * MathUtil.sin_pi(n) * k;
+  if (
+    (k === 0 || value === 0 || Number.isNaN(value)) &&
+    x < BesselSeries.LIMIT &&
+    n >= -MathUtil.BESSEL_ORDER_LIMIT
+  ) {
+    // THE EVALUATION ABOVE FAILS WHERE THE FIRST TERM DOMINATES
+    return BesselSeries.leading(n, x, 1);
+  }
+  return value;
 }

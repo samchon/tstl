@@ -19,7 +19,7 @@ void test("holds only when no element fails the predicate", () => {
   );
 });
 
-void test("reads the predicate result by truthiness", () => {
+void test("fails only on a predicate result of false", () => {
   const values: number[] = [1, 2, 3];
   assert.equal(
     all_of(
@@ -27,6 +27,6 @@ void test("reads the predicate result by truthiness", () => {
       end(values),
       truthy((x: number) => x % 2),
     ),
-    false,
+    true,
   );
 });

@@ -9,7 +9,7 @@ import { IPair } from "../../../utility/IPair";
 import { Pair } from "../../../utility/Pair";
 import { Hasher } from "../../functional/Hasher";
 
-void test("grows its buckets by the maximum load factor, and rehashes on demand", () => {
+void test("grows its buckets by the maximum load factor, and rehashes on demand, a multi container only upward", () => {
   for_each_kind<number>(<Element>(kind: Kind<number, Element>): void => {
     const container: Hashed<number, Element> = kind.create(
       (key: number) => key,
@@ -25,17 +25,22 @@ void test("grows its buckets by the maximum load factor, and rehashes on demand"
     container.reserve(5);
     assert.equal(container.bucket_count(), 200);
 
-    // NEVER BELOW THE ELEMENTS AT THE MAXIMUM LOAD, NOR THE TEN MINIMUM
+    // NEVER BELOW THE ELEMENTS AT THE MAXIMUM LOAD, NOR THE TEN MINIMUM, AND A
+    // MULTI CONTAINER IGNORES A COUNT THAT DOES NOT EXCEED ITS OWN
     container.rehash(3);
-    assert.equal(container.bucket_count(), 24);
+    assert.equal(container.bucket_count(), kind.multi ? 200 : 24);
     container.clear();
+    assert.equal(container.bucket_count(), 10);
     container.rehash(3);
     assert.equal(container.bucket_count(), 10);
     for (let key: number = 0; key < 12; ++key)
       container.push(kind.element(key));
+    assert.equal(container.bucket_count(), 40);
     container.rehash(37);
-    assert.equal(container.bucket_count(), 37);
-    assert.equal(container.bucket(40), 3);
+    assert.equal(container.bucket_count(), kind.multi ? 40 : 37);
+    assert.equal(container.bucket(40), kind.multi ? 0 : 3);
+    container.rehash(300);
+    assert.equal(container.bucket_count(), 300);
     for (let key: number = 0; key < 12; ++key)
       assert.equal(container.count(key), 1);
   });
@@ -73,6 +78,7 @@ function for_each_kind<Key>(
   body<IPair<Key, number>>({
     element: (key: Key) => new Pair(key, 0),
     key: (value: IPair<Key, number>) => value.first,
+    multi: false,
     create: (hasher: Hasher<Key>) => new HashMap<Key, number>(hasher),
     insert: (container: HashMap<Key, number>, key: Key) =>
       container.emplace(key, 0),
@@ -80,6 +86,7 @@ function for_each_kind<Key>(
   body<IPair<Key, number>>({
     element: (key: Key) => new Pair(key, 0),
     key: (value: IPair<Key, number>) => value.first,
+    multi: true,
     create: (hasher: Hasher<Key>) => new HashMultiMap<Key, number>(hasher),
     insert: (container: HashMultiMap<Key, number>, key: Key) =>
       container.emplace(key, 0),
@@ -87,12 +94,14 @@ function for_each_kind<Key>(
   body<Key>({
     element: (key: Key) => key,
     key: (value: Key) => value,
+    multi: false,
     create: (hasher: Hasher<Key>) => new HashSet<Key>(hasher),
     insert: (container: HashSet<Key>, key: Key) => container.insert(key),
   });
   body<Key>({
     element: (key: Key) => key,
     key: (value: Key) => value,
+    multi: true,
     create: (hasher: Hasher<Key>) => new HashMultiSet<Key>(hasher),
     insert: (container: HashMultiSet<Key>, key: Key) => container.insert(key),
   });
@@ -140,6 +149,8 @@ interface Hashed<Key, Element> {
 interface Kind<Key, Element> {
   element(key: Key): Element;
   key(value: Element): Key;
+  /** Whether the container permits equal keys. */
+  multi: boolean;
   create(hasher: Hasher<Key>): Hashed<Key, Element>;
   // A METHOD SIGNATURE TAKES THE KIND'S OWN CONTAINER FOR THE INTERFACE
   insert(container: Hashed<Key, Element>, key: Key): void;

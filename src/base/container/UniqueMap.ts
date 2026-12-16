@@ -244,10 +244,12 @@ export abstract class UniqueMap<
 
   public insert_or_assign(
     ...args: [key: Key, value: T] | [hint: Iterator, key: Key, value: T]
-  ): Pair<Iterator, boolean> | Iterator {
+  ): Pair<Iterator, boolean> | Iterator | undefined {
     if (args.length === 2)
       return this._Insert_or_assign_with_key_value(args[0], args[1]);
-    return this._Insert_or_assign_with_hint(args[0], args[1], args[2]);
+    else if (args.length === 3)
+      return this._Insert_or_assign_with_hint(args[0], args[1], args[2]);
+    return undefined; // ANY OTHER ARGUMENT COUNT DOES NOTHING
   }
 
   /**

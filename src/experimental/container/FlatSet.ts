@@ -176,22 +176,17 @@ export class FlatSet<Key> extends UniqueTreeSet<
   /* ---------------------------------------------------------
         POST-PROCESS
     --------------------------------------------------------- */
-  // THE RELEASED DECLARATIONS TYPE THE UNUSED PARAMETERS AS {}
   /**
    * Do nothing, as the sorted array is the only index.
-   *
-   * @param _first Start of the inserted range; unused.
-   * @param _last End of the inserted range; unused.
    */
-  protected _Handle_insert(_first: {}, _last: {}): void {}
+  // lint-disable-next-line no-empty-pattern -- THE RELEASED DECLARATIONS
+  protected _Handle_insert({}: {}, {}: {}): void {}
 
   /**
    * Do nothing, as the sorted array is the only index.
-   *
-   * @param _first Start of the erased range; unused.
-   * @param _last End of the erased range; unused.
    */
-  protected _Handle_erase(_first: {}, _last: {}): void {}
+  // lint-disable-next-line no-empty-pattern -- THE RELEASED DECLARATIONS
+  protected _Handle_erase({}: {}, {}: {}): void {}
 }
 
 /**

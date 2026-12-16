@@ -26,7 +26,17 @@ void test("follows the pole at one", () => {
     "ζ(1 + 1e-4)",
   );
   assert.equal(riemann_zeta(1), Infinity);
-  assert.equal(riemann_zeta(Infinity), 1);
+});
+
+void test("keeps its results at the edges of the domain", () => {
+  for (const s of [Infinity, -Infinity, -1000, -1e300])
+    assert.ok(Number.isNaN(riemann_zeta(s)), `ζ(${s})`);
+  // 1 - s ROUNDS TO 1, THE POLE
+  assert.equal(riemann_zeta(-5e-324), -Infinity);
+  assert.equal(riemann_zeta(-1e-17), -Infinity);
+  for (const s of [5e-324, 1e-20, 4.8e-18])
+    assert.ok(Object.is(riemann_zeta(s), -0), `ζ(${s})`);
+  assert.equal(riemann_zeta(1e300), 1);
 });
 
 void test("propagates NaN", () => {

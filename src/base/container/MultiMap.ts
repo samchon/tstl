@@ -5,6 +5,7 @@
  * @module std.base
  */
 //================================================================
+import { ScatteredEquivalents } from "../../internal/container/associative/ScatteredEquivalents";
 import { _Insert_arguments } from "../../internal/container/associative/_Insert_arguments";
 import { IForwardIterator } from "../../iterator/IForwardIterator";
 import { IPair } from "../../utility/IPair";
@@ -13,8 +14,9 @@ import { MapContainer } from "./MapContainer";
 /**
  * Base class for maps that allow multiple entries with equivalent keys.
  *
- * Entries with equivalent keys are adjacent in traversal order, in the order
- * of their insertion.
+ * In a tree or flat map, entries with equivalent keys are adjacent in
+ * traversal order, in the order of their insertion. A hash map keeps the
+ * traversal order of the insertions, so such entries can be apart.
  *
  * @template T Type of the mapped values.
  * @template Source Type of the derived map.
@@ -34,15 +36,14 @@ export abstract class MultiMap<
   /**
    * Insert an entry made of `key` and `value`.
    *
-   * The entry goes after the entries with an equivalent key. A tree or flat map
-   * inserts it at its sorted position. A hash map appends an entry without an
-   * equivalent key to the end of the traversal order. Takes `O(log N)` time in
-   * a tree map and linear time in a flat map. In a hash map, it takes average
-   * time linear in the number of entries with an equivalent key, where C++
-   * takes average constant time. Iterators stay valid, except the bucket
-   * iterators whose entry a rehash moves to another bucket, and except in a
-   * flat map, where each iterator at or after the insertion position keeps its
-   * index, so it refers to another entry or lies at or past the end.
+   * A tree or flat map inserts the entry at its sorted position, after the
+   * entries with an equivalent key. A hash map appends it to the end of the
+   * traversal order. Takes `O(log N)` time in a tree map, linear time in a flat
+   * map, and average constant time in a hash map. Iterators stay valid, except
+   * that bucket iterators stop following their bucket after a rehash, and
+   * except in a flat map, where each iterator at or after the insertion
+   * position keeps its index, so it refers to another entry or lies at or past
+   * the end.
    *
    * @param key Key of the new entry.
    * @param value Mapped value of the new entry.
@@ -58,30 +59,26 @@ export abstract class MultiMap<
    * `emplace()` does. A C++ `multimap` inserts as close before `hint` as the
    * order allows, which includes positions among equivalent entries.
    *
-   * A hash map inserts an entry with an equivalent key after the last such
-   * entry, ignoring `hint`. It inserts any other entry before `hint` in
-   * traversal order. When `hint` and its predecessor have equivalent keys, it
-   * inserts after their run of equivalent entries instead.
+   * A hash map inserts the entry before `hint` in traversal order, or before
+   * the entry of `hint` when it is a bucket iterator. The end of a bucket
+   * stands for `end()`.
    *
    * `hint` must be an iterator of this map in `[begin(), end()]` that was not
    * erased; otherwise the call can also throw {@link OutOfRange} or a native
-   * `TypeError`. Takes the time of `emplace()`, plus, in a hash map given a new
-   * key, time linear in the number of entries from `hint` to the end of a run
-   * of equivalent keys that `hint` splits. A C++ `multimap` takes amortized
-   * constant time when the entry goes just before the hint. Iterators stay
-   * valid, except the bucket iterators whose entry a rehash moves to another
-   * bucket, and except in a flat map, where each iterator at or after the
-   * insertion position keeps its index, so it refers to another entry or lies
-   * at or past the end.
+   * `TypeError`. Takes the time of `emplace()`. A C++ `multimap` takes
+   * amortized constant time when the entry goes just before the hint.
+   * Iterators stay valid, except that bucket iterators stop following their
+   * bucket after a rehash, and except in a flat map, where each iterator at or
+   * after the insertion position keeps its index, so it refers to another
+   * entry or lies at or past the end.
    *
    * @param hint Position the new entry is suggested to precede.
    * @param key Key of the new entry.
    * @param val Mapped value of the new entry.
    * @returns Iterator to the new entry.
    * @throws {@link InvalidArgument} when the map is to insert the entry just
-   * before a position that belongs to another map or was erased from a tree
-   * or hash map: `hint`, or in a hash multimap the end of the run of
-   * equivalent keys that `hint` splits.
+   * before a `hint` that belongs to another map or was erased from a tree or
+   * hash map.
    */
   public abstract emplace_hint(hint: Iterator, key: Key, val: T): Iterator;
 
@@ -107,9 +104,8 @@ export abstract class MultiMap<
    * @param pair Key and mapped value of the new entry.
    * @returns Iterator to the new entry.
    * @throws {@link InvalidArgument} when the map is to insert the entry just
-   * before a position that belongs to another map or was erased from a tree
-   * or hash map: `hint`, or in a hash multimap the end of the run of
-   * equivalent keys that `hint` splits.
+   * before a `hint` that belongs to another map or was erased from a tree or
+   * hash map.
    */
   public insert(hint: Iterator, pair: IPair<Key, T>): Iterator;
 
@@ -156,23 +152,28 @@ export abstract class MultiMap<
   /**
    * Erase the entries whose key is equivalent to `key`.
    *
-   * Erases the run of such entries that starts at `find(key)`.
+   * Erases the run of such entries that starts at `find(key)`. A hash map
+   * repeats it until `find(key)` returns `end()`, as its equivalent entries
+   * can be apart.
    *
    * @param key Key to search for.
    * @returns The number of erased entries.
    */
   protected _Erase_by_key(key: Key): number {
-    const first: Iterator = this.find(key);
-    if (first.equals(this.end())) return 0;
+    let ret: number = 0;
+    do {
+      const first: Iterator = this.find(key);
+      if (first.equals(this.end())) break;
 
-    let last: Iterator = first.next();
-    let ret: number = 1;
-
-    while (!last.equals(this.end()) && this._Key_eq(key, last.first)) {
-      last = last.next();
+      let last: Iterator = first.next();
       ++ret;
-    }
-    this._Erase_by_range(first, last);
+
+      while (!last.equals(this.end()) && this._Key_eq(key, last.first)) {
+        last = last.next();
+        ++ret;
+      }
+      this._Erase_by_range(first, last);
+    } while (ScatteredEquivalents.has(this));
     return ret;
   }
 

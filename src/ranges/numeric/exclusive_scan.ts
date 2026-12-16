@@ -5,7 +5,6 @@
  * @module std.ranges
  */
 //================================================================
-import { RangeOperator } from "../../internal/functional/RangeOperator";
 import { Writeonly } from "../../internal/functional/Writeonly";
 import { IForwardIterator } from "../../iterator/IForwardIterator";
 import { begin } from "../../iterator/begin";
@@ -36,7 +35,18 @@ export function exclusive_scan<
   range: Range,
   output: OutputIterator,
   init: IForwardContainer.ValueType<Range>,
-  adder?: RangeOperator<Range>,
+  adder?: Operator<Range>,
 ): OutputIterator {
   return base.exclusive_scan(begin(range), end(range), output, init, adder);
 }
+
+/**
+ * Binary operation combining elements of two ranges into the first's type.
+ */
+type Operator<
+  Range1 extends Array<any> | IForwardContainer<any>,
+  Range2 extends Array<any> | IForwardContainer<any> = Range1,
+> = (
+  x: IForwardContainer.ValueType<Range1>,
+  y: IForwardContainer.ValueType<Range2>,
+) => IForwardContainer.ValueType<Range1>;

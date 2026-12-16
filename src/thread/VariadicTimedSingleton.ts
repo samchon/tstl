@@ -63,7 +63,9 @@ export class VariadicTimedSingleton<T, Args extends any[]> {
    * Constructs on the first call with an argument list and on each call at or
    * after the expiration of its value. A value expires `interval` milliseconds
    * after the call reads the clock, which it does after finding the argument
-   * list and before calling the factory. When the factory throws, the error
+   * list and before calling the factory. A call from the factory with an equal
+   * argument list returns the previous value of that list, which is `null`
+   * before its first construction. When the factory throws, the error
    * propagates and the next call with an equal argument list constructs again.
    *
    * @param args Argument list that selects the value and is passed to the

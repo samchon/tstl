@@ -163,7 +163,7 @@ export class HashBuckets<Key, Elem> {
    * @returns Index of the key's bucket.
    */
   public index(key: Key): number {
-    return _Bucket_index(this.hasher_(key), this.data_.length);
+    return _Bucket_index(this.hash_function()(key), this.data_.length);
   }
 
   /**
@@ -221,12 +221,14 @@ export class HashBuckets<Key, Elem> {
   /**
    * Remove an element from its bucket.
    *
-   * Takes time linear in the size of the bucket.
+   * Does nothing when the buckets do not hold `val`. Takes time linear in the
+   * size of the bucket.
    *
-   * @param val Element to remove, which the buckets hold.
+   * @param val Element to remove.
    */
   public erase(val: Elem): void {
-    const bucket: Elem[] = this.bucket_by_element_.get(val)!;
+    const bucket: Elem[] | undefined = this.bucket_by_element_.get(val);
+    if (bucket === undefined) return;
     bucket.splice(bucket.indexOf(val), 1);
     this.bucket_by_element_.delete(val);
   }

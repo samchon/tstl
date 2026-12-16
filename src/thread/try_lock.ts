@@ -23,7 +23,9 @@ export async function try_lock(
   ...items: Pick<ILockable, "try_lock">[]
 ): Promise<number> {
   for (let i: number = 0; i < items.length; ++i)
-    if (!(await items[i].try_lock())) return i;
+    // AN UNTYPED NON-BOOLEAN RESULT COUNTS AS ACQUIRED
+    // lint-disable-next-line typescript/no-unnecessary-boolean-literal-compare
+    if ((await items[i].try_lock()) === false) return i;
 
   return -1;
 }

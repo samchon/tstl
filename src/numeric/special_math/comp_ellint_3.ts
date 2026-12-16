@@ -11,7 +11,7 @@ import { ellint_3 } from "./ellint_3";
  * Evaluate the complete elliptic integral of the third kind `Π(n, k)`.
  *
  * Equals {@link ellint_3} at `phi = π/2`: `Infinity` at `n = 1` and at
- * `|k| = 1`, except `NaN` at `|k| = 1` with `-1 <= n <= 0`. Where C++ reports
+ * `|k| = 1`, and `NaN` at `n = -Infinity`. Where C++ reports
  * a domain error, for `|k| > 1`, TSTL throws. TSTL also throws for `n > 1`,
  * where the integrand has a pole; C++ states no domain for `n`.
  *

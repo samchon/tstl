@@ -1,3 +1,4 @@
+import assert from "node:assert/strict";
 import { test } from "vitest";
 
 import { assert_close } from "../../internal/test/assert_close";
@@ -23,6 +24,12 @@ void test("stays finite where the gamma values overflow", () => {
     "B(200, 200)",
   );
   assert_close(beta(1, 300), 1 / 300, { relative: 1e-12 }, "B(1, 300)");
+});
+
+void test("overflows where Γ(x) Γ(y) / Γ(x + y) does", () => {
+  // Γ(1e-300)² OVERFLOWS, AND x + y IS BELOW LANCZOS_OVERFLOW
+  assert.equal(beta(1e-300, 1e-300), Infinity);
+  assert.ok(Number.isNaN(beta(Infinity, 1)));
 });
 
 void test("matches the Boost.Math fixture", () => {
