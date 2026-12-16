@@ -43,6 +43,15 @@ void test("grows its buckets by the maximum load factor, and rehashes on demand,
     assert.equal(container.bucket_count(), 300);
     for (let key: number = 0; key < 12; ++key)
       assert.equal(container.count(key), 1);
+
+    // A COUNT ABOVE ITS OWN STILL RISES TO THE ELEMENTS AT THE MAXIMUM LOAD
+    const loaded: Hashed<number, Element> = kind.create((key: number) => key);
+    for (let key: number = 0; key < 30; ++key) loaded.push(kind.element(key));
+    loaded.max_load_factor(0.5);
+    const count: number = loaded.bucket_count();
+    assert.ok(count < 60);
+    loaded.rehash(count + 1);
+    assert.equal(loaded.bucket_count(), 60);
   });
 });
 

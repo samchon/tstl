@@ -40,4 +40,16 @@ void test("reads only a comparator result of true as preceding", () => {
     false,
   );
   assert.deepEqual(values, [3, 2, 1]);
+
+  // THE SWAP TARGET IS THE LAST ELEMENT WHOSE RESULT IS NOT false
+  const mixed: number[] = [2, 3, 1];
+  assert.equal(
+    next_permutation(
+      begin(mixed),
+      end(mixed),
+      truthy((x: number, y: number) => (x < y ? true : 0)),
+    ),
+    true,
+  );
+  assert.deepEqual(mixed, [1, 2, 3]);
 });
