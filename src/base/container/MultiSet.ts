@@ -14,8 +14,9 @@ import { SetContainer } from "./SetContainer";
  * Base class for sets that permit multiple elements with equivalent keys.
  *
  * In a tree or flat set, elements with equivalent keys are adjacent in
- * traversal order, in the order of their insertion. A hash set keeps the
- * traversal order of the insertions, so such elements can be apart.
+ * traversal order, in the order of their insertion. A hash set appends a
+ * plain insertion and places a hinted one at the hint, so such elements can be
+ * apart.
  *
  * @template Source Derived set type.
  *

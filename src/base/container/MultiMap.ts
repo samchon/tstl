@@ -15,8 +15,8 @@ import { MapContainer } from "./MapContainer";
  * Base class for maps that allow multiple entries with equivalent keys.
  *
  * In a tree or flat map, entries with equivalent keys are adjacent in
- * traversal order, in the order of their insertion. A hash map keeps the
- * traversal order of the insertions, so such entries can be apart.
+ * traversal order, in the order of their insertion. A hash map appends a plain
+ * insertion and places a hinted one at the hint, so such entries can be apart.
  *
  * @template T Type of the mapped values.
  * @template Source Type of the derived map.

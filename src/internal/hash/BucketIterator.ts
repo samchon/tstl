@@ -40,7 +40,7 @@ export namespace BucketIterator {
    * Create a bucket iterator to the first element of a bucket.
    *
    * @param buckets Buckets of the container.
-   * @param index Index of a nonempty bucket.
+   * @param index Index of the bucket.
    * @param end The container's end.
    * @returns The bucket iterator, or `undefined` when the bucket is empty.
    * @throws A native `TypeError` when `index` names no bucket.

@@ -47,7 +47,7 @@ void test("rounds resize() counts down and rejects a nonzero one below 1", () =>
   assert.deepEqual(deque.toJSON(), [1, 2]);
 });
 
-void test("rebuilds reserve() to a rounded capacity above size()", () => {
+void test("rebuilds reserve() to a rounded capacity of size() or more", () => {
   const deque: Deque<number> = new Deque([1, 2, 3]);
   deque.reserve(50.5);
   assert.equal(deque.capacity(), 50);
@@ -56,11 +56,14 @@ void test("rebuilds reserve() to a rounded capacity above size()", () => {
   deque.reserve(10);
   assert.equal(deque.capacity(), 10);
 
-  // UP TO size(), THE CAPACITY STAYS
+  // BELOW size(), THE CAPACITY STAYS
   deque.reserve(0);
   deque.reserve(2.7);
-  deque.reserve(3);
   assert.equal(deque.capacity(), 10);
+
+  // size() ITSELF SHRINKS IT TO FIT
+  deque.reserve(3);
+  assert.equal(deque.capacity(), 3);
 
   assert.throws(() => deque.reserve(-5), {
     name: "InvalidArgument",

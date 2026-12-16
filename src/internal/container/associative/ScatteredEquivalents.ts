@@ -10,8 +10,9 @@
  * Registry of the multi containers whose elements with equivalent keys can be
  * apart in traversal order.
  *
- * A hash multiset or hash multimap keeps its elements in insertion order, so
- * erasing a key must erase more than the run that `find()` starts.
+ * A hash multiset or hash multimap appends a plain insertion and places a
+ * hinted one at the hint, so erasing a key must erase more than the run that
+ * `find()` starts.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
