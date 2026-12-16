@@ -72,8 +72,9 @@ export abstract class ArrayContainer<
    * Change the number of elements to `n`.
    *
    * Shrinking erases elements from the back. Growing appends `undefined`,
-   * where C++ appends value-initialized elements. A {@link VectorBoolean}
-   * appends `false`, as C++ does.
+   * where C++ appends value-initialized elements. A {@link Vector} appends
+   * holes of its native array instead, which read as `undefined`, and a
+   * {@link VectorBoolean} appends `false`, as C++ does.
    *
    * @param n New number of elements; a non-negative integer.
    */
@@ -125,13 +126,19 @@ export abstract class ArrayContainer<
   /**
    * Get the element at an index.
    *
-   * @param index Zero-based index; an integer. A fractional or `NaN` index
-   * passes the check, and the result of the read is not defined.
-   * @returns The element at `index`.
-   * @throws {@link OutOfRange} when `index` is outside `[0, size())`.
+   * The index is not checked, where `std::vector::at` throws `out_of_range`
+   * for an index outside `[0, size())`. Dereferencing an iterator reads
+   * through this method.
+   *
+   * @param index Zero-based index; an integer in `[0, size())`.
+   * @returns The element at `index`. Outside `[0, size())`, a {@link Vector}
+   * gives `undefined`, a {@link Deque} gives `undefined` or another element,
+   * and a {@link VectorBoolean} gives its last element for an index at or past
+   * the end.
+   * @throws {@link OutOfRange} when the container is a {@link VectorBoolean}
+   * and `index` is negative or the vector is empty.
    */
   public at(index: number): T {
-    this._Check_index(index, "at");
     return this._At(index);
   }
   /**
@@ -143,27 +150,10 @@ export abstract class ArrayContainer<
   protected abstract _At(index: number): T;
 
   /**
-   * Read the element at an index without checking the index.
-   *
-   * Dereferencing an iterator reads through this method.
-   *
-   * @param index Zero-based index.
-   * @returns The element at `index`. Outside `[0, size())`, `undefined`,
-   * except that a {@link VectorBoolean} gives its last element for an index at
-   * or past the end.
-   * @throws {@link OutOfRange} when the container is a {@link VectorBoolean}
-   * and `index` is negative or the vector is empty.
-   * @internal
-   */
-  public _Read(index: number): T {
-    return this._At(index);
-  }
-
-  /**
    * Replace the element at an index.
    *
    * C++ assigns through the reference that `at` or `operator[]` returns. TSTL
-   * adds `set` instead and checks the index as `at` does.
+   * adds `set` instead and checks the index.
    *
    * @param index Zero-based index; an integer. A fractional or `NaN` index
    * passes the check, and the write can add a property to the storage, as in
@@ -172,7 +162,16 @@ export abstract class ArrayContainer<
    * @throws {@link OutOfRange} when `index` is outside `[0, size())`.
    */
   public set(index: number, val: T): void {
-    this._Check_index(index, "set");
+    if (index < 0)
+      throw ErrorGenerator.negative_index(this.source(), "set", index);
+    else if (index >= this.size())
+      throw ErrorGenerator.excessive_index(
+        this.source(),
+        "set",
+        index,
+        this.size(),
+      );
+
     this._Set(index, val);
   }
   /**
@@ -182,25 +181,6 @@ export abstract class ArrayContainer<
    * @param val New value of the element.
    */
   protected abstract _Set(index: number, val: T): void;
-
-  /**
-   * Throw when an index is outside `[0, size())`, as `std::vector::at` does.
-   *
-   * @param index Zero-based index to check.
-   * @param method Name of the public method, for the error message.
-   * @throws {@link OutOfRange} when `index` is outside `[0, size())`.
-   */
-  private _Check_index(index: number, method: string): void {
-    if (index < 0)
-      throw ErrorGenerator.negative_index(this.source(), method, index);
-    else if (index >= this.size())
-      throw ErrorGenerator.excessive_index(
-        this.source(),
-        method,
-        index,
-        this.size(),
-      );
-  }
 
   /**
    * Get the first element.
@@ -224,7 +204,7 @@ export abstract class ArrayContainer<
   public front(val?: T): T | undefined {
     // UNCHECKED LIKE std::vector::front(): AN EMPTY VECTOR OR DEQUE GIVES
     // undefined
-    if (arguments.length === 0) return this._At(0);
+    if (arguments.length === 0) return this.at(0);
     this.set(0, val!);
     return undefined;
   }
@@ -250,7 +230,7 @@ export abstract class ArrayContainer<
 
   public back(val?: T): T | undefined {
     const index: number = this.size() - 1;
-    if (arguments.length === 0) return this._At(index);
+    if (arguments.length === 0) return this.at(index);
     this.set(index, val!);
     return undefined;
   }
@@ -341,7 +321,7 @@ export abstract class ArrayContainer<
     ...args: [val: T] | _Assign_arguments<T>
   ): IteratorT {
     // VALIDATION
-    if (!this._Owns(pos))
+    if (!_Owns(this, pos))
       throw ErrorGenerator.not_my_iterator(this.source(), "insert");
     else if (pos.index() < 0)
       throw ErrorGenerator.negative_iterator(
@@ -354,36 +334,9 @@ export abstract class ArrayContainer<
     // BRANCHES
     if (args.length === 1)
       return this._Insert_by_repeating_val(pos, 1, args[0]);
-    else return this._Insert_by_arguments(pos, args);
-  }
-
-  /**
-   * Replace the elements by the arguments of an `assign` overload.
-   *
-   * @param args Arguments of the overload.
-   * @internal
-   */
-  protected _Assign_by_arguments(args: _Assign_arguments<T>): void {
-    this.clear();
-    this._Insert_by_arguments(this.end(), args);
-  }
-
-  /**
-   * Insert before `pos` by the arguments of an `assign` overload.
-   *
-   * @param pos Position to insert before, in `[begin(), end()]`.
-   * @param args Arguments of the overload.
-   * @returns An iterator to the first inserted element, or `pos` when nothing
-   * is inserted.
-   * @internal
-   */
-  protected _Insert_by_arguments(
-    pos: IteratorT,
-    args: _Assign_arguments<T>,
-  ): IteratorT {
-    return _Is_repeating(args)
-      ? this._Insert_by_repeating_val(pos, args[0], args[1])
-      : this._Insert_by_range(pos, args[0], args[1]);
+    else if (args.length === 2 && _Is_repeating(args))
+      return this._Insert_by_repeating_val(pos, args[0], args[1]);
+    else return this._Insert_by_range(pos, args[0], args[1]);
   }
 
   /**
@@ -483,7 +436,7 @@ export abstract class ArrayContainer<
 
   public erase(first: IteratorT, last: IteratorT = first.next()): IteratorT {
     // VALIDATION
-    if (!this._Owns(first) || !this._Owns(last))
+    if (!_Owns(this, first) || !_Owns(this, last))
       throw ErrorGenerator.not_my_iterator(this.source(), "erase");
     else if (first.index() < 0)
       throw ErrorGenerator.negative_iterator(
@@ -517,22 +470,15 @@ export abstract class ArrayContainer<
     first: IteratorT,
     last: IteratorT,
   ): IteratorT;
+}
 
-  /**
-   * Test whether `it` indexes into this container.
-   *
-   * @param it Iterator to test.
-   * @internal
-   */
-  private _Owns(it: IteratorT): boolean {
-    const array: ArrayContainer<
-      T,
-      SourceT,
-      ArrayT,
-      IteratorT,
-      ReverseT,
-      ElemT
-    > = this;
-    return it._Get_array() === array;
-  }
+/**
+ * Test whether an iterator indexes into a container.
+ *
+ * @param container Container to test against.
+ * @param it Iterator to test.
+ * @returns Whether `it` indexes into `container`.
+ */
+function _Owns(container: object, it: { _Get_array(): object }): boolean {
+  return it._Get_array() === container;
 }

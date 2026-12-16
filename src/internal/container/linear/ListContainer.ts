@@ -114,19 +114,9 @@ export abstract class ListContainer<
     InputIterator extends Readonly<IForwardIterator<T, InputIterator>>,
   >(first: InputIterator, last: InputIterator): void;
 
-  public assign(...args: _Assign_arguments<T>): void {
-    this._Assign_by_arguments(args);
-  }
-
-  /**
-   * Replace the elements by the arguments of an `assign` overload.
-   *
-   * @param args Arguments of the overload.
-   * @internal
-   */
-  protected _Assign_by_arguments(args: _Assign_arguments<T>): void {
+  public assign(par1: any, par2: any): void {
     this.clear();
-    this._Insert_by_arguments(this.end(), args);
+    this.insert(this.end(), par1, par2);
   }
 
   /**
@@ -334,25 +324,9 @@ export abstract class ListContainer<
     // BRANCHES
     if (args.length === 1)
       return this._Insert_by_repeating_val(pos, 1, args[0]);
-    else return this._Insert_by_arguments(pos, args);
-  }
-
-  /**
-   * Insert before `pos` by the arguments of an `assign` overload.
-   *
-   * @param pos Position to insert before.
-   * @param args Arguments of the overload.
-   * @returns An iterator to the first inserted element, or `pos` when nothing
-   * is inserted.
-   * @internal
-   */
-  protected _Insert_by_arguments(
-    pos: IteratorT,
-    args: _Assign_arguments<T>,
-  ): IteratorT {
-    return _Is_repeating(args)
-      ? this._Insert_by_repeating_val(pos, args[0], args[1])
-      : this._Insert_by_range(pos, args[0], args[1]);
+    else if (args.length === 2 && _Is_repeating(args))
+      return this._Insert_by_repeating_val(pos, args[0], args[1]);
+    else return this._Insert_by_range(pos, args[0], args[1]);
   }
 
   /**

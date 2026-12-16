@@ -37,25 +37,32 @@ export function next_permutation<
   last: BidirectionalIterator,
   comp: Comparator<IPointer.ValueType<BidirectionalIterator>> = less,
 ): boolean {
-  if (first.equals(last)) return false;
+  // AN UNTYPED NON-BOOLEAN RESULT MATCHES NEITHER `true` NOR `false`, SO
+  // EACH COMPARISON BELOW KEEPS ITS BOOLEAN LITERAL
+  // lint-disable-next-line typescript/no-unnecessary-boolean-literal-compare
+  if (first.equals(last) === true) return false;
 
   let previous: BidirectionalIterator = last.prev();
-  if (first.equals(previous)) return false;
+  // lint-disable-next-line typescript/no-unnecessary-boolean-literal-compare
+  if (first.equals(previous) === true) return false;
 
   while (true) {
     const x: BidirectionalIterator = previous;
     previous = previous.prev();
 
-    if (comp(previous.value, x.value)) {
+    // lint-disable-next-line typescript/no-unnecessary-boolean-literal-compare
+    if (comp(previous.value, x.value) === true) {
       let y: BidirectionalIterator = last.prev();
-      while (!comp(previous.value, y.value)) y = y.prev();
+      // lint-disable-next-line typescript/no-unnecessary-boolean-literal-compare
+      while (comp(previous.value, y.value) === false) y = y.prev();
 
       iter_swap(previous, y);
       reverse(x, last);
       return true;
     }
 
-    if (previous.equals(first)) {
+    // lint-disable-next-line typescript/no-unnecessary-boolean-literal-compare
+    if (previous.equals(first) === true) {
       reverse(first, last);
       return false;
     }

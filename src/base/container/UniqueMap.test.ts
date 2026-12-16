@@ -84,6 +84,20 @@ void test("sets and inserts or assigns, with or without a hint", () => {
   }
 });
 
+void test("inserts or assigns nothing given another argument count", () => {
+  for (const Container of MAPS) {
+    const map = create(Container);
+    const call = map.insert_or_assign as (...args: unknown[]) => unknown;
+    assert.equal(call.call(map), undefined);
+    assert.equal(call.call(map, 3), undefined);
+    assert.equal(call.call(map, map.end(), 3, "c", "d"), undefined);
+    assert.deepEqual(
+      [map.size(), map.get(1), map.get(2), map.has(3)],
+      [2, "a", "b", false],
+    );
+  }
+});
+
 void test("extracts an entry by key, or the element of an iterator", () => {
   for (const Container of MAPS) {
     const map = create(Container);

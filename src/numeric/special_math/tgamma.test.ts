@@ -48,6 +48,26 @@ void test("propagates NaN", () => {
   assert.ok(Number.isNaN(tgamma(NaN)));
 });
 
+void test("keeps the subnormal values where Γ(1 - x) overflows", () => {
+  // Γ(-171.5) = π / Γ(172.5), WITH STIRLING'S SERIES FOR ln Γ(172.5)
+  const x: number = 172.5;
+  const log_gamma: number =
+    (x - 0.5) * Math.log(x) -
+    x +
+    0.5 * Math.log(2 * Math.PI) +
+    1 / (12 * x) -
+    1 / (360 * x ** 3) +
+    1 / (1260 * x ** 5);
+  assert_close(
+    tgamma(-171.5),
+    Math.exp(Math.log(Math.PI) - log_gamma),
+    { relative: 1e-12 },
+    "G(-171.5)",
+  );
+  // |Γ(-177.5)| IS NEAR 6.7e-324, WHICH ROUNDS TO THE SMALLEST SUBNORMAL
+  assert.equal(tgamma(-177.5), Number.MIN_VALUE);
+});
+
 void test("stays finite where the descending product overflows first", () => {
   // STIRLING'S SERIES; ITS TRUNCATION ERROR IS FAR BELOW 1e-15 AT x = 171.61
   const x: number = 171.61;

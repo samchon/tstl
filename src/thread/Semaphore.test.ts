@@ -98,3 +98,7 @@ void test("adapts one permit per lock to the timed lockable interface", async ()
   await lockable.unlock();
   assert.equal(await semaphore.try_acquire(), true);
 });
+
+void test("keeps the private cancellation on its prototype", () => {
+  assert.ok(Object.getOwnPropertyNames(Semaphore.prototype).includes("_Cancel"));
+});

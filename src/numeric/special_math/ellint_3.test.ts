@@ -108,6 +108,16 @@ void test("vanishes at a zero amplitude even with an infinite characteristic", (
   for (const v of [-Infinity, Infinity]) assert.equal(ellint_3(0.5, v, 0), 0);
 });
 
+void test("gives +0 at either zero amplitude", () => {
+  for (const v of [0.2, -Infinity, Infinity])
+    for (const phi of [0, -0]) {
+      const value: number = ellint_3(0.5, v, phi);
+      assert.ok(Object.is(value, 0), `ellint_3(0.5, ${v}, ${phi}) = ${value}`);
+    }
+  assert.ok(Number.isNaN(ellint_3(NaN, 0.2, -0)));
+  assert.ok(Number.isNaN(ellint_3(0.5, NaN, -0)));
+});
+
 void test("diverges with an infinite amplitude", () => {
   assert.equal(ellint_3(0.5, 0.2, Infinity), Infinity);
   assert.equal(ellint_3(0.5, 0.2, -Infinity), -Infinity);
@@ -119,4 +129,8 @@ void test("diverges with an infinite amplitude", () => {
 void test("propagates NaN from the modulus or the characteristic", () => {
   assert.ok(Number.isNaN(ellint_3(0.5, NaN, 1)));
   assert.ok(Number.isNaN(ellint_3(NaN, -2, 1)));
+  // ALSO AT A ZERO AMPLITUDE, WHERE EVERY VALID ARGUMENT GIVES 0
+  assert.ok(Number.isNaN(ellint_3(NaN, 0.2, 0)));
+  assert.ok(Number.isNaN(ellint_3(0.5, NaN, 0)));
+  assert.ok(Number.isNaN(ellint_3(NaN, Infinity, 0)));
 });

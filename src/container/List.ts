@@ -12,8 +12,6 @@ import { equal_to } from "../functional/equal_to";
 import { less } from "../functional/less";
 import { IListAlgorithm } from "../internal/container/linear/IListAlgorithm";
 import { ListContainer } from "../internal/container/linear/ListContainer";
-import { _Construct_linear } from "../internal/container/linear/_Construct_linear";
-import { _Linear_arguments } from "../internal/container/linear/_Linear_arguments";
 import { ErrorGenerator } from "../internal/exception/ErrorGenerator";
 import { BinaryPredicator } from "../internal/functional/BinaryPredicator";
 import { Comparator } from "../internal/functional/Comparator";
@@ -97,18 +95,37 @@ export class List<T>
     last: Readonly<IForwardIterator<T>>,
   );
 
-  public constructor(...args: _Linear_arguments<T, List<T>>) {
+  public constructor(...args: any[]) {
+    //----
+    // DEFAULT CONFIGURATIONS
+    //----
+    // INHERITS
     super();
 
     // DECLARE SOURCE POINTER
     this.ptr_ = { value: this };
     List.Iterator._Set_source_ptr(this.end_, this.ptr_);
 
-    _Construct_linear<T, List<T>>(List, args, {
-      items: (items) => this.push(...items),
-      copy: (container) => this.assign(container.begin(), container.end()),
-      assign: (args) => this._Assign_by_arguments(args),
-    });
+    //----
+    // BRANCHES
+    //----
+    if (args.length === 0) {
+      // DEFAULT CONSTRUCTOR
+    } else if (
+      args.length === 1 &&
+      (args[0] instanceof Array || Array.isArray(args[0]))
+    ) {
+      // INITIALIZER CONSTRUCTOR, WHICH ADMITS AN ARRAY OF ANOTHER REALM
+      const array: Array<T> = args[0];
+      this.push(...array);
+    } else if (args.length === 1 && args[0] instanceof List) {
+      // COPY CONSTRUCTOR
+      const container: List<T> = args[0];
+      this.assign(container.begin(), container.end());
+    } else if (args.length === 2) {
+      // ASSIGN CONSTRUCTOR
+      this.assign(args[0], args[1]);
+    }
   }
 
   /**
@@ -196,13 +213,16 @@ export class List<T>
    * nothing.
    *
    * @param binary_pred Equivalence relation: returns `true` when the arguments
-   * are equal. Defaults to {@link equal_to}.
+   * are equal. Defaults to {@link equal_to}. Only a result of `true` erases an
+   * element, where C++ converts the result to `bool`.
    */
   public unique(binary_pred: BinaryPredicator<T> = equal_to): void {
     let it: List.Iterator<T> = this.begin().next();
 
     while (!it.equals(this.end())) {
-      if (binary_pred(it.value, it.prev().value)) it = this.erase(it);
+      // ONLY true ERASES, NOT ANOTHER TRUTHY RESULT OF AN UNTYPED PREDICATE
+      const equal: unknown = binary_pred(it.value, it.prev().value);
+      if (equal === true) it = this.erase(it);
       else it = it.next();
     }
   }
@@ -226,13 +246,17 @@ export class List<T>
    * Invalidates the iterators to the erased elements. C++20 returns the number
    * of erased elements; TSTL returns nothing.
    *
-   * @param pred Predicate: returns `true` for an element to erase.
+   * @param pred Predicate: returns `true` for an element to erase. Only a
+   * result of `true` erases the element, where C++ converts the result to
+   * `bool`.
    */
   public remove_if(pred: UnaryPredicator<T>): void {
     let it: List.Iterator<T> = this.begin();
 
     while (!it.equals(this.end())) {
-      if (pred(it.value)) it = this.erase(it);
+      // ONLY true ERASES, NOT ANOTHER TRUTHY RESULT OF AN UNTYPED PREDICATE
+      const erasing: unknown = pred(it.value);
+      if (erasing === true) it = this.erase(it);
       else it = it.next();
     }
   }

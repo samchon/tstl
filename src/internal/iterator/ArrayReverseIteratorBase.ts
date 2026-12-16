@@ -86,7 +86,8 @@ export abstract class ArrayReverseIteratorBase<
    * Get the designated element.
    *
    * The index is not checked. For an `index()` outside `[0, size())`, where
-   * C++ leaves the read undefined, it gives `undefined`, except that a
+   * C++ leaves the read undefined, a {@link Vector} gives `undefined`, a
+   * {@link Deque} gives `undefined` or another element, and a
    * {@link VectorBoolean} gives its last element for an `index()` at or past
    * the end. `rend().index()` is `-1`.
    *

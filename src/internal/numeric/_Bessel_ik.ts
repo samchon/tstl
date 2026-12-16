@@ -24,10 +24,14 @@ import { _Temme_gamma } from "./_Temme_gamma";
  * `e^-x`. The scaled `K` does not underflow and the scaled `I` does not
  * overflow until the last step removes the factors.
  *
+ * From `x = OVERFLOW_LIMIT` with `v² < x`, where `I_v` overflows and `K_v`
+ * underflows, the result is `[Infinity, 0]` without any of these steps.
+ *
  * @param v Order, nonnegative.
  * @param x Argument, positive.
- * @returns `[I_v(x), K_v(x)]`, both `NaN` when `v >= 1e6 + 1/2`, whose `nl`
- * exceeds `MathUtil.MAX_ITERATIONS`.
+ * @returns `[I_v(x), K_v(x)]`. Outside the `[Infinity, 0]` case above, both
+ * are `NaN` when `v >= 1e6 + 1/2`, whose `nl` exceeds
+ * `MathUtil.MAX_ITERATIONS`.
  * @see N. M. Temme, "On the numerical evaluation of the modified Bessel
  * function of the third kind", Journal of Computational Physics 19 (1975),
  * pp. 324-337.
@@ -36,6 +40,10 @@ import { _Temme_gamma } from "./_Temme_gamma";
  * Physics Communications 47 (1987), pp. 245-257.
  */
 export function _Bessel_ik(v: number, x: number): [number, number] {
+  // I_v(x) ~ e^(x - v² / 2x) / √(2πx) AND K_v(x) ~ √(π / 2x) e^(-x + v² / 2x)
+  // LEAVE THE RANGE OF A DOUBLE, AND STEED'S FRACTION OVERFLOWS AS x GROWS
+  if (x >= OVERFLOW_LIMIT && v * v < x) return [Infinity, 0];
+
   const nl: number = Math.floor(v + 0.5);
   // THE RECURRENCES TAKE nl STEPS: AN ORDER THAT NEEDS MORE THAN
   // MAX_ITERATIONS OF THEM, THE INFINITE ONE INCLUDED, IS OUT OF REACH
@@ -139,7 +147,9 @@ function _Temme(mu: number, x: number): [number, number] {
   const half: number = 0.5 * x;
   const pimu: number = Math.PI * mu;
   const fact: number = Math.abs(pimu) < EPSILON ? 1 : pimu / Math.sin(pimu);
-  const d: number = -Math.log(half);
+  // x / 2 VANISHES AT x = 5e-324: TAKE ln(2) - ln(x) THERE ONLY, AS THE REST
+  // OF THE SERIES USES THE ROUNDED x / 2 TOO
+  const d: number = half > 0 ? -Math.log(half) : Math.LN2 - Math.log(x);
   const e: number = mu * d;
   const fact2: number = Math.abs(e) < EPSILON ? 1 : Math.sinh(e) / e;
   let ff: number = fact * (gam1 * Math.cosh(e) + gam2 * fact2 * d);
@@ -214,3 +224,7 @@ const TINY: number = 1e-300;
  * Magnitude above which the downward recurrence scales its terms down.
  */
 const RESCALE: number = 1e250;
+/**
+ * Argument from which `I_v` overflows and `K_v` underflows for `v² < x`.
+ */
+const OVERFLOW_LIMIT: number = 1000;

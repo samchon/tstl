@@ -16,11 +16,8 @@ import { IAssociativeContainer } from "./IAssociativeContainer";
  * A bucket holds the elements whose key hash, truncated to an integer, is
  * congruent to the bucket index modulo `bucket_count()`. The elements
  * themselves stay in a doubly linked list, so a rehash invalidates no
- * iterator except bucket iterators, where C++ invalidates every iterator.
- * The `next()` and `prev()` of a bucket iterator throw a native `TypeError`
- * once a rehash or `clear()` leaves no bucket at its index, also for
- * `end(index)`. Otherwise they throw {@link InvalidArgument} once its
- * element leaves the bucket, by an erasure or a rehash.
+ * iterator, where C++ invalidates every iterator. After a rehash, the
+ * `next()` of a bucket iterator moves as the ordinary iterator does.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
@@ -89,11 +86,9 @@ export interface IHashContainer<
   /**
    * Count the elements in bucket `index`.
    *
-   * C++ leaves an index out of range undefined.
+   * Bucket `index` must exist.
    *
    * @param index Index of the bucket.
-   * @throws {@link OutOfRange} when `index` is not an integer in
-   * `[0, bucket_count())`.
    */
   bucket_size(index: number): number;
 
@@ -113,9 +108,12 @@ export interface IHashContainer<
    * insertion. The load factor can then end above the maximum, where C++ keeps
    * `load_factor()` at most `max_load_factor()` after an insertion. A range
    * insertion into a `HashMultiMap` or `HashMultiSet`, also by `push()`,
-   * `assign()`, `merge()` or a constructor, instead first does what `reserve()`
-   * does for the size after the insertion, even for an empty range.
-   * `HashMultiSet.push()` without arguments does nothing. Defaults to 1.
+   * `assign()`, `merge()` or a constructor, first links all its elements.
+   * When the size then exceeds `bucket_count() * max_load_factor()`, even
+   * after an empty range, it does what `reserve()` does for the larger of the
+   * size and twice that product. Then it adds each element to the buckets as
+   * an insertion of one element does. `HashMultiSet.push()` without arguments
+   * does nothing. Defaults to 1.
    */
   max_load_factor(): number;
 
@@ -148,8 +146,10 @@ export interface IHashContainer<
    * The new bucket count is the largest of `ceil(n)`,
    * `ceil(size() / max_load_factor())` and 10, so it can be less than the
    * current one. The call rebuilds the buckets even when the count does not
-   * change. Unlike C++, it invalidates no iterator except bucket iterators.
-   * Takes average time linear in `size()` plus the old and new bucket counts.
+   * change. A `HashMultiMap` or `HashMultiSet` instead does nothing when `n`
+   * does not exceed `bucket_count()`. Unlike C++, it invalidates no iterator,
+   * but bucket iterators stop following their bucket. Takes average time
+   * linear in `size()` plus the old and new bucket counts.
    *
    * @param n Minimum number of buckets.
    */

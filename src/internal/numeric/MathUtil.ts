@@ -18,6 +18,16 @@ export namespace MathUtil {
   export const MAX_ITERATIONS: number = 1_000_000;
 
   /**
+   * Least positive normal double, `2^-1022`.
+   */
+  export const MIN_NORMAL: number = Number.MIN_VALUE * 2 ** 52;
+
+  /**
+   * Relative size of a unit in the last place, `2^-53`.
+   */
+  export const ULP: number = Number.EPSILON / 2;
+
+  /**
    * Evaluate `sin(πx)` without rounding `πx`.
    *
    * The argument is first reduced exactly to `[-1/2, 1/2]`, so the result is

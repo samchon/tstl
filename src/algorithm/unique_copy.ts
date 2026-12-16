@@ -15,7 +15,8 @@ import { IForwardIterator } from "../iterator/IForwardIterator";
  * Copy the first element of each run of equal elements of `[first, last)`.
  *
  * Each element compares with the last element copied, as
- * `pred(copied, element)`. The output range must not overlap the input.
+ * `pred(element, copied)`, where C++ calls `pred(copied, element)`. The output
+ * range must not overlap the input.
  *
  * @param first Start of the range.
  * @param last End of the range.
@@ -45,7 +46,7 @@ export function unique_copy<
   output = output.next();
 
   for (first = first.next(); !first.equals(last); first = first.next())
-    if (!pred(kept, first.value)) {
+    if (!pred(first.value, kept)) {
       kept = first.value;
       output.value = kept;
       output = output.next();

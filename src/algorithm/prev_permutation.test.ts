@@ -24,7 +24,7 @@ void test("steps through permutations in reverse lexicographic order", () => {
   assert.deepEqual(ascending, [1, 2]);
 });
 
-void test("reads the comparator result by truthiness", () => {
+void test("reads only a comparator result of true as preceding", () => {
   const values: number[] = [3, 2, 1];
   assert.equal(
     prev_permutation(
@@ -32,7 +32,19 @@ void test("reads the comparator result by truthiness", () => {
       end(values),
       truthy((x: number, y: number) => (x < y ? 1 : 0)),
     ),
+    false,
+  );
+  assert.deepEqual(values, [1, 2, 3]);
+
+  // THE SWAP TARGET IS THE LAST ELEMENT WHOSE RESULT IS NOT false
+  const mixed: number[] = [2, 1, 3];
+  assert.equal(
+    prev_permutation(
+      begin(mixed),
+      end(mixed),
+      truthy((x: number, y: number) => (x < y ? true : 0)),
+    ),
     true,
   );
-  assert.deepEqual(values, [3, 1, 2]);
+  assert.deepEqual(mixed, [3, 2, 1]);
 });

@@ -37,12 +37,18 @@ void test("reaches degree 1e6 without recursion and gives up past it", () => {
   // THE RECURRENCE WOULD TAKE 1e300 STEPS, OR NEVER END
   for (const n of [1_000_001, 1e300, Infinity])
     assert.ok(Number.isNaN(assoc_legendre(n, 0, 1)));
+  // AN ORDER ABOVE THE DEGREE NEEDS NO RECURRENCE
+  assert.ok(assoc_legendre(1e300, Infinity, 0.5) === 0);
 });
 
 void test("propagates NaN", () => {
   assert.ok(Number.isNaN(assoc_legendre(NaN, 0, 0.5)));
   assert.ok(Number.isNaN(assoc_legendre(2, NaN, 0.5)));
   assert.ok(Number.isNaN(assoc_legendre(2, 1, NaN)));
+  // P_0^0 = 1 AND P_1^2 = 0 DO NOT DEPEND ON x, BUT A NaN x STILL GIVES NaN
+  assert.ok(Number.isNaN(assoc_legendre(0, 0, NaN)));
+  assert.ok(Number.isNaN(assoc_legendre(1, 2, NaN)));
+  assert.ok(Number.isNaN(assoc_legendre(0, NaN, 0.5)));
 });
 
 void test("matches the Boost.Math fixture", () => {

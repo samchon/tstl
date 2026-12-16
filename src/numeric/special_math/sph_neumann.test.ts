@@ -19,6 +19,31 @@ void test("matches the closed forms of the first degrees", () => {
   }
 });
 
+void test("follows the leading term at tiny arguments", () => {
+  // y_n(x) = -(2n - 1)!! / x^(n + 1) (1 + O(x²))
+  const tolerance = { relative: 1e-13 };
+  assert_close(sph_neumann(0, 1e-300), -1e300, tolerance, "y(0, 1e-300)");
+  assert_close(sph_neumann(1, 1e-100), -1e200, tolerance, "y(1, 1e-100)");
+  assert_close(sph_neumann(2, 1e-100), -3e300, tolerance, "y(2, 1e-100)");
+  assert.equal(sph_neumann(0, 1e-310), -Infinity);
+  assert.equal(sph_neumann(2, Number.MIN_VALUE), -Infinity);
+});
+
+void test("keeps its precision near the largest double", () => {
+  // y_1(x) = -1/x² + O(1), WHERE x² IS SUBNORMAL
+  const x: number = 1.1885022274369873e-154;
+  assert_close(
+    sph_neumann(1, x),
+    -(1 / x) / x,
+    { relative: 5e-14 },
+    `y(1, ${x})`,
+  );
+});
+
+void test("propagates NaN alongside an infinite argument", () => {
+  assert.ok(Number.isNaN(sph_neumann(NaN, Infinity)));
+});
+
 void test("matches the Boost.Math fixture", () => {
   for (const { args, expected } of special_math_fixture("sph_neumann"))
     assert_close(

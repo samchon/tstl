@@ -5,7 +5,6 @@
  * @module std.ranges
  */
 //================================================================
-import { RangeOperator } from "../../internal/functional/RangeOperator";
 import { begin } from "../../iterator/begin";
 import { end } from "../../iterator/end";
 import * as base from "../../numeric/accumulate";
@@ -24,7 +23,18 @@ import { IForwardContainer } from "../container/IForwardContainer";
 export function accumulate<Range extends Array<any> | IForwardContainer<any>>(
   range: Range,
   init: IForwardContainer.ValueType<Range>,
-  op?: RangeOperator<Range>,
+  op?: Operator<Range>,
 ): IForwardContainer.ValueType<Range> {
   return base.accumulate(begin(range), end(range), init, op);
 }
+
+/**
+ * Binary operation combining elements of two ranges into the first's type.
+ */
+type Operator<
+  Range1 extends Array<any> | IForwardContainer<any>,
+  Range2 extends Array<any> | IForwardContainer<any> = Range1,
+> = (
+  x: IForwardContainer.ValueType<Range1>,
+  y: IForwardContainer.ValueType<Range2>,
+) => IForwardContainer.ValueType<Range1>;

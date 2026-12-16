@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { test } from "vitest";
 
 import { ILockable } from "../base/thread/ILockable";
-import { truthy } from "../internal/test/truthy";
 import { Mutex } from "./Mutex";
 import { try_lock } from "./try_lock";
 
@@ -22,9 +21,14 @@ void test("stops at the first busy mutex and keeps the earlier ones", async () =
   assert.equal(await try_lock(), -1);
 });
 
-void test("reads each attempt by truthiness", async () => {
-  const refused: Pick<ILockable, "try_lock"> = {
-    try_lock: async (): Promise<boolean> => truthy(() => 0)(),
-  };
-  assert.equal(await try_lock(new Mutex(), refused), 1);
+void test("stops only at an attempt that resolves to false", async () => {
+  for (const result of [0, "", null, undefined]) {
+    // AN UNTYPED CALLER CAN RESOLVE THE ATTEMPT TO A NON-BOOLEAN
+    const other: Pick<ILockable, "try_lock"> = {
+      try_lock: (async () => result) as unknown as () => Promise<boolean>,
+    };
+    const mutex: Mutex = new Mutex();
+    assert.equal(await try_lock(mutex, other), -1);
+    assert.equal(await mutex.try_lock(), false);
+  }
 });

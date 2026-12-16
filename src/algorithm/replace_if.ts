@@ -29,5 +29,7 @@ export function replace_if<
   new_val: IPointer.ValueType<InputIterator>,
 ): void {
   for (let it: InputIterator = first; !it.equals(last); it = it.next())
-    if (pred(it.value)) it.value = new_val;
+    // AN UNTYPED NON-BOOLEAN RESULT COUNTS AS UNSATISFIED
+    // lint-disable-next-line typescript/no-unnecessary-boolean-literal-compare
+    if (pred(it.value) === true) it.value = new_val;
 }

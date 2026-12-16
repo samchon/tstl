@@ -54,23 +54,18 @@ export interface IHashMap<
   /**
    * Get a bucket iterator to the first entry of bucket `index`.
    *
-   * Where C++ returns a separate `local_iterator`, TSTL returns an iterator
-   * of the map's own type. It reads its entry as an ordinary iterator does,
-   * but its `next()` and `prev()` move within the bucket, whose end lies
-   * before its first entry and after its last. Its `equals()` compares the
-   * entries pointed to, so it returns `true` for the ordinary iterator to the
-   * same entry, and the end of a bucket equals `end()`. An ordinary
-   * iterator's `equals()` returns `false` for a bucket iterator. Once its
-   * entry leaves the bucket, by an erasure or a rehash, its `next()` and
-   * `prev()` throw {@link InvalidArgument}. Once a rehash or `clear()` leaves
-   * no bucket at `index`, they throw a native `TypeError` instead, as do
-   * those of `end(index)`.
+   * Bucket `index` must exist and hold an entry. Where C++ returns a separate
+   * `local_iterator`, TSTL returns an iterator of the map's own type, which
+   * is not the ordinary iterator to the entry. It reads its entry as the
+   * ordinary iterator does, and the two are equal under `equals()` either
+   * way. Its `next()` moves to the next entry of the bucket, and from the
+   * last to `end(index)`. Its `prev()` moves as the ordinary iterator does, so
+   * it leaves the bucket. After an erasure or `clear()` takes the entry out of
+   * the bucket, or after any rehash, its `next()` also moves as the ordinary
+   * iterator does.
    *
    * @param index Index of the bucket.
-   * @returns Bucket iterator to the first entry of the bucket, or
-   * `end(index)` when the bucket is empty.
-   * @throws {@link OutOfRange} when `index` is not an integer in
-   * `[0, bucket_count())`.
+   * @returns Bucket iterator to the first entry of the bucket.
    */
   begin(index: number): IHashMap.Iterator<Key, T, Unique, Source>;
 
@@ -82,12 +77,13 @@ export interface IHashMap<
   /**
    * Get the bucket iterator past the last entry of bucket `index`.
    *
-   * `[begin(index), end(index))` traverses the entries of the bucket. The end
-   * of a bucket reads as `end()` does.
+   * Bucket `index` must exist and hold an entry. `[begin(index), end(index))`
+   * traverses the entries of the bucket. The end of a bucket reads as `end()`
+   * does and equals it under `equals()`, except that its `next()` and `prev()`
+   * return the successor and the predecessor of the entry that followed the
+   * bucket's last entry in traversal order when the end was made.
    *
    * @param index Index of the bucket.
-   * @throws {@link OutOfRange} when `index` is not an integer in
-   * `[0, bucket_count())`.
    */
   end(index: number): IHashMap.Iterator<Key, T, Unique, Source>;
 }

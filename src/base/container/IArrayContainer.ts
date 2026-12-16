@@ -49,10 +49,12 @@ export interface IArrayContainer<
   /**
    * Get the element at an index.
    *
-   * @param index Zero-based index; an integer. A fractional or `NaN` index
-   * passes the check, and the result of the read is not defined.
-   * @returns The element at `index`.
-   * @throws {@link OutOfRange} when `index` is outside `[0, size())`.
+   * The index is not checked, where `std::vector::at` throws `out_of_range`
+   * for an index outside `[0, size())`.
+   *
+   * @param index Zero-based index; an integer in `[0, size())`.
+   * @returns The element at `index`. The result of the read outside
+   * `[0, size())` is not defined.
    */
   at(index: number): T;
 
@@ -60,7 +62,7 @@ export interface IArrayContainer<
    * Replace the element at an index.
    *
    * C++ assigns through the reference that `at` or `operator[]` returns. TSTL
-   * adds `set` instead and checks the index as `at` does.
+   * adds `set` instead and checks the index.
    *
    * @param index Zero-based index; an integer. A fractional or `NaN` index
    * passes the check, and the write can add a property to the storage, as in

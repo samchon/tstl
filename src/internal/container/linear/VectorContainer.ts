@@ -10,7 +10,6 @@ import { IForwardIterator } from "../../../iterator/IForwardIterator";
 import { ArrayIteratorBase } from "../../iterator/ArrayIteratorBase";
 import { ArrayReverseIteratorBase } from "../../iterator/ArrayReverseIteratorBase";
 import { ArrayContainer } from "./ArrayContainer";
-import { _Assign_arguments } from "./_Assign_arguments";
 
 /**
  * Base class of the sequence containers stored in a native array.
@@ -82,8 +81,9 @@ export abstract class VectorContainer<
     InputIterator extends Readonly<IForwardIterator<T, InputIterator>>,
   >(begin: InputIterator, end: InputIterator): void;
 
-  public assign(...args: _Assign_arguments<T>): void {
-    this._Assign_by_arguments(args);
+  public assign(first: any, second: any): void {
+    this.clear();
+    this.insert(this.end(), first, second);
   }
 
   /**
@@ -98,15 +98,16 @@ export abstract class VectorContainer<
   /**
    * Change the number of elements to `n`.
    *
-   * Shrinking erases elements from the back. Growing appends `undefined`,
-   * where C++ appends value-initialized elements. Iterators keep their
-   * indexes.
+   * It sets the `length` of the native array. Shrinking erases elements from
+   * the back. Growing appends holes, where C++ appends value-initialized
+   * elements: they read as `undefined`, but `Object.keys` and `forEach` of the
+   * native array skip them. An `n` that is negative or not an integer throws a
+   * native `RangeError`. Iterators keep their indexes.
    *
    * @param n New number of elements; a non-negative integer.
    */
   public resize(n: number): void {
-    if (n < this.data_.length) this.data_.length = n;
-    else while (this.data_.length < n) this.data_.push(undefined!);
+    this.data_.length = n;
   }
 
   /* =========================================================

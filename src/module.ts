@@ -13,11 +13,11 @@ import * as ranges from "./ranges/module";
 
 export { base, experimental, ranges };
 
-export * from "./algorithm/index";
 export * from "./container/index";
+export * from "./iterator/index";
+export * from "./algorithm/index";
 export * from "./exception/index";
 export * from "./functional/index";
-export * from "./iterator/index";
 export * from "./numeric/index";
 export * from "./thread/index";
 export * from "./utility/index";

@@ -131,12 +131,8 @@ export class Semaphore<Max extends number = number> {
 
         // AUTOMATIC RELEASE AFTER TIMEOUT
         void sleep_for(ms).then(() => {
-          // A RELEASE ALREADY POPPED THE LISTENER
-          if (it.erased_ === true) return;
-
-          // POP THE LISTENER AND RETURN FAILURE
-          this.queue_.erase(it);
-          resolve(false);
+          // NOT YET POPPED BY A RELEASE, THEN CANCEL
+          if (it.erased_ !== true) this._Cancel(it);
         });
       }
     });
@@ -215,6 +211,19 @@ export class Semaphore<Max extends number = number> {
     for (const resolver of resolverList)
       if (resolver.lockType === LockType.HOLD) resolver.handler();
       else resolver.handler(true);
+  }
+
+  /**
+   * Pop a timed acquisition whose time elapsed and resolve it to `false`.
+   *
+   * @param it Queue position of the acquisition.
+   */
+  private _Cancel(it: List.Iterator<IResolver>): void {
+    // POP THE LISTENER
+    this.queue_.erase(it);
+
+    // RETURNS FAILURE
+    it.value.handler(false);
   }
 }
 

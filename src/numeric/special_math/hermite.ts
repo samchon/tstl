@@ -12,10 +12,10 @@ import { _Recurrence } from "../../internal/numeric/_Recurrence";
 /**
  * Evaluate the physicists' Hermite polynomial `H_n(x)`.
  *
- * Fractional `n` is rounded down. The result is `NaN` when the rounded `n`
- * exceeds `1e6`; C++ leaves `n >= 128` implementation-defined.
- *
- * A `NaN` `x` gives `1` for a rounded `n` of `0`, where C++ returns `NaN`.
+ * Fractional `n` is rounded down. An infinite `x` gives the limit, `1` for
+ * `n = 0` and `±Infinity` for any other finite `n`, and `NaN` for an infinite
+ * `n`. For a finite `x` the result is `NaN` when the rounded `n` exceeds `1e6`;
+ * C++ leaves `n >= 128` implementation-defined.
  *
  * @param n Degree, nonnegative.
  * @param x Argument.
@@ -30,11 +30,13 @@ export function hermite(n: number, x: number): number {
       `Error on std.hermite(): n must be unsigned integer -> (n = ${n}).`,
     );
 
+  // H_n(x) TENDS TO (2x)^n AS |x| GROWS, FOR EVERY FINITE n
+  if (Math.abs(x) === Infinity) return n < Infinity ? Math.pow(x, n) : NaN;
   // THE RECURRENCE TAKES n STEPS: A NaN DEGREE, OR ONE THAT NEEDS MORE THAN
-  // MAX_ITERATIONS STEPS, THE INFINITE ONE INCLUDED, IS OUT OF REACH
-  if (!(n <= MathUtil.MAX_ITERATIONS)) return NaN;
-  // H_n(x) TENDS TO (2x)^n AS |x| GROWS
-  else if (Math.abs(x) === Infinity) return Math.pow(x, n);
+  // MAX_ITERATIONS STEPS, THE INFINITE ONE INCLUDED, IS OUT OF REACH, AND A
+  // NaN x FALLS OUTSIDE ITS DOMAIN
+  else if (!(n <= MathUtil.MAX_ITERATIONS && Math.abs(x) < Infinity))
+    return NaN;
 
   // H_(k+1) = 2x H_k - 2k H_(k-1)
   return _Recurrence(

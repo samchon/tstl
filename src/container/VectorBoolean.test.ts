@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { runInNewContext } from "node:vm";
 import { test } from "vitest";
 
 import { SeededRandom } from "../internal/test/SeededRandom";
@@ -67,4 +68,15 @@ void test("flips every element and swaps or copies storage", () => {
   assert.deepEqual(copy.toJSON(), [false, true, true, false]);
   assert.equal(copy.begin().source(), copy);
   assert.deepEqual(new VectorBoolean(3, true).toJSON(), [true, true, true]);
+});
+
+void test("builds an empty vector from one argument other than an array or vector", () => {
+  assert.deepEqual(new VectorBoolean(5 as never).toJSON(), []);
+  assert.deepEqual(new VectorBoolean(undefined as never).toJSON(), []);
+});
+
+void test("takes an array of another realm", () => {
+  const foreign: boolean[] = runInNewContext("[true, false, true]");
+  assert.equal(foreign instanceof Array, false);
+  assert.deepEqual(new VectorBoolean(foreign).toJSON(), [true, false, true]);
 });

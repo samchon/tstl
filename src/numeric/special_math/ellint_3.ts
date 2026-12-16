@@ -30,8 +30,7 @@ import { _Ellint_post_process } from "../../internal/numeric/_Ellint_post_proces
  * domain for `v`.
  *
  * C++ returns `NaN` for every `NaN` argument. TSTL still throws for `|k| > 1`
- * with a `NaN` `v` or `phi`, and for `v > 1 / sin²(phi)` with a `NaN` `k`. It
- * returns `0` for a `NaN` `k` or `v` with `phi = 0`.
+ * with a `NaN` `v` or `phi`, and for `v > 1 / sin²(phi)` with a `NaN` `k`.
  *
  * @param k Modulus in `[-1, 1]`.
  * @param v Characteristic, at most `1 / sin²(phi)`.
@@ -48,12 +47,15 @@ export function ellint_3(k: number, v: number, phi: number): number {
       `Error on std.ellint_3(): must be v < (1 / sin^2(phi)) -> (v = ${v}, 1 / sin^2(phi) = ${predicator}).`,
     );
 
-  return _Ellint_post_process("ellint_3", k, phi, (sin, cos) =>
+  return _Ellint_post_process("ellint_3", k, phi, (sin, cos) => {
+    // AN EMPTY RANGE INTEGRATES TO ZERO, ALSO FOR AN INFINITE v, WHERE
+    // v sin² WOULD BE NaN. A NaN k OR v FAILS THE BOUNDS
+    if (sin === 0) return Math.abs(k) <= 1 && v <= Infinity ? sin : NaN;
     // THE VALIDATION LEAVES 1 - v sin² < 0 ONLY TO THE COMPLETE INTEGRAL
-    1 - v * sin * sin < 0
+    return 1 - v * sin * sin < 0
       ? _Complete_principal_value(k, v)
-      : _Pi(k, v, sin, cos),
-  );
+      : _Pi(k, v, sin, cos);
+  });
 }
 
 /**

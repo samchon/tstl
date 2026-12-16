@@ -18,7 +18,7 @@ import { _Ellint_post_process } from "../../internal/numeric/_Ellint_post_proces
  * throws.
  *
  * C++ returns `NaN` for every `NaN` argument. TSTL still throws for `|k| > 1`
- * with a `NaN` `phi`, and returns `0` for a `NaN` `k` with `phi = 0`.
+ * with a `NaN` `phi`.
  *
  * @param k Modulus in `[-1, 1]`.
  * @param phi Amplitude in radians.

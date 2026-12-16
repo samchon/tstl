@@ -13,7 +13,9 @@ import { MathUtil } from "../../internal/numeric/MathUtil";
  * from `1/2` use the Lanczos approximation, after `Γ(x) = (x - 1) Γ(x - 1)`
  * reduces an `x > 2` into `(1, 2]`. From `x = 171.6025...` the product of the
  * reduction factors overflows, so the approximation takes `x` unreduced.
- * Arguments below `1/2` use the reflection formula.
+ * Arguments below `1/2` use the reflection formula. From `x = -170.62...`,
+ * where `Γ(1 - x)` overflows, `Γ(x) = Γ(x + 1) / x` first steps `x` up, so
+ * the result underflows only where `Γ(x)` does.
  *
  * @param x Argument.
  * @returns `Γ(x)`: `±Infinity` at `±0`, `NaN` at the negative integers and at
@@ -30,7 +32,12 @@ export function tgamma(x: number): number {
     let product: number = 1;
     for (let i: number = 2; i < x; ++i) product *= i;
     return product;
-  } else if (x < 0.5) return Math.PI / (MathUtil.sin_pi(x) * tgamma(1 - x));
+  } else if (x < 0.5)
+    // Γ(1 - x) OVERFLOWS WHILE Γ(x) IS STILL SUBNORMAL: STEP UP BY
+    // Γ(x) = Γ(x + 1) / x UNTIL THE REFLECTION FITS
+    return x < REFLECTION_LIMIT && x > UNDERFLOW_LIMIT
+      ? tgamma(x + 1) / x
+      : Math.PI / (MathUtil.sin_pi(x) * tgamma(1 - x));
   else if (x > OVERFLOW_LIMIT) return Infinity;
   else if (x > 2) {
     // Γ(x) = (x-1)(x-2)...(y) Γ(y), y IN (1, 2]: LANCZOS LOSES ~x ULPS
@@ -86,3 +93,17 @@ const EXACT_LIMIT: number = 23;
  * Point past which `Γ(x)` exceeds the largest double.
  */
 const OVERFLOW_LIMIT: number = 171.6243769563027;
+
+/**
+ * Point below which `Γ(1 - x)` in the reflection formula overflows.
+ */
+const REFLECTION_LIMIT: number = 1 - OVERFLOW_LIMIT;
+
+/**
+ * Point below which `|Γ(x)|` rounds to zero at every double that is not an
+ * integer.
+ *
+ * Next to a pole `-n`, `|Γ(x)|` is at most about `1 / (n! ulp(n))`, which falls
+ * below half the smallest subnormal from `n = 184`.
+ */
+const UNDERFLOW_LIMIT: number = -190;

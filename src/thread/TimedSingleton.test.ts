@@ -37,3 +37,29 @@ void test("retries a factory that threw instead of caching nothing", () => {
   assert.equal(singleton.get(), 2);
   assert.equal(singleton.get(), 2);
 });
+
+void test("returns the previous value to a factory that calls get()", () => {
+  let calls: number = 0;
+  const singleton: TimedSingleton<unknown[]> = new TimedSingleton(
+    100,
+    (): unknown[] => [++calls, singleton.get()],
+  );
+  assert.deepEqual(singleton.get(), [1, null]);
+  vi.advanceTimersByTime(100);
+  assert.deepEqual(singleton.get(), [2, [1, null]]);
+  assert.equal(calls, 2);
+});
+
+void test("retries after a throw from a factory that called get()", () => {
+  let calls: number = 0;
+  const singleton: TimedSingleton<unknown[]> = new TimedSingleton(
+    100,
+    (): unknown[] => {
+      const inner: unknown[] = singleton.get();
+      if (++calls === 1) throw new Error("factory");
+      return [calls, inner];
+    },
+  );
+  assert.throws(() => singleton.get(), { message: "factory" });
+  assert.deepEqual(singleton.get(), [2, null]);
+});

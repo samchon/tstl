@@ -5,7 +5,6 @@
  * @module std.ranges
  */
 //================================================================
-import { RangeOperator } from "../../internal/functional/RangeOperator";
 import { begin } from "../../iterator/begin";
 import { end } from "../../iterator/end";
 import * as base from "../../numeric/inner_product";
@@ -35,8 +34,8 @@ export function inner_product<
   range1: Range1,
   range2: Range2,
   value: IForwardContainer.ValueType<Range1>,
-  adder?: RangeOperator<Range1>,
-  multiplier?: RangeOperator<Range1, Range2>,
+  adder?: Operator<Range1>,
+  multiplier?: Operator<Range1, Range2>,
 ): IForwardContainer.ValueType<Range1> {
   return base.inner_product(
     begin(range1),
@@ -47,3 +46,14 @@ export function inner_product<
     multiplier,
   );
 }
+
+/**
+ * Binary operation combining elements of two ranges into the first's type.
+ */
+type Operator<
+  Range1 extends Array<any> | IForwardContainer<any>,
+  Range2 extends Array<any> | IForwardContainer<any> = Range1,
+> = (
+  x: IForwardContainer.ValueType<Range1>,
+  y: IForwardContainer.ValueType<Range2>,
+) => IForwardContainer.ValueType<Range1>;

@@ -46,6 +46,20 @@ void test("keeps its precision at tiny arguments", () => {
   }
 });
 
+void test("keeps its precision at a subnormal result", () => {
+  // I_47(x) = (x/2)^47 / 47! (1 + x² / 192), SCALED BY 2^64 TO ROUND ONCE
+  const x: number = 1e-5;
+  const scale: number = 2 ** 64;
+  const expected: number =
+    (((Math.pow(x / 2, 47) * scale) / 2.5862324151116818e59) *
+      (1 + (x * x) / 192)) /
+    scale;
+  const tolerance = { relative: 1e-14 };
+  assert_close(cyl_bessel_i(47, x), expected, tolerance, "I(47, 1e-5)");
+  assert_close(cyl_bessel_i(47, -x), -expected, tolerance, "I(47, -1e-5)");
+  assert_close(cyl_bessel_i(-47, x), expected, tolerance, "I(-47, 1e-5)");
+});
+
 void test("matches published values at integer orders", () => {
   const tolerance = { relative: 1e-13 };
   assert_close(cyl_bessel_i(0, 1), 1.2660658777520084, tolerance, "I(0, 1)");
@@ -106,4 +120,35 @@ void test("vanishes at an infinite order and gives up on an order out of reach",
   // THE RECURRENCES WOULD TAKE 1e300 STEPS; AT -Infinity I HAS NO LIMIT
   assert.ok(Number.isNaN(cyl_bessel_i(1e300, 2.5)));
   assert.ok(Number.isNaN(cyl_bessel_i(-Infinity, 2.5)));
+});
+
+void test("follows the power series where its leading term leaves the double range", () => {
+  // I_(-v) = I_v + (2/π) sin(vπ) K_v, WITH sin(20.5π) = 1
+  assert.equal(cyl_bessel_i(-20.5, 1e-300), Infinity);
+  // sqrt(2 / (πx)) sinh(x) ~ sqrt(2x / π), AND cosh(x) ~ 1
+  const tolerance = { relative: 1e-13 };
+  assert_close(
+    cyl_bessel_i(0.5, Number.MIN_VALUE),
+    Math.sqrt(2 / Math.PI) * Math.sqrt(Number.MIN_VALUE),
+    tolerance,
+    "I(0.5, MIN_VALUE)",
+  );
+  assert_close(
+    cyl_bessel_i(-0.5, 1e-310),
+    Math.sqrt(2 / Math.PI) / Math.sqrt(1e-310),
+    tolerance,
+    "I(-0.5, 1e-310)",
+  );
+});
+
+void test("overflows at a huge argument", () => {
+  // I_v(x) ~ e^x / sqrt(2πx) FOR x MUCH LARGER THAN v²
+  for (const v of [0, 1, -20.25])
+    for (const x of [1e300, Number.MAX_VALUE])
+      assert.equal(cyl_bessel_i(v, x), Infinity);
+});
+
+void test("propagates NaN alongside an infinite argument", () => {
+  assert.ok(Number.isNaN(cyl_bessel_i(NaN, Infinity)));
+  assert.ok(Number.isNaN(cyl_bessel_i(Infinity, NaN)));
 });

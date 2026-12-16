@@ -1,3 +1,4 @@
+import assert from "node:assert/strict";
 import { test } from "vitest";
 
 import { assert_close } from "../../internal/test/assert_close";
@@ -23,6 +24,94 @@ void test("stays finite where the gamma values overflow", () => {
     "B(200, 200)",
   );
   assert_close(beta(1, 300), 1 / 300, { relative: 1e-12 }, "B(1, 300)");
+});
+
+void test("continues analytically to negative arguments", () => {
+  // B(x, y) = B(x + 1, y) (x + y) / x CARRIES x UP TO A POSITIVE VALUE
+  const reference = (x: number, y: number): number => {
+    let factor: number = 1;
+    let z: number = x;
+    for (; z < 0; ++z) factor *= (z + y) / z;
+    return factor * beta(z, y);
+  };
+  const tolerance = { relative: 1e-12 };
+  assert_close(beta(-0.5, 1.5), -Math.PI, tolerance, "B(-0.5, 1.5)");
+  // Γ(x) IS SUBNORMAL, OR Γ(x + y) OVERFLOWS, WHERE B(x, y) IS NOT
+  const cases: [number, number][] = [
+    [-180.3, 0.7],
+    [-200.25, 1.5],
+    [-300.5, 2],
+    [-300.5, 400.25],
+  ];
+  for (const [x, y] of cases)
+    assert_close(beta(x, y), reference(x, y), tolerance, `B(${x}, ${y})`);
+});
+
+void test("keeps its accuracy where one argument dwarfs the other", () => {
+  const tolerance = { relative: 1e-13 };
+  // B(n, z) = (n - 1)! / (z (z + 1) ... (z + n - 1))
+  assert_close(beta(1, 1e16), 1e-16, tolerance, "B(1, 1e16)");
+  assert_close(beta(1e16, 1), 1e-16, tolerance, "B(1e16, 1)");
+  assert_close(
+    beta(3, 1e7),
+    2 / (1e7 * (1e7 + 1) * (1e7 + 2)),
+    tolerance,
+    "B(3, 1e7)",
+  );
+  // B(a, z) ~ Γ(a) z^-a, WHERE Γ(1/2) = √π AND Γ(-1/2) = -2√π
+  const root: number = Math.sqrt(Math.PI);
+  assert_close(beta(0.5, 1e300), root * 1e-150, tolerance, "B(0.5, 1e300)");
+  assert_close(
+    beta(-0.5, 1e300),
+    -2 * root * 1e150,
+    tolerance,
+    "B(-0.5, 1e300)",
+  );
+  assert.equal(beta(-2.5, 1e300), -Infinity);
+});
+
+void test("keeps a subnormal gamma value where it costs little", () => {
+  // Γ(-170.6) = -2.08e-308, A FACTOR OF EVERY CASE, IS SUBNORMAL; REFERENCES
+  // BY STIRLING'S SERIES, CHECKED AGAINST THE STIRLING RATIO
+  const tolerance = { relative: 1e-14 };
+  assert_close(
+    beta(-170.6, 171.5),
+    -1.848435681662474,
+    tolerance,
+    "B(-170.6, 171.5)",
+  );
+  assert_close(
+    beta(171.5, -170.6),
+    -1.848435681662474,
+    tolerance,
+    "B(171.5, -170.6)",
+  );
+  assert_close(
+    beta(-85.3, -85.3),
+    -6.316438891345316e50,
+    tolerance,
+    "B(-85.3, -85.3)",
+  );
+});
+
+void test("follows the poles of the gamma values", () => {
+  // B(x, y) ~ 1/x AS x -> 0
+  assert.equal(beta(0, 2), Infinity);
+  assert.equal(beta(-0, 2), -Infinity);
+  assert.equal(beta(2, -0), -Infinity);
+  // 1 / Γ(x + y) VANISHES AT ITS POLES, WITHOUT ONE IN Γ(x) OR Γ(y)
+  assert.ok(beta(-200.5, 1.5) === 0);
+  assert.ok(beta(-0.3, -0.7) === 0);
+  // AT A POLE OF Γ(x) THE TWO SIDES DIFFER IN SIGN
+  assert.ok(Number.isNaN(beta(-1, 2.5)));
+  assert.ok(Number.isNaN(beta(0, 0)));
+  assert.ok(Number.isNaN(beta(0, -1)));
+});
+
+void test("propagates NaN", () => {
+  assert.ok(Number.isNaN(beta(NaN, 1)));
+  assert.ok(Number.isNaN(beta(0, NaN)));
+  assert.ok(Number.isNaN(beta(NaN, 0)));
 });
 
 void test("matches the Boost.Math fixture", () => {

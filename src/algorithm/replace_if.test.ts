@@ -15,7 +15,7 @@ void test("replaces every element meeting the predicate", () => {
   assert.deepEqual(values, [1, 0, 9, 0]);
 });
 
-void test("reads the predicate result by truthiness", () => {
+void test("replaces only on a predicate result of true", () => {
   const values: number[] = [1, 2, 3];
   replace_if(
     begin(values),
@@ -23,5 +23,5 @@ void test("reads the predicate result by truthiness", () => {
     truthy((x: number) => x % 2),
     0,
   );
-  assert.deepEqual(values, [0, 2, 0]);
+  assert.deepEqual(values, [1, 2, 3]);
 });

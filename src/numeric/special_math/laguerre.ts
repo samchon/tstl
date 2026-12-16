@@ -11,11 +11,12 @@ import { assoc_laguerre } from "./assoc_laguerre";
  * Evaluate the Laguerre polynomial `L_n(x)`.
  *
  * Equals {@link assoc_laguerre} with order `0`. Fractional `n` is rounded
- * down. The result is `NaN` when the rounded `n` exceeds `1e6`; C++ leaves
- * `n >= 128` implementation-defined.
+ * down. An infinite `x` gives the limit, `1` for `n = 0` and `±Infinity` for
+ * any other finite `n`, and `NaN` for an infinite `n`. For a finite `x` the
+ * result is `NaN` when the rounded `n` exceeds `1e6`; C++ leaves `n >= 128`
+ * implementation-defined.
  *
- * Every `x` is accepted, where C++ reports a domain error for `x < 0`. A `NaN`
- * `x` gives `1` for a rounded `n` of `0`, where C++ returns `NaN`.
+ * Every `x` is accepted, where C++ reports a domain error for `x < 0`.
  *
  * @param n Degree, nonnegative.
  * @param x Argument.

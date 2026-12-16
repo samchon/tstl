@@ -29,6 +29,24 @@ void test("follows the pole at one", () => {
   assert.equal(riemann_zeta(Infinity), 1);
 });
 
+void test("stays continuous on both sides of zero", () => {
+  // ζ(s) = -1/2 - ln(2π) s / 2 + O(s²)
+  for (const s of [
+    -1e-10,
+    -1e-16,
+    -1e-300,
+    -Number.MIN_VALUE,
+    Number.MIN_VALUE,
+    1e-10,
+  ])
+    assert_close(
+      riemann_zeta(s),
+      -0.5 - 0.9189385332046727 * s,
+      { relative: 1e-14 },
+      `ζ(${s})`,
+    );
+});
+
 void test("propagates NaN", () => {
   assert.ok(Number.isNaN(riemann_zeta(NaN)));
 });

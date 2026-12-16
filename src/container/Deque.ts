@@ -6,10 +6,8 @@
  */
 //================================================================
 import { IArrayContainer } from "../base/container/IArrayContainer";
+import { InvalidArgument } from "../exception/InvalidArgument";
 import { ArrayContainer } from "../internal/container/linear/ArrayContainer";
-import { _Assign_arguments } from "../internal/container/linear/_Assign_arguments";
-import { _Construct_linear } from "../internal/container/linear/_Construct_linear";
-import { _Linear_arguments } from "../internal/container/linear/_Linear_arguments";
 import { ErrorGenerator } from "../internal/exception/ErrorGenerator";
 import { ArrayIterator } from "../internal/iterator/ArrayIterator";
 import { ArrayReverseIterator } from "../internal/iterator/ArrayReverseIterator";
@@ -127,21 +125,34 @@ export class Deque<T>
     last: Readonly<IForwardIterator<T>>,
   );
 
-  public constructor(...args: _Linear_arguments<T, Deque<T>>) {
+  public constructor(...args: any[]) {
     super();
-    _Construct_linear<T, Deque<T>>(Deque, args, {
-      empty: () => this.clear(),
-      items: (items) => {
-        const first: NativeArrayIterator<T> = new NativeArrayIterator(items, 0);
-        const last: NativeArrayIterator<T> = new NativeArrayIterator(
-          items,
-          items.length,
-        );
-        this.assign(first, last);
-      },
-      copy: (container) => this.assign(container.begin(), container.end()),
-      assign: (args) => this._Assign_by_arguments(args),
-    });
+
+    // CONSTRUCTORS BRANCH
+    if (args.length === 0) {
+      this.clear();
+    }
+    if (
+      args.length === 1 &&
+      (args[0] instanceof Array || Array.isArray(args[0]))
+    ) {
+      // INITIALIZER CONSTRUCTOR, WHICH ADMITS AN ARRAY OF ANOTHER REALM
+      const array: Array<T> = args[0];
+      const first: NativeArrayIterator<T> = new NativeArrayIterator(array, 0);
+      const last: NativeArrayIterator<T> = new NativeArrayIterator(
+        array,
+        array.length,
+      );
+
+      this.assign(first, last);
+    } else if (args.length === 1 && args[0] instanceof Deque) {
+      // COPY CONSTRUCTOR
+      const container: Deque<T> = args[0];
+      this.assign(container.begin(), container.end());
+    } else if (args.length === 2) {
+      // ASSIGN CONSTRUCTOR
+      this.assign(args[0], args[1]);
+    }
   }
 
   /* ---------------------------------------------------------
@@ -174,8 +185,12 @@ export class Deque<T>
     InputIterator extends Readonly<IForwardIterator<T, InputIterator>>,
   >(first: InputIterator, last: InputIterator): void;
 
-  public assign(...args: _Assign_arguments<T>): void {
-    this._Assign_by_arguments(args);
+  public assign(first: any, second: any): void {
+    // CLEAR PREVIOUS CONTENTS
+    this.clear();
+
+    // INSERT ITEMS
+    this.insert(this.end(), first, second);
   }
 
   /**
@@ -196,27 +211,42 @@ export class Deque<T>
    * Change the number of elements to `n`.
    *
    * Shrinking erases elements from the back. Growing appends `undefined`,
-   * where C++ appends value-initialized elements. Iterators keep their
-   * indexes.
+   * where C++ appends value-initialized elements. A fractional `n` is rounded
+   * down. Iterators keep their indexes.
    *
-   * @param n New number of elements; a non-negative integer.
+   * @param n New number of elements; a non-negative number.
+   * @throws {@link InvalidArgument} when `n` is not 0 and rounds down to 0 or
+   * less.
    */
   public resize(n: number): void {
+    // 0 EMPTIES THE DEQUE, WHICH _Emend() REJECTS
+    if (n !== 0) n = Deque._Emend(n, "resize");
+
     const expansion: number = n - this.size();
     if (expansion > 0) this.insert(this.end(), expansion, undefined!);
     else if (expansion < 0) this.erase(this.nth(n), this.end());
   }
 
   /**
-   * Increase the capacity to at least `n`.
+   * Set the capacity to `n` rounded down, rebuilding the rows.
    *
-   * An `n` at most `capacity()` does nothing; `shrink_to_fit` reduces it.
-   * `std::deque` has no `reserve`: TSTL adds it after `std::vector::reserve`.
+   * Only an `n` that rounds down to `size()` or more changes the capacity, and
+   * it can reduce it. An `n` of 0, or one that rounds down to a positive count
+   * below `size()`, does nothing. `std::deque` has no `reserve`: TSTL adds it
+   * after `std::vector::reserve`, which never reduces the capacity.
    *
    * @param n Number of elements to hold.
+   * @throws {@link InvalidArgument} when `n` is not 0 and rounds down to 0 or
+   * less.
    */
   public reserve(n: number): void {
-    if (n > this.capacity_) this._Reserve(n);
+    // 0 AND POSITIVE COUNTS BELOW size() KEEP THE CAPACITY, WHICH MUST HOLD
+    // size()
+    if (n === 0) return;
+    n = Deque._Emend(n, "reserve");
+    if (n < this.size_) return;
+
+    this._Reserve(n);
   }
 
   /**
@@ -285,6 +315,24 @@ export class Deque<T>
     [this.capacity_, obj.capacity_] = [obj.capacity_, this.capacity_];
   }
 
+  /**
+   * Round a count down and check that it is positive.
+   *
+   * @param n Count to round.
+   * @param method Name of the public method, for the error message.
+   * @returns `n` rounded down.
+   * @throws {@link InvalidArgument} when `n` rounds down to 0 or less.
+   */
+  private static _Emend(n: number, method: string): number {
+    n = Math.floor(n);
+    if (n <= 0)
+      throw new InvalidArgument(
+        `Error on Deque.${method}(): n must be positive integer -> (n = ${n})`,
+      );
+
+    return n;
+  }
+
   /* =========================================================
         ACCESSORS
             - BASIC ELEMENTS
@@ -344,7 +392,9 @@ export class Deque<T>
    * Read the element at an index without checking the index.
    *
    * @param index Zero-based index.
-   * @returns The element at `index`, or `undefined` outside `[0, size())`.
+   * @returns The element at `index`. Outside `[0, size())`, `undefined` or
+   * another element: an index at or past the end reads the last row at the
+   * index minus `size()`.
    */
   protected _At(index: number): T {
     const indexPair: Pair<number, number> = this._Fetch_index(index);
@@ -365,21 +415,24 @@ export class Deque<T>
   /**
    * Find the row and the column of an index.
    *
-   * The last row takes any index past the other rows.
+   * An index at or past the end gives the last row and the index minus
+   * `size()` as the column.
    *
    * @param index Zero-based index.
    * @returns A pair of the row and the column.
    */
   private _Fetch_index(index: number): Pair<number, number> {
-    // Fetch row and column's index. THE LAST ROW TAKES ANY REMAINDER, SO THE
-    // UNCHECKED front() OF AN EMPTY DEQUE READS undefined FROM ITS ONLY ROW
+    // Fetch row and column's index.
     let row: number;
-    for (row = 0; row < this.matrix_.length - 1; row++) {
+    for (row = 0; row < this.matrix_.length; row++) {
       const array: Array<T> = this.matrix_[row];
       if (index < array.length) break;
 
       index -= array.length;
     }
+
+    if (row === this.matrix_.length) row--;
+
     return new Pair(row, index);
   }
 

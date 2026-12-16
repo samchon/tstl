@@ -112,17 +112,17 @@ export abstract class ArrayIteratorBase<
   /**
    * Get the element at this position.
    *
-   * The index is not checked. For an `index()` outside `[0, size())`, where
-   * C++ leaves the read undefined, it gives `undefined`, except that a
-   * {@link VectorBoolean} gives its last element for an `index()` at or past
-   * the end.
+   * It reads through `at` of the container, so the index is not checked. For
+   * an `index()` outside `[0, size())`, where C++ leaves the read undefined, a
+   * {@link Vector} gives `undefined`, a {@link Deque} gives `undefined` or
+   * another element, and a {@link VectorBoolean} gives its last element for an
+   * `index()` at or past the end.
    *
    * @throws {@link OutOfRange} when the container is a {@link VectorBoolean}
    * and `index()` is negative or the vector is empty.
    */
   public get value(): T {
-    // UNCHECKED, LIKE DEREFERENCING A std::vector ITERATOR
-    return this.array_._Read(this.index_);
+    return this.array_.at(this.index_);
   }
 
   /**

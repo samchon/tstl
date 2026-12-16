@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { runInNewContext } from "node:vm";
 import { test } from "vitest";
 
 import { InvalidArgument } from "../exception/InvalidArgument";
@@ -7,6 +8,7 @@ import { NativeArrayIterator } from "../internal/iterator/disposable/NativeArray
 import { SeededRandom } from "../internal/test/SeededRandom";
 import { truthy } from "../internal/test/truthy";
 import { ForwardList } from "./ForwardList";
+import { Vector } from "./Vector";
 
 interface IEntry {
   key: number;
@@ -222,8 +224,29 @@ void test("sorts an empty and a one-element list into usable lists", () => {
   assert.deepEqual([single.toJSON(), single.size()], [[4, 5, 6], 3]);
 });
 
-void test("reads the predicate result by truthiness", () => {
+void test("erases only on a predicate result of true", () => {
   const odd: ForwardList<number> = new ForwardList([1, 2, 3]);
   odd.remove_if(truthy((x: number) => x % 2));
-  assert.deepEqual(odd.toJSON(), [2]);
+  assert.deepEqual(odd.toJSON(), [1, 2, 3]);
+});
+
+void test("builds an empty list from one argument other than an array or list", () => {
+  assert.deepEqual(new ForwardList(new Vector([1, 2]) as never).toJSON(), []);
+  assert.deepEqual(new ForwardList(undefined as never).toJSON(), []);
+});
+
+void test("takes an array of another realm", () => {
+  const foreign: number[] = runInNewContext("[1, 2, 3]");
+  assert.equal(foreign instanceof Array, false);
+  assert.deepEqual(new ForwardList(foreign).toJSON(), [1, 2, 3]);
+});
+
+void test("dispatches insert_after() by the type of its second argument", () => {
+  const list: ForwardList<number> = new ForwardList([9]);
+  list.insert_after(list.before_begin(), 2, 7);
+  assert.deepEqual(list.toJSON(), [7, 7, 9]);
+
+  // AN UNTYPED CALLER CAN PASS A THIRD ARGUMENT, WHICH IS IGNORED
+  Reflect.apply(list.insert_after, list, [list.before_begin(), 1, 5, 0]);
+  assert.deepEqual(list.toJSON(), [5, 7, 7, 9]);
 });

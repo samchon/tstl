@@ -26,6 +26,9 @@ void test("tends to (2x)^n at an infinite argument", () => {
   assert.equal(hermite(0, -Infinity), 1);
   assert.equal(hermite(3, -Infinity), -Infinity);
   assert.equal(hermite(4, -Infinity), Infinity);
+  // THE LIMIT NEEDS NO RECURRENCE, EVEN PAST DEGREE 1e6
+  assert.equal(hermite(1e300, -Infinity), Infinity);
+  assert.ok(Number.isNaN(hermite(Infinity, Infinity)));
 });
 
 void test("reaches degree 1e6 without recursion and gives up past it", () => {
@@ -39,6 +42,8 @@ void test("reaches degree 1e6 without recursion and gives up past it", () => {
 void test("propagates NaN", () => {
   assert.ok(Number.isNaN(hermite(NaN, 0.5)));
   assert.ok(Number.isNaN(hermite(2, NaN)));
+  // H_0 = 1 DOES NOT DEPEND ON x, BUT A NaN x STILL GIVES NaN
+  assert.ok(Number.isNaN(hermite(0, NaN)));
 });
 
 void test("matches the Boost.Math fixture", () => {

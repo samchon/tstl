@@ -209,7 +209,8 @@ function verify<
   assert.equal(container.size(), model.length, label);
   assert.equal(container.empty(), model.length === 0, label);
   assert.deepEqual([...container], model, label);
-  assert.deepEqual(container.toJSON(), model, label);
+  // SPREAD, AS Vector.resize() LEAVES HOLES THAT READ AS undefined
+  assert.deepEqual([...container.toJSON()], model, label);
 
   const forward: T[] = [];
   for (

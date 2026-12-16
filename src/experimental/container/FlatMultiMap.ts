@@ -210,22 +210,19 @@ export class FlatMultiMap<Key, T> extends MultiTreeMap<
   /* ---------------------------------------------------------
         POST-PROCESS
     --------------------------------------------------------- */
-  // THE RELEASED DECLARATIONS TYPE THE UNUSED PARAMETERS AS {}
   /**
    * Do nothing, as the sorted array is the only index.
-   *
-   * @param _first Start of the inserted range; unused.
-   * @param _last End of the inserted range; unused.
    */
-  protected _Handle_insert(_first: {}, _last: {}): void {}
+  // THE RELEASED DECLARATIONS TYPE THE UNUSED PARAMETERS AS {}
+  // lint-disable-next-line no-empty-pattern
+  protected _Handle_insert({}: {}, {}: {}): void {}
 
   /**
    * Do nothing, as the sorted array is the only index.
-   *
-   * @param _first Start of the erased range; unused.
-   * @param _last End of the erased range; unused.
    */
-  protected _Handle_erase(_first: {}, _last: {}): void {}
+  // THE RELEASED DECLARATIONS TYPE THE UNUSED PARAMETERS AS {}
+  // lint-disable-next-line no-empty-pattern
+  protected _Handle_erase({}: {}, {}: {}): void {}
 }
 
 /**

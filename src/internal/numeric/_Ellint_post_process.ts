@@ -45,8 +45,8 @@ export function _Ellint_post_process(
 /**
  * Evaluate the integral at an amplitude in `[-π/2, π/2]`.
  *
- * Returns `0` at `phi = 0` without calling `integral`, and passes a cosine of
- * exactly `0` at `±π/2`.
+ * Passes a cosine of exactly `0` at `±π/2`. At `phi = ±0` it passes a sine of
+ * `+0`, so `integral` must give `+0` there for every valid argument.
  *
  * @param phi Amplitude in radians, in `[-π/2, π/2]`.
  * @param integral Integral from `0` to `phi`, given its sine and cosine.
@@ -56,9 +56,9 @@ function _Reduced(
   phi: number,
   integral: (sin: number, cos: number) => number,
 ): number {
-  // AN EMPTY RANGE INTEGRATES TO ZERO, EVEN WHERE THE INTEGRAND IS NOT FINITE
-  // (AN INFINITE CHARACTERISTIC TIMES sin(0) IS NaN)
-  if (phi === 0) return 0;
+  // AN EMPTY RANGE GIVES +0 AT EITHER ZERO, AND STILL CALLS integral SO THAT
+  // A NaN ARGUMENT GIVES NaN
+  if (phi === 0) return integral(0, 1);
   // cos(π/2) IS NOT EXACTLY ZERO IN DOUBLES; THE COMPLETE INTEGRAL NEEDS IT
   // TO BE
   if (Math.abs(phi) === Math.PI / 2) return Math.sign(phi) * integral(1, 0);

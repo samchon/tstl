@@ -11,7 +11,6 @@ import { push_heap } from "../algorithm/push_heap";
 import { less } from "../functional/less";
 import { AdaptorContainer } from "../internal/container/linear/AdaptorContainer";
 import { Comparator } from "../internal/functional/Comparator";
-import { _Is_iterator } from "../internal/iterator/_Is_iterator";
 import { IForwardIterator } from "../iterator/IForwardIterator";
 import { Vector } from "./Vector";
 
@@ -41,7 +40,8 @@ export class PriorityQueue<T> extends AdaptorContainer<
    * Create an empty priority queue.
    *
    * @param comp Strict weak ordering: returns `true` when the first argument
-   * precedes the second. Defaults to {@link less}.
+   * precedes the second. Defaults to {@link less}. An explicit `undefined`
+   * also orders by {@link less}, but `value_comp()` then returns `undefined`.
    */
   public constructor(comp?: Comparator<T>);
 
@@ -60,7 +60,8 @@ export class PriorityQueue<T> extends AdaptorContainer<
    * @param first Start of the range.
    * @param last End of the range.
    * @param comp Strict weak ordering: returns `true` when the first argument
-   * precedes the second. Defaults to {@link less}.
+   * precedes the second. Defaults to {@link less}. An explicit `undefined`
+   * also orders by {@link less}, but `value_comp()` then returns `undefined`.
    */
   public constructor(
     first: Readonly<IForwardIterator<T>>,
@@ -68,27 +69,27 @@ export class PriorityQueue<T> extends AdaptorContainer<
     comp?: Comparator<T>,
   );
 
-  public constructor(...args: _Arguments<T>) {
+  public constructor(...args: any[]) {
     super(new Vector());
 
-    // AN UNDEFINED COMPARATOR TAKES THE DEFAULT
-    if (_Is_copy(args)) {
-      const [obj]: [obj: PriorityQueue<T>] = args;
+    // AN EXPLICIT undefined COMPARATOR IS KEPT, AND value_comp() RETURNS IT
+    if (args.length === 1 && args[0] instanceof PriorityQueue) {
+      const obj: PriorityQueue<T> = args[0];
       this.comp_ = obj.comp_;
       this.source_.assign(obj.source_.begin(), obj.source_.end());
-    } else if (_Is_range(args)) {
-      const [first, last, comp = less]: [
-        first: Readonly<IForwardIterator<T>>,
-        last: Readonly<IForwardIterator<T>>,
-        comp?: Comparator<T>,
-      ] = args;
-      this.comp_ = comp;
+    } else if (
+      args.length >= 2 &&
+      args[0].next instanceof Function &&
+      args[1].next instanceof Function
+    ) {
+      const first: Readonly<IForwardIterator<T>> = args[0];
+      const last: Readonly<IForwardIterator<T>> = args[1];
+      this.comp_ = args.length === 3 ? args[2] : less;
       this.source_.assign(first, last);
-      make_heap(this.source_.begin(), this.source_.end(), comp);
-    } else {
-      const [comp = less]: [comp?: Comparator<T>] = args;
-      this.comp_ = comp;
-    }
+
+      // make_heap() ORDERS BY less WHEN comp_ IS undefined
+      make_heap(this.source_.begin(), this.source_.end(), this.comp_);
+    } else this.comp_ = args.length === 1 ? args[0] : less;
   }
 
   /* ---------------------------------------------------------
@@ -156,42 +157,4 @@ export class PriorityQueue<T> extends AdaptorContainer<
     super.swap(obj);
     [this.comp_, obj.comp_] = [obj.comp_, this.comp_];
   }
-}
-
-/**
- * Arguments of the {@link PriorityQueue} constructor overloads.
- */
-type _Arguments<T> =
-  | [comp?: Comparator<T>]
-  | [obj: PriorityQueue<T>]
-  | [
-      first: Readonly<IForwardIterator<T>>,
-      last: Readonly<IForwardIterator<T>>,
-      comp?: Comparator<T>,
-    ];
-
-/**
- * Test whether the arguments select the copy constructor.
- *
- * @param args Constructor arguments.
- * @returns Whether `args` is one {@link PriorityQueue}.
- */
-function _Is_copy<T>(args: _Arguments<T>): args is [obj: PriorityQueue<T>] {
-  return args.length === 1 && args[0] instanceof PriorityQueue;
-}
-
-/**
- * Test whether the arguments select the range constructor.
- *
- * @param args Constructor arguments.
- * @returns Whether the first two arguments are iterators.
- */
-function _Is_range<T>(
-  args: _Arguments<T>,
-): args is [
-  first: Readonly<IForwardIterator<T>>,
-  last: Readonly<IForwardIterator<T>>,
-  comp?: Comparator<T>,
-] {
-  return args.length >= 2 && _Is_iterator(args[0]) && _Is_iterator(args[1]);
 }

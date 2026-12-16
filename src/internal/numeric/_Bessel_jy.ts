@@ -157,7 +157,9 @@ function _Temme(mu: number, x: number): [number, number] {
   const half: number = 0.5 * x;
   const pimu: number = Math.PI * mu;
   const fact: number = Math.abs(pimu) < EPSILON ? 1 : pimu / Math.sin(pimu);
-  const d: number = -Math.log(half);
+  // x / 2 VANISHES AT x = 5e-324: TAKE ln(2) - ln(x) THERE ONLY, AS THE REST
+  // OF THE SERIES USES THE ROUNDED x / 2 TOO
+  const d: number = half > 0 ? -Math.log(half) : Math.LN2 - Math.log(x);
   const e: number = mu * d;
   const fact2: number = Math.abs(e) < EPSILON ? 1 : Math.sinh(e) / e;
   let ff: number =
@@ -267,12 +269,15 @@ function _Hankel(v: number, x: number): [number, number] {
     }
     if (Math.abs(term) < EPSILON * Math.abs(p)) break;
   }
-  const chi: number = x - (v / 2 + 0.25) * Math.PI;
+  // chi = x - (v/2 + 1/4)π; ROUNDING x - (v/2 + 1/4)π WOULD LOSE THE PHASE
+  // AS x GROWS, SO EXPAND cos(chi) AND sin(chi) WITH THE EXACT cos(x), sin(x)
+  const phase: number = v / 2 + 0.25;
+  const cos: number =
+    Math.cos(x) * MathUtil.cos_pi(phase) + Math.sin(x) * MathUtil.sin_pi(phase);
+  const sin: number =
+    Math.sin(x) * MathUtil.cos_pi(phase) - Math.cos(x) * MathUtil.sin_pi(phase);
   const scale: number = Math.sqrt(2 / (Math.PI * x));
-  return [
-    scale * (p * Math.cos(chi) - q * Math.sin(chi)),
-    scale * (p * Math.sin(chi) + q * Math.cos(chi)),
-  ];
+  return [scale * (p * cos - q * sin), scale * (p * sin + q * cos)];
 }
 
 /**

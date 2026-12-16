@@ -26,6 +26,11 @@ void test("tends to its limits at an infinite argument or order", () => {
   assert.equal(assoc_laguerre(3, 1, -Infinity), Infinity);
   assert.equal(assoc_laguerre(3, Infinity, 0.5), Infinity);
   assert.equal(assoc_laguerre(0, Infinity, 0.5), 1);
+  // THE LIMITS NEED NO RECURRENCE, EVEN PAST DEGREE 1e6
+  assert.equal(assoc_laguerre(1e300, 1, -Infinity), Infinity);
+  assert.equal(assoc_laguerre(1e300, Infinity, 0.5), Infinity);
+  // AT x = m = Infinity THE TWO LIMITS CANCEL
+  assert.ok(Number.isNaN(assoc_laguerre(1, Infinity, Infinity)));
 });
 
 void test("reaches degree 1e6 without recursion and gives up past it", () => {
@@ -39,6 +44,11 @@ void test("propagates NaN", () => {
   assert.ok(Number.isNaN(assoc_laguerre(NaN, 1, 0.5)));
   assert.ok(Number.isNaN(assoc_laguerre(2, NaN, 0.5)));
   assert.ok(Number.isNaN(assoc_laguerre(2, 1, NaN)));
+  // L_0^m = 1 DOES NOT DEPEND ON m OR x, BUT A NaN STILL GIVES NaN
+  assert.ok(Number.isNaN(assoc_laguerre(0, NaN, 0.5)));
+  assert.ok(Number.isNaN(assoc_laguerre(0, 1, NaN)));
+  assert.ok(Number.isNaN(assoc_laguerre(2, NaN, Infinity)));
+  assert.ok(Number.isNaN(assoc_laguerre(2, Infinity, NaN)));
 });
 
 void test("matches the Boost.Math fixture", () => {

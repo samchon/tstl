@@ -51,12 +51,14 @@ export class SystemError extends RuntimeError {
       | [val: number, category: ErrorCategory, message?: string]
   ) {
     // AN OMITTED MESSAGE STAYS THE EMPTY STRING
+    super("");
+
     if (_Is_value_category(args)) {
-      super(args[2] ?? "");
       this.code_ = new ErrorCode(args[0], args[1]);
+      if (args[2] !== undefined) this.message = args[2];
     } else {
-      super(args[1] ?? "");
       this.code_ = args[0];
+      if (args[1] !== undefined) this.message = args[1];
     }
   }
 
