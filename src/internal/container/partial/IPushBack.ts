@@ -29,9 +29,15 @@ export namespace IPushBack {
 
   /**
    * Element type that the `push_back` of `Range` accepts.
-   *
-   * The name says iterator, but the type is the element type.
    */
-  export type IteratorType<Range extends IPushBack<any>> =
-    Range extends IPushBack<infer Iterator> ? Iterator : unknown;
+  export type ValueType<Range extends IPushBack<any>> =
+    Range extends IPushBack<infer T> ? T : unknown;
+
+  /**
+   * Element type that the `push_back` of `Range` accepts.
+   *
+   * @deprecated The name says iterator, but the type is the element type. Use
+   * {@link IPushBack.ValueType} instead.
+   */
+  export type IteratorType<Range extends IPushBack<any>> = ValueType<Range>;
 }

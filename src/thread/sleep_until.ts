@@ -13,13 +13,10 @@ import { sleep_for } from "./sleep_for";
  * Converts `at` to a delay from the time of the call, so a later change of
  * the system clock does not move the wake-up, where C++ follows the change.
  *
- * The wait runs on a `setTimeout()` timer. A past `at` or an invalid `Date`
- * ends it on the next timer turn, and so does an `at` more than `2^31 - 1` ms
- * after the call in Node.js, where browsers wrap that delay to a signed
- * 32-bit integer.
+ * The wait runs on `setTimeout()` timers through {@link sleep_for}. A past `at`
+ * or an invalid `Date` ends it on the next timer turn.
  *
- * @param at Time to wait for, on the system clock, at most `2^31 - 1` ms after
- * the call.
+ * @param at Time to wait for, on the system clock.
  */
 export function sleep_until(at: Date): Promise<void> {
   const now: Date = new Date();

@@ -25,12 +25,6 @@ import { IPair } from "../../utility/IPair";
  * after an insertion or erasure, each iterator at or after the changed position
  * refers to another entry or lies at or past the end.
  *
- * Inserting before the end cuts off the entries from the position to the end,
- * appends the new entry, and then appends the cut entries back as call
- * arguments. It throws a native `RangeError` when the cut entries outnumber the
- * engine's limit on call arguments, and the map then keeps only the entries
- * before the position and the new entry.
- *
  * @template T Type of the mapped values.
  *
  * @author Jeongho Nam - https://github.com/samchon
@@ -71,8 +65,8 @@ export class FlatMap<Key, T> extends UniqueTreeMap<
    * earlier. Takes `O(N^2)` time in the worst case, where C++ takes
    * `O(N log N)`.
    *
-   * Passes the entries to `push` as call arguments, so it throws a native
-   * `RangeError` when they outnumber the engine's limit on call arguments.
+   * Passes the entries to `push` as call arguments, or to `assign` as a range
+   * when they number more than 32,768.
    *
    * @param items Entries to insert.
    * @param comp Strict weak ordering: returns `true` when the first argument

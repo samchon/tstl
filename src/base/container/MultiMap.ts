@@ -183,11 +183,10 @@ export abstract class MultiMap<
   /**
    * Transfer every entry of `source` into this map.
    *
-   * `source` must not be this map: merging a hash or flat multimap into itself
-   * empties it, and merging a nonempty tree multimap into itself never returns.
-   * This map inserts each entry as `emplace()` does and clears `source`, so
-   * iterators to the transferred entries become invalid. C++ `multimap` relinks
-   * the nodes instead, so those iterators refer into this map. C++
+   * Merging this map into itself does nothing. Otherwise, this map inserts
+   * each entry as `emplace()` does and clears `source`, so iterators to the
+   * transferred entries become invalid. C++ `multimap` relinks the nodes
+   * instead, so those iterators refer into this map. C++
    * `unordered_multimap` also relinks them, but invalidates those iterators,
    * and C++ `flat_multimap` has no `merge()`. Costs one insertion per entry of
    * `source`.
@@ -195,6 +194,9 @@ export abstract class MultiMap<
    * @param source Map whose entries are transferred.
    */
   public merge(source: Source): void {
+    // INSERTING ITS OWN ENTRIES WOULD EMPTY OR NEVER END ITS TRAVERSAL
+    if ((source as object) === this) return;
+
     this.insert(source.begin(), source.end());
     source.clear();
   }

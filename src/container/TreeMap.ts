@@ -63,8 +63,8 @@ export class TreeMap<Key, T> extends UniqueTreeMap<
    * earlier. Takes `O(N log N)` time, also for sorted entries, which C++
    * inserts in linear time.
    *
-   * Passes the entries to `push` as call arguments, so it throws a native
-   * `RangeError` when they outnumber the engine's limit on call arguments.
+   * Passes the entries to `push` as call arguments, or to `assign` as a range
+   * when they number more than 32,768.
    *
    * @param items Entries to insert.
    * @param comp Strict weak ordering: returns `true` when the first argument

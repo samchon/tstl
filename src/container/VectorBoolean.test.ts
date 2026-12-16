@@ -17,6 +17,20 @@ void test("matches a boolean array model through random edits", () => {
     });
 });
 
+void test("builds from an array longer than the call-argument limit", () => {
+  // 200,000 ITEMS OUTNUMBER THE CALL ARGUMENTS V8 ACCEPTS
+  const model: boolean[] = Array.from(
+    { length: 200_000 },
+    (_, i: number) => i % 3 === 0,
+  );
+  const vector: VectorBoolean = new VectorBoolean(model);
+  assert.equal(vector.size(), 200_000);
+  assert.deepEqual(
+    [vector.at(0), vector.at(1), vector.at(199_998), vector.at(199_999)],
+    [true, false, true, false],
+  );
+});
+
 void test("rewrites single elements inside and at the edges of runs", () => {
   const model: boolean[] = [true, true, true, false, false, true];
   const vector: VectorBoolean = new VectorBoolean(model);

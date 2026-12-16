@@ -7,14 +7,14 @@
 import { HashMap } from "../container/HashMap";
 import { hash } from "../functional/hash";
 import { equal } from "../ranges/algorithm/equal";
-import { TimedSingleton } from "./TimedSingleton";
 
 /**
  * Lazily constructed values that expire, one for each distinct argument list.
  *
- * No entry is ever removed. An expired value stays referenced until a call
- * with its argument list constructs a new one, and the map grows by one entry
- * for each distinct argument list.
+ * Before it stores a new argument list, once the stored lists reach the bucket
+ * count of their hash map, it removes every list whose value has expired and
+ * rebuilds the buckets for twice the lists that remain. A list removed this
+ * way is stored again on its next call, as on its first.
  *
  * Measures the expiration on the system clock through `Date.now()`, so a
  * change of the clock moves the expiration of a stored value.
@@ -31,9 +31,9 @@ export class VariadicTimedSingleton<T, Args extends any[]> {
    */
   private readonly closure_: (...args: Args) => T;
   /**
-   * Timed singleton of each argument list.
+   * Value and expiration of each argument list.
    */
-  private readonly dict_: HashMap<Args, TimedSingleton<T, Args>>;
+  private readonly dict_: HashMap<Args, _IEntry<T>>;
 
   /**
    * Create a singleton whose values expire after `interval` milliseconds.
@@ -65,25 +65,69 @@ export class VariadicTimedSingleton<T, Args extends any[]> {
    * after the call reads the clock, which it does after finding the argument
    * list and before calling the factory. A call from the factory with an equal
    * argument list, made before that expiration, returns the previous value of
-   * that list, which is `null` before its first construction; with an
-   * `interval` of 0 or less, or once the expiration has passed, it constructs
-   * again instead. When the factory throws, the error
+   * that list, which is `null` before its first construction and after its
+   * removal; with an `interval` of 0 or less, or once the expiration has
+   * passed, it constructs again instead. When the factory throws, the error
    * propagates and the next call with an equal argument list constructs again.
    *
    * @param args Argument list that selects the value and is passed to the
    * factory.
    */
   public get(...args: Args): T {
-    let it: HashMap.Iterator<Args, TimedSingleton<T, Args>> = this.dict_.find(
-      args,
-    );
+    let it: HashMap.Iterator<Args, _IEntry<T>> = this.dict_.find(args);
     if (it.equals(this.dict_.end())) {
-      const singleton: TimedSingleton<T, Args> = new TimedSingleton(
-        this.interval_,
-        this.closure_,
-      );
-      it = this.dict_.emplace(args, singleton).first;
+      _Remove_expired(this.dict_);
+      it = this.dict_.emplace(args, { value: null!, expired_at: 0 }).first;
     }
-    return it.second.get(...args);
+
+    const entry: _IEntry<T> = it.second;
+    if (Date.now() >= entry.expired_at) {
+      // A CALL FROM THE FACTORY FINDS THE NEW EXPIRATION AND THE OLD VALUE
+      const expired_at: number = entry.expired_at;
+      entry.expired_at = Date.now() + this.interval_;
+      try {
+        entry.value = this.closure_(...args);
+      } catch (error) {
+        // A THROWING FACTORY LEAVES THE VALUE EXPIRED, SO THE NEXT CALL RETRIES
+        entry.expired_at = expired_at;
+        throw error;
+      }
+    }
+    return entry.value;
   }
+}
+
+/**
+ * Value of an argument list and its expiration.
+ */
+interface _IEntry<T> {
+  /**
+   * Last constructed value; `null` before the first construction.
+   */
+  value: T;
+
+  /**
+   * Time at which the value expires, in `Date.now()` milliseconds.
+   */
+  expired_at: number;
+}
+
+/**
+ * Remove the expired entries once they fill the buckets of `dict`.
+ *
+ * Rebuilds the buckets for twice the remaining entries, so the next removal
+ * waits for at least as many insertions as entries remain, and each insertion
+ * pays amortized constant time for the removals.
+ *
+ * @param dict Entries of the argument lists.
+ */
+function _Remove_expired<Args, T>(dict: HashMap<Args, _IEntry<T>>): void {
+  if (dict.size() < dict.bucket_count() * dict.max_load_factor()) return;
+
+  const now: number = Date.now();
+  let it: HashMap.Iterator<Args, _IEntry<T>> = dict.begin();
+  while (!it.equals(dict.end()))
+    if (now >= it.second.expired_at) it = dict.erase(it);
+    else it = it.next();
+  dict.rehash(2 * dict.size());
 }
