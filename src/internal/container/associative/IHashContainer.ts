@@ -107,12 +107,13 @@ export interface IHashContainer<
   /**
    * Get the maximum load factor.
    *
-   * An insertion that would bring the load factor above the maximum first
-   * rehashes to at least twice the number of buckets and at least
+   * Inserting an element that would bring the load factor above the maximum
+   * first rehashes to at least twice the number of buckets and at least
    * `ceil(size() / max_load_factor())` buckets, counting `size()` before the
-   * insertion. The load factor can then end above the maximum, where C++
-   * keeps `load_factor()` at most `max_load_factor()` after an insertion.
-   * Defaults to 1.
+   * insertion. The load factor can then end above the maximum, where C++ keeps
+   * `load_factor()` at most `max_load_factor()` after an insertion. A range
+   * insertion into a `HashMultiMap` or `HashMultiSet` instead first does what
+   * `reserve()` does for the size after the insertion. Defaults to 1.
    */
   max_load_factor(): number;
 

@@ -41,7 +41,8 @@ export interface ISharedLockable extends ILockable {
    *
    * The call throws by rejecting the returned promise.
    *
-   * @throws {@link InvalidArgument} when the mutex is not locked exclusively.
+   * @throws {@link InvalidArgument} when the mutex is not locked exclusively,
+   * for the mutexes of TSTL.
    */
   unlock(): Promise<void>;
 
@@ -69,7 +70,8 @@ export interface ISharedLockable extends ILockable {
    *
    * The call throws by rejecting the returned promise.
    *
-   * @throws {@link InvalidArgument} when the mutex holds no shared lock.
+   * @throws {@link InvalidArgument} when the mutex holds no shared lock, for
+   * the mutexes of TSTL.
    */
   unlock_shared(): Promise<void>;
 }

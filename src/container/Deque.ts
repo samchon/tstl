@@ -21,18 +21,18 @@ import { Pair } from "../utility/Pair";
 /**
  * Sequence container with indexed access and insertion at both ends.
  *
- * It stores the elements in rows, at most {@link Deque.ROW_SIZE} native
- * arrays. Insertion anywhere but the back takes amortized time linear in the
- * length of the rows it changes: when the capacity runs out, it rebuilds the
- * rows in time linear in the new size. Erasure anywhere but the back takes
- * time linear in the length of the rows it changes. `std::deque` takes
- * constant time at the front and time linear in the distance to the nearer
- * end elsewhere.
+ * It stores the elements in rows, at most {@link Deque.ROW_SIZE} native arrays.
+ * Insertion anywhere but the back takes amortized time linear in the length of
+ * the rows it changes: when the capacity runs out, it rebuilds the rows in time
+ * linear in the new size. Erasure anywhere but the back takes time linear in
+ * the length of the rows it changes. `std::deque` takes constant time per
+ * element at either end, and elsewhere time linear in the number of elements
+ * inserted or erased plus the distance to the nearer end.
  *
  * Each iterator holds an index, so no mutation invalidates it: afterward, it
  * designates the element at its index, or lies past the end. C++ instead
- * invalidates every iterator of a `std::deque` on insertion, and on erasure
- * anywhere but at either end.
+ * invalidates every iterator of a `std::deque` on insertion and on
+ * `shrink_to_fit`, and on erasure anywhere but at either end.
  *
  * When `erase` spans rows and leaves elements in both the first and the last
  * row it touches, and those rows total at most `capacity()` divided by

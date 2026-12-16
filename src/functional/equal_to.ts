@@ -8,7 +8,7 @@
 import { IComparable } from "./IComparable";
 
 /**
- * Test whether two values are equivalent.
+ * Test whether two values are equal.
  *
  * Each truthy operand is first replaced by its `valueOf()`; one without that
  * method, such as `Object.create(null)`, makes the call throw a native

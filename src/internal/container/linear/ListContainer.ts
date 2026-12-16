@@ -23,10 +23,11 @@ import { _Is_repeating } from "./_Is_repeating";
  *
  * Each iterator is a node. Insertion invalidates no iterator. Erasure
  * invalidates the iterators to the erased elements, and `insert` and `erase`
- * throw {@link InvalidArgument} for such an iterator. `clear` and `assign`
- * leave the iterators they invalidate unmarked, so this check misses them:
- * inserting or erasing through such an iterator corrupts the list without an
- * error, leaving `size()` and the elements in disagreement.
+ * throw {@link InvalidArgument} for such an iterator, except as the `last` of
+ * `erase`. `clear` and `assign` leave the iterators they invalidate unmarked,
+ * so this check misses them: inserting or erasing through such an iterator
+ * corrupts the list without an error, leaving `size()` and the elements in
+ * disagreement.
  *
  * @template SourceT Container type that the iterators report as their source.
  *

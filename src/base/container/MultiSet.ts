@@ -84,8 +84,11 @@ export abstract class MultiSet<
   /**
    * Insert the elements of `[begin, end)`.
    *
-   * Inserts each element as `insert(key)` does. A flat set takes `O(M (N + M))`
-   * time for `M` elements, where C++ `flat_multiset` takes `O(N + M log M)`.
+   * Inserts each element as `insert(key)` does. As in C++, `[begin, end)` must
+   * not lie in this set: a tree multiset then never returns, and a flat
+   * multiset inserts elements other than those of the range. A flat set takes
+   * `O(M (N + M))` time for `M` elements, where C++ `flat_multiset` takes
+   * `O(N + M log M)`.
    *
    * @param begin Start of the range.
    * @param end End of the range.

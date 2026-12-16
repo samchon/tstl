@@ -116,7 +116,7 @@ export class VariadicMutableSingleton<T, Args extends any[]> {
    * Waits for the loads and writes of `args` requested earlier. Concurrent
    * calls with equal argument lists call the factory once and the others
    * receive its value. When the factory rejects, that call rejects with the
-   * error and the next waiting call loads again.
+   * error and the next waiting `get()` that finds no value loads again.
    *
    * @param args Argument list that selects the value and is passed to the
    * factory.

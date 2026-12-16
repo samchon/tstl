@@ -14,9 +14,9 @@ import { UniqueLock } from "./UniqueLock";
  *
  * Reads share a {@link SharedMutex}, and loads and writes hold it exclusively,
  * so each load or write runs alone. A `get()` that finds no value requests its
- * load only after its read, so a call made in between runs before that load,
- * and the load is skipped when that call stores a value. A load whose factory
- * rejects stores nothing.
+ * load only after its read, so the reads, loads and writes requested in between
+ * run before that load, and the load is skipped when one of them stores a
+ * value. A load whose factory rejects stores nothing.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
@@ -109,7 +109,7 @@ export class MutableSingleton<T, Args extends any[] = []> {
    * Waits for the loads and writes requested earlier. Concurrent calls on a
    * singleton without a value call the factory once and the others receive its
    * value. When the factory rejects, that call rejects with the error and the
-   * next waiting call loads again.
+   * next waiting `get()` that finds no value loads again.
    *
    * @param args Arguments for the factory; ignored while a value is stored.
    * @returns Promise resolving to the stored or loaded value.

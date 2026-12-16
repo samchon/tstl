@@ -23,8 +23,8 @@ import { _Is_repeating } from "./_Is_repeating";
  * Each iterator holds an index, so no mutation invalidates it: afterward, it
  * designates the element at its index, or lies past the end. C++ instead
  * invalidates the iterators that a mutation shifts or reallocates, and every
- * iterator of a `std::deque` on any insertion, and on erasure anywhere but at
- * either end.
+ * iterator of a `std::deque` on any insertion and on `shrink_to_fit`, and on
+ * erasure anywhere but at either end.
  *
  * @template SourceT Container type that the iterators report as their source.
  * @template ArrayT Derived container type, which the iterators index into.
@@ -273,12 +273,12 @@ export abstract class ArrayContainer<
   /**
    * Insert an element before `pos`.
    *
-   * A `pos` past the end inserts at the end, where C++ leaves it undefined.
+   * A `pos` past the end stands for `end()`, where C++ leaves it undefined.
    * Takes amortized time linear in the number of elements after `pos`, except
    * that a {@link VectorBoolean} takes time linear in the number of runs after
    * `pos`, times a factor logarithmic in the number of runs. Iterators at or
    * after `pos` keep their indexes, so each then designates the element at its
-   * index.
+   * index, or lies past the end.
    *
    * @param pos Position to insert before.
    * @param val Element to insert.
@@ -291,12 +291,12 @@ export abstract class ArrayContainer<
   /**
    * Insert `n` copies of `val` before `pos`.
    *
-   * A `pos` past the end inserts at the end, where C++ leaves it undefined.
+   * A `pos` past the end stands for `end()`, where C++ leaves it undefined.
    * Takes amortized time linear in `n` plus the number of elements after `pos`,
    * except that a {@link VectorBoolean} inserts the copies as one run, in time
    * linear in the number of runs after `pos`, times a factor logarithmic in the
    * number of runs. Iterators at or after `pos` keep their indexes, so each
-   * then designates the element at its index.
+   * then designates the element at its index, or lies past the end.
    *
    * @param pos Position to insert before.
    * @param n Number of copies; a non-negative integer.
@@ -311,12 +311,13 @@ export abstract class ArrayContainer<
   /**
    * Insert the elements of `[first, last)` before `pos`.
    *
-   * A `pos` past the end inserts at the end, where C++ leaves it undefined.
+   * A `pos` past the end stands for `end()`, where C++ leaves it undefined.
    * Takes amortized time linear in the length of the range plus the number of
    * elements after `pos`, except that a {@link VectorBoolean} takes time linear
    * in the length of the range plus the number of runs after `pos`, times a
    * factor logarithmic in the number of runs. Iterators at or after `pos` keep
-   * their indexes, so each then designates the element at its index.
+   * their indexes, so each then designates the element at its index, or lies
+   * past the end.
    *
    * As in C++, the range must not lie in this container: a {@link Vector} or
    * {@link Deque} inserting before an element can then insert wrong values

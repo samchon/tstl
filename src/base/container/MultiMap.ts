@@ -113,8 +113,10 @@ export abstract class MultiMap<
   /**
    * Insert the entries in `[first, last)`.
    *
-   * Inserts each entry in order as `emplace()` does. In a flat map this takes
-   * `O(M (N + M))` time for `M` entries, where C++ `flat_multimap` takes
+   * Inserts each entry in order as `emplace()` does. As in C++, `[first, last)`
+   * must not lie in this map: a tree multimap then never returns, and a flat
+   * multimap inserts entries other than those of the range. In a flat map this
+   * takes `O(M (N + M))` time for `M` entries, where C++ `flat_multimap` takes
    * `O(N + M log M)`.
    *
    * @param first Start of the range.

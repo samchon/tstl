@@ -30,10 +30,11 @@ import { Vector } from "./Vector";
  * `merge`, `sort` and `reverse` relink nodes, and `swap` exchanges the nodes of
  * the two lists, so iterators keep designating the same elements. Erasure
  * invalidates the iterators to the erased elements, and `insert`, `erase` and
- * `splice` throw {@link InvalidArgument} for such an iterator. `clear` and
- * `assign` leave the iterators they invalidate unmarked, so this check misses
- * them: inserting, erasing or splicing through such an iterator corrupts the
- * list without an error, leaving `size()` and the elements in disagreement.
+ * `splice` throw {@link InvalidArgument} for such an iterator, except as the
+ * `last` of `erase`. `clear` and `assign` leave the iterators they invalidate
+ * unmarked, so this check misses them: inserting, erasing or splicing through
+ * such an iterator corrupts the list without an error, leaving `size()` and the
+ * elements in disagreement.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */

@@ -8,7 +8,7 @@
 import { equal_to } from "./equal_to";
 
 /**
- * Test whether two values are not equivalent.
+ * Test whether two values are not equal.
  *
  * Returns `!equal_to(x, y)`, by {@link equal_to}.
  *
