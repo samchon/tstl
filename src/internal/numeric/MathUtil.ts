@@ -18,6 +18,12 @@ export namespace MathUtil {
   export const MAX_ITERATIONS: number = 1_000_000;
 
   /**
+   * Largest `i` whose factorial `i!` is finite in double precision, Boost's
+   * `max_factorial<double>`.
+   */
+  export const MAX_FACTORIAL: number = 170;
+
+  /**
    * Least positive normal double, `2^-1022`.
    */
   export const MIN_NORMAL: number = Number.MIN_VALUE * 2 ** 52;
@@ -26,6 +32,37 @@ export namespace MathUtil {
    * Relative size of a unit in the last place, `2^-53`.
    */
   export const ULP: number = Number.EPSILON / 2;
+
+  /**
+   * Evaluate `ln(x / 2)` without rounding `x / 2`.
+   *
+   * Below `2^-1021` the halving rounds at an odd multiple of the least
+   * subnormal and vanishes at the least one. There the result is
+   * `ln(x) - ln(2)`.
+   *
+   * @param x Argument, positive.
+   */
+  export function log_half(x: number): number {
+    const half: number = x / 2;
+    return half * 2 === x ? Math.log(half) : Math.log(x) - Math.LN2;
+  }
+
+  /**
+   * Evaluate `(x / 2)^v` without rounding `x / 2`.
+   *
+   * Where the halving rounds, as {@link log_half} describes, the result is
+   * `x^v 2^-v`, which neither overflows nor underflows before `(x/2)^v` does
+   * for `x` below `1`.
+   *
+   * @param x Argument, positive.
+   * @param v Exponent.
+   */
+  export function pow_half(x: number, v: number): number {
+    const half: number = x / 2;
+    return half * 2 === x
+      ? Math.pow(half, v)
+      : Math.pow(x, v) * Math.pow(2, -v);
+  }
 
   /**
    * Evaluate `sin(πx)` without rounding `πx`.

@@ -125,3 +125,64 @@ void test("propagates NaN alongside an infinite argument", () => {
   assert.ok(Number.isNaN(cyl_bessel_k(-Infinity, NaN)));
   assert.ok(Number.isNaN(cyl_bessel_k(Infinity, Infinity)));
 });
+
+void test("carries e^x K where e^-x leaves the double range", () => {
+  // mpmath AT 60 DIGITS, ON THE DOUBLE ARGUMENTS
+  const cases: [number, number, number][] = [
+    // A SUBNORMAL RESULT
+    [1, 720, 9.497138207e-315],
+    [500, 720, 4.635255517368422e-242],
+    // e^x K_v(x) LEAVES THE DOUBLE RANGE ON THE WAY UP
+    [1250, 800, 1.3664733969325304e21],
+    [1000, 500, 9.567037207675176e139],
+  ];
+  for (const [v, x, expected] of cases)
+    assert_close(
+      cyl_bessel_k(v, x),
+      expected,
+      { relative: 2e-15 },
+      `K(${v}, ${x})`,
+    );
+  assert.equal(cyl_bessel_k(5000, 720), Infinity);
+  assert.equal(cyl_bessel_k(1e5, 1e5), 0);
+});
+
+void test("keeps its precision at a subnormal argument whose half rounds", () => {
+  // K_1/2(x) = √(π/2x) e^-x; K_0.1 BY mpmath AT 60 DIGITS
+  const x: number = 1.5e-323;
+  assert_close(
+    cyl_bessel_k(0.5, x),
+    Math.sqrt(Math.PI / 2) / Math.sqrt(x),
+    { relative: 1e-15 },
+    `K(0.5, ${x})`,
+  );
+  for (const v of [0.1, -0.1])
+    assert_close(
+      cyl_bessel_k(v, 1e-315),
+      1.6121805521772427e32,
+      { relative: 4e-15 },
+      `K(${v}, 1e-315)`,
+    );
+});
+
+void test("follows the series below x = 1 beyond the largest int", () => {
+  // THE EVALUATION REFUSES SUCH AN ORDER, WHERE K_v OVERFLOWS
+  assert.equal(cyl_bessel_k(3e9, 0.5), Infinity);
+  assert.equal(cyl_bessel_k(3e9 + 0.5, 0.5), Infinity);
+});
+
+void test("keeps Temme's series precise where -v ln(x/2) is large", () => {
+  // mpmath AT 60 DIGITS, ON THE DOUBLE ARGUMENTS
+  const cases: [number, number, number][] = [
+    [0.25, 5e-324, 1.4459804261642885e81],
+    [0.25, 2.1134890398365915e-308, 1.787963209991715e77],
+    [0.4999999, 2.1134890398365915e-308, 8.620435886501912e153],
+  ];
+  for (const [v, x, expected] of cases)
+    assert_close(
+      cyl_bessel_k(v, x),
+      expected,
+      { relative: 1e-15 },
+      `K(${v}, ${x})`,
+    );
+});

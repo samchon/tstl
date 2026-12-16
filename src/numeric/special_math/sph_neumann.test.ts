@@ -57,3 +57,9 @@ void test("matches the Boost.Math fixture", () => {
 void test("rejects a nonpositive argument", () => {
   assert.throws(() => sph_neumann(0, 0), InvalidArgument);
 });
+
+void test("keeps a few ulps at tiny arguments", () => {
+  // y_0(x) = -cos(x) / x
+  for (const x of [1e-300, 1e-200])
+    assert_close(sph_neumann(0, x), -1 / x, { relative: 1e-15 }, `y(0, ${x})`);
+});

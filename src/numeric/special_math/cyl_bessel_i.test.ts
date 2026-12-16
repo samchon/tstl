@@ -152,3 +152,67 @@ void test("propagates NaN alongside an infinite argument", () => {
   assert.ok(Number.isNaN(cyl_bessel_i(NaN, Infinity)));
   assert.ok(Number.isNaN(cyl_bessel_i(Infinity, NaN)));
 });
+
+void test("carries e^x K where e^-x leaves the double range", () => {
+  // mpmath AT 60 DIGITS, ON THE DOUBLE ARGUMENTS
+  const cases: [number, number, number][] = [
+    [1000, 746, 7.933367327865218e60],
+    [1000, 500, 4.674525236594426e-144],
+    [-1000.25, 746, 6.020971267397482e60],
+  ];
+  for (const [v, x, expected] of cases)
+    assert_close(
+      cyl_bessel_i(v, x),
+      expected,
+      { relative: 3e-15 },
+      `I(${v}, ${x})`,
+    );
+  assert.equal(cyl_bessel_i(1e5, 1e5), Infinity);
+});
+
+void test("follows the power series of a large order", () => {
+  // mpmath AT 60 DIGITS. FROM v = 170 THE PREFIX (x/2)^v / Γ(v+1) COMES FROM
+  // exp(v ln(x/2) - lnΓ(v+1)), WHICH LOSES ABOUT |v ln(x/2) - lnΓ(v+1)| = 536
+  // UNITS IN THE LAST PLACE HERE
+  assert_close(
+    cyl_bessel_i(200, 10),
+    8.935365817380948e-236,
+    { relative: 1e-13 },
+    "I(200, 10)",
+  );
+  assert.equal(cyl_bessel_i(1000, 1.5), 0);
+});
+
+void test("overflows through the reflection", () => {
+  // I_(-v) = I_v + (2/π) sin(vπ) K_v, WHERE K_v OVERFLOWS OR I_v DOES
+  assert.equal(cyl_bessel_i(-200.5, 1.5), Infinity);
+  assert.equal(cyl_bessel_i(-0.5, 800), Infinity);
+});
+
+void test("keeps its precision at a subnormal argument whose half rounds", () => {
+  // I_-1/2(x) = √(2/πx) cosh(x) AND I_1/2(x) = √(2/πx) sinh(x)
+  const x: number = 1.5e-323;
+  const tolerance = { relative: 1e-15 };
+  assert_close(
+    cyl_bessel_i(-0.5, x),
+    Math.sqrt(2 / Math.PI) / Math.sqrt(x),
+    tolerance,
+    `I(-0.5, ${x})`,
+  );
+  assert_close(
+    cyl_bessel_i(0.5, x),
+    Math.sqrt(2 / Math.PI) * Math.sqrt(x),
+    tolerance,
+    `I(0.5, ${x})`,
+  );
+});
+
+void test("keeps the power and gamma in the series while gamma is finite", () => {
+  // Γ(171.3) IS FINITE; THE VALUE BY mpmath AT 60 DIGITS
+  assert_close(
+    cyl_bessel_i(170.3, 2),
+    2.965658847110027e-308,
+    { relative: 1e-15 },
+    "I(170.3, 2)",
+  );
+});

@@ -188,3 +188,84 @@ void test("propagates NaN alongside an infinite argument", () => {
   assert.ok(Number.isNaN(cyl_neumann(Infinity, NaN)));
   assert.ok(Number.isNaN(cyl_neumann(Infinity, Infinity)));
 });
+
+void test("matches reference values where the recurrences run long", () => {
+  // mpmath AT 60 DIGITS, ON THE DOUBLE ARGUMENTS
+  const cases: [number, number, number][] = [
+    [1000, 1e6, -4.7838693350932726e-4],
+    [700, 200, -2.091705122321251e292],
+    [8.5, 4 * Math.PI, 0.25708654342822435],
+  ];
+  for (const [v, x, expected] of cases)
+    assert_close(
+      cyl_neumann(v, x),
+      expected,
+      { relative: 2e-15 },
+      `Y(${v}, ${x})`,
+    );
+});
+
+void test("overflows with the sign of the limit where the recurrence rescales", () => {
+  // Y_v(x) TENDS TO -Infinity AS v GROWS; Y_(-v) = sin(vπ) J_v + cos(vπ) Y_v
+  for (const [v, x] of [
+    [1000, 200],
+    [2000, 200],
+    [-1000.25, 200],
+    [150.5, 0.5],
+    [10.5, 1e-40],
+    [200.5, 1e-5],
+  ])
+    assert.equal(cyl_neumann(v, x), -Infinity, `Y(${v}, ${x})`);
+});
+
+void test("matches reference values of the series at tiny arguments", () => {
+  // mpmath AT 60 DIGITS, ON THE DOUBLE ARGUMENTS
+  const cases: [number, number, number][] = [
+    [2.5, 2e-123, -1.338093087114578e307],
+    [-2.5, 2e-123, 9.515328619481447e-309],
+    [2, 1e-17, -1.2732395447351625e34],
+    [3, 1e-17, -5.0929581789406496e51],
+    [0.1, 1e-315, -1.026346016142518e32],
+    [-0.1, 1e-315, -9.761130666259124e31],
+  ];
+  for (const [v, x, expected] of cases)
+    assert_close(
+      cyl_neumann(v, x),
+      expected,
+      { relative: 1e-15 },
+      `Y(${v}, ${x})`,
+    );
+});
+
+void test("follows the series below x = 1 beyond the largest int", () => {
+  // THE EVALUATION REFUSES SUCH AN ORDER, WHERE Y_v OVERFLOWS
+  for (const v of [3e9, 3e9 + 0.5, 3e9 + 0.25, -3e9 - 0.25])
+    assert.equal(cyl_neumann(v, 0.5), -Infinity, `Y(${v}, 0.5)`);
+});
+
+void test("gives up where a recurrence would take a million steps", () => {
+  assert.ok(Number.isNaN(cyl_neumann(1e6 + 0.5, 1.5)));
+  assert.ok(Number.isNaN(cyl_neumann(1.5e6, 1e4)));
+});
+
+void test("survives a ratio of the continued fractions that cancels to zero", () => {
+  // Y_(-1/2) VANISHES AT 7π, WHERE THE RATIO Y_u / J_u OF THE EVALUATION
+  // ROUNDS TO EXACTLY ZERO; THE VALUE BY mpmath AT 60 DIGITS
+  const x: number = 21.991148575128552;
+  assert_close(
+    cyl_neumann(18.5, x),
+    0.10777414401931458,
+    { relative: 2e-15 },
+    `Y(18.5, ${x})`,
+  );
+});
+
+void test("keeps a tiny order where the square of x/2 underflows", () => {
+  // THE SERIES FOR Y WOULD CANCEL TO ZERO; THE VALUE BY mpmath AT 60 DIGITS
+  assert_close(
+    cyl_neumann(1e-20, 1e-200),
+    -293.2480438468798,
+    { relative: 1e-15 },
+    "Y(1e-20, 1e-200)",
+  );
+});

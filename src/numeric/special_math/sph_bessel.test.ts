@@ -67,3 +67,14 @@ void test("rejects a nonpositive argument", () => {
   assert.throws(() => sph_bessel(0, 0), InvalidArgument);
   assert.throws(() => sph_bessel(0, -1), InvalidArgument);
 });
+
+void test("takes the parity in the series where J_(n+1/2) is subnormal", () => {
+  // j_(-3/2)(x) = -√(π/2x) J_1(x) = -√(πx/8) (1 - O(x²))
+  const x: number = 1e-310;
+  assert_close(
+    sph_bessel(-1.5, x),
+    -Math.sqrt(Math.PI / 8) * Math.sqrt(x),
+    { relative: 1e-15 },
+    `j(-1.5, ${x})`,
+  );
+});

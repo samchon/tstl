@@ -105,6 +105,7 @@
   "files": [
     "LICENSE",
     "README.md",
+    "THIRD_PARTY_NOTICES.md",
     "lib/",
     "src/",
     "!src/**/*.test.ts",

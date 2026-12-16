@@ -85,3 +85,17 @@ void test("stays finite where the descending product overflows first", () => {
     "G(171.61)",
   );
 });
+
+void test("keeps a few ulps next to the overflow point and the pole", () => {
+  // mpmath AT 60 DIGITS
+  assert_close(
+    tgamma(171.62),
+    1.7576826789978127e308,
+    { relative: 1e-15 },
+    "Γ(171.62)",
+  );
+  // Γ(x) = 1/x - γ + O(x)
+  assert.equal(tgamma(1e-20), 1e20);
+  assert.equal(tgamma(1e-310), Infinity);
+  assert.equal(tgamma(-1e-310), -Infinity);
+});

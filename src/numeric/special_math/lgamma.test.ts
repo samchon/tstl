@@ -40,3 +40,15 @@ void test("returns NaN where gamma is negative", () => {
   assert.ok(Number.isNaN(lgamma(-0.5)));
   assert.ok(Number.isNaN(lgamma(-200.5)));
 });
+
+void test("keeps its relative precision near the zeros at 1 and 2", () => {
+  // mpmath AT 60 DIGITS, ON THE DOUBLE ARGUMENTS
+  const cases: [number, number][] = [
+    [2.0060118020317885, 0.002553335644777312],
+    [1.0142766125610252, -0.008074202639861293],
+    [0.5, 0.5723649429247001],
+    [10.5, 13.940625219403763],
+  ];
+  for (const [x, expected] of cases)
+    assert_close(lgamma(x), expected, { relative: 1e-15 }, `lnΓ(${x})`);
+});
