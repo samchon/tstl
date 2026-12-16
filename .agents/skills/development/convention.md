@@ -69,7 +69,9 @@ Port each algorithm from the C++ standard's wording, a paper, or source under MI
 
 Write JSDoc under the [writing rules](../prompting/documentation.md).
 
-Document every public declaration and each overload: the documentation generator excludes undocumented ones. Open with one short line. After a blank line, detail only what the name, type and signature leave unsaid:
+Document every public declaration and each overload: the comments in the emitted declarations are the package's API reference. [CI](testing/running.md#ci) fails on a built declaration without one.
+
+Open each comment with one short line. After a blank line, detail only what the name, type and signature leave unsaid:
 
 - preconditions and the accepted domain;
 - half-open ranges as `[first, last)` and the returned position;

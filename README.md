@@ -28,27 +28,27 @@ Below components are list of provided objects in the **TSTL**. If you want to kn
 ## Features
 ### Containers
   - **Linear Containers**
-    - [Vector](https://samchon.github.io/tstl/api/classes/std.vector.html)
-    - [Deque](https://samchon.github.io/tstl/api/classes/std.deque.html)
-    - [List](https://samchon.github.io/tstl/api/classes/std.list.html)
-    - [ForwardList](https://samchon.github.io/tstl/api/classes/std.forwardlist.html)
-    - [VectorBoolean](https://samchon.github.io/tstl/api/classes/std.vectorboolean.html)
+    - [Vector](https://github.com/samchon/tstl/blob/master/src/container/Vector.ts)
+    - [Deque](https://github.com/samchon/tstl/blob/master/src/container/Deque.ts)
+    - [List](https://github.com/samchon/tstl/blob/master/src/container/List.ts)
+    - [ForwardList](https://github.com/samchon/tstl/blob/master/src/container/ForwardList.ts)
+    - [VectorBoolean](https://github.com/samchon/tstl/blob/master/src/container/VectorBoolean.ts)
   - **Associative Containers**
     - *Tree-structured Containers*
-      - [TreeSet](https://samchon.github.io/tstl/api/classes/std.treeset.html)
-      - [TreeMultiSet](https://samchon.github.io/tstl/api/classes/std.treemultiset.html)
-      - [TreeMap](https://samchon.github.io/tstl/api/classes/std.treemap.html)
-      - [TreeMultiMap](https://samchon.github.io/tstl/api/classes/std.treemultimap.html)
+      - [TreeSet](https://github.com/samchon/tstl/blob/master/src/container/TreeSet.ts)
+      - [TreeMultiSet](https://github.com/samchon/tstl/blob/master/src/container/TreeMultiSet.ts)
+      - [TreeMap](https://github.com/samchon/tstl/blob/master/src/container/TreeMap.ts)
+      - [TreeMultiMap](https://github.com/samchon/tstl/blob/master/src/container/TreeMultiMap.ts)
     - *Hash-buckets based Container*
-      - [HashSet](https://samchon.github.io/tstl/api/classes/std.hashset.html)
-      - [HashMultiSet](https://samchon.github.io/tstl/api/classes/std.hashmultiset.html)
-      - [HashMap](https://samchon.github.io/tstl/api/classes/std.hashmap.html)
-      - [HashMultiMap](https://samchon.github.io/tstl/api/classes/std.hashmultimap.html)
+      - [HashSet](https://github.com/samchon/tstl/blob/master/src/container/HashSet.ts)
+      - [HashMultiSet](https://github.com/samchon/tstl/blob/master/src/container/HashMultiSet.ts)
+      - [HashMap](https://github.com/samchon/tstl/blob/master/src/container/HashMap.ts)
+      - [HashMultiMap](https://github.com/samchon/tstl/blob/master/src/container/HashMultiMap.ts)
   - **Adaptor Containers**
     - *Linear Adaptors*
-      - [Queue](https://samchon.github.io/tstl/api/classes/std.queue.html)
-      - [Stack](https://samchon.github.io/tstl/api/classes/std.stack.html)
-      - [PriorityQueue](https://samchon.github.io/tstl/api/classes/std.priorityqueue.html)
+      - [Queue](https://github.com/samchon/tstl/blob/master/src/container/Queue.ts)
+      - [Stack](https://github.com/samchon/tstl/blob/master/src/container/Stack.ts)
+      - [PriorityQueue](https://github.com/samchon/tstl/blob/master/src/container/PriorityQueue.ts)
     - Associative Adaptors
       - (experimental) [FlatSet](https://github.com/samchon/tstl/blob/master/src/experimental/container/FlatSet.ts)
       - (experimental) [FlatMultiSet](https://github.com/samchon/tstl/blob/master/src/experimental/container/FlatMultiSet.ts)
@@ -61,25 +61,25 @@ Below components are list of provided objects in the **TSTL**. If you want to kn
 
 ### Functors
   - [`<exception>`](http://www.cplusplus.com/reference/exception/)
-    - [Exception](https://samchon.github.io/tstl/api/classes/std.exception.html)
-      - [LogicError](https://samchon.github.io/tstl/api/classes/std.logicerror.html)
-      - [RuntimeError](https://samchon.github.io/tstl/api/classes/std.runtimeerror.html)
+    - [Exception](https://github.com/samchon/tstl/blob/master/src/exception/Exception.ts)
+      - [LogicError](https://github.com/samchon/tstl/blob/master/src/exception/LogicError.ts)
+      - [RuntimeError](https://github.com/samchon/tstl/blob/master/src/exception/RuntimeError.ts)
   - [`<functional>`](http://www.cplusplus.com/reference/functional/)
-    - [IComparable](https://samchon.github.io/tstl/api/interfaces/std.icomparable.html)
-    - [IPointer](https://samchon.github.io/tstl/api/interfaces/std.ipointer.html)
+    - [IComparable](https://github.com/samchon/tstl/blob/master/src/functional/IComparable.ts)
+    - [IPointer](https://github.com/samchon/tstl/blob/master/src/functional/IPointer.ts)
   - [`<utility>`](http://www.cplusplus.com/reference/utility/)
-    - [Pair](https://samchon.github.io/tstl/api/classes/std.pair.html)
+    - [Pair](https://github.com/samchon/tstl/blob/master/src/utility/Pair.ts)
   - [`<numeric>`](https://eel.is/c++draft/numeric.ops)
     - [IComputable](https://github.com/samchon/tstl/blob/master/src/numeric/IComputable.ts)
     - [operations](https://github.com/samchon/tstl/tree/master/src/numeric)
     - [special math](https://eel.is/c++draft/sf.cmath)
   - [`<thread>`](https://github.com/samchon/tstl/tree/master/src/thread)
-    - [ConditionVariable](https://samchon.github.io/tstl/api/classes/std.conditionvariable.html)
-    - [Mutex](https://samchon.github.io/tstl/api/classes/std.mutex.html) & [TimedMutex](https://samchon.github.io/tstl/api/classes/std.timedmutex.html)
-    - [SharedMutex](https://samchon.github.io/tstl/api/classes/std.sharedmutex.html) & [SharedTimedMutex](https://samchon.github.io/tstl/api/classes/std.sharedtimedmutex.html)
-    - [Semaphore](https://samchon.github.io/tstl/api/classes/std.semaphore.html)
-    - [Latch](https://samchon.github.io/tstl/api/classes/std.latch.html)
-    - [Barrier](https://samchon.github.io/tstl/api/classes/std.barrier.html)
+    - [ConditionVariable](https://github.com/samchon/tstl/blob/master/src/thread/ConditionVariable.ts)
+    - [Mutex](https://github.com/samchon/tstl/blob/master/src/thread/Mutex.ts) & [TimedMutex](https://github.com/samchon/tstl/blob/master/src/thread/TimedMutex.ts)
+    - [SharedMutex](https://github.com/samchon/tstl/blob/master/src/thread/SharedMutex.ts) & [SharedTimedMutex](https://github.com/samchon/tstl/blob/master/src/thread/SharedTimedMutex.ts)
+    - [Semaphore](https://github.com/samchon/tstl/blob/master/src/thread/Semaphore.ts)
+    - [Latch](https://github.com/samchon/tstl/blob/master/src/thread/Latch.ts)
+    - [Barrier](https://github.com/samchon/tstl/blob/master/src/thread/Barrier.ts)
 
 
 
@@ -136,7 +136,6 @@ See the [contribution guide](https://github.com/samchon/tstl/blob/master/CONTRIB
     - [NPM Repository](https://www.npmjs.com/package/tstl)
   - **Documents**
     - [**Guide Documents**](https://github.com/samchon/tstl/wiki)
-    - [API Documents](https://samchon.github.io/tstl/api)
     - [Release Notes](https://github.com/samchon/tstl/releases)
   - **Extensions**
     - [ASTL](https://github.com/samchon/astl) - C++ STL for AssemblyScript

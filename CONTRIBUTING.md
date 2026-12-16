@@ -38,8 +38,9 @@ pnpm test
 
 `pnpm lint` type-checks and lints the source, tests and benchmarks. Use
 `pnpm test:coverage` for the coverage report, `pnpm build` to build the
-library, `pnpm test:entry` to check its built entry points, `pnpm benchmark`
-to run benchmarks and `pnpm api` to generate API documentation in `lib/api`.
+library, `pnpm test:entry` to check its built entry points, `pnpm test:jsdoc`
+to check that every built declaration carries a JSDoc comment and
+`pnpm benchmark` to run benchmarks.
 The VS Code launch configuration runs the unit suite of the open file.
 
 ### Adding a Test
