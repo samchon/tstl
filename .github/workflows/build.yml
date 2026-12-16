@@ -31,5 +31,5 @@ jobs:
       # Type-checks the suites with the package and lints every source.
       - run: pnpm lint
       - run: pnpm test:entry
-      # Generates the API documentation; any TypeDoc warning fails the step.
-      - run: pnpm api
+      # Fails when a declaration of the build lacks a JSDoc comment.
+      - run: pnpm test:jsdoc
