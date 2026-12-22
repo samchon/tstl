@@ -10,6 +10,7 @@ import { IDequeContainer } from "../base/container/IDequeContainer";
 import { IPointer } from "../functional/IPointer";
 import { equal_to } from "../functional/equal_to";
 import { less } from "../functional/less";
+import { MAX_CALL_ARGUMENTS } from "../internal/container/MAX_CALL_ARGUMENTS";
 import { IListAlgorithm } from "../internal/container/linear/IListAlgorithm";
 import { ListContainer } from "../internal/container/linear/ListContainer";
 import { ErrorGenerator } from "../internal/exception/ErrorGenerator";
@@ -118,7 +119,7 @@ export class List<T>
       const array: Array<T> = args[0];
       // push() SPREADS ITS ITEMS AS CALL ARGUMENTS, WHICH OVERFLOWS THE STACK
       // FOR A LARGE ARRAY: assign() THE ARRAY AS A RANGE INSTEAD
-      if (array.length <= MAX_PUSH_ARGUMENTS) this.push(...array);
+      if (array.length <= MAX_CALL_ARGUMENTS) this.push(...array);
       else
         this.assign(
           new NativeArrayIterator(array, 0),
@@ -677,12 +678,3 @@ function _Count<T>(
   }
   return count;
 }
-
-/**
- * Largest array that the array constructor passes to `push` as call arguments.
- *
- * Engines limit the call arguments by the stack, JavaScriptCore at 65,536 and
- * V8 at about 120,000 on its default stack, so a smaller count also leaves room
- * for the stack the caller already uses.
- */
-const MAX_PUSH_ARGUMENTS: number = 32_768;

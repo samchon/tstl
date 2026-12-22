@@ -6,6 +6,7 @@
  */
 //================================================================
 import { IArrayContainer } from "../base/container/IArrayContainer";
+import { MAX_CALL_ARGUMENTS } from "../internal/container/MAX_CALL_ARGUMENTS";
 import { ArrayContainer } from "../internal/container/linear/ArrayContainer";
 import { _Copy_bits } from "../internal/container/linear/_Copy_bits";
 import { _Fill_bits } from "../internal/container/linear/_Fill_bits";
@@ -122,7 +123,7 @@ export class VectorBoolean
       const array: boolean[] = args[0];
       // push() SPREADS ITS ITEMS AS CALL ARGUMENTS, WHICH OVERFLOWS THE STACK
       // FOR A LARGE ARRAY: assign() THE ARRAY AS A RANGE INSTEAD
-      if (array.length <= MAX_PUSH_ARGUMENTS) this.push(...array);
+      if (array.length <= MAX_CALL_ARGUMENTS) this.push(...array);
       else
         this.assign(
           new NativeArrayIterator(array, 0),
@@ -470,12 +471,3 @@ export namespace VectorBoolean {
   export const ReverseIterator: typeof ArrayReverseIterator =
     ArrayReverseIterator;
 }
-
-/**
- * Largest array that the array constructor passes to `push` as call arguments.
- *
- * Engines limit the call arguments by the stack, JavaScriptCore at 65,536 and
- * V8 at about 120,000 on its default stack, so a smaller count also leaves room
- * for the stack the caller already uses.
- */
-const MAX_PUSH_ARGUMENTS: number = 32_768;
