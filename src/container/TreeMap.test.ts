@@ -30,8 +30,12 @@ void test("tells a derived map which keys are equivalent", () => {
 });
 
 void test("keeps the ordering that value_comp() returned before a swap", () => {
-  const ascending: TreeMap<number, string> = new TreeMap<number, string>((x, y) => x < y);
-  const descending: TreeMap<number, string> = new TreeMap<number, string>((x, y) => x > y);
+  const ascending: TreeMap<number, string> = new TreeMap<number, string>(
+    (x, y) => x < y,
+  );
+  const descending: TreeMap<number, string> = new TreeMap<number, string>(
+    (x, y) => x > y,
+  );
   const comp: ReturnType<typeof ascending.value_comp> = ascending.value_comp();
   ascending.swap(descending);
 
