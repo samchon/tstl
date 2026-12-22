@@ -43,9 +43,10 @@ jobs:
       # Type-checks and lints the suites with the package.
       - run: pnpm build
       - run: pnpm test:entry
-      - run: pnpm dlx @arethetypeswrong/cli@0.18.2 --pack . --profile node16
       # Fails when a declaration of the build lacks a JSDoc comment.
       - run: pnpm test:jsdoc
       # Fails when the formatter changes any file, and shows the change.
       - run: pnpm format
       - run: git diff --exit-code
+      - run: pnpm pack --out $env:RUNNER_TEMP/tstl.tgz
+      - run: pnpm dlx @arethetypeswrong/cli@0.18.2 $env:RUNNER_TEMP/tstl.tgz --profile node16 --format table-flipped
