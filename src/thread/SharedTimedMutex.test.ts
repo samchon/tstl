@@ -229,5 +229,6 @@ void test("grants the readers only when the last writer before them times out", 
   await vi.advanceTimersByTimeAsync(50);
   assert.deepEqual(log, ["w50"]);
   await vi.advanceTimersByTimeAsync(50);
-  assert.deepEqual([...log].sort(), ["r1", "r2", "w100", "w50"]);
+  assert.deepEqual(new Set(log), new Set(["w50", "w100", "r1", "r2"]));
+  assert.equal(log.length, 4);
 });

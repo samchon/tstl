@@ -209,7 +209,7 @@ void test("takes no notification for a deadline that has passed", async () => {
   await cv.notify_one();
   assert.equal(await next, true);
   await vi.advanceTimersByTimeAsync(1);
-  assert.deepEqual(await Promise.all(expired), Array(5).fill(false));
+  assert.deepEqual(await Promise.all(expired), new Array(5).fill(false));
 });
 
 void test("waits for an infinite time without a timer", async () => {
