@@ -46,7 +46,28 @@ void test("agrees with the published 32-bit FNV-1a hashes", () => {
 void test("hashes numbers, bigints and strings of one form alike", () => {
   assert.equal(hash(12), hash("12"));
   assert.equal(hash(BigInt(12)), hash("12"));
-  assert.equal(hash(1, 2), hash("12"));
+});
+
+void test("tells the boundaries of its arguments apart", () => {
+  const splits: unknown[][] = [
+    ["abc"],
+    ["a", "bc"],
+    ["ab", "c"],
+    ["a", "b", "c"],
+    ["", "abc"],
+    ["abc", ""],
+  ];
+  const hashes: number[] = splits.map((items) => hash(...items));
+  assert.equal(new Set(hashes).size, splits.length);
+  assert.notEqual(hash(1, 2), hash(12));
+});
+
+void test("hashes symbols by description", () => {
+  assert.equal(hash(Symbol("x")), hash(Symbol("x")));
+  const symbols: symbol[] = Array.from({ length: 100 }, (_, i) =>
+    Symbol(`key-${i}`),
+  );
+  assert.equal(new Set(symbols.map((key) => hash(key))).size, symbols.length);
 });
 
 void test("spreads consecutive keys as evenly as random hashes do", () => {
@@ -76,7 +97,6 @@ void test("hashes objects of another realm and without a prototype", () => {
   assert.equal(hash(bare), hash(get_uid(bare)));
   const frozen: object = Object.freeze({});
   assert.equal(hash(frozen), hash(get_uid(frozen)));
-  assert.equal(hash(Symbol("x")), hash(0));
 });
 
 interface IForeign {
