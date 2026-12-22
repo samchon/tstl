@@ -13,8 +13,8 @@ import { _Place_unique } from "../internal/container/associative/_Place_unique";
 import { Comparator } from "../internal/functional/Comparator";
 import { KeyTree } from "../internal/tree/KeyTree";
 import { IForwardIterator } from "../iterator/IForwardIterator";
-import { Pair } from "../utility/Pair";
 import { IPair } from "../utility/IPair";
+import { Pair } from "../utility/Pair";
 
 /**
  * Ordered map with unique keys, the counterpart of C++ `std::map`.
