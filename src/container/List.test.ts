@@ -3,6 +3,7 @@ import { runInNewContext } from "node:vm";
 import { test } from "vitest";
 
 import { InvalidArgument } from "../exception/InvalidArgument";
+import { OutOfRange } from "../exception/OutOfRange";
 import { NativeArrayIterator } from "../internal/iterator/disposable/NativeArrayIterator";
 import { SeededRandom } from "../internal/test/SeededRandom";
 import { exercise_linear_container } from "../internal/test/exercise_linear_container";
@@ -270,3 +271,88 @@ void test("inserts a copy of its own range", () => {
   middle.insert(middle.begin().next(), middle.begin(), middle.end());
   assert.deepEqual(middle.toJSON(), [1, 1, 2, 3, 2, 3]);
 });
+
+void test("moves every range of one list to every position outside it", () => {
+  const size: number = 5;
+  const model: number[] = Array.from({ length: size }, (_, i) => i);
+  for (let first: number = 0; first < size; ++first)
+    for (let last: number = first + 1; last <= size; ++last)
+      for (let pos: number = 0; pos <= size; ++pos) {
+        if (pos > first && pos < last) continue;
+        const list: List<number> = new List(model);
+        const nodes: List.Iterator<number>[] = [];
+        for (let it = list.begin(); !it.equals(list.end()); it = it.next())
+          nodes.push(it);
+        nodes.push(list.end());
+        list.splice(nodes[pos], list, nodes[first], nodes[last]);
+
+        const moved: number[] = model.slice(first, last);
+        const rest = (begin: number, end: number): number[] =>
+          model.slice(begin, end).filter((value) => !moved.includes(value));
+        const expected: number[] = [
+          ...rest(0, pos),
+          ...moved,
+          ...rest(pos, size),
+        ];
+        assert.deepEqual(list.toJSON(), expected);
+        // THE BACKWARD LINKS AGREE
+        const backward: number[] = [];
+        for (let it = list.rbegin(); !it.equals(list.rend()); it = it.next())
+          backward.push(it.value);
+        assert.deepEqual(backward.reverse(), expected);
+        assert.equal(list.size(), size);
+      }
+});
+
+void test("leaves a list spliced into itself as it was", () => {
+  const list: List<number> = new List([1, 2, 3]);
+  for (let it = list.begin(); !it.equals(list.end()); it = it.next())
+    list.splice(it, list);
+  list.splice(list.end(), list);
+  assert.deepEqual([list.toJSON(), list.size()], [[1, 2, 3], 3]);
+  assert.throws(
+    () => list.splice(list.begin().next(), list, list.end()),
+    OutOfRange,
+  );
+});
+
+void test("merges with fewer comparisons than elements", () => {
+  for (const [x, y] of MERGES) {
+    let comparisons: number = 0;
+    const list: List<number> = new List(x);
+    list.merge(new List(y), (a, b) => {
+      ++comparisons;
+      return a < b;
+    });
+    assert.deepEqual(
+      list.toJSON(),
+      [...x, ...y].sort((a, b) => a - b),
+    );
+    assert.ok(comparisons < x.length + y.length, String(comparisons));
+  }
+});
+
+/** Pairs of sorted lists: interleaved, disjoint, equal and nested. */
+const MERGES: [number[], number[]][] = [
+  [
+    [1, 3, 5, 7],
+    [2, 4, 6, 8],
+  ],
+  [
+    [1, 2, 3],
+    [4, 5, 6],
+  ],
+  [
+    [4, 5, 6],
+    [1, 2, 3],
+  ],
+  [
+    [1, 1, 1],
+    [1, 1],
+  ],
+  [[9], [1, 2, 3, 4, 5]],
+  [
+    [0, 0, 0, 9],
+    [1, 2, 3],
+  ],
+];
