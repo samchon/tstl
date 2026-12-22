@@ -6,22 +6,20 @@
 //================================================================
 // Ported from Boost.Math, tag boost-1.93.0:
 // include/boost/math/special_functions/gamma.hpp (gamma_imp, gamma_imp_final
-// and sinpx) and include/boost/math/special_functions/lanczos.hpp
-// (lanczos13m53).
+// and sinpx).
 //
 //  Copyright John Maddock 2006-7, 2013-20.
 //  Copyright Paul A. Bristow 2007, 2013-14.
 //  Copyright Nikhar Agrawal 2013-14
 //  Copyright Christopher Kormanyos 2013-14, 2020, 2024
 //  Copyright Matt Borland 2024.
-//  (C) Copyright John Maddock 2006.
 //  Use, modification and distribution are subject to the
 //  Boost Software License, Version 1.0. (See accompanying file
 //  LICENSE_1_0.txt or copy at http://www.boost.org/LICENSE_1_0.txt)
 //
 // The full license text is in THIRD_PARTY_NOTICES.md.
+import { Lanczos } from "../../internal/numeric/Lanczos";
 import { MathUtil } from "../../internal/numeric/MathUtil";
-import { _Evaluate_rational } from "../../internal/numeric/_Evaluate_rational";
 import { _Unchecked_factorial } from "../../internal/numeric/_Unchecked_factorial";
 
 /**
@@ -45,7 +43,6 @@ import { _Unchecked_factorial } from "../../internal/numeric/_Unchecked_factoria
  * @returns `Γ(x)`: `±Infinity` at `±0`, `NaN` at the negative integers and at
  * `-Infinity`, and `Infinity` for `x > 171.6243769563027`.
  * @see https://github.com/boostorg/math/blob/boost-1.93.0/include/boost/math/special_functions/gamma.hpp
- * @see https://github.com/boostorg/math/blob/boost-1.93.0/include/boost/math/special_functions/lanczos.hpp
  * @see https://dlmf.nist.gov/5.5.E3
  */
 export function tgamma(x: number): number {
@@ -82,8 +79,8 @@ function _Gamma_final(z: number): number {
     if (z < 1 / Number.MAX_VALUE) result = Infinity;
     result *= 1 / z - EULER;
   } else {
-    result *= _Evaluate_rational(LANCZOS_NUM, LANCZOS_DENOM, z);
-    const zgh: number = z + LANCZOS_G - 0.5;
+    result *= Lanczos.sum(z);
+    const zgh: number = z + Lanczos.G - 0.5;
     const lzgh: number = Math.log(zgh);
     if (z * lzgh > LOG_MAX_VALUE) {
       // SPLIT THE POWER, OR IT OVERFLOWS BEFORE e^(-zgh) BRINGS IT BACK
@@ -118,30 +115,6 @@ function _Sinpx(z: number): number {
   if (dist > 0.5) dist = 1 - dist;
   return sign * z * Math.sin(dist * Math.PI);
 }
-
-/**
- * Numerator of the Lanczos sum of `lanczos13m53`.
- */
-const LANCZOS_NUM: readonly number[] = [
-  23531376880.41076, 42919803642.6491, 35711959237.35567, 17921034426.03721,
-  6039542586.352028, 1439720407.3117216, 248874557.86205417, 31426415.585400194,
-  2876370.6289353725, 186056.26539522348, 8071.672002365816, 210.82427775157936,
-  2.5066282746310002,
-];
-
-/**
- * Denominator of the Lanczos sum of `lanczos13m53`, the coefficients of
- * `z (z + 1) ... (z + 11)`.
- */
-const LANCZOS_DENOM: readonly number[] = [
-  0, 39916800, 120543840, 150917976, 105258076, 45995730, 13339535, 2637558,
-  357423, 32670, 1925, 66, 1,
-];
-
-/**
- * Parameter `g` of `lanczos13m53`.
- */
-const LANCZOS_G: number = 6.02468004077673;
 
 /**
  * Euler-Mascheroni constant `γ`.

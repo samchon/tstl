@@ -17,6 +17,8 @@ void test("matches the expanded polynomials", () => {
 void test("overflows to Infinity of the true sign", () => {
   // EVERY TERM OF L_n^m(x) IS POSITIVE FOR x < 0
   assert.equal(assoc_laguerre(1000, 0, -1000), Infinity);
+  // 1 + m - x ITSELF OVERFLOWS
+  assert.equal(assoc_laguerre(2, 1e308, -1e308), Infinity);
 });
 
 void test("tends to its limits at an infinite argument or order", () => {
