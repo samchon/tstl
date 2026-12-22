@@ -6,6 +6,7 @@
  */
 //================================================================
 import { IForwardIterator } from "../../../iterator/IForwardIterator";
+import { _Is_array } from "../../functional/_Is_array";
 import { _Is_iterator } from "../../iterator/_Is_iterator";
 import { NativeArrayIterator } from "../../iterator/disposable/NativeArrayIterator";
 import { IAssociativeConstructible } from "./IAssociativeConstructible";
@@ -85,7 +86,7 @@ function _Is_copy<Elem, SourceT, Options extends unknown[]>(
 function _Is_items<Elem, SourceT, Options extends unknown[]>(
   args: _Associative_arguments<Elem, SourceT, Options>,
 ): args is [items: Elem[], ...options: Options] {
-  return args[0] instanceof Array;
+  return _Is_array(args[0]);
 }
 
 /**

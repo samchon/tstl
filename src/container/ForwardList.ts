@@ -21,6 +21,7 @@ import { ErrorGenerator } from "../internal/exception/ErrorGenerator";
 import { BinaryPredicator } from "../internal/functional/BinaryPredicator";
 import { Comparator } from "../internal/functional/Comparator";
 import { UnaryPredicator } from "../internal/functional/UnaryPredicator";
+import { _Is_array } from "../internal/functional/_Is_array";
 import { ForOfAdaptor } from "../internal/iterator/disposable/ForOfAdaptor";
 import { Repeater } from "../internal/iterator/disposable/Repeater";
 import { IForwardIterator } from "../iterator/IForwardIterator";
@@ -129,10 +130,7 @@ export class ForwardList<T>
     this.before_begin_ = ForwardList.Iterator.create(this.ptr_, this.end_);
     this.size_ = 0;
 
-    if (
-      args.length === 1 &&
-      (args[0] instanceof Array || Array.isArray(args[0]))
-    ) {
+    if (args.length === 1 && _Is_array(args[0])) {
       // INITIALIZER CONSTRUCTOR, WHICH ADMITS AN ARRAY OF ANOTHER REALM
       const array: Array<T> = args[0];
       let it: ForwardList.Iterator<T> = this.before_begin();

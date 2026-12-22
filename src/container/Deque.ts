@@ -9,6 +9,7 @@ import { IArrayContainer } from "../base/container/IArrayContainer";
 import { InvalidArgument } from "../exception/InvalidArgument";
 import { ArrayContainer } from "../internal/container/linear/ArrayContainer";
 import { ErrorGenerator } from "../internal/exception/ErrorGenerator";
+import { _Is_array } from "../internal/functional/_Is_array";
 import { ArrayIterator } from "../internal/iterator/ArrayIterator";
 import { ArrayReverseIterator } from "../internal/iterator/ArrayReverseIterator";
 import { NativeArrayIterator } from "../internal/iterator/disposable/NativeArrayIterator";
@@ -110,10 +111,7 @@ export class Deque<T>
     if (args.length === 0) {
       this.clear();
     }
-    if (
-      args.length === 1 &&
-      (args[0] instanceof Array || Array.isArray(args[0]))
-    ) {
+    if (args.length === 1 && _Is_array(args[0])) {
       // INITIALIZER CONSTRUCTOR, WHICH ADMITS AN ARRAY OF ANOTHER REALM
       const array: Array<T> = args[0];
       const first: NativeArrayIterator<T> = new NativeArrayIterator(array, 0);

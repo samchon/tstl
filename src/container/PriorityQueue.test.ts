@@ -1,10 +1,12 @@
 import assert from "node:assert/strict";
+import { runInNewContext } from "node:vm";
 import { test } from "vitest";
 
 import { greater } from "../functional/greater";
 import { less } from "../functional/less";
 import { NativeArrayIterator } from "../internal/iterator/disposable/NativeArrayIterator";
 import { SeededRandom } from "../internal/test/SeededRandom";
+import { IForwardIterator } from "../iterator/IForwardIterator";
 import { PriorityQueue } from "./PriorityQueue";
 
 const drain = (queue: PriorityQueue<number>): number[] => {
@@ -99,4 +101,20 @@ void test("swaps elements together with their ordering", () => {
       [0, 1, 2, 3],
     ],
   );
+});
+
+void test("builds a heap from iterators of another realm", () => {
+  const [first, last]: [
+    first: IForwardIterator<number>,
+    last: IForwardIterator<number>,
+  ] = runInNewContext(`
+    const at = (position) => ({
+      value: [1, 3, 2][position],
+      position,
+      next: () => at(position + 1),
+      equals: (obj) => obj.position === position,
+    });
+    [at(0), at(3)];
+  `);
+  assert.deepEqual(drain(new PriorityQueue(first, last)), [3, 2, 1]);
 });

@@ -79,8 +79,8 @@ export class PriorityQueue<T> extends AdaptorContainer<
       this.source_.assign(obj.source_.begin(), obj.source_.end());
     } else if (
       args.length >= 2 &&
-      args[0].next instanceof Function &&
-      args[1].next instanceof Function
+      typeof args[0].next === "function" &&
+      typeof args[1].next === "function"
     ) {
       const first: Readonly<IForwardIterator<T>> = args[0];
       const last: Readonly<IForwardIterator<T>> = args[1];

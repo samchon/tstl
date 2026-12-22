@@ -111,5 +111,5 @@ function _Is_code_value(
     | [val_code: number, cond: ErrorCondition]
     | [code: ErrorCode, val_cond: number],
 ): args is [val_code: number, cond: ErrorCondition] {
-  return args[1] instanceof ErrorCondition;
+  return typeof args[0] === "number";
 }

@@ -6,6 +6,7 @@
  */
 //================================================================
 import { IForwardIterator } from "../../iterator/IForwardIterator";
+import { _Is_object } from "../functional/_Is_object";
 
 /**
  * Test whether an argument is an iterator, to resolve an overload.
@@ -17,6 +18,6 @@ export function _Is_iterator(
   value: unknown,
 ): value is Readonly<IForwardIterator<unknown>> {
   return (
-    value instanceof Object && "next" in value && value.next instanceof Function
+    _Is_object(value) && "next" in value && typeof value.next === "function"
   );
 }

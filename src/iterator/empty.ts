@@ -6,6 +6,7 @@
  */
 //================================================================
 import { IEmpty } from "../internal/container/partial/IEmpty";
+import { _Is_array } from "../internal/functional/_Is_array";
 
 /**
  * Test whether an array or container has no element.
@@ -13,6 +14,6 @@ import { IEmpty } from "../internal/container/partial/IEmpty";
  * @param source Array or container to inspect.
  */
 export function empty(source: Array<any> | IEmpty): boolean {
-  if (source instanceof Array) return source.length === 0;
+  if (_Is_array(source)) return source.length === 0;
   else return source.empty();
 }

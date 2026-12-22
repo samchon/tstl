@@ -6,6 +6,7 @@
  */
 //================================================================
 import { Vector } from "../container/Vector";
+import { _Is_array } from "../internal/functional/_Is_array";
 import { IBidirectionalContainer } from "../ranges/container/IBidirectionalContainer";
 
 /**
@@ -25,6 +26,6 @@ export function rbegin<
 export function rbegin<T>(
   container: Array<T> | Vector<T>,
 ): Vector.ReverseIterator<T> {
-  if (container instanceof Array) container = Vector.wrap(container);
+  if (_Is_array(container)) container = Vector.wrap(container);
   return container.rbegin();
 }

@@ -24,7 +24,7 @@ export function multiplies<
   const computable: Partial<IComputable<Y, Ret>> = x as Partial<
     IComputable<Y, Ret>
   >;
-  if (computable.multiplies instanceof Function)
+  if (typeof computable.multiplies === "function")
     return computable.multiplies(y);
 
   // WITHOUT THE METHOD, BOTH OPERANDS ARE NUMBERS

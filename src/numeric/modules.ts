@@ -23,7 +23,7 @@ export function modules<X extends Param<Y, Ret, "modules">, Y = X, Ret = X>(
   const computable: Partial<IComputable<Y, Ret>> = x as Partial<
     IComputable<Y, Ret>
   >;
-  if (computable.modules instanceof Function) return computable.modules(y);
+  if (typeof computable.modules === "function") return computable.modules(y);
 
   // WITHOUT THE METHOD, BOTH OPERANDS ARE NUMBERS
   return ((x as number) % (y as number)) as Ret;

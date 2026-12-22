@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { test } from "vitest";
+import { test, vi } from "vitest";
 
 import { TestCategory } from "../internal/test/TestCategory";
 import { ErrorCode } from "./ErrorCode";
@@ -30,4 +30,17 @@ void test("matches a code to a condition value by category and value", () => {
   assert.equal(category.equivalent(code, 2), true);
   assert.equal(category.equivalent(code, 3), false);
   assert.equal(new TestCategory().equivalent(code, 2), false);
+});
+
+void test("matches a condition of another copy of the package", async () => {
+  // A PROCESS THAT LOADS BOTH ESM AND COMMONJS BUILDS HOLDS TWO COPIES
+  vi.resetModules();
+  const copy: { ErrorCondition: typeof ErrorCondition } =
+    await import("./ErrorCondition");
+  assert.notEqual(copy.ErrorCondition, ErrorCondition);
+
+  const category: TestCategory = new TestCategory();
+  const condition: ErrorCondition = new copy.ErrorCondition(2, category);
+  assert.equal(category.equivalent(2, condition), true);
+  assert.equal(category.equivalent(3, condition), false);
 });

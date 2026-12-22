@@ -11,6 +11,7 @@ import { _Copy_bits } from "../internal/container/linear/_Copy_bits";
 import { _Fill_bits } from "../internal/container/linear/_Fill_bits";
 import { _Write_bits } from "../internal/container/linear/_Write_bits";
 import { ErrorGenerator } from "../internal/exception/ErrorGenerator";
+import { _Is_array } from "../internal/functional/_Is_array";
 import { ArrayIterator } from "../internal/iterator/ArrayIterator";
 import { ArrayReverseIterator } from "../internal/iterator/ArrayReverseIterator";
 import { NativeArrayIterator } from "../internal/iterator/disposable/NativeArrayIterator";
@@ -116,10 +117,7 @@ export class VectorBoolean
 
       this.data_ = obj.data_.slice(0, Math.ceil(obj.size_ / 32));
       this.size_ = obj.size_;
-    } else if (
-      args.length === 1 &&
-      (args[0] instanceof Array || Array.isArray(args[0]))
-    ) {
+    } else if (args.length === 1 && _Is_array(args[0])) {
       // INITIALIZER, WHICH ADMITS AN ARRAY OF ANOTHER REALM
       const array: boolean[] = args[0];
       // push() SPREADS ITS ITEMS AS CALL ARGUMENTS, WHICH OVERFLOWS THE STACK

@@ -7,6 +7,7 @@
 //================================================================
 import { Vector } from "../container/Vector";
 import { IPushBack } from "../internal/container/partial/IPushBack";
+import { _Is_array } from "../internal/functional/_Is_array";
 import { BackInsertIterator } from "./BackInsertIterator";
 
 /**
@@ -24,6 +25,6 @@ export function back_inserter<Source extends Array<any> | IPushBack<any>>(
 export function back_inserter<T>(
   source: Array<T> | Vector<T>,
 ): BackInsertIterator<Vector<T>> {
-  if (source instanceof Array) source = Vector.wrap(source);
+  if (_Is_array(source)) source = Vector.wrap(source);
   return new BackInsertIterator(source);
 }
