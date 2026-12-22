@@ -11,11 +11,17 @@
   "typings": "./lib/index.d.ts",
   "exports": {
     ".": {
-      "types": "./lib/index.d.ts",
-      "require": "./lib/index.js",
-      "import": "./lib/index.mjs"
+      "import": {
+        "types": "./lib/index.d.mts",
+        "default": "./lib/index.mjs"
+      },
+      "require": {
+        "types": "./lib/index.d.ts",
+        "default": "./lib/index.js"
+      }
     }
   },
+  "sideEffects": false,
   "packageManager": "pnpm@12.18.0",
   "scripts": {
     "build": "rimraf lib && ttsc -p tsconfig.build.json && rolldown -c rolldown.config.ts",
@@ -51,7 +57,7 @@
   "license": "MIT",
   "keywords": [
     "tstl",
-    "typecript",
+    "typescript",
     "c++",
     "cpp",
     "stl",
@@ -92,7 +98,6 @@
     "Semaphore",
     "Latch",
     "Barrier",
-    "FlexBarrier",
     "Mutex",
     "TimedMutex",
     "SharedMutex",
