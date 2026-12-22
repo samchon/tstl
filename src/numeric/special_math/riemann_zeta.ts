@@ -6,7 +6,6 @@
  */
 //================================================================
 import { MathUtil } from "../../internal/numeric/MathUtil";
-import { lgamma } from "./lgamma";
 import { tgamma } from "./tgamma";
 
 /**
@@ -56,8 +55,10 @@ function _Borwein(s: number): number {
 /**
  * Evaluate `ζ(s)` for `s <= NEGATIVE_LIMIT` by the functional equation.
  *
- * Computes `2^s π^(s-1) sin(πs/2) Γ(1-s) ζ(1-s)`, through logarithms once
- * `1 - s` reaches `GAMMA_LIMIT`, below the point where `Γ(1-s)` overflows.
+ * Computes `2 (2π)^(s-1) sin(πs/2) Γ(1-s) ζ(1-s)`. Once `1 - s` reaches
+ * `GAMMA_LIMIT`, it takes `Γ(1-s)` by `Γ(x) = (x - 1) Γ(x - 1)` from an
+ * argument below, dividing each factor by `2π`, so nothing overflows before the
+ * result does.
  *
  * @param s Argument, at most `NEGATIVE_LIMIT`.
  * @see https://eel.is/c++draft/sf.cmath.riemann.zeta
@@ -65,22 +66,16 @@ function _Borwein(s: number): number {
 function _Negative(s: number): number {
   if (s % 2 === 0) return 0;
 
-  const sin: number = MathUtil.sin_pi(s / 2);
   const t: number = 1 - s;
-  if (t < GAMMA_LIMIT)
-    return (
-      Math.pow(2, s) * Math.pow(Math.PI, s - 1) * sin * tgamma(t) * _Borwein(t)
-    );
-  return (
-    Math.sign(sin) *
-    Math.exp(
-      s * Math.LN2 +
-        (s - 1) * Math.log(Math.PI) +
-        Math.log(Math.abs(sin)) +
-        lgamma(t) +
-        Math.log(_Borwein(t)),
-    )
-  );
+  let output: number = 2 * MathUtil.sin_pi(s / 2) * _Borwein(t);
+  if (t >= OVERFLOW_LIMIT) return output * Infinity;
+
+  // (2π)^-t, FOR THE π THAT Math.PI ROUNDS
+  output *= 1 - (t * PI_ERROR) / Math.PI;
+
+  let x: number = t;
+  for (; x >= GAMMA_LIMIT; --x) output *= (x - 1) / (2 * Math.PI);
+  return output * (Math.pow(2 * Math.PI, -x) * tgamma(x));
 }
 
 /**
@@ -110,11 +105,24 @@ function _Borwein_coefficients(n: number): number[] {
 const D: number[] = _Borwein_coefficients(30);
 
 /**
- * Argument of `Γ` from which the functional equation uses logarithms.
+ * Argument of `Γ` from which the functional equation steps down.
  *
  * It lies below the point where `Γ` overflows.
  */
 const GAMMA_LIMIT: number = 170;
+
+/**
+ * Argument `1 - s` from which `ζ(s)` overflows, unless it is a zero.
+ *
+ * `2 (2π)^-300 Γ(300)` is about `1e373`, and `sin(πs/2)` at the double nearest
+ * to a zero there is about `1e-13`.
+ */
+const OVERFLOW_LIMIT: number = 300;
+
+/**
+ * Difference `π - Math.PI`.
+ */
+const PI_ERROR: number = 1.2246467991473532e-16;
 
 /**
  * Argument at and below which the functional equation replaces Borwein's
