@@ -15,8 +15,7 @@ void test("holds only when the first is greater than the second", () => {
 void test("agrees with `>` on every pair of primitives, NaN included", () => {
   const values: number[] = [NaN, -Infinity, -1, -0, 0, 1, Infinity];
   for (const x of values)
-    for (const y of values)
-      assert.equal(greater(x, y), x > y, `${x}, ${y}`);
+    for (const y of values) assert.equal(greater(x, y), x > y, `${x}, ${y}`);
   for (const x of ["", "a", "ab", "b"])
     for (const y of ["", "a", "ab", "b"])
       assert.equal(greater(x, y), x > y, `${x}, ${y}`);
