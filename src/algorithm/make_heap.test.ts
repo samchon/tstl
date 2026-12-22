@@ -24,3 +24,14 @@ void test("arranges any input into a max-heap", () => {
   ranges.make_heap(min_heap, (x: number, y: number) => x > y);
   assert.equal(min_heap[0], 1);
 });
+
+void test("compares at most 3N times", () => {
+  const random: SeededRandom = new SeededRandom(1);
+  for (let length: number = 0; length <= 130; ++length)
+    for (const keys of [2, 1_000]) {
+      const values: number[] = random.integers(length, 0, keys);
+      let comparisons: number = 0;
+      make_heap(begin(values), end(values), (x, y) => (++comparisons, x < y));
+      assert.ok(comparisons <= 3 * length, `${length}: ${comparisons}`);
+    }
+});

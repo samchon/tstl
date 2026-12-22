@@ -266,9 +266,8 @@ export abstract class SetContainer<
    *
    * Inserts each of the `M` elements as `insert(key)` does. A tree set takes
    * constant time for each one that belongs at the end. A flat set takes
-   * `O(N + M log(N + M))` time, where C++ `flat_set` takes `O(N + M log M)`. As
-   * in C++, `[first, last)` must not lie in this set: a tree multiset can then
-   * loop forever.
+   * `O(N + M log M)` time. As in C++, `[first, last)` must not lie in this set: a
+   * tree multiset can then loop forever.
    *
    * @param first Start of the range.
    * @param last End of the range.

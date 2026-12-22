@@ -174,8 +174,7 @@ export abstract class UniqueMap<
    * Inserts each entry in order as `emplace()` does, skipping an entry whose
    * key is already present or appeared earlier in the range. For `M` entries, a
    * tree map takes constant time for each one that belongs at the end, and a
-   * flat map takes `O(N + M log(N + M))` time, where C++ `flat_map` takes
-   * `O(N + M log M)`.
+   * flat map takes `O(N + M log M)` time.
    *
    * @param first Start of the range.
    * @param last End of the range.
@@ -385,16 +384,15 @@ export abstract class UniqueMap<
         UTILITY
     --------------------------------------------------------- */
   /**
-   * Transfer the entries of `source` whose keys this map lacks.
+   * Transfer the entries of `source` whose keys are absent from this map.
    *
-   * Entries whose key this map already has stay in `source`, so merging this
-   * map into itself changes nothing. This map inserts each entry anew and
-   * erases it from `source`, so iterators to the transferred entries become
-   * invalid. C++ `map` relinks the nodes instead, so those iterators refer
-   * into this map. C++ `unordered_map` also relinks them, but invalidates
-   * those iterators, and C++ `flat_map` has no `merge()`. Costs one lookup
-   * per entry of `source`, plus one insertion and one erasure per transferred
-   * entry.
+   * The other entries stay in `source`, so merging this map into itself
+   * changes nothing. A tree or hash map takes over the nodes, so iterators to the
+   * transferred entries stay valid and then belong to this map; C++
+   * `unordered_map` invalidates them. A flat map moves the entries in time
+   * linear in both sizes, plus the comparisons to sort and place them, and C++
+   * `flat_map` has no `merge()`. Any other map costs one lookup per entry of
+   * `source`, plus one insertion and one erasure per transferred entry.
    *
    * @param source Map whose entries are transferred.
    */

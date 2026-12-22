@@ -18,10 +18,8 @@ import { IForwardContainer } from "../container/IForwardContainer";
  * Elements compare with {@link equal_to}. `std::ranges::find_end` also returns
  * the end of the match.
  *
- * Performs at most `M * (N - M + 1) + M * (M - 1) / 2` comparisons when
- * `N >= M` and `N * (N + 1) / 2` when `N < M`, where N and M are the lengths of
- * `range1` and `range2`. `std::ranges::find_end` bounds them at
- * `M * (N - M + 1)` when `N >= M` and at zero otherwise.
+ * Performs at most `M * (N - M + 1)` comparisons when `N >= M` and none
+ * otherwise, where N and M are the lengths of `range1` and `range2`.
  *
  * @param range1 Range to search.
  * @param range2 Sequence to search for.
@@ -38,10 +36,8 @@ export function find_end<
  *
  * `std::ranges::find_end` also returns the end of the match.
  *
- * Performs at most `M * (N - M + 1) + M * (M - 1) / 2` applications of `pred`
- * when `N >= M` and `N * (N + 1) / 2` when `N < M`, where N and M are the
- * lengths of `range1` and `range2`. `std::ranges::find_end` bounds them at
- * `M * (N - M + 1)` when `N >= M` and at zero otherwise.
+ * Performs at most `M * (N - M + 1)` applications of `pred` when `N >= M` and
+ * none otherwise, where N and M are the lengths of `range1` and `range2`.
  *
  * @param range1 Range to search.
  * @param range2 Sequence to search for.

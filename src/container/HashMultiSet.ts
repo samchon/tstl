@@ -160,6 +160,30 @@ export class HashMultiSet<Key>
     [this.buckets_, obj.buckets_] = [obj.buckets_, this.buckets_];
   }
 
+  /**
+   * Relink every node of `source` into this multiset.
+   *
+   * @param source Multiset whose elements are transferred.
+   *
+   * @internal
+   */
+  public merge(source: HashMultiSet<Key>): void {
+    // RELINKING ITS OWN NODES WOULD NEVER END ITS TRAVERSAL
+    if (source === this) return;
+
+    let it: HashMultiSet.Iterator<Key> = source.begin();
+    while (!it.equals(source.end())) {
+      const node: HashMultiSet.Iterator<Key> = it;
+      it = it.next();
+
+      const hash: number = this.buckets_.hash_function()(node.value);
+      source.erase(node);
+      this.data_._Adopt(this.data_.end(), node);
+      this.buckets_.prepare(node, hash);
+      this._Handle_insert(node, node.next());
+    }
+  }
+
   /* =========================================================
         ACCESSORS
             - MEMBER

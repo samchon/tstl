@@ -9,9 +9,11 @@ import { SetElementList } from "../internal/container/associative/SetElementList
 import { UniqueTreeSet } from "../internal/container/associative/UniqueTreeSet";
 import { _Associative_arguments } from "../internal/container/associative/_Associative_arguments";
 import { _Construct_tree } from "../internal/container/associative/_Construct_tree";
+import { _Place_unique } from "../internal/container/associative/_Place_unique";
 import { Comparator } from "../internal/functional/Comparator";
 import { KeyTree } from "../internal/tree/KeyTree";
 import { IForwardIterator } from "../iterator/IForwardIterator";
+import { Pair } from "../utility/Pair";
 
 /**
  * Ordered set with unique keys, the counterpart of C++ `std::set`.
@@ -127,6 +129,34 @@ export class TreeSet<Key> extends UniqueTreeSet<
 
     // SWAP RB-TREE
     [this.tree_, obj.tree_] = [obj.tree_, this.tree_];
+  }
+
+  /**
+   * Relink the nodes of `source` whose keys are absent into this set.
+   *
+   * @param source Set whose elements are transferred.
+   *
+   * @internal
+   */
+  public merge(source: TreeSet<Key>): void {
+    // A SORTED SOURCE GOES ON AFTER THE LAST PLACE
+    let hint: TreeSet.Iterator<Key> = this.end();
+    let it: TreeSet.Iterator<Key> = source.begin();
+    while (!it.equals(source.end())) {
+      const node: TreeSet.Iterator<Key> = it;
+      it = it.next();
+
+      const place: Pair<TreeSet.Iterator<Key>, boolean> = _Place_unique<
+        Key,
+        TreeSet.Iterator<Key>
+      >(this, (elem) => elem.value, node.value, hint);
+      if (place.second) {
+        source.erase(node);
+        this.data_._Adopt(place.first, node);
+        this._Handle_insert(node, node.next());
+        hint = node.next();
+      } else hint = place.first.next();
+    }
   }
 
   /* ---------------------------------------------------------

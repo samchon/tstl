@@ -112,8 +112,7 @@ export abstract class MultiMap<
    * Inserts each entry in order as `emplace()` does. As in C++, `[first, last)`
    * must not lie in this map: a tree multimap can then loop forever. For `M`
    * entries, a tree map takes constant time for each one that belongs at the
-   * end, and a flat map takes `O(N + M log(N + M))` time, where C++
-   * `flat_multimap` takes `O(N + M log M)`.
+   * end, and a flat map takes `O(N + M log M)` time.
    *
    * @param first Start of the range.
    * @param last End of the range.
@@ -179,13 +178,12 @@ export abstract class MultiMap<
   /**
    * Transfer every entry of `source` into this map.
    *
-   * Merging this map into itself does nothing. Otherwise, this map inserts
-   * each entry as `emplace()` does and clears `source`, so iterators to the
-   * transferred entries become invalid. C++ `multimap` relinks the nodes
-   * instead, so those iterators refer into this map. C++
-   * `unordered_multimap` also relinks them, but invalidates those iterators,
-   * and C++ `flat_multimap` has no `merge()`. Costs one insertion per entry of
-   * `source`.
+   * Merging this map into itself does nothing. A tree or hash map takes over the
+   * nodes, so iterators to the entries stay valid and then belong to this
+   * map; C++ `unordered_multimap` invalidates them. A flat map copies the
+   * entries and clears `source`, and C++ `flat_multimap` has no `merge()`. An
+   * entry goes after those with an equivalent key in a tree or flat map, and
+   * last in a hash map. Costs one insertion per entry of `source`.
    *
    * @param source Map whose entries are transferred.
    */

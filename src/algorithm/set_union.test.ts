@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
 
+import { exercise_sorted_ranges } from "../internal/test/exercise_sorted_ranges";
 import { begin } from "../iterator/begin";
 import { end } from "../iterator/end";
 import * as ranges from "../ranges/algorithm/set_union";
@@ -22,4 +23,12 @@ void test("keeps the larger multiplicity of each element", () => {
     3,
   );
   assert.deepEqual(output.slice(0, 3), [3, 2, 1]);
+});
+
+void test("takes the common elements from the first range within 2N - 1 comparisons", () => {
+  exercise_sorted_ranges({
+    operate: set_union,
+    select: (x, y) => [...x, ...y.slice(x.length)],
+    comparisons: (length) => 2 * length - 1,
+  });
 });

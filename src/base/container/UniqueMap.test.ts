@@ -133,3 +133,42 @@ void test("extracts an entry by key, or the element of an iterator", () => {
     assert.equal(map.size(), 0);
   }
 });
+
+void test("merges by the inherited merge()", () => {
+  // THE MAPS OF TSTL OVERRIDE IT, BUT A MAP DERIVED ELSEWHERE INHERITS IT
+  for (const Container of MAPS) {
+    const target: Map_ = create(Container);
+    const source: Map_ = new Container();
+    source.emplace(2, "x");
+    source.emplace(3, "c");
+    UniqueMap.prototype.merge.call(target, source);
+    assert.deepEqual(
+      [1, 2, 3].map((key) => target.get(key)),
+      ["a", "b", "c"],
+    );
+    assert.deepEqual([source.size(), source.get(2)], [1, "x"]);
+
+    UniqueMap.prototype.merge.call(target, target);
+    assert.equal(target.size(), 3);
+  }
+});
+
+void test("takes over the nodes of a merged tree or hash map", () => {
+  for (const Container of [HashMap, TreeMap] as typeof MAPS) {
+    const target: Map_ = create(Container);
+    const source: Map_ = new Container();
+    source.emplace(2, "x");
+    source.emplace(3, "c");
+    const moved = source.find(3);
+    target.merge(source);
+
+    assert.equal(moved.source(), target);
+    assert.equal(target.find(3), moved);
+    moved.second = "z";
+    assert.deepEqual(
+      [1, 2, 3].map((key) => target.get(key)),
+      ["a", "b", "z"],
+    );
+    assert.deepEqual([source.size(), source.get(2)], [1, "x"]);
+  }
+});

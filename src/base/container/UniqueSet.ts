@@ -97,7 +97,7 @@ export abstract class UniqueSet<
    * Inserts each element as `insert(key)` does, skipping each key equivalent
    * to one already present. For `M` elements, a tree set takes constant time
    * for each one that belongs at the end, and a flat set takes
-   * `O(N + M log(N + M))` time, where C++ `flat_set` takes `O(N + M log M)`.
+   * `O(N + M log M)` time.
    *
    * @param first Start of the range.
    * @param last End of the range.
@@ -233,14 +233,13 @@ export abstract class UniqueSet<
   /**
    * Transfer the elements of `source` whose keys are absent from this set.
    *
-   * Each element whose key is equivalent to one in this set stays in
-   * `source`, so merging this set into itself changes nothing. This set
-   * inserts each element anew and erases it from `source`, so iterators to
-   * the transferred elements become invalid. C++ `set` relinks the nodes
-   * instead, so those iterators refer into this set. C++ `unordered_set` also
-   * relinks them, but invalidates those iterators, and C++ `flat_set` has no
-   * `merge()`. Costs one lookup per element of `source`, plus one insertion
-   * and one erasure per transferred element.
+   * The other elements stay in `source`, so merging this set into itself
+   * changes nothing. A tree or hash set takes over the nodes, so iterators to the
+   * transferred elements stay valid and then belong to this set; C++
+   * `unordered_set` invalidates them. A flat set moves the elements in time
+   * linear in both sizes, plus the comparisons to sort and place them, and C++
+   * `flat_set` has no `merge()`. Any other set costs one lookup per element of
+   * `source`, plus one insertion and one erasure per transferred element.
    *
    * @param source Set whose elements are transferred.
    */

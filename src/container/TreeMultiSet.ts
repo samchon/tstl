@@ -9,6 +9,7 @@ import { MultiTreeSet } from "../internal/container/associative/MultiTreeSet";
 import { SetElementList } from "../internal/container/associative/SetElementList";
 import { _Associative_arguments } from "../internal/container/associative/_Associative_arguments";
 import { _Construct_tree } from "../internal/container/associative/_Construct_tree";
+import { _Place_multi } from "../internal/container/associative/_Place_multi";
 import { Comparator } from "../internal/functional/Comparator";
 import { KeyTree } from "../internal/tree/KeyTree";
 import { IForwardIterator } from "../iterator/IForwardIterator";
@@ -130,6 +131,32 @@ export class TreeMultiSet<Key> extends MultiTreeSet<
 
     // SWAP RB-TREE
     [this.tree_, obj.tree_] = [obj.tree_, this.tree_];
+  }
+
+  /**
+   * Relink every node of `source` into this multiset.
+   *
+   * @param source Multiset whose elements are transferred.
+   *
+   * @internal
+   */
+  public merge(source: TreeMultiSet<Key>): void {
+    // RELINKING ITS OWN NODES WOULD NEVER END ITS TRAVERSAL
+    if (source === this) return;
+
+    let it: TreeMultiSet.Iterator<Key> = source.begin();
+    while (!it.equals(source.end())) {
+      const node: TreeMultiSet.Iterator<Key> = it;
+      it = it.next();
+
+      const pos: TreeMultiSet.Iterator<Key> = _Place_multi<
+        Key,
+        TreeMultiSet.Iterator<Key>
+      >(this, (elem) => elem.value, node.value, this.end());
+      source.erase(node);
+      this.data_._Adopt(pos, node);
+      this._Handle_insert(node, node.next());
+    }
   }
 
   /* ---------------------------------------------------------

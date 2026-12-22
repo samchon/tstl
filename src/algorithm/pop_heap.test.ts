@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
 
+import { SeededRandom } from "../internal/test/SeededRandom";
 import { begin } from "../iterator/begin";
 import { end } from "../iterator/end";
 import * as ranges from "../ranges/algorithm/pop_heap";
+import { make_heap } from "./make_heap";
 import { pop_heap } from "./pop_heap";
 
 void test("moves the top to the back and restores the heap before it", () => {
@@ -32,5 +34,35 @@ void test("changes nothing when the comparator throws", () => {
       /comparison/,
     );
     assert.deepEqual(values, source);
+  }
+});
+
+void test("shrinks a heap within 2 log2(N) comparisons per element", () => {
+  const random: SeededRandom = new SeededRandom(1);
+  for (const keys of [2, 1_000]) {
+    const values: number[] = random.integers(130, 0, keys);
+    const sorted: number[] = values.slice().sort((x, y) => x - y);
+    make_heap(begin(values), end(values));
+
+    for (let length: number = values.length; length > 0; --length) {
+      let comparisons: number = 0;
+      pop_heap(
+        begin(values),
+        begin(values).advance(length),
+        (x, y) => (++comparisons, x < y),
+      );
+      assert.deepEqual(values.slice(length - 1), sorted.slice(length - 1));
+      assert.ok(
+        values.every(
+          (value, i) =>
+            i === 0 || i >= length - 1 || values[(i - 1) >> 1] >= value,
+        ),
+        String(values),
+      );
+      assert.ok(
+        comparisons <= 2 * Math.log2(length),
+        `${length}: ${comparisons}`,
+      );
+    }
   }
 });

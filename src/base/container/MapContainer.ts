@@ -318,10 +318,8 @@ export abstract class MapContainer<
    *
    * Inserts each entry in order as `insert(pair)` does, so a unique-key map
    * skips an entry whose key is already present. As in C++, `[first, last)`
-   * must not lie in this map: a tree multimap can then loop forever, and a flat
-   * multimap can insert entries other than those of the range. A flat map takes
-   * `O(M (N + M))` time for `M` entries, where C++ `flat_map` takes
-   * `O(N + M log M)`.
+   * must not lie in this map: a tree multimap can then loop forever. A flat map
+   * takes `O(N + M log M)` time for `M` entries.
    *
    * @param first Start of the range.
    * @param last End of the range.

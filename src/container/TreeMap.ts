@@ -9,10 +9,12 @@ import { MapElementList } from "../internal/container/associative/MapElementList
 import { UniqueTreeMap } from "../internal/container/associative/UniqueTreeMap";
 import { _Associative_arguments } from "../internal/container/associative/_Associative_arguments";
 import { _Construct_tree } from "../internal/container/associative/_Construct_tree";
+import { _Place_unique } from "../internal/container/associative/_Place_unique";
 import { Comparator } from "../internal/functional/Comparator";
 import { KeyTree } from "../internal/tree/KeyTree";
 import { IForwardIterator } from "../iterator/IForwardIterator";
 import { IPair } from "../utility/IPair";
+import { Pair } from "../utility/Pair";
 
 /**
  * Ordered map with unique keys, the counterpart of C++ `std::map`.
@@ -135,6 +137,34 @@ export class TreeMap<Key, T> extends UniqueTreeMap<
 
     // SWAP RB-TREE
     [this.tree_, obj.tree_] = [obj.tree_, this.tree_];
+  }
+
+  /**
+   * Relink the nodes of `source` whose keys are absent into this map.
+   *
+   * @param source Map whose entries are transferred.
+   *
+   * @internal
+   */
+  public merge(source: TreeMap<Key, T>): void {
+    // A SORTED SOURCE GOES ON AFTER THE LAST PLACE
+    let hint: TreeMap.Iterator<Key, T> = this.end();
+    let it: TreeMap.Iterator<Key, T> = source.begin();
+    while (!it.equals(source.end())) {
+      const node: TreeMap.Iterator<Key, T> = it;
+      it = it.next();
+
+      const place: Pair<TreeMap.Iterator<Key, T>, boolean> = _Place_unique<
+        Key,
+        TreeMap.Iterator<Key, T>
+      >(this, (elem) => elem.first, node.first, hint);
+      if (place.second) {
+        source.erase(node);
+        this.data_._Adopt(place.first, node);
+        this._Handle_insert(node, node.next());
+        hint = node.next();
+      } else hint = place.first.next();
+    }
   }
 
   /* ---------------------------------------------------------

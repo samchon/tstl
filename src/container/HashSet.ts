@@ -163,6 +163,29 @@ export class HashSet<Key>
     [this.buckets_, obj.buckets_] = [obj.buckets_, this.buckets_];
   }
 
+  /**
+   * Relink the nodes of `source` whose keys are absent into this set.
+   *
+   * @param source Set whose elements are transferred.
+   *
+   * @internal
+   */
+  public merge(source: HashSet<Key>): void {
+    let it: HashSet.Iterator<Key> = source.begin();
+    while (!it.equals(source.end())) {
+      const node: HashSet.Iterator<Key> = it;
+      it = it.next();
+
+      const hash: number = this.buckets_.hash_function()(node.value);
+      if (this.buckets_.find(node.value, hash) !== undefined) continue;
+
+      source.erase(node);
+      this.data_._Adopt(this.data_.end(), node);
+      this.buckets_.prepare(node, hash);
+      this._Handle_insert(node, node.next());
+    }
+  }
+
   /* =========================================================
         ACCESSORS
             - MEMBER

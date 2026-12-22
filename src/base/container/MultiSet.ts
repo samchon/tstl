@@ -83,8 +83,7 @@ export abstract class MultiSet<
    *
    * Inserts each of the `M` elements as `insert(key)` does. A tree set takes
    * constant time for each one that belongs at the end. A flat set takes
-   * `O(N + M log(N + M))` time, where C++ `flat_multiset` takes
-   * `O(N + M log M)`. As in C++, `[begin, end)` must not lie in this set: a
+   * `O(N + M log M)` time. As in C++, `[begin, end)` must not lie in this set: a
    * tree multiset can then loop forever.
    *
    * @param begin Start of the range.
@@ -149,13 +148,12 @@ export abstract class MultiSet<
   /**
    * Transfer every element of `source` into this set.
    *
-   * Merging this set into itself does nothing. Otherwise, this set inserts
-   * each element as `insert(key)` does and clears `source`, so iterators to
-   * the transferred elements become invalid. C++ `multiset`
-   * relinks the nodes instead, so those iterators refer into this set. C++
-   * `unordered_multiset` also relinks them, but invalidates those iterators,
-   * and C++ `flat_multiset` has no `merge()`. Costs one insertion per element
-   * of `source`.
+   * Merging this set into itself does nothing. A tree or hash set takes over the
+   * nodes, so iterators to the elements stay valid and then belong to this
+   * set; C++ `unordered_multiset` invalidates them. A flat set copies the
+   * elements and clears `source`, and C++ `flat_multiset` has no `merge()`. An
+   * element goes after those with an equivalent key in a tree or flat set, and
+   * last in a hash set. Costs one insertion per element of `source`.
    *
    * @param source Set whose elements are transferred.
    */
