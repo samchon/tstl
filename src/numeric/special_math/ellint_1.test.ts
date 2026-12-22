@@ -77,3 +77,13 @@ void test("diverges with an infinite amplitude", () => {
   assert.equal(ellint_1(0.5, Infinity), Infinity);
   assert.equal(ellint_1(0.5, -Infinity), -Infinity);
 });
+
+void test("diverges with the sign of the amplitude at a unit modulus", () => {
+  // THE REMAINDER OF 3π/2 AND 5π/2 IS EXACTLY -π/2 OR π/2, WHERE IT DIVERGES
+  for (const k of [1, -1])
+    for (const phi of [0.5, 0.75, 1, 1.5, 2.5]) {
+      const x: number = phi * Math.PI;
+      assert.equal(ellint_1(k, x), Infinity, `F(${phi}π, ${k})`);
+      assert.equal(ellint_1(k, -x), -Infinity, `F(-${phi}π, ${k})`);
+    }
+});

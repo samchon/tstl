@@ -25,8 +25,7 @@ export namespace BesselSeries {
   /**
    * Evaluate `factor` times `J_v(x)` or `I_v(x)` by the power series.
    *
-   * Sums `(x/2)^v / Γ(v+1) Σ (∓x²/4)^k / (k! (v+1)(v+2)...(v+k))` until a
-   * term falls below `EPSILON` times the sum. A negative order needs no
+   * Multiplies `(x/2)^v / Γ(v+1)` by {@link sum}. A negative order needs no
    * reflection, so the series also gives `J_v` and `I_v` where `Y_|v|` or
    * `K_|v|` overflows.
    *
@@ -44,15 +43,39 @@ export namespace BesselSeries {
     sign: -1 | 1,
     factor: number = 1,
   ): number {
+    return power(factor * sum(v, x, sign), v, x, v + 1, -1);
+  }
+
+  /**
+   * Sum `Σ (±x²/4)^k / (k! (v+1)(v+2)...(v+k))`.
+   *
+   * Stops at a term below `EPSILON` times the sum, but for a negative order
+   * only past the least `|v + k|`. Near a negative integer order that
+   * denominator nearly vanishes, and its term outgrows the earlier ones by up
+   * to `1 / |v + k|`.
+   *
+   * @param v Order, other than a negative integer.
+   * @param x Argument, for which the terms fall in the end.
+   * @param sign `-1` for `J` and `Y`, `1` for `I` and `K`.
+   * @see https://dlmf.nist.gov/10.2.E2
+   * @see https://dlmf.nist.gov/10.25.E2
+   */
+  export function sum(v: number, x: number, sign: -1 | 1): number {
     const square: number = (sign * x * x) / 4;
     let term: number = 1;
-    let sum: number = 1;
-    // A NaN ORDER FAILS THE COMPARISON AND ENDS THE LOOP
-    for (let k: number = 1; Math.abs(term) >= EPSILON * Math.abs(sum); ++k) {
+    let total: number = 1;
+    // A NaN ORDER FAILS BOTH COMPARISONS AND ENDS THE LOOP. A TERM THAT
+    // UNDERFLOWS ENDS IT TOO, WELL BEFORE THE POLE OF A LARGE ORDER
+    for (
+      let k: number = 1;
+      term !== 0 &&
+      (k - 1 < -v || Math.abs(term) >= EPSILON * Math.abs(total));
+      ++k
+    ) {
       term *= square / (k * (v + k));
-      sum += term;
+      total += term;
     }
-    return power(factor * sum, v, x, v + 1, -1);
+    return total;
   }
 
   /**

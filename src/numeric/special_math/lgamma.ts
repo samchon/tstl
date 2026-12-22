@@ -27,10 +27,11 @@ import { tgamma } from "./tgamma";
  *
  * Returns `log(tgamma(x))`. From the square root of the machine epsilon up to
  * `15`, Boost.Math's rational approximations give it instead, which keep the
- * relative precision near the zeros at `1` and `2`. Past `x = 170` Stirling's
- * series gives it, and below `x = -170` the logarithm of the reflection
- * formula. There the result stays finite where `Γ(x)` is positive, even where
- * `tgamma(x)` overflows or underflows.
+ * relative precision near the zeros at `1` and `2`. Between `0` and that root,
+ * `-ln(x) - γx` gives it. Past `x = 170` Stirling's series gives it, and below
+ * `x = -170` the logarithm of the reflection formula. There the result stays
+ * finite where `Γ(x)` is positive, even where `tgamma(x)` overflows or
+ * underflows.
  *
  * C++ `std::lgamma` returns `ln|Γ(x)|`, and `Infinity` at the nonpositive
  * integers and at `±Infinity`. TSTL returns `NaN` where `Γ(x)` is negative,
@@ -49,6 +50,8 @@ export function lgamma(x: number): number {
   // ROUNDING OF Γ(x)
   else if (x >= ROOT_EPSILON && x < SMALL_LIMIT)
     return _Lgamma_small(x, x - 1, x - 2);
+  // Γ(x) = 1/x - γ + O(x), WHICH OVERFLOWS BELOW x = 5.6e-309
+  else if (x > 0 && x < ROOT_EPSILON) return -Math.log(x) - EULER * x;
   else if (x > STIRLING_LIMIT) return _Stirling(x);
   else if (x < -STIRLING_LIMIT && !Number.isInteger(x)) {
     // tgamma(x) UNDERFLOWS: TAKE THE LOGARITHM OF THE REFLECTION FORMULA,
@@ -84,6 +87,11 @@ function _Stirling(x: number): number {
  * Square root of the machine epsilon, below which `Γ(x) ~ 1/x - γ`.
  */
 const ROOT_EPSILON: number = 0.1490116119384765625e-7;
+
+/**
+ * Euler-Mascheroni constant `γ`.
+ */
+const EULER: number = 0.5772156649015329;
 
 /**
  * Bound of the rational approximations of `ln Γ`, as in Boost.

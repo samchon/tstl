@@ -126,7 +126,35 @@ void test("diverges with an infinite amplitude", () => {
   assert.equal(ellint_3(0.5, 2, Infinity), -Infinity);
 });
 
+void test("diverges at a unit modulus or characteristic from π/2 on", () => {
+  for (const [k, v] of [
+    [1, -3],
+    [1, -0.5],
+    [-1, 0],
+    [1, 0.5],
+    [0.5, 1],
+    [1, 1],
+  ])
+    for (const phi of [0.5, 1.5, 2.5]) {
+      const x: number = phi * Math.PI;
+      assert.equal(ellint_3(k, v, x), Infinity, `Π(${v}; ${phi}π, ${k})`);
+      assert.equal(ellint_3(k, v, -x), -Infinity, `Π(${v}; -${phi}π, ${k})`);
+    }
+  // NEXT TO π/2 THE INTEGRAND IS 1 / ((1 - v) cos θ), NEGATIVE FOR v > 1
+  assert.equal(ellint_3(1, 1.1, 2), -Infinity);
+});
+
+void test("diverges at the amplitude of the pole", () => {
+  for (const phi of [0.3, 0.7, 1.2]) {
+    const v: number = 1 / Math.pow(Math.sin(phi), 2);
+    assert.equal(ellint_3(0.5, v, phi), Infinity, `phi = ${phi}`);
+    assert.equal(ellint_3(0.5, v, -phi), -Infinity, `phi = ${-phi}`);
+    assert.ok(Number.isNaN(ellint_3(NaN, v, phi)), `phi = ${phi}, k = NaN`);
+  }
+});
+
 void test("propagates NaN from the modulus or the characteristic", () => {
+  assert.ok(Number.isNaN(ellint_3(1, NaN, Math.PI / 2)));
   assert.ok(Number.isNaN(ellint_3(0.5, NaN, 1)));
   assert.ok(Number.isNaN(ellint_3(NaN, -2, 1)));
   // ALSO AT A ZERO AMPLITUDE, WHERE EVERY VALID ARGUMENT GIVES 0

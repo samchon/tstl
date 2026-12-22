@@ -180,6 +180,31 @@ void test("follows the series below x = 1 beyond the largest int", () => {
   assert.equal(cyl_bessel_k(3e9 + 0.5, 0.5), Infinity);
 });
 
+void test("keeps its precision at an order next to 5/2", () => {
+  // |4v² - 25| VANISHES THERE FOR EVERY x, WHICH SAYS NOTHING ABOUT THE
+  // ASYMPTOTIC EXPANSION; THE VALUES BY mpmath AT 60 DIGITS
+  const cases: [number, number, number][] = [
+    [2.5001, 2.1, 0.32928358959],
+    [2.5000014, 2.1, 0.32925417854],
+    [2.5001, 5, 0.00649606491],
+  ];
+  for (const [v, x, expected] of cases)
+    assert_close(
+      cyl_bessel_k(v, x),
+      expected,
+      { relative: 1e-9 },
+      `K(${v}, ${x})`,
+    );
+  // K_5/2(x) = √(π/2x) e^-x (1 + 3/x + 3/x²)
+  for (const x of [0.01, 0.5, 2.1, 30])
+    assert_close(
+      cyl_bessel_k(2.5, x),
+      Math.sqrt(Math.PI / (2 * x)) * Math.exp(-x) * (1 + 3 / x + 3 / (x * x)),
+      { relative: 1e-13 },
+      `K(2.5, ${x})`,
+    );
+});
+
 void test("keeps Temme's series precise where -v ln(x/2) is large", () => {
   // mpmath AT 60 DIGITS, ON THE DOUBLE ARGUMENTS
   const cases: [number, number, number][] = [

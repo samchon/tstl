@@ -39,7 +39,11 @@ export function _Ellint_post_process(
   // AN INFINITE AMPLITUDE LEAVES NO REMAINDER (∞ - ∞ WOULD BE NaN): ITS
   // LIMIT IS CARRIED BY THE TURNS ALONE
   const remainder: number = Number.isFinite(phi) ? phi - turns * Math.PI : 0;
-  return 2 * turns * integral(1, 0) + _Reduced(remainder, integral);
+  const complete: number = integral(1, 0);
+  // AN INFINITE COMPLETE INTEGRAL OUTWEIGHS THE REMAINDER, WHICH DIVERGES THE
+  // OTHER WAY WHERE IT IS EXACTLY -π/2 (∞ - ∞ WOULD BE NaN)
+  if (Math.abs(complete) === Infinity) return Math.sign(turns) * complete;
+  return 2 * turns * complete + _Reduced(remainder, integral);
 }
 
 /**

@@ -278,6 +278,23 @@ void test("survives a ratio of the continued fractions that cancels to zero", ()
   );
 });
 
+void test("sums the series past the pole of an order next to an integer", () => {
+  // THE TERM WITH THE LEAST DENOMINATOR k(k - v) OUTGROWS THE ONES BEFORE IT;
+  // THE VALUES BY mpmath AT 60 DIGITS
+  const cases: [number, number, number][] = [
+    [10.000000000000002, 0.95, -202573077.7],
+    [10.000000001776357, 0.95, -202573078.785],
+    [8.000000000000002, 0.3, -6279815900.1],
+  ];
+  for (const [v, x, expected] of cases)
+    assert_close(
+      cyl_neumann(v, x),
+      expected,
+      { relative: 1e-9 },
+      `Y(${v}, ${x})`,
+    );
+});
+
 void test("keeps a tiny order where the square of x/2 underflows", () => {
   // THE SERIES FOR Y WOULD CANCEL TO ZERO; THE VALUE BY mpmath AT 60 DIGITS
   assert_close(

@@ -52,3 +52,23 @@ void test("keeps its relative precision near the zeros at 1 and 2", () => {
   for (const [x, expected] of cases)
     assert_close(lgamma(x), expected, { relative: 1e-15 }, `lnΓ(${x})`);
 });
+
+void test("stays finite at tiny arguments where gamma overflows", () => {
+  // ln Γ(x) = -ln(x) - γx + O(x²), AND ln(5e-324) = -1074 ln(2)
+  const tolerance = { relative: 1e-15 };
+  assert_close(
+    lgamma(Number.MIN_VALUE),
+    1074 * Math.LN2,
+    tolerance,
+    "lnΓ(5e-324)",
+  );
+  for (const x of [1e-310, 5e-309, 1e-300, 1e-20])
+    assert_close(lgamma(x), -Math.log(x), tolerance, `lnΓ(${x})`);
+  assert_close(
+    lgamma(1e-9),
+    9 * Math.LN10 - 0.5772156649015329e-9,
+    tolerance,
+    "lnΓ(1e-9)",
+  );
+  assert.equal(lgamma(0), Infinity);
+});

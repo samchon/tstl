@@ -225,6 +225,17 @@ void test("keeps its precision at a subnormal argument whose half rounds", () =>
   );
 });
 
+void test("sums the series past the pole of an order next to a negative integer", () => {
+  // THE TERM WITH THE LEAST DENOMINATOR k(k + v) OUTGROWS THE ONES BEFORE IT;
+  // THE VALUE BY mpmath AT 60 DIGITS
+  assert_close(
+    cyl_bessel_i(-10.000000000000002, 0.78),
+    7.786039356e-6,
+    { relative: 1e-9 },
+    "I(-10.000000000000002, 0.78)",
+  );
+});
+
 void test("keeps the power and gamma in the series while gamma is finite", () => {
   // Γ(171.3) IS FINITE; THE VALUE BY mpmath AT 60 DIGITS
   assert_close(

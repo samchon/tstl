@@ -15,6 +15,7 @@
 //
 // The full license text is in THIRD_PARTY_NOTICES.md.
 import { BesselJySeries } from "./BesselJySeries";
+import { BesselSeries } from "./BesselSeries";
 import { MathUtil } from "./MathUtil";
 import { _Tgamma1pm1 } from "./_Tgamma1pm1";
 
@@ -23,8 +24,8 @@ import { _Tgamma1pm1 } from "./_Tgamma1pm1";
  * `bessel_ik`.
  *
  * The order splits into `v = n + u` with `n` the nearest integer and
- * `|u| <= 1/2`. Without `I`, where `|4v² - 25| / 8x < ε^(1/4)`, the first
- * terms of the asymptotic expansion give `K`. Otherwise Temme's series up to
+ * `|u| <= 1/2`. Without `I`, where `|4v² - 1|` and `|4v² - 25|` stay below
+ * `8x ε^(1/4)`, `K` underflows to `0`. Otherwise Temme's series up to
  * `x = 2`, or Steed's continued fraction CF2 above it, give `K_u` and
  * `K_(u+1)`, and upward recurrence gives `K_v`. Where `K_u` leaves the normal
  * range, CF2 and the recurrence carry `e^x K` scaled by powers of two, which
@@ -95,16 +96,16 @@ export function _Bessel_ik(
   let Iv: number;
   let Kv: number;
 
-  if (!need_i && Math.abs(4 * v * v - 25) / (8 * x) < FORTH_ROOT_EPSILON) {
+  const mu: number = 4 * v * v;
+  if (
+    !need_i &&
+    Math.max(Math.abs(mu - 1), Math.abs(mu - 25)) / (8 * x) < FORTH_ROOT_EPSILON
+  ) {
+    // K_v(x) ~ √(π/2x) e^-x (1 + (mu - 1)/8x + ...). THE CONDITION HOLDS FROM
+    // x = 12288 AT THE EARLIEST, WHERE e^-x HAS UNDERFLOWED. BOOST TESTS
+    // |mu - 25| ALONE, WHICH VANISHES AT v = 5/2 HOWEVER SMALL x IS
     Iv = NaN;
-    const mu: number = 4 * v * v;
-    const eight_z: number = 8 * x;
-    Kv =
-      1 +
-      (mu - 1) / eight_z +
-      ((mu - 1) * (mu - 9)) / (2 * eight_z * eight_z) +
-      ((mu - 1) * (mu - 9) * (mu - 25)) / (6 * eight_z * eight_z * eight_z);
-    Kv *= (Math.exp(-x) * ROOT_PI) / Math.sqrt(2 * x);
+    Kv = 0;
   } else {
     const W: number = 1 / x;
     const [Ku, Ku1, Ku_scaled, Ku1_scaled]: [number, number, number, number] =
@@ -227,22 +228,7 @@ function _Exp_ldexp(y: number, z: number, e: number): number {
  */
 function _Bessel_i_small_z_series(v: number, x: number): number {
   const prefix: number = BesselJySeries.bessel_series_prefix(v, x);
-  if (prefix === 0) return prefix;
-
-  const mult: number = (x * x) / 4;
-  let term: number = 1;
-  let result: number = 0;
-  let next: number;
-  let k: number = 0;
-  let counter: number = MathUtil.MAX_ITERATIONS;
-  do {
-    next = term;
-    ++k;
-    term *= mult / k;
-    term /= k + v;
-    result += next;
-  } while (Math.abs(EPSILON * result) < Math.abs(next) && --counter > 0);
-  return prefix * result;
+  return prefix === 0 ? prefix : prefix * BesselSeries.sum(v, x, 1);
 }
 
 /**
@@ -438,8 +424,3 @@ const INT_MAX: number = 2147483647;
  * Euler-Mascheroni constant `γ`.
  */
 const EULER: number = 0.5772156649015329;
-
-/**
- * Square root of `π`.
- */
-const ROOT_PI: number = 1.772453850905516;
