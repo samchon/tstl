@@ -49,4 +49,7 @@ jobs:
       - run: pnpm format
       - run: git diff --exit-code
       - run: pnpm pack --out $env:RUNNER_TEMP/tstl.tgz
-      - run: pnpm dlx @arethetypeswrong/cli@0.18.2 $env:RUNNER_TEMP/tstl.tgz --profile node16 --format table-flipped
+      - run: |
+          tar -xzf $env:RUNNER_TEMP/tstl.tgz -C $env:RUNNER_TEMP
+          tar --format=ustar -czf $env:RUNNER_TEMP/plain.tgz -C $env:RUNNER_TEMP package
+      - run: pnpm dlx @arethetypeswrong/cli@0.18.2 $env:RUNNER_TEMP/plain.tgz --profile node16 --format table-flipped
