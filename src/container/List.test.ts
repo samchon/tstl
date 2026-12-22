@@ -332,7 +332,7 @@ void test("merges with fewer comparisons than elements", () => {
   }
 });
 
-/** Pairs of sorted lists: interleaved, disjoint either way and equal. */
+/** Pairs of sorted lists: interleaved, disjoint, equal and nested. */
 const MERGES: [number[], number[]][] = [
   [
     [1, 3, 5, 7],
@@ -351,4 +351,8 @@ const MERGES: [number[], number[]][] = [
     [1, 1],
   ],
   [[9], [1, 2, 3, 4, 5]],
+  [
+    [0, 0, 0, 9],
+    [1, 2, 3],
+  ],
 ];
