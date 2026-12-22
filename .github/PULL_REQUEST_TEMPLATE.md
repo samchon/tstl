@@ -1,8 +1,6 @@
-Before submitting a Pull Request, please test your code. If you created a new created a new feature, then create the unit test function, too.
+<!-- Describe what changes and why. Guide: https://github.com/samchon/tstl/blob/master/CONTRIBUTING.md#pull-requests -->
 
-```powershell
-pnpm install --frozen-lockfile
-pnpm test
-```
+Resolves #
 
-Learn more about the [CONTRIBUTING](https://github.com/samchon/tstl/blob/master/CONTRIBUTING.md)
+- [ ] `pnpm build` and `pnpm test` pass
+- [ ] A test fails without this change
