@@ -536,6 +536,8 @@ export class ForwardList<T>
    * iterators to the moved elements designate them in this list. Merging a
    * list with itself does nothing.
    *
+   * Performs at most `size() + from.size() - 1` comparisons.
+   *
    * @param from List to move the elements from.
    * @param comp Strict weak ordering: returns `true` when the first argument
    * precedes the second. Defaults to {@link less}.
@@ -550,6 +552,8 @@ export class ForwardList<T>
         it = it.next();
 
       this.splice_after(it, from, from.before_begin());
+      // THE NEXT ELEMENT OF from DOES NOT PRECEDE THE ONE JUST MOVED
+      it = it.next();
     }
   }
 

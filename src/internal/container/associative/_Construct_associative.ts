@@ -9,6 +9,7 @@ import { IForwardIterator } from "../../../iterator/IForwardIterator";
 import { _Is_array } from "../../functional/_Is_array";
 import { _Is_iterator } from "../../iterator/_Is_iterator";
 import { NativeArrayIterator } from "../../iterator/disposable/NativeArrayIterator";
+import { MAX_CALL_ARGUMENTS } from "../MAX_CALL_ARGUMENTS";
 import { IAssociativeConstructible } from "./IAssociativeConstructible";
 import { _Associative_arguments } from "./_Associative_arguments";
 
@@ -48,7 +49,7 @@ export function _Construct_associative<
     initialize(...options);
     // push() SPREADS ITS ITEMS AS CALL ARGUMENTS, WHICH OVERFLOWS THE STACK
     // FOR A LARGE ARRAY: assign() THE ARRAY AS A RANGE INSTEAD
-    if (items.length <= MAX_PUSH_ARGUMENTS) target.push(...items);
+    if (items.length <= MAX_CALL_ARGUMENTS) target.push(...items);
     else
       target.assign(
         new NativeArrayIterator(items, 0),
@@ -103,12 +104,3 @@ function _Is_range<Elem, SourceT, Options extends unknown[]>(
 ] {
   return _Is_iterator(args[0]);
 }
-
-/**
- * Largest array that the array constructor passes to `push` as call arguments.
- *
- * Engines limit the call arguments by the stack, JavaScriptCore at 65,536 and
- * V8 at about 120,000 on its default stack, so a smaller count also leaves room
- * for the stack the caller already uses.
- */
-const MAX_PUSH_ARGUMENTS: number = 32_768;

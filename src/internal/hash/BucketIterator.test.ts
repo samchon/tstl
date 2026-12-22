@@ -169,6 +169,9 @@ void test("reads an empty or missing bucket natively", () => {
     ): void => {
       const c: Container = fill(kind);
       assert.equal(c.begin(0), undefined);
+      assert.equal(c.find(3).equals(c.begin(0)), false, kind.name);
+      assert.equal(c.begin(3).equals(c.begin(0)), false, kind.name);
+      assert.equal(c.end(3).equals(c.begin(0)), false, kind.name);
       assert.throws(() => c.end(0), TypeError);
       assert.equal(c.bucket_size(0), 0);
       for (const n of [-1, 10]) {
@@ -181,6 +184,7 @@ void test("reads an empty or missing bucket natively", () => {
     },
   );
 });
+
 void test("erases the element of a bucket iterator, or a range bounded by them", () => {
   for_each_kind(
     <Element, Container extends Bucketed<Element>>(
@@ -261,6 +265,7 @@ void test("moves a bucket iterator as its element's iterator once the element le
     },
   );
 });
+
 /** The members of a bucket iterator the cases read. */
 interface Walker<Element> {
   readonly value: Element;
