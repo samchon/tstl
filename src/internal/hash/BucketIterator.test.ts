@@ -170,6 +170,8 @@ void test("reads an empty or missing bucket natively", () => {
       const c: Container = fill(kind);
       assert.equal(c.begin(0), undefined);
       assert.equal(c.find(3).equals(c.begin(0)), false, kind.name);
+      assert.equal(c.begin(3).equals(c.begin(0)), false, kind.name);
+      assert.equal(c.end(3).equals(c.begin(0)), false, kind.name);
       assert.throws(() => c.end(0), TypeError);
       assert.equal(c.bucket_size(0), 0);
       for (const n of [-1, 10]) {

@@ -80,7 +80,8 @@ export namespace BucketIterator {
    * a bucket, or `it` itself when it is not a bucket iterator.
    */
   export function base<Elem>(it: Elem): Elem {
-    return (it as IPointing<Elem>).element_ ?? it;
+    // begin(n) OF AN EMPTY BUCKET IS undefined
+    return (it as IPointing<Elem> | undefined)?.element_ ?? it;
   }
 
   /**
