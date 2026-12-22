@@ -134,6 +134,7 @@ void test("keeps the range at tiny and huge arguments", () => {
   assert_close(beta(1e-200, 1e-200), 2e200, tolerance, "B(1e-200, 1e-200)");
   assert_close(beta(1e-200, 5), 1e200, tolerance, "B(1e-200, 5)");
   assert_close(beta(-1e-200, 2e-200), -5e199, tolerance, "B(-1e-200, 2e-200)");
+  assert_close(beta(-1e-308, 0.25), -1e308, tolerance, "B(-1e-308, 0.25)");
   assert.equal(beta(1e308, 1e308), 0);
   assert.equal(beta(Infinity, 2), 0);
   assert.equal(beta(2, Infinity), 0);
