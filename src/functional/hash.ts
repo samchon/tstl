@@ -17,10 +17,11 @@ import { get_uid } from "./get_uid";
  * method. Booleans hash by value. Numbers, bigints and strings hash by their
  * string form, so `1`, `1n` and `"1"` hash alike. An object hashes by its
  * `hashCode()` method when it has one, and otherwise like the number of its
- * {@link get_uid} identifier. `null` and every symbol hash like `0`, and
- * `undefined` like `-1`.
+ * {@link get_uid} identifier. A symbol hashes by its description, `null` like
+ * `0`, and `undefined` like `-1`.
  *
- * The algorithm is the 32-bit FNV-1a hash, taken over UTF-16 code units.
+ * The algorithm is the 32-bit FNV-1a hash, taken over UTF-16 code units, with a
+ * separator that is no code unit between the arguments.
  *
  * @param itemList Values to hash.
  * @returns An unsigned 32-bit integer, except that a single argument with a
@@ -30,7 +31,11 @@ import { get_uid } from "./get_uid";
 export function hash(...itemList: any[]): number {
   let ret: number = INIT_VALUE;
 
-  for (const elem of itemList) {
+  for (let i: number = 0; i < itemList.length; ++i) {
+    // WITHOUT IT, ("a", "bc") AND ("ab", "c") WOULD HASH ALIKE
+    if (i !== 0) ret = _Mix(SEPARATOR, ret);
+
+    const elem: any = itemList[i];
     const item: unknown = elem ? _Value_of<unknown>(elem) : elem;
 
     if (typeof item === "string") ret = _Hash_string(item, ret);
@@ -45,8 +50,9 @@ export function hash(...itemList: any[]): number {
 
         ret = _Mix(hashed, ret);
       } else ret = _Hash_string(get_uid(item).toString(), ret);
-    }
-    // NULL, UNDEFINED OR A SYMBOL, WHOSE IDENTIFIER GET_UID() FIXES
+    } else if (typeof item === "symbol")
+      ret = _Hash_string(item.toString(), ret);
+    // NULL OR UNDEFINED, WHOSE IDENTIFIER GET_UID() FIXES
     else
       ret = _Hash_string(
         get_uid(item === undefined ? undefined : null).toString(),
@@ -94,3 +100,7 @@ const INIT_VALUE: number = 2166136261;
  * Factor applied after each mixed value, the 32-bit FNV prime.
  */
 const MULTIPLIER: number = 16777619;
+/**
+ * Value mixed between two arguments, which no UTF-16 code unit equals.
+ */
+const SEPARATOR: number = 0x10000;
