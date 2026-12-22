@@ -77,6 +77,33 @@ void test("drops the new element when the growth it triggers throws", () => {
   });
 });
 
+void test("drops every new element when the growth of a range insertion throws", () => {
+  for_each_kind<string>(<Element>(kind: Kind<string, Element>): void => {
+    let armed: boolean = false;
+    const container: Hashed<string, Element> = kind.create((key: string) => {
+      if (armed && key === "a") throw new Error("hash");
+      return key.charCodeAt(0);
+    });
+    const stored: string[] = [..."abcdefghij"];
+    for (const key of stored) kind.insert(container, key);
+
+    // TWO MORE ELEMENTS REHASH THE TEN BUCKETS, MEETING "a"
+    const added: Element[] = [kind.element("k"), kind.element("l")];
+    armed = true;
+    assert.throws(() => container.push(...added), { message: "hash" });
+    armed = false;
+    assert.deepEqual(keys(kind, container), stored);
+    assert.equal(container.size(), 10);
+    assert.equal(container.bucket_count(), 10);
+
+    // A RETRY STORES EACH ONCE
+    container.push(...added);
+    assert.deepEqual(keys(kind, container), [...stored, "k", "l"]);
+    for (const key of [...stored, "k", "l"])
+      assert.equal(container.count(key), 1);
+  });
+});
+
 /**
  * Run a case on each of the four hash containers, keyed by `Key`. A map
  * stores zero as every value.
