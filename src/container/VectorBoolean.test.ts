@@ -31,7 +31,7 @@ void test("builds from an array longer than the call-argument limit", () => {
   );
 });
 
-void test("rewrites single elements inside and at the edges of runs", () => {
+void test("rewrites single elements", () => {
   const model: boolean[] = [true, true, true, false, false, true];
   const vector: VectorBoolean = new VectorBoolean(model);
   for (const [index, value] of [
@@ -47,27 +47,6 @@ void test("rewrites single elements inside and at the edges of runs", () => {
     model[index] = value;
     assert.deepEqual(vector.toJSON(), model, `set(${index}, ${value})`);
   }
-});
-
-void test("pops a last run of one element and keeps empty runs out", () => {
-  const vector: VectorBoolean = new VectorBoolean([false, true]);
-  vector.pop_back();
-  assert.deepEqual(vector.toJSON(), [false]);
-
-  vector.insert(vector.end(), 0, true);
-  vector.resize(3);
-  assert.deepEqual(vector.toJSON(), [false, false, false]);
-
-  // AN EMPTY RUN INSIDE THE VECTOR OVERWROTE ITS SUCCESSORS AT ONCE
-  const runs: VectorBoolean = new VectorBoolean([
-    true,
-    true,
-    true,
-    false,
-    true,
-  ]);
-  runs.insert(runs.begin().advance(2), 0, false);
-  assert.deepEqual(runs.toJSON(), [true, true, true, false, true]);
 });
 
 void test("flips every element and swaps or copies storage", () => {
@@ -93,4 +72,63 @@ void test("takes an array of another realm", () => {
   const foreign: boolean[] = runInNewContext("[true, false, true]");
   assert.equal(foreign instanceof Array, false);
   assert.deepEqual(new VectorBoolean(foreign).toJSON(), [true, false, true]);
+});
+
+void test("moves and fills elements across the words of its storage", () => {
+  const random: SeededRandom = new SeededRandom(4);
+  const draw = (n: number): boolean[] =>
+    random.integers(n, 0, 1).map((bit: number) => bit === 1);
+  for (const index of [0, 1, 31, 32, 33, 70])
+    for (const n of [0, 1, 31, 32, 33, 100]) {
+      const model: boolean[] = draw(70);
+      const vector: VectorBoolean = new VectorBoolean(model);
+      const label: string = `${n} at ${index}`;
+
+      for (const value of [true, false]) {
+        const it: VectorBoolean.Iterator = vector.insert(
+          vector.nth(index),
+          n,
+          value,
+        );
+        model.splice(index, 0, ...new Array<boolean>(n).fill(value));
+        assert.equal(it.index(), index);
+        assert.deepEqual(vector.toJSON(), model, `fill ${label}`);
+      }
+
+      const items: VectorBoolean = new VectorBoolean(draw(n));
+      vector.insert(vector.nth(index), items.begin(), items.end());
+      model.splice(index, 0, ...items.toJSON());
+      assert.deepEqual(vector.toJSON(), model, `insert ${label}`);
+
+      vector.erase(vector.nth(index), vector.nth(index + n));
+      model.splice(index, n);
+      assert.deepEqual(vector.toJSON(), model, `erase ${label}`);
+
+      vector.flip();
+      assert.deepEqual(
+        vector.toJSON(),
+        model.map((value: boolean) => !value),
+        `flip ${label}`,
+      );
+    }
+});
+
+void test("inserts a range of its own elements", () => {
+  const vector: VectorBoolean = new VectorBoolean([true, false, false]);
+  vector.insert(vector.nth(1), vector.begin(), vector.end());
+  assert.deepEqual(vector.toJSON(), [true, true, false, false, false, false]);
+});
+
+void test("writes over what it held before a clear or a shrink", () => {
+  const vector: VectorBoolean = new VectorBoolean(40, true);
+  vector.clear();
+  assert.equal(vector.empty(), true);
+  vector.resize(40);
+  assert.deepEqual(vector.toJSON(), new Array<boolean>(40).fill(false));
+
+  vector.assign(40, true);
+  vector.resize(1);
+  vector.push_back(false);
+  vector.resize(3);
+  assert.deepEqual(vector.toJSON(), [true, false, false]);
 });

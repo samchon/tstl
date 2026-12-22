@@ -255,11 +255,9 @@ export abstract class ArrayContainer<
    *
    * A `pos` past the end stands for `end()`, where C++ leaves it undefined.
    * Takes amortized time linear in the number of elements after `pos`, or
-   * before it when a {@link Deque} has fewer there, except that a
-   * {@link VectorBoolean} takes time linear in one plus the number of runs
-   * after `pos`, times a factor logarithmic in the number of runs.
-   * Iterators at or after `pos` keep their indexes, so each then designates the
-   * element at its index, or lies at or past the end.
+   * before it when a {@link Deque} has fewer there. Iterators at or after `pos`
+   * keep their indexes, so each then designates the element at its index, or lies
+   * at or past the end.
    *
    * @param pos Position to insert before.
    * @param val Element to insert.
@@ -274,11 +272,9 @@ export abstract class ArrayContainer<
    *
    * A `pos` past the end stands for `end()`, where C++ leaves it undefined.
    * Takes amortized time linear in `n` plus the number of elements after `pos`,
-   * or before it when a {@link Deque} has fewer there, except that a
-   * {@link VectorBoolean} inserts the copies as one run, in time linear in one
-   * plus the number of runs after `pos`, times a factor logarithmic in the
-   * number of runs. Iterators at or after `pos` keep their indexes, so each
-   * then designates the element at its index, or lies at or past the end.
+   * or before it when a {@link Deque} has fewer there. Iterators at or after
+   * `pos` keep their indexes, so each then designates the element at its index, or
+   * lies at or past the end.
    *
    * @param pos Position to insert before.
    * @param n Number of copies; a non-negative integer.
@@ -295,12 +291,9 @@ export abstract class ArrayContainer<
    *
    * A `pos` past the end stands for `end()`, where C++ leaves it undefined.
    * Takes amortized time linear in the length of the range plus the number of
-   * elements after `pos`, or before it when a {@link Deque} has fewer there,
-   * except that a {@link VectorBoolean} takes time linear in the length of the
-   * range, plus time logarithmic in the number of runs for each run of the
-   * range and each run after `pos`. Iterators at or after `pos` keep their
-   * indexes, so each then designates the element at its index, or lies at or
-   * past the end.
+   * elements after `pos`, or before it when a {@link Deque} has fewer there.
+   * Iterators at or after `pos` keep their indexes, so each then designates the
+   * element at its index, or lies at or past the end.
    *
    * As in C++, the range must not lie in this container: a {@link Vector} or
    * {@link Deque} inserting before an element can then insert wrong values
@@ -400,9 +393,7 @@ export abstract class ArrayContainer<
    *
    * An `it` at or past the end erases nothing, where C++ leaves it undefined.
    * Takes time linear in the number of elements after `it`, or before it when a
-   * {@link Deque} has fewer there, except that a {@link VectorBoolean} takes
-   * time linear in the number of runs from `it` to the end, times a factor
-   * logarithmic in the number of runs. Iterators at or after `it` keep their
+   * {@link Deque} has fewer there. Iterators at or after `it` keep their
    * indexes, so each then designates the element at its index, or lies at or
    * past the end.
    *
@@ -420,9 +411,7 @@ export abstract class ArrayContainer<
    * A `last` past the end erases to the end, and a `first` past the end erases
    * nothing, where C++ leaves both undefined. Takes time linear in the number
    * of elements from `first` to the end, or from the start to `last` when a
-   * {@link Deque} has fewer there, except that a {@link VectorBoolean} takes
-   * time linear in the number of runs from `first` to the end, times a factor
-   * logarithmic in the number of runs. Iterators at or after `first` keep their
+   * {@link Deque} has fewer there. Iterators at or after `first` keep their
    * indexes, so each then designates the element at its index, or lies at or
    * past the end.
    *

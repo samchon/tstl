@@ -32,7 +32,7 @@ void test("reads at() unchecked outside [0, size)", () => {
   assert.equal(deque.at(3), 2);
   assert.equal(deque.at(4), undefined);
 
-  // A VECTOR OF BOOLEANS READS ITS LAST RUN PAST THE END
+  // A VECTOR OF BOOLEANS READS ITS LAST ELEMENT PAST THE END
   const booleans: VectorBoolean = new VectorBoolean([true, false]);
   assert.equal(booleans.at(5), false);
   assert.throws(() => booleans.at(-1), OutOfRange);
