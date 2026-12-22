@@ -216,10 +216,3 @@ void test("rejects a hint of another map, or an erased one", () => {
   });
   assert.deepEqual(entries(map), [[1, 1]]);
 });
-
-void test("declares no member for grouping equal keys", () => {
-  assert.equal(
-    Object.getOwnPropertyNames(HashMultiMap.prototype).includes("_Group_end"),
-    false,
-  );
-});

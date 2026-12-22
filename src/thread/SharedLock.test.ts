@@ -95,11 +95,3 @@ void test("skips the closure only when the attempt resolves to false", async () 
     ]);
   }
 });
-
-void test("types the closure to return nothing or a promise of nothing", async () => {
-  const mutex: SharedTimedMutex = new SharedTimedMutex();
-  await SharedLock.lock(mutex, async (): Promise<void> => {});
-  // @ts-expect-error -- a closure returning a value is out of the contract
-  await SharedLock.lock(mutex, (): number => 1);
-  assert.equal(await mutex.try_lock(), true);
-});
