@@ -69,7 +69,7 @@ export abstract class ArrayReverseIteratorBase<
    * @returns A reverse iterator whose base is `base().advance(-n)`.
    */
   public advance(n: number): ReverseT {
-    return this._Create_neighbor(this.base().advance(-n));
+    return this._Create_neighbor(this.base_.advance(-n));
   }
 
   /* ---------------------------------------------------------
@@ -79,7 +79,7 @@ export abstract class ArrayReverseIteratorBase<
    * Get the index of the designated element, one less than `base().index()`.
    */
   public index(): number {
-    return this.base_.index();
+    return this.base_.index() - 1;
   }
 
   /**
@@ -95,7 +95,7 @@ export abstract class ArrayReverseIteratorBase<
    * and `index()` is negative or the vector is empty.
    */
   public get value(): T {
-    return this.base_.value;
+    return this.base_._Get_array().at(this.index());
   }
 
   /**
@@ -109,6 +109,6 @@ export abstract class ArrayReverseIteratorBase<
    * @throws {@link OutOfRange} when `index()` is outside `[0, size())`.
    */
   public set value(val: T) {
-    this.base_.value = val;
+    this.base_._Get_array().set(this.index(), val);
   }
 }

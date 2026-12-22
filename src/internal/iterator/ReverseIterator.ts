@@ -10,8 +10,10 @@ import { IContainer } from "../../base/container/IContainer";
 /**
  * Base class of the reverse iterators.
  *
- * A reverse iterator designates the element preceding its base iterator, as
- * `std::reverse_iterator` does.
+ * A reverse iterator holds its base iterator and designates the element before
+ * it, as `std::reverse_iterator` does. An element inserted just before the base
+ * is therefore the next one it designates, and it stays valid when the element
+ * it designates is erased from a list, a tree or a hash container.
  *
  * @template Source Container type that `source()` returns.
  * @template Base Iterator type that the reverse iterator adapts.
@@ -29,7 +31,7 @@ export abstract class ReverseIterator<
   PElem = T,
 > implements IContainer.ReverseIterator<T, Source, Base, This, PElem> {
   /**
-   * Iterator to the designated element, which precedes `base()`.
+   * Base iterator, which follows the designated element.
    */
   protected base_: Base;
 
@@ -42,7 +44,7 @@ export abstract class ReverseIterator<
    * @param base Iterator following the element to designate.
    */
   public constructor(base: Base) {
-    this.base_ = base.prev();
+    this.base_ = base;
   }
 
   // CREATE A NEW OBJECT WITH SAME (DERIVED) TYPE
@@ -68,7 +70,7 @@ export abstract class ReverseIterator<
    * Get the base iterator, which follows the designated element.
    */
   public base(): Base {
-    return this.base_.next();
+    return this.base_;
   }
 
   /**
@@ -77,7 +79,7 @@ export abstract class ReverseIterator<
    * @throws {@link OutOfRange} when this iterator is `rend()`.
    */
   public get value(): T {
-    return this.base_.value;
+    return this.base_.prev().value;
   }
 
   /* ---------------------------------------------------------
@@ -89,8 +91,7 @@ export abstract class ReverseIterator<
    * @returns A reverse iterator to the element following the designated one.
    */
   public prev(): This {
-    // this.base().next()
-    return this._Create_neighbor(this.base().next());
+    return this._Create_neighbor(this.base_.next());
   }
 
   /**
@@ -99,8 +100,7 @@ export abstract class ReverseIterator<
    * @returns A reverse iterator to the element preceding the designated one.
    */
   public next(): This {
-    // this.base().prev()
-    return this._Create_neighbor(this.base_);
+    return this._Create_neighbor(this.base_.prev());
   }
 
   /* ---------------------------------------------------------
