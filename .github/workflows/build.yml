@@ -50,6 +50,34 @@ jobs:
       - run: git diff --exit-code
       - run: pnpm pack --out $env:RUNNER_TEMP/tstl.tgz
       - run: |
-          tar -xzf $env:RUNNER_TEMP/tstl.tgz -C $env:RUNNER_TEMP
-          tar --format=ustar -czf $env:RUNNER_TEMP/plain.tgz -C $env:RUNNER_TEMP package
-      - run: pnpm dlx @arethetypeswrong/cli@0.18.2 $env:RUNNER_TEMP/plain.tgz --profile node16 --format table-flipped
+          $root = "$env:RUNNER_TEMP/consumer"
+          New-Item -ItemType Directory -Force "$root/node_modules" | Out-Null
+          tar -xzf $env:RUNNER_TEMP/tstl.tgz -C "$root/node_modules"
+          Rename-Item "$root/node_modules/package" tstl
+          @'
+          import std, { Vector } from "tstl";
+          import * as all from "tstl";
+          const v: std.Vector<number> = new std.Vector([3, 1, 2]);
+          std.sort(v.begin(), v.end());
+          std.ranges.sort(v);
+          const w: Vector<number> = v;
+          export const x: all.Vector<number> = w;
+          // @ts-expect-error the default export is the namespace itself
+          std.default.Vector;
+          '@ | Set-Content "$root/a.mts"
+          @'
+          import std = require("tstl");
+          const v: std.Vector<number> = new std.Vector([3, 1, 2]);
+          std.sort(v.begin(), v.end());
+          export const w: std.Vector<number> = new std.default.Vector(v);
+          export const n: Promise<number> = import("tstl").then((m) => new m.default.Vector([1]).size());
+          '@ | Set-Content "$root/b.cts"
+          @'
+          import std from "tstl";
+          export const v: std.Vector<number> = new std.Vector([3, 1, 2]);
+          '@ | Set-Content "$root/c.ts"
+          node_modules/.bin/tsc --noEmit --strict --target es2022 --module nodenext "$root/a.mts" "$root/b.cts"
+          if ($LASTEXITCODE -ne 0) { throw "nodenext" }
+          node_modules/.bin/tsc --noEmit --strict --target es2022 --module esnext --moduleResolution bundler "$root/c.ts"
+          if ($LASTEXITCODE -ne 0) { throw "bundler" }
+          Write-Output "types verified"
