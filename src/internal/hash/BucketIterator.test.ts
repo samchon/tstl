@@ -169,20 +169,11 @@ void test("reads an empty or missing bucket natively", () => {
     ): void => {
       const c: Container = fill(kind);
       assert.equal(c.begin(0), undefined);
-      assert.throws(() => c.end(0), {
-        name: "TypeError",
-        message: "Cannot read properties of undefined (reading 'next')",
-      });
+      assert.throws(() => c.end(0), TypeError);
       assert.equal(c.bucket_size(0), 0);
       for (const n of [-1, 10]) {
-        assert.throws(() => c.begin(n), {
-          name: "TypeError",
-          message: "Cannot read properties of undefined (reading '0')",
-        });
-        assert.throws(() => c.end(n), {
-          name: "TypeError",
-          message: "Cannot read properties of undefined (reading 'length')",
-        });
+        assert.throws(() => c.begin(n), TypeError);
+        assert.throws(() => c.end(n), TypeError);
         assert.throws(() => c.bucket_size(n), TypeError);
         assert.throws(() => c.rbegin(n), TypeError);
         assert.throws(() => c.rend(n), TypeError);

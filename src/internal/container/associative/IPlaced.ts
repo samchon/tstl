@@ -13,7 +13,7 @@
  * iterators of the tree and hash containers are such elements.
  *
  * @template Place Part of the index that holds the element: a tree node or a
- * hash bucket.
+ * node of a hash bucket.
  */
 export interface IPlaced<Place> {
   /**

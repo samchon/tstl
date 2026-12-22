@@ -13,7 +13,7 @@ import { _Construct_hash } from "../internal/container/associative/_Construct_ha
 import { BinaryPredicator } from "../internal/functional/BinaryPredicator";
 import { Hasher } from "../internal/functional/Hasher";
 import { BucketIterator } from "../internal/hash/BucketIterator";
-import { MapHashBuckets } from "../internal/hash/MapHashBuckets";
+import { HashBuckets } from "../internal/hash/HashBuckets";
 import { IForwardIterator } from "../iterator/IForwardIterator";
 import { Entry } from "../utility/Entry";
 import { IPair } from "../utility/IPair";
@@ -57,7 +57,7 @@ export class HashMap<Key, T>
   /**
    * Hash buckets that index the entries.
    */
-  private buckets_!: MapHashBuckets<Key, T, true, HashMap<Key, T>>;
+  private buckets_!: HashBuckets<Key, HashMap.Iterator<Key, T>>;
 
   /* =========================================================
         CONSTRUCTORS & SEMI-CONSTRUCTORS
@@ -98,9 +98,8 @@ export class HashMap<Key, T>
   /**
    * Create a copy of `obj`.
    *
-   * The copy takes the hash function and equivalence relation of `obj`, and
-   * its entries in traversal order. Unlike C++, it does not take the maximum
-   * load factor of `obj`, but starts with 1.
+   * The copy takes the hash function, equivalence relation and maximum load
+   * factor of `obj`, and its entries in traversal order.
    *
    * @param obj Map to copy.
    */
@@ -136,7 +135,7 @@ export class HashMap<Key, T>
 
     const container: HashMap<Key, T> = this;
     _Construct_hash(container, HashMap, args, (hash, pred) => {
-      this.buckets_ = new MapHashBuckets(container, hash, pred);
+      this.buckets_ = new HashBuckets((it) => it.first, hash, pred);
     });
   }
 
@@ -168,7 +167,6 @@ export class HashMap<Key, T>
     MapElementList._Swap_associative(this.data_, obj.data_);
 
     // SWAP BUCKETS
-    MapHashBuckets._Swap_source(this.buckets_, obj.buckets_);
     [this.buckets_, obj.buckets_] = [obj.buckets_, this.buckets_];
   }
 
@@ -188,7 +186,7 @@ export class HashMap<Key, T>
    * @returns Iterator to the entry, or `end()` when no key is equivalent.
    */
   public find(key: Key): HashMap.Iterator<Key, T> {
-    return this.buckets_.find(key);
+    return this.buckets_.find(key) ?? this.end();
   }
 
   /**
@@ -277,7 +275,7 @@ export class HashMap<Key, T>
    * @param index Index of the bucket.
    */
   public bucket_size(index: number): number {
-    return this.buckets_.at(index).length;
+    return this.buckets_.bucket_size(index);
   }
 
   /**
@@ -356,12 +354,17 @@ export class HashMap<Key, T>
    */
   public emplace(key: Key, val: T): Pair<HashMap.Iterator<Key, T>, boolean> {
     // TEST WHETHER EXIST
-    let it: HashMap.Iterator<Key, T> = this.find(key);
-    if (!it.equals(this.end())) return new Pair(it, false);
+    const hash: number = this.buckets_.hash_function()(key);
+    const found: HashMap.Iterator<Key, T> | undefined = this.buckets_.find(
+      key,
+      hash,
+    );
+    if (found !== undefined) return new Pair(found, false);
 
     // INSERT
     this.data_.push(new Entry(key, val));
-    it = it.prev();
+    const it: HashMap.Iterator<Key, T> = this.data_.end().prev();
+    this.buckets_.prepare(it, hash);
 
     // POST-PROCESS
     this._Handle_insert(it, it.next());
@@ -390,14 +393,23 @@ export class HashMap<Key, T>
     val: T,
   ): HashMap.Iterator<Key, T> {
     // FIND DUPLICATED KEY
-    let it: HashMap.Iterator<Key, T> = this.find(key);
-    if (it.equals(this.end())) {
-      // INSERT
-      it = this.data_.insert(BucketIterator.base(hint), new Entry(key, val));
+    const hash: number = this.buckets_.hash_function()(key);
+    const found: HashMap.Iterator<Key, T> | undefined = this.buckets_.find(
+      key,
+      hash,
+    );
+    if (found !== undefined) return found;
 
-      // POST-PROCESS
-      this._Handle_insert(it, it.next());
-    }
+    // INSERT
+    const it: HashMap.Iterator<Key, T> = this.data_.insert(
+      BucketIterator.base(hint),
+      new Entry(key, val),
+    );
+    this.buckets_.prepare(it, hash);
+
+    // POST-PROCESS
+    this._Handle_insert(it, it.next());
+
     return it;
   }
 
@@ -407,9 +419,6 @@ export class HashMap<Key, T>
   /**
    * Add the entries in `[first, last)` to the buckets.
    *
-   * When hashing throws, the entries not yet added are erased from the
-   * storage before the exception propagates.
-   *
    * @param first Start of the range.
    * @param last End of the range.
    */
@@ -417,14 +426,8 @@ export class HashMap<Key, T>
     first: HashMap.Iterator<Key, T>,
     last: HashMap.Iterator<Key, T>,
   ): void {
-    try {
-      for (; !first.equals(last); first = first.next())
-        this.buckets_.insert(first);
-    } catch (error) {
-      // Unindexed elements from this point onward still reside in the list.
-      this.data_.erase(first, last);
-      throw error;
-    }
+    for (; !first.equals(last); first = first.next())
+      this.buckets_.insert(first);
   }
 
   /**
@@ -437,9 +440,8 @@ export class HashMap<Key, T>
     first: HashMap.Iterator<Key, T>,
     last: HashMap.Iterator<Key, T>,
   ): void {
-    const erased: Array<HashMap.Iterator<Key, T>> = [];
-    for (; !first.equals(last); first = first.next()) erased.push(first);
-    this.buckets_.erase(erased);
+    for (; !first.equals(last); first = first.next())
+      this.buckets_.erase(first);
   }
 }
 

@@ -13,7 +13,7 @@ import { _Construct_hash } from "../internal/container/associative/_Construct_ha
 import { BinaryPredicator } from "../internal/functional/BinaryPredicator";
 import { Hasher } from "../internal/functional/Hasher";
 import { BucketIterator } from "../internal/hash/BucketIterator";
-import { SetHashBuckets } from "../internal/hash/SetHashBuckets";
+import { HashBuckets } from "../internal/hash/HashBuckets";
 import { IForwardIterator } from "../iterator/IForwardIterator";
 
 /**
@@ -53,7 +53,7 @@ export class HashMultiSet<Key>
   /**
    * Buckets that index the elements by key hash.
    */
-  private buckets_!: SetHashBuckets<Key, false, HashMultiSet<Key>>;
+  private buckets_!: HashBuckets<Key, HashMultiSet.Iterator<Key>>;
 
   /* =========================================================
         CONSTRUCTORS & SEMI-CONSTRUCTORS
@@ -91,9 +91,8 @@ export class HashMultiSet<Key>
   /**
    * Create a copy of `obj`.
    *
-   * The copy takes the hash function and equivalence relation of `obj`, and
-   * its elements in traversal order. Unlike C++, it does not take the maximum
-   * load factor of `obj`, but starts with 1.
+   * The copy takes the hash function, equivalence relation and maximum load
+   * factor of `obj`, and its elements in traversal order.
    *
    * @param obj Multiset to copy.
    */
@@ -126,7 +125,7 @@ export class HashMultiSet<Key>
 
     const container: HashMultiSet<Key> = this;
     _Construct_hash(container, HashMultiSet, args, (hash, pred) => {
-      this.buckets_ = new SetHashBuckets(container, hash, pred);
+      this.buckets_ = new HashBuckets((it) => it.value, hash, pred);
     });
   }
 
@@ -158,7 +157,6 @@ export class HashMultiSet<Key>
     SetElementList._Swap_associative(this.data_, obj.data_);
 
     // SWAP BUCKETS
-    SetHashBuckets._Swap_source(this.buckets_, obj.buckets_);
     [this.buckets_, obj.buckets_] = [obj.buckets_, this.buckets_];
   }
 
@@ -179,7 +177,7 @@ export class HashMultiSet<Key>
    * when there is none. It need not be the first in traversal order.
    */
   public find(key: Key): HashMultiSet.Iterator<Key> {
-    return this.buckets_.find(key);
+    return this.buckets_.find(key) ?? this.end();
   }
 
   /**
@@ -191,15 +189,7 @@ export class HashMultiSet<Key>
    * @param key Key to search for.
    */
   public count(key: Key): number {
-    // FIND MATCHED BUCKET
-    const index: number = this.bucket(key);
-    const bucket: HashMultiSet.Iterator<Key>[] = this.buckets_.at(index);
-
-    // ITERATE THE BUCKET
-    let cnt: number = 0;
-    for (const it of bucket) if (this.buckets_.key_eq()(it.value, key)) ++cnt;
-
-    return cnt;
+    return this.buckets_.count(key);
   }
 
   /**
@@ -285,7 +275,7 @@ export class HashMultiSet<Key>
    * @param n Index of the bucket.
    */
   public bucket_size(n: number): number {
-    return this.buckets_.at(n).length;
+    return this.buckets_.bucket_size(n);
   }
 
   /**
@@ -418,8 +408,7 @@ export class HashMultiSet<Key>
    * Links all the elements first. Then, when the size exceeds
    * `bucket_count() * max_load_factor()`, it calls `reserve()` with the
    * larger of the size and twice that product, before adding the elements to
-   * the buckets. When the hash function throws during that call, the new
-   * elements are erased and the exception propagates.
+   * the buckets.
    *
    * @param first Start of the range.
    * @param last End of the range.
@@ -435,14 +424,8 @@ export class HashMultiSet<Key>
     );
 
     // IF NEEDED, HASH_BUCKET TO HAVE SUITABLE SIZE
-    try {
-      if (this.size() > this.buckets_.capacity())
-        this.reserve(Math.max(this.size(), this.buckets_.capacity() * 2));
-    } catch (error) {
-      // NO BUCKET HOLDS THE NEW ELEMENTS YET, SO NO LOOKUP WOULD FIND THEM
-      this.data_.erase(my_first, this.data_.end());
-      throw error;
-    }
+    if (this.size() > this.buckets_.capacity())
+      this.reserve(Math.max(this.size(), this.buckets_.capacity() * 2));
 
     // POST-PROCESS
     this._Handle_insert(my_first, this.end());
@@ -484,9 +467,8 @@ export class HashMultiSet<Key>
     first: HashMultiSet.Iterator<Key>,
     last: HashMultiSet.Iterator<Key>,
   ): void {
-    const erased: Array<HashMultiSet.Iterator<Key>> = [];
-    for (; !first.equals(last); first = first.next()) erased.push(first);
-    this.buckets_.erase(erased);
+    for (; !first.equals(last); first = first.next())
+      this.buckets_.erase(first);
   }
 }
 

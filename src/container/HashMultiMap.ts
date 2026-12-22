@@ -13,7 +13,7 @@ import { _Construct_hash } from "../internal/container/associative/_Construct_ha
 import { BinaryPredicator } from "../internal/functional/BinaryPredicator";
 import { Hasher } from "../internal/functional/Hasher";
 import { BucketIterator } from "../internal/hash/BucketIterator";
-import { MapHashBuckets } from "../internal/hash/MapHashBuckets";
+import { HashBuckets } from "../internal/hash/HashBuckets";
 import { NativeArrayIterator } from "../internal/iterator/disposable/NativeArrayIterator";
 import { IForwardIterator } from "../iterator/IForwardIterator";
 import { Entry } from "../utility/Entry";
@@ -58,7 +58,7 @@ export class HashMultiMap<Key, T>
   /**
    * Hash buckets that index the entries.
    */
-  private buckets_!: MapHashBuckets<Key, T, false, HashMultiMap<Key, T>>;
+  private buckets_!: HashBuckets<Key, HashMultiMap.Iterator<Key, T>>;
 
   /* =========================================================
         CONSTRUCTORS & SEMI-CONSTRUCTORS
@@ -96,9 +96,8 @@ export class HashMultiMap<Key, T>
   /**
    * Create a copy of `obj`.
    *
-   * The copy takes the hash function and equivalence relation of `obj`, and
-   * its entries in traversal order. Unlike C++, it does not take the maximum
-   * load factor of `obj`, but starts with 1.
+   * The copy takes the hash function, equivalence relation and maximum load
+   * factor of `obj`, and its entries in traversal order.
    *
    * @param obj Multimap to copy.
    */
@@ -131,7 +130,7 @@ export class HashMultiMap<Key, T>
 
     const container: HashMultiMap<Key, T> = this;
     _Construct_hash(container, HashMultiMap, args, (hash, pred) => {
-      this.buckets_ = new MapHashBuckets(container, hash, pred);
+      this.buckets_ = new HashBuckets((it) => it.first, hash, pred);
     });
   }
 
@@ -164,7 +163,6 @@ export class HashMultiMap<Key, T>
     MapElementList._Swap_associative(this.data_, obj.data_);
 
     // SWAP BUCKETS
-    MapHashBuckets._Swap_source(this.buckets_, obj.buckets_);
     [this.buckets_, obj.buckets_] = [obj.buckets_, this.buckets_];
   }
 
@@ -185,7 +183,7 @@ export class HashMultiMap<Key, T>
    * there is none. It need not be the first in traversal order.
    */
   public find(key: Key): HashMultiMap.Iterator<Key, T> {
-    return this.buckets_.find(key);
+    return this.buckets_.find(key) ?? this.end();
   }
 
   /**
@@ -197,15 +195,7 @@ export class HashMultiMap<Key, T>
    * @param key Key to search for.
    */
   public count(key: Key): number {
-    // FIND MATCHED BUCKET
-    const index: number = this.bucket(key);
-    const bucket: HashMultiMap.Iterator<Key, T>[] = this.buckets_.at(index);
-
-    // ITERATE THE BUCKET
-    let cnt: number = 0;
-    for (const it of bucket) if (this.buckets_.key_eq()(it.first, key)) ++cnt;
-
-    return cnt;
+    return this.buckets_.count(key);
   }
 
   /**
@@ -299,7 +289,7 @@ export class HashMultiMap<Key, T>
    * @param index Index of the bucket.
    */
   public bucket_size(index: number): number {
-    return this.buckets_.at(index).length;
+    return this.buckets_.bucket_size(index);
   }
 
   /**
@@ -443,8 +433,7 @@ export class HashMultiMap<Key, T>
    * Copies and links all the entries first. Then, when the size exceeds
    * `bucket_count() * max_load_factor()`, it calls `reserve()` with the
    * larger of the size and twice that product, before adding the entries to
-   * the buckets. When the hash function throws during that call, the new
-   * entries are erased and the exception propagates.
+   * the buckets.
    *
    * @param first Start of the range.
    * @param last End of the range.
@@ -473,14 +462,8 @@ export class HashMultiMap<Key, T>
     // HASHING INSERTED ITEMS
     //--------
     // IF NEEDED, HASH_BUCKET TO HAVE SUITABLE SIZE
-    try {
-      if (this.size() > this.buckets_.capacity())
-        this.reserve(Math.max(this.size(), this.buckets_.capacity() * 2));
-    } catch (error) {
-      // NO BUCKET HOLDS THE NEW ELEMENTS YET, SO NO LOOKUP WOULD FIND THEM
-      this.data_.erase(my_first, this.data_.end());
-      throw error;
-    }
+    if (this.size() > this.buckets_.capacity())
+      this.reserve(Math.max(this.size(), this.buckets_.capacity() * 2));
 
     // POST-PROCESS
     this._Handle_insert(my_first, this.end());
@@ -522,9 +505,8 @@ export class HashMultiMap<Key, T>
     first: HashMultiMap.Iterator<Key, T>,
     last: HashMultiMap.Iterator<Key, T>,
   ): void {
-    const erased: Array<HashMultiMap.Iterator<Key, T>> = [];
-    for (; !first.equals(last); first = first.next()) erased.push(first);
-    this.buckets_.erase(erased);
+    for (; !first.equals(last); first = first.next())
+      this.buckets_.erase(first);
   }
 }
 

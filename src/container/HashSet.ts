@@ -13,7 +13,7 @@ import { _Construct_hash } from "../internal/container/associative/_Construct_ha
 import { BinaryPredicator } from "../internal/functional/BinaryPredicator";
 import { Hasher } from "../internal/functional/Hasher";
 import { BucketIterator } from "../internal/hash/BucketIterator";
-import { SetHashBuckets } from "../internal/hash/SetHashBuckets";
+import { HashBuckets } from "../internal/hash/HashBuckets";
 import { IForwardIterator } from "../iterator/IForwardIterator";
 import { Pair } from "../utility/Pair";
 
@@ -52,7 +52,7 @@ export class HashSet<Key>
   /**
    * Buckets that index the elements by key hash.
    */
-  private buckets_!: SetHashBuckets<Key, true, HashSet<Key>>;
+  private buckets_!: HashBuckets<Key, HashSet.Iterator<Key>>;
 
   /* =========================================================
         CONSTRUCTORS & SEMI-CONSTRUCTORS
@@ -90,10 +90,10 @@ export class HashSet<Key>
   );
 
   /**
-   * Create a copy of a set, with its hash function and equivalence relation.
+   * Create a copy of a set.
    *
-   * The copy takes the elements of `obj` in traversal order. Unlike C++, it
-   * does not take the maximum load factor of `obj`, but starts with 1.
+   * The copy takes the hash function, equivalence relation and maximum load
+   * factor of `obj`, and its elements in traversal order.
    *
    * @param obj Set to copy.
    */
@@ -128,7 +128,7 @@ export class HashSet<Key>
 
     const container: HashSet<Key> = this;
     _Construct_hash(container, HashSet, args, (hash, pred) => {
-      this.buckets_ = new SetHashBuckets(container, hash, pred);
+      this.buckets_ = new HashBuckets((it) => it.value, hash, pred);
     });
   }
 
@@ -160,7 +160,6 @@ export class HashSet<Key>
     SetElementList._Swap_associative(this.data_, obj.data_);
 
     // SWAP BUCKETS
-    SetHashBuckets._Swap_source(this.buckets_, obj.buckets_);
     [this.buckets_, obj.buckets_] = [obj.buckets_, this.buckets_];
   }
 
@@ -180,7 +179,7 @@ export class HashSet<Key>
    * @returns An iterator to the element, or `end()` when there is none.
    */
   public find(key: Key): HashSet.Iterator<Key> {
-    return this.buckets_.find(key);
+    return this.buckets_.find(key) ?? this.end();
   }
 
   /**
@@ -264,7 +263,7 @@ export class HashSet<Key>
    * @param n Index of the bucket.
    */
   public bucket_size(n: number): number {
-    return this.buckets_.at(n).length;
+    return this.buckets_.bucket_size(n);
   }
 
   /**
@@ -340,12 +339,17 @@ export class HashSet<Key>
    */
   protected _Insert_by_key(key: Key): Pair<HashSet.Iterator<Key>, boolean> {
     // TEST WHETHER EXIST
-    let it: HashSet.Iterator<Key> = this.find(key);
-    if (!it.equals(this.end())) return new Pair(it, false);
+    const hash: number = this.buckets_.hash_function()(key);
+    const found: HashSet.Iterator<Key> | undefined = this.buckets_.find(
+      key,
+      hash,
+    );
+    if (found !== undefined) return new Pair(found, false);
 
     // INSERT
     this.data_.push(key);
-    it = it.prev();
+    const it: HashSet.Iterator<Key> = this.data_.end().prev();
+    this.buckets_.prepare(it, hash);
 
     // POST-PROCESS
     this._Handle_insert(it, it.next());
@@ -366,14 +370,23 @@ export class HashSet<Key>
     key: Key,
   ): HashSet.Iterator<Key> {
     // FIND DUPLICATED KEY
-    let it: HashSet.Iterator<Key> = this.find(key);
-    if (it.equals(this.end())) {
-      // INSERT
-      it = this.data_.insert(BucketIterator.base(hint), key);
+    const hash: number = this.buckets_.hash_function()(key);
+    const found: HashSet.Iterator<Key> | undefined = this.buckets_.find(
+      key,
+      hash,
+    );
+    if (found !== undefined) return found;
 
-      // POST-PROCESS
-      this._Handle_insert(it, it.next());
-    }
+    // INSERT
+    const it: HashSet.Iterator<Key> = this.data_.insert(
+      BucketIterator.base(hint),
+      key,
+    );
+    this.buckets_.prepare(it, hash);
+
+    // POST-PROCESS
+    this._Handle_insert(it, it.next());
+
     return it;
   }
 
@@ -383,9 +396,6 @@ export class HashSet<Key>
   /**
    * Add the elements of `[first, last)` to the buckets.
    *
-   * When the hash function throws, the elements not yet added are erased from
-   * the storage and the exception propagates.
-   *
    * @param first Start of the range.
    * @param last End of the range.
    */
@@ -393,14 +403,8 @@ export class HashSet<Key>
     first: HashSet.Iterator<Key>,
     last: HashSet.Iterator<Key>,
   ): void {
-    try {
-      for (; !first.equals(last); first = first.next())
-        this.buckets_.insert(first);
-    } catch (error) {
-      // Unindexed elements from this point onward still reside in the list.
-      this.data_.erase(first, last);
-      throw error;
-    }
+    for (; !first.equals(last); first = first.next())
+      this.buckets_.insert(first);
   }
 
   /**
@@ -413,9 +417,8 @@ export class HashSet<Key>
     first: HashSet.Iterator<Key>,
     last: HashSet.Iterator<Key>,
   ): void {
-    const erased: Array<HashSet.Iterator<Key>> = [];
-    for (; !first.equals(last); first = first.next()) erased.push(first);
-    this.buckets_.erase(erased);
+    for (; !first.equals(last); first = first.next())
+      this.buckets_.erase(first);
   }
 }
 
