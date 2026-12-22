@@ -1,7 +1,30 @@
 import ttsc from "@ttsc/unplugin/rolldown";
+import { readFileSync } from "node:fs";
 import path from "node:path";
-import type { RolldownOptions } from "rolldown";
+import type { Plugin, RolldownOptions } from "rolldown";
 import { globSync } from "tinyglobby";
+
+// TypeScript reads `lib/index.d.ts` as the declaration of a CommonJS module,
+// whose default import is `module.exports`. The ES module entry has its own
+// declaration, the source of `src/index.ts` with the file extension that ES
+// module resolution requires. It re-exports the CommonJS declarations, so both
+// formats share every type. An `import *` of them would add a `default` member
+// that the ES module does not have, so it imports them by `require`.
+const declaration: Plugin = {
+  name: "esm-declaration",
+  generateBundle() {
+    this.emitFile({
+      type: "asset",
+      fileName: "index.d.mts",
+      source: readFileSync("./src/index.ts", "utf8")
+        .replace(
+          `import * as std from "./module"`,
+          `import std = require("./module.js")`,
+        )
+        .replace(`export * from "./module"`, `export * from "./module.js"`),
+    });
+  },
+};
 
 // `ttsc` type-checks and lints the source, and emits the CommonJS build and
 // the declarations. Rolldown feeds the same TypeScript sources through
@@ -26,7 +49,7 @@ const config: RolldownOptions = {
     preserveModules: true,
     preserveModulesRoot: "src",
   },
-  plugins: [ttsc()],
+  plugins: [ttsc(), declaration],
 };
 
 export default config;
