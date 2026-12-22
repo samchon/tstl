@@ -56,7 +56,7 @@ export function beta(x: number, y: number): number {
   // MAGNITUDES, AND LOSES ABOUT AS MANY UNITS IN THE LAST PLACE
   const least: number = Math.min(Math.abs(x), Math.abs(y), Math.abs(z));
   if (
-    _Subnormal_loss(direct, [gx, gy, product, gz]) <=
+    _Subnormal_loss(direct, [gx, gy, product, gz]) <
     MathUtil.ULP * (1 + least)
   )
     return direct;
@@ -64,8 +64,7 @@ export function beta(x: number, y: number): number {
   else if (x === 0) return _Regular(y) ? 1 / x : NaN;
   else if (y === 0) return _Regular(x) ? 1 / y : NaN;
   // B(x, y) VANISHES AS x + y GROWS
-  else if (x > 0 && y > 0)
-    return z === Infinity ? 0 : _Beta_positive(x, y);
+  else if (x > 0 && y > 0) return z === Infinity ? 0 : _Beta_positive(x, y);
   // AT A POLE OF Γ(x) OR Γ(y), THE LIMIT HAS NO SINGLE SIGN, OR NONE AT ALL
   // WHERE Γ(x + y) HAS A POLE TOO. AN INFINITE OR NaN ARGUMENT ENDS HERE
   else if (!(_Regular(x) && _Regular(y))) return NaN;
