@@ -12,21 +12,12 @@ pnpm add tstl
 [![FOSSA Status](https://app.fossa.io/api/projects/git%2Bgithub.com%2Fsamchon%2Ftstl.svg?type=shield)](https://app.fossa.io/projects/git%2Bgithub.com%2Fsamchon%2Ftstl?ref=badge_shield)
 [![Chat on Gitter](https://badges.gitter.im/samchon/tstl.svg)](https://gitter.im/samchon/tstl?utm_source=badge&utm_medium=badge&utm_campaign=pr-badge&utm_content=badge)
 
-Implementation of STL (Standard Template Library) in TypeScript.
-  - Containers
-  - Iterators
-  - Algorithms
-  - Functors
-
-**TSTL** is an open-source project providing features of STL, migrated from *C++* to *TypeScript*. You can enjoy the STL's own specific *containers*, *algorithms* and *functors* in the JavaScript. If TypeScript, you also can take advantage of type restrictions and generic programming with the TypeScript.
-
-Below components are list of provided objects in the **TSTL**. If you want to know more about the **TSTL**, then please read the [**Guide Documents**](https://github.com/samchon/tstl/wiki).
-
-
-
+TSTL implements the containers, iterators, algorithms, functors and threading primitives of the C++ standard library in TypeScript. The names, signatures and complexities follow the C++ standard, with methods in `snake_case` and classes in `PascalCase`. See the [guide documents](https://github.com/samchon/tstl/wiki).
 
 ## Features
+
 ### Containers
+
   - **Linear Containers**
     - [Vector](https://github.com/samchon/tstl/blob/master/src/container/Vector.ts)
     - [Deque](https://github.com/samchon/tstl/blob/master/src/container/Deque.ts)
@@ -39,7 +30,7 @@ Below components are list of provided objects in the **TSTL**. If you want to kn
       - [TreeMultiSet](https://github.com/samchon/tstl/blob/master/src/container/TreeMultiSet.ts)
       - [TreeMap](https://github.com/samchon/tstl/blob/master/src/container/TreeMap.ts)
       - [TreeMultiMap](https://github.com/samchon/tstl/blob/master/src/container/TreeMultiMap.ts)
-    - *Hash-buckets based Container*
+    - *Hash-buckets based Containers*
       - [HashSet](https://github.com/samchon/tstl/blob/master/src/container/HashSet.ts)
       - [HashMultiSet](https://github.com/samchon/tstl/blob/master/src/container/HashMultiSet.ts)
       - [HashMap](https://github.com/samchon/tstl/blob/master/src/container/HashMap.ts)
@@ -49,88 +40,75 @@ Below components are list of provided objects in the **TSTL**. If you want to kn
       - [Queue](https://github.com/samchon/tstl/blob/master/src/container/Queue.ts)
       - [Stack](https://github.com/samchon/tstl/blob/master/src/container/Stack.ts)
       - [PriorityQueue](https://github.com/samchon/tstl/blob/master/src/container/PriorityQueue.ts)
-    - Associative Adaptors
+    - *Associative Adaptors*
       - (experimental) [FlatSet](https://github.com/samchon/tstl/blob/master/src/experimental/container/FlatSet.ts)
       - (experimental) [FlatMultiSet](https://github.com/samchon/tstl/blob/master/src/experimental/container/FlatMultiSet.ts)
       - (experimental) [FlatMap](https://github.com/samchon/tstl/blob/master/src/experimental/container/FlatMap.ts)
       - (experimental) [FlatMultiMap](https://github.com/samchon/tstl/blob/master/src/experimental/container/FlatMultiMap.ts)
 
 ### Algorithms
-- [`<algorithm>`](http://www.cplusplus.com/reference/algorithm/)
-    - [source](https://github.com/samchon/tstl/tree/master/src/algorithm), one file per algorithm: iterations, modifiers, partitions, sortings, binary searches, merge and set operations, heaps and mathematics
 
-### Functors
-  - [`<exception>`](http://www.cplusplus.com/reference/exception/)
-    - [Exception](https://github.com/samchon/tstl/blob/master/src/exception/Exception.ts)
-      - [LogicError](https://github.com/samchon/tstl/blob/master/src/exception/LogicError.ts)
-      - [RuntimeError](https://github.com/samchon/tstl/blob/master/src/exception/RuntimeError.ts)
-  - [`<functional>`](http://www.cplusplus.com/reference/functional/)
-    - [IComparable](https://github.com/samchon/tstl/blob/master/src/functional/IComparable.ts)
-    - [IPointer](https://github.com/samchon/tstl/blob/master/src/functional/IPointer.ts)
-  - [`<utility>`](http://www.cplusplus.com/reference/utility/)
-    - [Pair](https://github.com/samchon/tstl/blob/master/src/utility/Pair.ts)
-  - [`<numeric>`](https://eel.is/c++draft/numeric.ops)
-    - [IComputable](https://github.com/samchon/tstl/blob/master/src/numeric/IComputable.ts)
-    - [operations](https://github.com/samchon/tstl/tree/master/src/numeric)
-    - [special math](https://eel.is/c++draft/sf.cmath)
-  - [`<thread>`](https://github.com/samchon/tstl/tree/master/src/thread)
-    - [ConditionVariable](https://github.com/samchon/tstl/blob/master/src/thread/ConditionVariable.ts)
-    - [Mutex](https://github.com/samchon/tstl/blob/master/src/thread/Mutex.ts) & [TimedMutex](https://github.com/samchon/tstl/blob/master/src/thread/TimedMutex.ts)
-    - [SharedMutex](https://github.com/samchon/tstl/blob/master/src/thread/SharedMutex.ts) & [SharedTimedMutex](https://github.com/samchon/tstl/blob/master/src/thread/SharedTimedMutex.ts)
-    - [Semaphore](https://github.com/samchon/tstl/blob/master/src/thread/Semaphore.ts)
-    - [Latch](https://github.com/samchon/tstl/blob/master/src/thread/Latch.ts)
-    - [Barrier](https://github.com/samchon/tstl/blob/master/src/thread/Barrier.ts)
+  - [`<algorithm>`](https://eel.is/c++draft/algorithms): [one file per algorithm](https://github.com/samchon/tstl/tree/master/src/algorithm)
+  - [`<numeric>`](https://eel.is/c++draft/numeric.ops): [folds, scans, `gcd` and `lcm`](https://github.com/samchon/tstl/tree/master/src/numeric)
+  - [Special functions](https://eel.is/c++draft/sf.cmath): [Bessel, elliptic, gamma, zeta and others](https://github.com/samchon/tstl/tree/master/src/numeric/special_math)
+  - [`std.ranges`](https://github.com/samchon/tstl/tree/master/src/ranges): the algorithms over a whole array or container
 
+### Iterators
 
+  - [`<iterator>`](https://eel.is/c++draft/iterators): [iterator interfaces, insert iterators and range access](https://github.com/samchon/tstl/tree/master/src/iterator)
 
+### Functors and utilities
 
-## Installation
-### NPM Module
-Installing **TSTL** in *NodeJS* is very easy. Just install with the `npm`
+  - [`<functional>`](https://eel.is/c++draft/function.objects): [comparisons, logical and bitwise operations, `hash`](https://github.com/samchon/tstl/tree/master/src/functional)
+    - [IComparable](https://github.com/samchon/tstl/blob/master/src/functional/IComparable.ts), which gives a class its own equality, order and hash
+    - [IComputable](https://github.com/samchon/tstl/blob/master/src/numeric/IComputable.ts), which gives a class its own arithmetic
+  - [`<utility>`](https://eel.is/c++draft/utility): [Pair](https://github.com/samchon/tstl/blob/master/src/utility/Pair.ts)
+  - [`<exception>`](https://eel.is/c++draft/std.exceptions) and [`<system_error>`](https://eel.is/c++draft/syserr): [Exception](https://github.com/samchon/tstl/blob/master/src/exception/Exception.ts) and [its subclasses](https://github.com/samchon/tstl/tree/master/src/exception)
 
-```powershell
-pnpm add tstl
-```
+### Threads
 
-### Usage
-``` typescript
+These block an asynchronous function through a `Promise`, not the thread that runs it.
+
+  - [ConditionVariable](https://github.com/samchon/tstl/blob/master/src/thread/ConditionVariable.ts)
+  - [Mutex](https://github.com/samchon/tstl/blob/master/src/thread/Mutex.ts) and [TimedMutex](https://github.com/samchon/tstl/blob/master/src/thread/TimedMutex.ts)
+  - [SharedMutex](https://github.com/samchon/tstl/blob/master/src/thread/SharedMutex.ts) and [SharedTimedMutex](https://github.com/samchon/tstl/blob/master/src/thread/SharedTimedMutex.ts)
+  - [UniqueLock](https://github.com/samchon/tstl/blob/master/src/thread/UniqueLock.ts) and [SharedLock](https://github.com/samchon/tstl/blob/master/src/thread/SharedLock.ts)
+  - [Semaphore](https://github.com/samchon/tstl/blob/master/src/thread/Semaphore.ts), [Latch](https://github.com/samchon/tstl/blob/master/src/thread/Latch.ts) and [Barrier](https://github.com/samchon/tstl/blob/master/src/thread/Barrier.ts)
+  - [Singleton](https://github.com/samchon/tstl/blob/master/src/thread/Singleton.ts) and its variants, which C++ does not have
+
+## Usage
+
+```typescript
 import std from "tstl";
 
-function main(): void
-{
-    const map: std.TreeMap<number, string> = new std.TreeMap();
+const map: std.TreeMap<number, string> = new std.TreeMap();
 
-    map.emplace(1, "First");
-    map.emplace(4, "Fourth");
-    map.emplace(5, "Fifth");
-    map.set(9, "Ninth");
+map.emplace(1, "First");
+map.emplace(4, "Fourth");
+map.emplace(5, "Fifth");
+map.set(9, "Ninth");
 
-    for (const it of map)
-        console.log(it.first, it.second);
+for (const it of map) console.log(it.first, it.second);
 
-    const it: std.TreeMap.Iterator<number, string> = map.lower_bound(3);
-    console.log(`lower bound of 3 is: ${it.first}, ${it.second}`);
-}
-main();
+const it: std.TreeMap.Iterator<number, string> = map.lower_bound(3);
+console.log(`lower bound of 3 is: ${it.first}, ${it.second}`);
 ```
 
+Algorithms take iterators, and accept an array through `std.begin()` and `std.end()`, or as a whole in `std.ranges`:
 
+```typescript
+const values: number[] = [3, 1, 2];
 
+std.sort(std.begin(values), std.end(values));
+std.ranges.sort(values, std.greater);
+```
 
 ## Development
 
-Use the pnpm version pinned in the root manifest. The repository root is the
-published library, and each unit suite sits beside its source in `src`.
-
-```powershell
-pnpm install --frozen-lockfile
-pnpm build
-pnpm test
-```
-
-See the [contribution guide](https://github.com/samchon/tstl/blob/master/CONTRIBUTING.md) for development commands and the release workflow.
+See the [contribution guide](https://github.com/samchon/tstl/blob/master/CONTRIBUTING.md) for the development commands and the release workflow.
 
 ## Appendix
+
   - **Repositories**
     - [GitHub Repository](https://github.com/samchon/tstl)
     - [NPM Repository](https://www.npmjs.com/package/tstl)

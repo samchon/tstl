@@ -1,14 +1,16 @@
 ---
 name: Feature request
-about: Suggest an idea for this project
-
+about: Suggest an addition or an improvement
 ---
 
-## Feature Request
-Thanks for your suggestion. Feel free to just state your idea. Writing the issue, it would better to filling the below items:
+### Problem
 
-  - A description of the problem you're trying to solve.
-  - An overview of the suggested solution.
-  - Examples of how the suggestion whould work in various places.
-    - Code examples showing the expected behavior.
-  - If relevant, precedent in C++/STL can be useful for establishing context and expected behavior.
+### Proposed API
+
+```typescript
+import std from "tstl";
+```
+
+### C++ counterpart
+
+<!-- Link the standard or a reference, when there is one. -->
