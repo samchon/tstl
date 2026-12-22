@@ -63,3 +63,26 @@ void test("tells a derived set which keys are equivalent", () => {
   assert.equal(set.equivalent(1, 2), false);
   assert.equal(set.equivalent(2, 1), false);
 });
+
+void test("merges a sorted run beside its elements within two comparisons each", () => {
+  const length: number = 1_000;
+  for (const offset of [-length, length]) {
+    let comparisons: number = 0;
+    const comp = (x: number, y: number): boolean => {
+      ++comparisons;
+      return x < y;
+    };
+    const target: TreeSet<number> = new TreeSet(comp);
+    const source: TreeSet<number> = new TreeSet();
+    for (let i: number = 0; i < length; ++i) {
+      target.insert(i);
+      source.insert(i + offset);
+    }
+
+    comparisons = 0;
+    target.merge(source);
+    assert.ok(comparisons <= 2.1 * length, `${offset}: ${comparisons}`);
+    assert.equal(target.size(), 2 * length);
+    assert.ok(source.empty());
+  }
+});

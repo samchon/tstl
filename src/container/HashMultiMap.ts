@@ -166,6 +166,30 @@ export class HashMultiMap<Key, T>
     [this.buckets_, obj.buckets_] = [obj.buckets_, this.buckets_];
   }
 
+  /**
+   * Relink every node of `source` into this multimap.
+   *
+   * @param source Multimap whose entries are transferred.
+   *
+   * @internal
+   */
+  public merge(source: HashMultiMap<Key, T>): void {
+    // RELINKING ITS OWN NODES WOULD NEVER END ITS TRAVERSAL
+    if (source === this) return;
+
+    let it: HashMultiMap.Iterator<Key, T> = source.begin();
+    while (!it.equals(source.end())) {
+      const node: HashMultiMap.Iterator<Key, T> = it;
+      it = it.next();
+
+      const hash: number = this.buckets_.hash_function()(node.first);
+      source.erase(node);
+      this.data_._Adopt(this.data_.end(), node);
+      this.buckets_.prepare(node, hash);
+      this._Handle_insert(node, node.next());
+    }
+  }
+
   /* =========================================================
         ACCESSORS
             - MEMBER

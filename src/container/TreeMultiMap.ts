@@ -9,6 +9,7 @@ import { MapElementList } from "../internal/container/associative/MapElementList
 import { MultiTreeMap } from "../internal/container/associative/MultiTreeMap";
 import { _Associative_arguments } from "../internal/container/associative/_Associative_arguments";
 import { _Construct_tree } from "../internal/container/associative/_Construct_tree";
+import { _Place_multi } from "../internal/container/associative/_Place_multi";
 import { Comparator } from "../internal/functional/Comparator";
 import { KeyTree } from "../internal/tree/KeyTree";
 import { IForwardIterator } from "../iterator/IForwardIterator";
@@ -134,6 +135,32 @@ export class TreeMultiMap<Key, T> extends MultiTreeMap<
 
     // SWAP RB-TREE
     [this.tree_, obj.tree_] = [obj.tree_, this.tree_];
+  }
+
+  /**
+   * Relink every node of `source` into this multimap.
+   *
+   * @param source Multimap whose entries are transferred.
+   *
+   * @internal
+   */
+  public merge(source: TreeMultiMap<Key, T>): void {
+    // RELINKING ITS OWN NODES WOULD NEVER END ITS TRAVERSAL
+    if (source === this) return;
+
+    let it: TreeMultiMap.Iterator<Key, T> = source.begin();
+    while (!it.equals(source.end())) {
+      const node: TreeMultiMap.Iterator<Key, T> = it;
+      it = it.next();
+
+      const pos: TreeMultiMap.Iterator<Key, T> = _Place_multi<
+        Key,
+        TreeMultiMap.Iterator<Key, T>
+      >(this, (elem) => elem.first, node.first, this.end());
+      source.erase(node);
+      this.data_._Adopt(pos, node);
+      this._Handle_insert(node, node.next());
+    }
   }
 
   /* ---------------------------------------------------------

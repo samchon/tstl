@@ -179,13 +179,12 @@ export abstract class MultiMap<
   /**
    * Transfer every entry of `source` into this map.
    *
-   * Merging this map into itself does nothing. Otherwise, this map inserts
-   * each entry as `emplace()` does and clears `source`, so iterators to the
-   * transferred entries become invalid. C++ `multimap` relinks the nodes
-   * instead, so those iterators refer into this map. C++
-   * `unordered_multimap` also relinks them, but invalidates those iterators,
-   * and C++ `flat_multimap` has no `merge()`. Costs one insertion per entry of
-   * `source`.
+   * Merging this map into itself does nothing. A tree or hash map takes over the
+   * nodes, so iterators to the entries stay valid and then belong to this
+   * map; C++ `unordered_multimap` invalidates them. A flat map copies the
+   * entries and clears `source`, and C++ `flat_multimap` has no `merge()`. An
+   * entry goes after those with an equivalent key in a tree or flat map, and
+   * last in a hash map. Costs one insertion per entry of `source`.
    *
    * @param source Map whose entries are transferred.
    */

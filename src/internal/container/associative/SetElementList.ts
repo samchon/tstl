@@ -95,6 +95,22 @@ export class SetElementList<
     [x.associative_, y.associative_] = [y.associative_, x.associative_];
   }
 
+  /**
+   * Link a node before `position`, after its list erased it.
+   *
+   * @param position Position to insert before, in this list.
+   * @param node Erased node.
+   *
+   * @internal
+   */
+  public _Adopt(
+    position: SetElementList.Iterator<Key, Unique, Source>,
+    node: SetElementList.Iterator<Key, Unique, Source>,
+  ): void {
+    SetElementList.Iterator._Set_list(node, this);
+    super._Adopt(position, node);
+  }
+
   /* ---------------------------------------------------------
         ACCESSORS
     --------------------------------------------------------- */
@@ -208,6 +224,31 @@ export namespace SetElementList {
       val: Key,
     ): Iterator<Key, Unique, Source> {
       return new Iterator(list, prev, next, val);
+    }
+
+    /**
+     * Change the list that holds a node.
+     *
+     * @param it Node to change.
+     * @param list List that holds it from now on.
+     *
+     * @internal
+     */
+    public static _Set_list<
+      Key,
+      Unique extends boolean,
+      Source extends SetContainer<
+        Key,
+        Unique,
+        Source,
+        Iterator<Key, Unique, Source>,
+        ReverseIterator<Key, Unique, Source>
+      >,
+    >(
+      it: Iterator<Key, Unique, Source>,
+      list: SetElementList<Key, Unique, Source>,
+    ): void {
+      it.source_ = list;
     }
 
     /**
