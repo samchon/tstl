@@ -76,8 +76,8 @@ jobs:
           import std from "tstl";
           export const v: std.Vector<number> = new std.Vector([3, 1, 2]);
           '@ | Set-Content "$root/c.ts"
-          node_modules/.bin/tsc --noEmit --strict --target es2022 --module nodenext "$root/a.mts" "$root/b.cts"
+          node_modules/.bin/tsc --ignoreConfig --noEmit --strict --target es2022 --module nodenext "$root/a.mts" "$root/b.cts"
           if ($LASTEXITCODE -ne 0) { throw "nodenext" }
-          node_modules/.bin/tsc --noEmit --strict --target es2022 --module esnext --moduleResolution bundler "$root/c.ts"
+          node_modules/.bin/tsc --ignoreConfig --noEmit --strict --target es2022 --module esnext --moduleResolution bundler "$root/c.ts"
           if ($LASTEXITCODE -ne 0) { throw "bundler" }
           Write-Output "types verified"
