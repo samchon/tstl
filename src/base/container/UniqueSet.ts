@@ -97,7 +97,7 @@ export abstract class UniqueSet<
    * Inserts each element as `insert(key)` does, skipping each key equivalent
    * to one already present. For `M` elements, a tree set takes constant time
    * for each one that belongs at the end, and a flat set takes
-   * `O(N + M log(N + M))` time, where C++ `flat_set` takes `O(N + M log M)`.
+   * `O(N + M log M)` time.
    *
    * @param first Start of the range.
    * @param last End of the range.

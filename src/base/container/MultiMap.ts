@@ -112,8 +112,7 @@ export abstract class MultiMap<
    * Inserts each entry in order as `emplace()` does. As in C++, `[first, last)`
    * must not lie in this map: a tree multimap can then loop forever. For `M`
    * entries, a tree map takes constant time for each one that belongs at the
-   * end, and a flat map takes `O(N + M log(N + M))` time, where C++
-   * `flat_multimap` takes `O(N + M log M)`.
+   * end, and a flat map takes `O(N + M log M)` time.
    *
    * @param first Start of the range.
    * @param last End of the range.
