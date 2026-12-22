@@ -47,10 +47,14 @@ export function assoc_laguerre(n: number, m: number, x: number): number {
   // OF THEM, THE INFINITE ONE INCLUDED, IS OUT OF REACH
   else if (n > MathUtil.MAX_ITERATIONS) return NaN;
 
+  // m - x OVERFLOWS ONLY FOR x < 0, WHERE EVERY TERM OF L_n^m(x) IS POSITIVE
+  const second: number = 1 + m - x;
+  if (second === Infinity) return Infinity;
+
   // (k + 1) L_(k+1) = (2k + 1 + m - x) L_k - (k + m) L_(k-1)
   return _Recurrence(
     1,
-    1 + m - x,
+    second,
     n,
     (k: number, current: number, previous: number): number =>
       ((2 * k + 1 + m - x) * current - (k + m) * previous) / (k + 1),

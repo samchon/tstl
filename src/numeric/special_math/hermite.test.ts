@@ -20,6 +20,10 @@ void test("overflows to Infinity of the true sign", () => {
   // HALF A PERIOD AWAY
   assert.equal(hermite(20_000, 0.5), Infinity);
   assert.equal(hermite(20_000, 0.5 + Math.PI / 200), -Infinity);
+  // 2x ITSELF OVERFLOWS
+  assert.equal(hermite(0, 1e308), 1);
+  assert.equal(hermite(2, 1e308), Infinity);
+  assert.equal(hermite(3, -1e308), -Infinity);
 });
 
 void test("tends to (2x)^n at an infinite argument", () => {

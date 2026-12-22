@@ -9,7 +9,9 @@ The following files port code from [Boost.Math](https://github.com/boostorg/math
 | TSTL file | Boost.Math source | Copyright notices |
 | --- | --- | --- |
 | `src/numeric/special_math/tgamma.ts` | `include/boost/math/special_functions/gamma.hpp` | Copyright John Maddock 2006-7, 2013-20. Copyright Paul A. Bristow 2007, 2013-14. Copyright Nikhar Agrawal 2013-14. Copyright Christopher Kormanyos 2013-14, 2020, 2024. Copyright Matt Borland 2024. |
-| | `include/boost/math/special_functions/lanczos.hpp` | (C) Copyright John Maddock 2006. |
+| `src/numeric/special_math/beta.ts` | `include/boost/math/special_functions/beta.hpp` | (C) Copyright John Maddock 2006. (C) Copyright Matt Borland 2024. |
+| `src/numeric/special_math/expint.ts` | `include/boost/math/special_functions/expint.hpp` | Copyright John Maddock 2007. Copyright Matt Borland 2024. |
+| `src/internal/numeric/Lanczos.ts` | `include/boost/math/special_functions/lanczos.hpp` | (C) Copyright John Maddock 2006. |
 | `src/numeric/special_math/lgamma.ts` | `include/boost/math/special_functions/gamma.hpp` | The `gamma.hpp` notices of `tgamma.ts`. |
 | `src/internal/numeric/_Tgamma1pm1.ts` | `include/boost/math/special_functions/gamma.hpp` | The `gamma.hpp` notices of `tgamma.ts`. |
 | `src/internal/numeric/_Lgamma_small.ts` | `include/boost/math/special_functions/detail/lgamma_small.hpp` | (C) Copyright John Maddock 2006. (C) Copyright Matt Borland 2024. |
