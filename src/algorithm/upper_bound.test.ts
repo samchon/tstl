@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
 
+import { ForwardProbe } from "../internal/test/ForwardProbe";
+import { SeededRandom } from "../internal/test/SeededRandom";
 import { begin } from "../iterator/begin";
 import { end } from "../iterator/end";
 import * as ranges from "../ranges/algorithm/upper_bound";
@@ -28,4 +30,31 @@ void test("returns the first element greater than the value in log time", () => 
     (x: number, y: number) => (++comparisons, x < y),
   );
   assert.ok(comparisons <= 11, String(comparisons));
+});
+
+void test("matches a linear scan of every length and key", () => {
+  const random: SeededRandom = new SeededRandom(1);
+  for (let length: number = 0; length <= 40; ++length) {
+    const values: number[] = random
+      .integers(length, 0, 9)
+      .sort((x, y) => x - y);
+    for (let key: number = -1; key <= 10; ++key) {
+      const expected: number = values.filter((value) => value <= key).length;
+      let comparisons: number = 0;
+      assert.equal(
+        upper_bound(
+          new ForwardProbe(values, 0),
+          new ForwardProbe(values, length),
+          key,
+          (x, y) => (++comparisons, x < y),
+        ).position,
+        expected,
+      );
+      assert.ok(comparisons <= Math.ceil(Math.log2(length + 1)));
+      assert.equal(
+        upper_bound(begin(values), end(values), key).index(),
+        expected,
+      );
+    }
+  }
 });

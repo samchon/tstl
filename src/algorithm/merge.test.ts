@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
 
+import { exercise_sorted_ranges } from "../internal/test/exercise_sorted_ranges";
 import { begin } from "../iterator/begin";
 import { end } from "../iterator/end";
 import * as ranges from "../ranges/algorithm/merge";
@@ -30,4 +31,12 @@ void test("merges sorted ranges, taking ties from the first range first", () => 
   assert.deepEqual(numbers, [1, 2, 3]);
   assert.equal(ranges.merge([5, 6], [1], begin(numbers)).index(), 3);
   assert.deepEqual(numbers, [1, 5, 6]);
+});
+
+void test("merges random ranges stably within N - 1 comparisons", () => {
+  exercise_sorted_ranges({
+    operate: merge,
+    select: (x, y) => [...x, ...y],
+    comparisons: (length) => length - 1,
+  });
 });

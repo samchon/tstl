@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
 
+import { exercise_sorted_ranges } from "../internal/test/exercise_sorted_ranges";
 import { begin } from "../iterator/begin";
 import { end } from "../iterator/end";
 import * as ranges from "../ranges/algorithm/set_difference";
@@ -27,4 +28,12 @@ void test("keeps the elements of the first range the second lacks", () => {
     1,
   );
   assert.equal(output[0], 1);
+});
+
+void test("drops the first elements of each common key within 2N - 1 comparisons", () => {
+  exercise_sorted_ranges({
+    operate: set_difference,
+    select: (x, y) => x.slice(y.length),
+    comparisons: (length) => 2 * length - 1,
+  });
 });
