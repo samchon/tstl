@@ -36,3 +36,8 @@ void test("diverges at a unit characteristic and rejects one beyond", () => {
   assert.equal(comp_ellint_3(0.5, 1), Infinity);
   assert.throws(() => comp_ellint_3(0.5, 1.5), InvalidArgument);
 });
+
+void test("diverges at a unit modulus for every characteristic", () => {
+  for (const n of [-3, -1, -0.5, 0, 0.5, 1])
+    assert.equal(comp_ellint_3(1, n), Infinity, `Π(${n}, 1)`);
+});

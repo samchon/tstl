@@ -17,13 +17,11 @@ import { _Ellint_post_process } from "../../internal/numeric/_Ellint_post_proces
  * `2m Π(v, k) + Π(v; r, k)`, where the complete integral `Π(v, k)` is its
  * Cauchy principal value for `v > 1`.
  *
- * For arguments the call accepts, the result is `NaN` instead of an infinity
- * where the integral diverges: at `|k| = 1` and `|phi| >= π/2` when
- * `-1 <= v <= 0` or `v > 1`, and at `|k| = 1` or `v = 1` for a positive `phi`
- * whose computed `r` is exactly `-π/2`, as for `phi = 3π/2`. At
- * `v = 1 / sin²(phi)`, where the integral diverges too, the result depends on
- * rounding: it is `5.94` for `k = 0.5` and `phi = 0.3`, and other amplitudes
- * give `±Infinity` or another finite value of either sign.
+ * The integral diverges at `|k| = 1` or `v = 1` from `|phi| = π/2` on, and at
+ * `v = 1 / sin²(phi)`, computed from the given `phi`. The result is then an
+ * infinity with the sign of `phi`, or with that of `r` for `v > 1` past
+ * `|phi| = π/2`. At `|k| = 1` and `v > 1` past `|phi| = π/2`, the principal
+ * value diverges to the infinity of the opposite sign.
  *
  * Where C++ reports a domain error, for `|k| > 1`, TSTL throws. TSTL also
  * throws for `v > 1 / sin²(phi)`, computed from the given `phi`; C++ states no
@@ -51,6 +49,13 @@ export function ellint_3(k: number, v: number, phi: number): number {
     // AN EMPTY RANGE INTEGRATES TO ZERO, ALSO FOR AN INFINITE v, WHERE
     // v sin² WOULD BE NaN. A NaN k OR v FAILS THE BOUNDS
     if (sin === 0) return Math.abs(k) <= 1 && v <= Infinity ? sin : NaN;
+    // AT |k| = 1 THE INTEGRAND GROWS AS 1 / ((1 - v) cos θ) UP TO π/2
+    if (Math.abs(k) === 1 && cos === 0 && !Number.isNaN(v))
+      return v > 1 ? -Infinity : Infinity;
+    // THE AMPLITUDE LIES AT THE POLE, WHICH ROUNDING WOULD MISS. AT v = 1 THE
+    // POLE IS π/2 ITSELF, WHERE 1 - v sin² IS EXACTLY ZERO
+    if (v > 1 && v === predicator && cos !== 0 && !Number.isNaN(k))
+      return sin * Infinity;
     // THE VALIDATION LEAVES 1 - v sin² < 0 ONLY TO THE COMPLETE INTEGRAL
     return 1 - v * sin * sin < 0
       ? _Complete_principal_value(k, v)

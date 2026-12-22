@@ -13,9 +13,8 @@ import { _Bessel_ik } from "../../internal/numeric/_Bessel_ik";
 /**
  * Evaluate the modified cylindrical Bessel function of the second kind `K_n`.
  *
- * Ports Boost.Math's `bessel_ik`: the first terms of the asymptotic expansion
- * for `x` large beside `n`, and otherwise Temme's series up to `x = 2` or
- * Steed's continued fraction above it, with a recurrence over the order.
+ * Ports Boost.Math's `bessel_ik`: Temme's series up to `x = 2` or Steed's
+ * continued fraction above it, with a recurrence over the order.
  * Where `e^(-x)` leaves the range of a double, the evaluation carries
  * `e^x K_n(x)` scaled by powers of two. A negative `n` uses `K_n = K_(-n)`.
  * TSTL throws for `x <= 0`: C++ reports a domain error for `x < 0` and accepts

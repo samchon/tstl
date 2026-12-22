@@ -15,6 +15,7 @@
 // The full license text is in THIRD_PARTY_NOTICES.md.
 import { lgamma } from "../../numeric/special_math/lgamma";
 import { tgamma } from "../../numeric/special_math/tgamma";
+import { BesselSeries } from "./BesselSeries";
 import { MathUtil } from "./MathUtil";
 import { _Log_gamma } from "./_Log_gamma";
 
@@ -39,7 +40,7 @@ export namespace BesselJySeries {
   export function bessel_j_small_z_series(v: number, x: number): number {
     const prefix: number = bessel_series_prefix(v, x);
     if (prefix === 0) return prefix;
-    return prefix * _Sum(x, v);
+    return prefix * BesselSeries.sum(v, x, -1);
   }
 
   /**
@@ -68,9 +69,11 @@ export namespace BesselJySeries {
    * Evaluate `Y_v(x)` by its power series as `x` tends to zero.
    *
    * Takes `Y_v = -(Γ(v) / π) (x/2)^-v Σ_a - (Γ(-v) cos(vπ) / π) (x/2)^v Σ_b`,
-   * which cancels nothing while the second part stays below the first by the
-   * machine epsilon. The caller ensures that it does and that `v` is not an
-   * integer.
+   * where `(x/2)^2v / v^v` stays below the machine epsilon. The caller ensures
+   * that it does and that `v` is not an integer. Near an integer order,
+   * `Γ(-v)` and the term of `Σ_a` past the least denominator both grow large
+   * and cancel each other, but stay below the first part. Boost stops `Σ_a`
+   * before that term, which costs up to 12 digits.
    *
    * @param v Order, positive and not an integer.
    * @param x Argument, positive.
@@ -107,14 +110,14 @@ export namespace BesselJySeries {
       }
       prefix = -Math.exp(prefix);
     }
-    let result: number = prefix * _Sum(x, -v);
+    let result: number = prefix * BesselSeries.sum(-v, x, -1);
 
     if (!need_logs) prefix = (tgamma(-v) * MathUtil.cos_pi(v) * p) / Math.PI;
     else {
       const [log, sign]: [number, number] = _Log_gamma(-v);
       prefix = (Math.exp(log + p) * sign) / Math.PI;
     }
-    result -= scale * prefix * _Sum(x, v);
+    result -= scale * prefix * BesselSeries.sum(v, x, -1);
     return [result, scale];
   }
 
@@ -155,35 +158,6 @@ export namespace BesselJySeries {
     }
     return [result / p, scale];
   }
-
-  /**
-   * Sum `Σ (-x²/4)^k / (k! (1 + a)(2 + a)...(k + a))` until a term falls
-   * below the machine epsilon times the sum.
-   *
-   * @param x Argument.
-   * @param a Shift of the denominators: `v` for `J_v`, `-v` for `Y_v`.
-   */
-  function _Sum(x: number, a: number): number {
-    const half: number = x / 2;
-    const mult: number = half * -half;
-    let term: number = 1;
-    let result: number = 0;
-    let next: number;
-    let k: number = 0;
-    let counter: number = MathUtil.MAX_ITERATIONS;
-    do {
-      next = term;
-      ++k;
-      term *= mult / (k * (k + a));
-      result += next;
-    } while (Math.abs(EPSILON * result) < Math.abs(next) && --counter > 0);
-    return result;
-  }
-
-  /**
-   * Machine epsilon, the tolerance of the series.
-   */
-  const EPSILON: number = Number.EPSILON;
 
   /**
    * Euler-Mascheroni constant `γ`.

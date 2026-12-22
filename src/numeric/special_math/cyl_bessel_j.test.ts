@@ -329,6 +329,17 @@ void test("keeps the power and gamma in the series while gamma is finite", () =>
   );
 });
 
+void test("sums the series past the pole of an order next to a negative integer", () => {
+  // THE TERM WITH THE LEAST DENOMINATOR k(k + v) OUTGROWS THE ONES BEFORE IT;
+  // THE VALUE BY mpmath AT 60 DIGITS
+  assert_close(
+    cyl_bessel_j(-10.000000000000002, 0.78),
+    8.053705086278e-6,
+    { relative: 1e-12 },
+    "J(-10.000000000000002, 0.78)",
+  );
+});
+
 void test("gives up where a recurrence would take a million steps", () => {
   // WHERE BOOST REPORTS AN EVALUATION ERROR
   assert.ok(Number.isNaN(cyl_bessel_j(1e6, 1e6)));
