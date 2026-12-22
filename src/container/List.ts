@@ -647,7 +647,7 @@ export namespace List {
      * @throws {@link OutOfRange} when this iterator is `rend()`.
      */
     public get value(): T {
-      return this.base_.value;
+      return this.base_.prev().value;
     }
 
     /**
@@ -657,7 +657,7 @@ export namespace List {
      * @throws {@link OutOfRange} when this iterator is `rend()`.
      */
     public set value(val: T) {
-      this.base_.value = val;
+      this.base_.prev().value = val;
     }
   }
 }

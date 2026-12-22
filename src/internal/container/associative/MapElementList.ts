@@ -324,14 +324,14 @@ export namespace MapElementList {
      * Key of the entry.
      */
     public get first(): Key {
-      return this.base_.first;
+      return this.value.first;
     }
 
     /**
      * Mapped value of the entry.
      */
     public get second(): T {
-      return this.base_.second;
+      return this.value.second;
     }
 
     /**
@@ -340,7 +340,7 @@ export namespace MapElementList {
      * @param val New mapped value.
      */
     public set second(val: T) {
-      this.base_.second = val;
+      this.value.second = val;
     }
   }
 }
