@@ -14,9 +14,9 @@ import { SeededRandom } from "./SeededRandom";
  * the value, so the model can tell equal keys apart and check their order.
  *
  * Ordered containers must match the model's order, with equal keys in
- * insertion order, and answer `lower_bound`, `upper_bound` and `equal_range`
- * as the model does. Hashed containers must hold the same elements and
- * respect their maximum load factor.
+ * insertion order unless a hint places one, and answer `lower_bound`,
+ * `upper_bound` and `equal_range` as the model does. Hashed containers must
+ * hold the same elements and respect their maximum load factor.
  *
  * @param props.create Creates an empty container of the kind under test.
  * @param props.map Whether the container stores key-value entries.
@@ -202,10 +202,14 @@ function exercise<Element, Container extends Subject<Element>>(
   const has = (key: number): boolean =>
     model.some((entry: Entry) => entry[0] === key);
 
+  // The index closest to a hint that keeps the keys sorted.
+  const place = (key: number, hint: number): number =>
+    Math.min(Math.max(hint, lower(key)), upper(key));
+
   // Record an insertion in the model, reporting whether it took place.
-  const admit = (entry: Entry): boolean => {
+  const admit = (entry: Entry, hint: number = model.length): boolean => {
     if (props.unique && has(entry[0])) return false;
-    if (props.ordered) model.splice(upper(entry[0]), 0, entry);
+    if (props.ordered) model.splice(place(entry[0], hint), 0, entry);
     else model.push(entry);
     return true;
   };
@@ -231,11 +235,17 @@ function exercise<Element, Container extends Subject<Element>>(
     },
     insert_hint: (step: number) => {
       const entry: Entry = make(step);
-      const hint: Cursor<Element> = position(
-        random.integer(0, container.size()),
+      const hint: number = random.integer(0, container.size());
+      const index: number = props.unique
+        ? lower(entry[0])
+        : place(entry[0], hint);
+      const it: Cursor<Element> = kit.insert_hint(
+        container,
+        position(hint),
+        entry,
       );
-      const it: Cursor<Element> = kit.insert_hint(container, hint, entry);
-      check_inserted(it, entry, admit(entry));
+      check_inserted(it, entry, admit(entry, hint));
+      if (props.ordered) assert.ok(it.equals(position(index)));
     },
     insert_range: (step: number) => {
       const entries: Entry[] = [];

@@ -75,8 +75,8 @@ export abstract class UniqueSet<
    * `TypeError`. A `key` with a `next` method, such as an iterator, makes the
    * call insert the range `[hint, key)` and return `undefined` instead. The
    * call takes the time of `insert(key)`, except that a tree set takes
-   * amortized constant time when the key sorts strictly between the predecessor
-   * of `hint` and `hint`. Iterators stay valid, except the bucket iterators
+   * amortized constant time when the insertion goes just before
+   * `hint`. Iterators stay valid, except the bucket iterators
    * whose element a rehash moves to another bucket, and except in a flat set,
    * where each iterator at or after the insertion position keeps its index, so
    * it refers to another element or lies at or past the end.

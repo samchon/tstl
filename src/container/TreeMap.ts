@@ -10,7 +10,7 @@ import { UniqueTreeMap } from "../internal/container/associative/UniqueTreeMap";
 import { _Associative_arguments } from "../internal/container/associative/_Associative_arguments";
 import { _Construct_tree } from "../internal/container/associative/_Construct_tree";
 import { Comparator } from "../internal/functional/Comparator";
-import { UniqueMapTree } from "../internal/tree/UniqueMapTree";
+import { KeyTree } from "../internal/tree/KeyTree";
 import { IForwardIterator } from "../iterator/IForwardIterator";
 import { IPair } from "../utility/IPair";
 
@@ -18,9 +18,9 @@ import { IPair } from "../utility/IPair";
  * Ordered map with unique keys, the counterpart of C++ `std::map`.
  *
  * Entries are kept in a linked list in key order and indexed by a red-black
- * tree. Lookup, insertion and erasure of one entry take `O(log N)` time.
- * Insertion at a correct hint takes amortized constant time. Unlike C++,
- * erasure by iterator does not. Insertion invalidates no iterator; erasure
+ * tree. Lookup, insertion and erasure by key take `O(log N)` time.
+ * Insertion at a correct hint and erasure by iterator take amortized constant
+ * time. Insertion invalidates no iterator; erasure
  * invalidates only iterators to the erased entries.
  *
  * @template T Type of the mapped values.
@@ -43,7 +43,7 @@ export class TreeMap<Key, T> extends UniqueTreeMap<
   /**
    * Red-black tree that indexes the entries by key.
    */
-  private tree_!: UniqueMapTree<Key, T, TreeMap<Key, T>>;
+  private tree_!: KeyTree<Key, TreeMap.Iterator<Key, T>>;
 
   /* ---------------------------------------------------------
         CONSTURCTORS
@@ -108,7 +108,7 @@ export class TreeMap<Key, T> extends UniqueTreeMap<
 
     const container: TreeMap<Key, T> = this;
     _Construct_tree(container, TreeMap, args, (comp) => {
-      this.tree_ = new UniqueMapTree(container, comp);
+      this.tree_ = new KeyTree(comp, (it) => it.first);
     });
   }
 
@@ -134,7 +134,6 @@ export class TreeMap<Key, T> extends UniqueTreeMap<
     MapElementList._Swap_associative(this.data_, obj.data_);
 
     // SWAP RB-TREE
-    UniqueMapTree._Swap_source(this.tree_, obj.tree_);
     [this.tree_, obj.tree_] = [obj.tree_, this.tree_];
   }
 
@@ -157,7 +156,7 @@ export class TreeMap<Key, T> extends UniqueTreeMap<
    * @returns Iterator to the entry, or `end()` when every key precedes `key`.
    */
   public lower_bound(key: Key): TreeMap.Iterator<Key, T> {
-    return this.tree_.lower_bound(key);
+    return this.tree_.lower_bound(key) ?? this.end();
   }
 
   /**
@@ -169,7 +168,7 @@ export class TreeMap<Key, T> extends UniqueTreeMap<
    * @returns Iterator to the entry, or `end()` when no key follows `key`.
    */
   public upper_bound(key: Key): TreeMap.Iterator<Key, T> {
-    return this.tree_.upper_bound(key);
+    return this.tree_.upper_bound(key) ?? this.end();
   }
 
   /* ---------------------------------------------------------
@@ -185,7 +184,8 @@ export class TreeMap<Key, T> extends UniqueTreeMap<
     first: TreeMap.Iterator<Key, T>,
     last: TreeMap.Iterator<Key, T>,
   ): void {
-    for (; !first.equals(last); first = first.next()) this.tree_.insert(first);
+    for (; !first.equals(last); first = first.next())
+      this.tree_.insert(first, first.prev(), first.next());
   }
 
   /**
@@ -198,7 +198,10 @@ export class TreeMap<Key, T> extends UniqueTreeMap<
     first: TreeMap.Iterator<Key, T>,
     last: TreeMap.Iterator<Key, T>,
   ): void {
-    for (; !first.equals(last); first = first.next()) this.tree_.erase(first);
+    // THE STORAGE HAS UNLINKED THE RANGE, SO ONE ELEMENT PRECEDES ALL OF IT
+    const prev: TreeMap.Iterator<Key, T> = first.prev();
+    for (; !first.equals(last); first = first.next())
+      this.tree_.erase(first, prev);
   }
 }
 

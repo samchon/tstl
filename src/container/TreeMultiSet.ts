@@ -10,18 +10,18 @@ import { SetElementList } from "../internal/container/associative/SetElementList
 import { _Associative_arguments } from "../internal/container/associative/_Associative_arguments";
 import { _Construct_tree } from "../internal/container/associative/_Construct_tree";
 import { Comparator } from "../internal/functional/Comparator";
-import { MultiSetTree } from "../internal/tree/MultiSetTree";
+import { KeyTree } from "../internal/tree/KeyTree";
 import { IForwardIterator } from "../iterator/IForwardIterator";
 
 /**
  * Ordered multiset, the counterpart of C++ `std::multiset`.
  *
  * Elements are kept in a linked list in key order and indexed by a red-black
- * tree; elements with equivalent keys stay in insertion order. Lookup,
- * insertion and erasure of one element take `O(log N)` time. Insertion before a
- * hint takes amortized constant time when the key sorts strictly between the
- * neighbors. Unlike C++, erasure by iterator does not. Insertion invalidates no
- * iterator; erasure invalidates only iterators to the erased elements.
+ * tree; elements with equivalent keys stay in insertion order, unless a hint
+ * places one before another. Lookup, insertion and erasure by key take
+ * `O(log N)` time. Insertion at a correct hint and erasure by iterator take
+ * amortized constant time. Insertion invalidates no iterator; erasure
+ * invalidates only iterators to the erased elements.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
@@ -40,7 +40,7 @@ export class TreeMultiSet<Key> extends MultiTreeSet<
   /**
    * Red-black tree that indexes the elements by key.
    */
-  private tree_!: MultiSetTree<Key, TreeMultiSet<Key>>;
+  private tree_!: KeyTree<Key, TreeMultiSet.Iterator<Key>>;
 
   /* ---------------------------------------------------------
         CONSTURCTORS
@@ -103,7 +103,7 @@ export class TreeMultiSet<Key> extends MultiTreeSet<
 
     const container: TreeMultiSet<Key> = this;
     _Construct_tree(container, TreeMultiSet, args, (comp) => {
-      this.tree_ = new MultiSetTree(container, comp);
+      this.tree_ = new KeyTree(comp, (it) => it.value);
     });
   }
 
@@ -129,7 +129,6 @@ export class TreeMultiSet<Key> extends MultiTreeSet<
     SetElementList._Swap_associative(this.data_, obj.data_);
 
     // SWAP RB-TREE
-    MultiSetTree._Swap_source(this.tree_, obj.tree_);
     [this.tree_, obj.tree_] = [obj.tree_, this.tree_];
   }
 
@@ -153,7 +152,7 @@ export class TreeMultiSet<Key> extends MultiTreeSet<
    * `key`.
    */
   public lower_bound(key: Key): TreeMultiSet.Iterator<Key> {
-    return this.tree_.lower_bound(key);
+    return this.tree_.lower_bound(key) ?? this.end();
   }
 
   /**
@@ -166,7 +165,7 @@ export class TreeMultiSet<Key> extends MultiTreeSet<
    * `key`.
    */
   public upper_bound(key: Key): TreeMultiSet.Iterator<Key> {
-    return this.tree_.upper_bound(key);
+    return this.tree_.upper_bound(key) ?? this.end();
   }
 
   /* ---------------------------------------------------------
@@ -182,7 +181,8 @@ export class TreeMultiSet<Key> extends MultiTreeSet<
     first: TreeMultiSet.Iterator<Key>,
     last: TreeMultiSet.Iterator<Key>,
   ): void {
-    for (; !first.equals(last); first = first.next()) this.tree_.insert(first);
+    for (; !first.equals(last); first = first.next())
+      this.tree_.insert(first, first.prev(), first.next());
   }
 
   /**
@@ -195,7 +195,10 @@ export class TreeMultiSet<Key> extends MultiTreeSet<
     first: TreeMultiSet.Iterator<Key>,
     last: TreeMultiSet.Iterator<Key>,
   ): void {
-    for (; !first.equals(last); first = first.next()) this.tree_.erase(first);
+    // THE STORAGE HAS UNLINKED THE RANGE, SO ONE ELEMENT PRECEDES ALL OF IT
+    const prev: TreeMultiSet.Iterator<Key> = first.prev();
+    for (; !first.equals(last); first = first.next())
+      this.tree_.erase(first, prev);
   }
 }
 

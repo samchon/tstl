@@ -10,7 +10,7 @@ import { IForwardIterator } from "../../../iterator/IForwardIterator";
 import { Pair } from "../../../utility/Pair";
 import { Comparator } from "../../functional/Comparator";
 import { ITreeContainer } from "./ITreeContainer";
-import { _Emplacable } from "./_Emplacable";
+import { _Place_unique } from "./_Place_unique";
 
 /**
  * Base class for ordered sets with unique keys.
@@ -46,8 +46,9 @@ export abstract class UniqueTreeSet<
    */
   public find(key: Key): IteratorT {
     const it: IteratorT = this.lower_bound(key);
-    if (!it.equals(this.end()) && this._Key_eq(key, it.value)) return it;
-    else return this.end();
+    return it.equals(this.end()) || this.key_comp()(key, it.value)
+      ? this.end()
+      : it;
   }
 
   /**
@@ -85,7 +86,7 @@ export abstract class UniqueTreeSet<
     const it: IteratorT = this.lower_bound(key);
     return new Pair(
       it,
-      !it.equals(this.end()) && this._Key_eq(key, it.value) ? it.next() : it,
+      it.equals(this.end()) || this.key_comp()(key, it.value) ? it : it.next(),
     );
   }
 
@@ -122,16 +123,7 @@ export abstract class UniqueTreeSet<
    * the insertion took place.
    */
   protected _Insert_by_key(key: Key): Pair<IteratorT, boolean> {
-    // FIND POSITION TO INSERT
-    let it: IteratorT = this.lower_bound(key);
-    if (!it.equals(this.end()) && this._Key_eq(it.value, key))
-      return new Pair(it, false);
-
-    // ITERATOR TO RETURN
-    it = this.data_.insert(it, key);
-    this._Handle_insert(it, it.next());
-
-    return new Pair(it, true);
+    return this._Insert_unless_present(key);
   }
 
   /**
@@ -146,14 +138,32 @@ export abstract class UniqueTreeSet<
    * equivalent key.
    */
   protected _Insert_by_hint(hint: IteratorT, key: Key): IteratorT {
-    const validate: boolean = _Emplacable(this, hint, key);
+    return this._Insert_unless_present(key, hint).first;
+  }
 
-    if (validate) {
-      const it: IteratorT = this.data_.insert(hint, key);
-      this._Handle_insert(it, it.next());
+  /**
+   * Insert an element unless its key is present.
+   *
+   * @param key Element to insert.
+   * @param hint Position to try before searching.
+   * @returns A pair of an iterator to the element with the key and whether
+   * the insertion took place.
+   */
+  private _Insert_unless_present(
+    key: Key,
+    hint?: IteratorT,
+  ): Pair<IteratorT, boolean> {
+    const place: Pair<IteratorT, boolean> = _Place_unique<Key, IteratorT>(
+      this,
+      (it) => it.value,
+      key,
+      hint,
+    );
+    if (!place.second) return place;
 
-      return it;
-    } else return this._Insert_by_key(key).first;
+    const it: IteratorT = this.data_.insert(place.first, key);
+    this._Handle_insert(it, it.next());
+    return new Pair(it, true);
   }
 
   /**

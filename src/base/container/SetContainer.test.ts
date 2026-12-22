@@ -97,6 +97,8 @@ const ORDERED_SETS: Array<
   new (items: number[], comp: (x: number, y: number) => boolean) => Set_
 > = [TreeSet, FlatSet, TreeMultiSet, FlatMultiSet];
 
+const TREE_SETS: typeof ORDERED_SETS = [TreeSet, TreeMultiSet];
+
 void test("inserts a sorted range within two comparisons per element", () => {
   const length: number = 1_000;
   const items: number[] = Array.from({ length }, (_, i: number) => i);
@@ -192,4 +194,42 @@ void test("inserts a null or undefined key at a hint", () => {
       assert.equal(set.size(), 1, Container.name);
       assert.equal(set.begin().value, key);
     }
+});
+
+void test("inserts a sorted range of repeated keys within two comparisons each", () => {
+  const length: number = 1_000;
+  const items: number[] = Array.from({ length }, (_, i) => Math.floor(i / 4));
+  for (const Container of TREE_SETS) {
+    let comparisons: number = 0;
+    const set: Set_ = new Container(
+      items,
+      (x: number, y: number) => (++comparisons, x < y),
+    );
+    assert.ok(comparisons <= 2 * length, `${Container.name}: ${comparisons}`);
+    assert.equal(set.size(), Container === TreeSet ? length / 4 : length);
+  }
+});
+
+void test("inserts an equivalent key as close before its hint as possible", () => {
+  // KEYS COMPARE BY THEIR TENS, SO THAT EQUIVALENT ONES STAY TELLABLE
+  const tens = (x: number, y: number): boolean =>
+    Math.floor(x / 10) < Math.floor(y / 10);
+  const items: number[] = [10, 20, 21, 22, 30];
+  const expected: number[][] = [
+    [10, 29, 20, 21, 22, 30],
+    [10, 29, 20, 21, 22, 30],
+    [10, 20, 29, 21, 22, 30],
+    [10, 20, 21, 29, 22, 30],
+    [10, 20, 21, 22, 29, 30],
+    [10, 20, 21, 22, 29, 30],
+  ];
+  for (const Container of [TreeMultiSet, FlatMultiSet] as typeof ORDERED_SETS)
+    expected.forEach((elements: number[], index: number) => {
+      const set: Set_ = new Container(items, tens);
+      let hint: Iterator<number> = set.begin();
+      for (let i: number = 0; i < index; ++i) hint = hint.next();
+
+      assert.equal(set.insert(hint, 29).value, 29);
+      assert.deepEqual([...set], elements, `${Container.name}: ${index}`);
+    });
 });

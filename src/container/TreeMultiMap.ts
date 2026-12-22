@@ -10,7 +10,7 @@ import { MultiTreeMap } from "../internal/container/associative/MultiTreeMap";
 import { _Associative_arguments } from "../internal/container/associative/_Associative_arguments";
 import { _Construct_tree } from "../internal/container/associative/_Construct_tree";
 import { Comparator } from "../internal/functional/Comparator";
-import { MultiMapTree } from "../internal/tree/MultiMapTree";
+import { KeyTree } from "../internal/tree/KeyTree";
 import { IForwardIterator } from "../iterator/IForwardIterator";
 import { IPair } from "../utility/IPair";
 
@@ -18,11 +18,11 @@ import { IPair } from "../utility/IPair";
  * Ordered multimap, the counterpart of C++ `std::multimap`.
  *
  * Entries are kept in a linked list in key order and indexed by a red-black
- * tree; entries with equivalent keys stay in insertion order. Lookup,
- * insertion and erasure of one entry take `O(log N)` time. Insertion before a
- * hint takes amortized constant time when the key sorts strictly between the
- * neighbors. Unlike C++, erasure by iterator does not. Insertion invalidates no
- * iterator; erasure invalidates only iterators to the erased entries.
+ * tree; entries with equivalent keys stay in insertion order, unless a hint
+ * places one before another. Lookup, insertion and erasure by key take
+ * `O(log N)` time. Insertion at a correct hint and erasure by iterator take
+ * amortized constant time. Insertion invalidates no iterator; erasure
+ * invalidates only iterators to the erased entries.
  *
  * @template T Type of the mapped values.
  *
@@ -44,7 +44,7 @@ export class TreeMultiMap<Key, T> extends MultiTreeMap<
   /**
    * Red-black tree that indexes the entries by key.
    */
-  private tree_!: MultiMapTree<Key, T, TreeMultiMap<Key, T>>;
+  private tree_!: KeyTree<Key, TreeMultiMap.Iterator<Key, T>>;
 
   /* ---------------------------------------------------------
         CONSTURCTORS
@@ -107,7 +107,7 @@ export class TreeMultiMap<Key, T> extends MultiTreeMap<
 
     const container: TreeMultiMap<Key, T> = this;
     _Construct_tree(container, TreeMultiMap, args, (comp) => {
-      this.tree_ = new MultiMapTree(container, comp);
+      this.tree_ = new KeyTree(comp, (it) => it.first);
     });
   }
 
@@ -133,7 +133,6 @@ export class TreeMultiMap<Key, T> extends MultiTreeMap<
     MapElementList._Swap_associative(this.data_, obj.data_);
 
     // SWAP RB-TREE
-    MultiMapTree._Swap_source(this.tree_, obj.tree_);
     [this.tree_, obj.tree_] = [obj.tree_, this.tree_];
   }
 
@@ -156,7 +155,7 @@ export class TreeMultiMap<Key, T> extends MultiTreeMap<
    * @returns Iterator to the entry, or `end()` when every key precedes `key`.
    */
   public lower_bound(key: Key): TreeMultiMap.Iterator<Key, T> {
-    return this.tree_.lower_bound(key);
+    return this.tree_.lower_bound(key) ?? this.end();
   }
 
   /**
@@ -168,7 +167,7 @@ export class TreeMultiMap<Key, T> extends MultiTreeMap<
    * @returns Iterator to the entry, or `end()` when no key follows `key`.
    */
   public upper_bound(key: Key): TreeMultiMap.Iterator<Key, T> {
-    return this.tree_.upper_bound(key);
+    return this.tree_.upper_bound(key) ?? this.end();
   }
 
   /* ---------------------------------------------------------
@@ -184,7 +183,8 @@ export class TreeMultiMap<Key, T> extends MultiTreeMap<
     first: TreeMultiMap.Iterator<Key, T>,
     last: TreeMultiMap.Iterator<Key, T>,
   ): void {
-    for (; !first.equals(last); first = first.next()) this.tree_.insert(first);
+    for (; !first.equals(last); first = first.next())
+      this.tree_.insert(first, first.prev(), first.next());
   }
 
   /**
@@ -197,7 +197,10 @@ export class TreeMultiMap<Key, T> extends MultiTreeMap<
     first: TreeMultiMap.Iterator<Key, T>,
     last: TreeMultiMap.Iterator<Key, T>,
   ): void {
-    for (; !first.equals(last); first = first.next()) this.tree_.erase(first);
+    // THE STORAGE HAS UNLINKED THE RANGE, SO ONE ELEMENT PRECEDES ALL OF IT
+    const prev: TreeMultiMap.Iterator<Key, T> = first.prev();
+    for (; !first.equals(last); first = first.next())
+      this.tree_.erase(first, prev);
   }
 }
 
