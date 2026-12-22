@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
 
+import { SeededRandom } from "../internal/test/SeededRandom";
 import { begin } from "../iterator/begin";
 import { end } from "../iterator/end";
 import * as ranges from "../ranges/algorithm/push_heap";
@@ -30,5 +31,28 @@ void test("changes nothing when the comparator throws", () => {
       /comparison/,
     );
     assert.deepEqual(values, source);
+  }
+});
+
+void test("grows a heap within log2(N) comparisons per element", () => {
+  const random: SeededRandom = new SeededRandom(1);
+  for (const keys of [2, 1_000]) {
+    const values: number[] = [];
+    for (let length: number = 1; length <= 130; ++length) {
+      values.push(random.integer(0, keys));
+      const sorted: number[] = values.slice().sort((x, y) => x - y);
+
+      let comparisons: number = 0;
+      push_heap(begin(values), end(values), (x, y) => (++comparisons, x < y));
+      assert.ok(
+        values.every((value, i) => i === 0 || values[(i - 1) >> 1] >= value),
+        String(values),
+      );
+      assert.deepEqual(
+        values.slice().sort((x, y) => x - y),
+        sorted,
+      );
+      assert.ok(comparisons <= Math.log2(length), `${length}: ${comparisons}`);
+    }
   }
 });

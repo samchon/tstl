@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
 
+import { BidirectionalProbe } from "../internal/test/BidirectionalProbe";
 import { begin } from "../iterator/begin";
 import { end } from "../iterator/end";
 import * as ranges from "../ranges/algorithm/prev_permutation";
@@ -21,4 +22,20 @@ void test("steps through permutations in reverse lexicographic order", () => {
     false,
   );
   assert.deepEqual(ascending, [1, 2]);
+});
+
+void test("visits each arrangement of repeated elements once, in reverse", () => {
+  const values: number[] = [2, 2, 1, 0, 0];
+  const seen: string[] = [];
+  do seen.push(values.join(""));
+  while (
+    prev_permutation(
+      new BidirectionalProbe(values, 0),
+      new BidirectionalProbe(values, values.length),
+    )
+  );
+  // 5! / (2! 1! 2!)
+  assert.equal(seen.length, 30);
+  assert.ok(seen.every((value, i) => i === 0 || seen[i - 1] > value));
+  assert.deepEqual(values, [2, 2, 1, 0, 0]);
 });

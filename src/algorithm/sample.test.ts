@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
 
+import { ForwardProbe } from "../internal/test/ForwardProbe";
 import { begin } from "../iterator/begin";
 import { end } from "../iterator/end";
 import * as ranges from "../ranges/algorithm/sample";
@@ -35,4 +36,25 @@ void test("selects a stable subset of the requested size", () => {
   const output: number[] = [0];
   assert.equal(ranges.sample([7], begin(output), 1).index(), 1);
   assert.equal(output[0], 7);
+});
+
+void test("draws every subset with equal probability", () => {
+  // 100,000 draws of three elements out of six: each of the twenty subsets is
+  // expected 5,000 times, and the bound is ten standard deviations.
+  const source: number[] = [0, 1, 2, 3, 4, 5];
+  const counts: Map<string, number> = new Map();
+  for (let i: number = 0; i < 100_000; ++i) {
+    const output: number[] = [9, 9, 9];
+    sample(
+      new ForwardProbe(source, 0),
+      new ForwardProbe(source, source.length),
+      new ForwardProbe(output, 0),
+      3,
+    );
+    const key: string = output.join("");
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  assert.equal(counts.size, 20);
+  for (const [key, count] of counts)
+    assert.ok(Math.abs(count - 5_000) < 690, key + ": " + count);
 });
