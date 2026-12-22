@@ -179,9 +179,9 @@ export abstract class MultiTreeMap<
    * before `hint`; otherwise it is inserted as `emplace()` does, after all
    * entries with an equivalent key. C++ instead inserts as close before `hint`
    * as the order allows, which can put the entry before or among the entries
-   * with an equivalent key. Takes `O(log N)` time in a `TreeMultiMap`, also at
-   * a correct hint, where C++ takes amortized constant time. Takes linear time
-   * in a `FlatMultiMap`. Insertion invalidates no iterator of a
+   * with an equivalent key. In a `TreeMultiMap`, takes amortized constant time
+   * when the entry goes before `hint`, and `O(log N)` time otherwise. Takes
+   * linear time in a `FlatMultiMap`. Insertion invalidates no iterator of a
    * `TreeMultiMap`. In a `FlatMultiMap`, each iterator at or after the
    * insertion position keeps its index, so it refers to another entry or lies
    * at or past the end.
@@ -207,7 +207,10 @@ export abstract class MultiTreeMap<
   }
 
   /**
-   * Insert the entries in `[first, last)` one at a time with `emplace()`.
+   * Insert the entries in `[first, last)` one at a time, as `emplace()` does.
+   *
+   * Compares each key with the last one before it searches, so that an
+   * ascending range past the last key takes one comparison per entry.
    *
    * @param first Start of the range.
    * @param last End of the range.
@@ -217,7 +220,15 @@ export abstract class MultiTreeMap<
       IForwardIterator<IPair<Key, T>, InputIterator>
     >,
   >(first: InputIterator, last: InputIterator): void {
-    for (let it: InputIterator = first; !it.equals(last); it = it.next())
-      this.emplace(it.value.first, it.value.second);
+    for (let it: InputIterator = first; !it.equals(last); it = it.next()) {
+      const { first: key, second: val } = it.value;
+      const last_entry: boolean =
+        this.empty() || !this.key_comp()(key, this.end().prev().first);
+      const elem: IteratorT = this.data_.insert(
+        last_entry ? this.end() : this.upper_bound(key),
+        new Entry(key, val),
+      );
+      this._Handle_insert(elem, elem.next());
+    }
   }
 }

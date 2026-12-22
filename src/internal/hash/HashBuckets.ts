@@ -5,6 +5,7 @@
  * @module std.internal
  */
 //================================================================
+import { IPlaced } from "../container/associative/IPlaced";
 import { Hasher } from "../functional/Hasher";
 
 /**
@@ -17,11 +18,13 @@ import { Hasher } from "../functional/Hasher";
  * `load_factor()` at most `max_load_factor()` after an insertion.
  *
  * @template Key Key of an element.
- * @template Elem Indexed element: the container's iterator to it.
+ * @template Elem Indexed element, which records its bucket as {@link IPlaced}
+ * defines: the container's iterator to it. One object of buckets at a time can
+ * hold it.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
-export class HashBuckets<Key, Elem> {
+export class HashBuckets<Key, Elem extends object> {
   /**
    * Function that gets the key of an element.
    */
@@ -30,19 +33,19 @@ export class HashBuckets<Key, Elem> {
    * Hash function of the keys.
    */
   private readonly hasher_: Hasher<Key>;
-  /**
-   * Bucket that holds each element.
-   */
-  private readonly bucket_by_element_ = new Map<Elem, Elem[]>();
 
   /**
    * Maximum load factor.
    */
   private max_load_factor_: number;
   /**
-   * Buckets, by index.
+   * Buckets, by index. The buckets without an element share {@link EMPTY}.
    */
   private data_: Elem[][];
+  /**
+   * Number of elements.
+   */
+  private size_: number;
 
   /* ---------------------------------------------------------
         CONSTRUCTORS
@@ -58,19 +61,19 @@ export class HashBuckets<Key, Elem> {
     this.hasher_ = hasher;
 
     this.max_load_factor_ = DEFAULT_MAX_FACTOR;
-    this.data_ = [];
-
-    this.initialize();
+    this.data_ = _Create_buckets(MIN_BUCKET_COUNT);
+    this.size_ = 0;
   }
 
   /**
    * Remove every element and reset the buckets to 10 empty ones.
    */
   public clear(): void {
-    this.data_ = [];
-    this.bucket_by_element_.clear();
+    for (const bucket of this.data_)
+      for (const elem of bucket) _Set_bucket(elem, undefined);
 
-    this.initialize();
+    this.data_ = _Create_buckets(MIN_BUCKET_COUNT);
+    this.size_ = 0;
   }
 
   /**
@@ -86,22 +89,22 @@ export class HashBuckets<Key, Elem> {
     // AT LEAST length BUCKETS, AND ENOUGH FOR THE ELEMENTS AT THE MAXIMUM LOAD
     length = Math.max(
       length,
-      Math.ceil(this.bucket_by_element_.size / this.max_load_factor_),
+      Math.ceil(this.size_ / this.max_load_factor_),
       MIN_BUCKET_COUNT,
     );
 
-    const data: Elem[][] = [];
-    for (let i: number = 0; i < length; ++i) data.push([]);
-
+    const data: Elem[][] = _Create_buckets(length);
     for (const row of this.data_)
       for (const elem of row)
-        data[
-          _Bucket_index(this.hasher_(this.fetcher_(elem)), data.length)
-        ].push(elem);
+        _Append(
+          data,
+          _Bucket_index(this.hasher_(this.fetcher_(elem)), data.length),
+          elem,
+        );
     this.data_ = data;
     // Update locations only after all hashes for the new table succeeded.
     for (const bucket of data)
-      for (const elem of bucket) this.bucket_by_element_.set(elem, bucket);
+      for (const elem of bucket) _Set_bucket(elem, bucket);
   }
 
   /**
@@ -115,13 +118,6 @@ export class HashBuckets<Key, Elem> {
     // Round up: rounding down would leave room for fewer than length elements.
     if (length > this.capacity())
       this.rehash(Math.ceil(length / this.max_load_factor_));
-  }
-
-  /**
-   * Append 10 empty buckets to `data_`, which is empty.
-   */
-  private initialize(): void {
-    for (let i: number = 0; i < MIN_BUCKET_COUNT; ++i) this.data_.push([]);
   }
 
   /* ---------------------------------------------------------
@@ -170,7 +166,7 @@ export class HashBuckets<Key, Elem> {
    * Get the average number of elements per bucket.
    */
   public load_factor(): number {
-    return this.bucket_by_element_.size / this.length();
+    return this.size_ / this.length();
   }
 
   /**
@@ -211,27 +207,88 @@ export class HashBuckets<Key, Elem> {
   public insert(val: Elem): void {
     const hash: number = this.hasher_(this.fetcher_(val));
     const capacity: number = this.capacity();
-    if (this.bucket_by_element_.size + 1 > capacity) this.reserve(capacity * 2);
+    if (this.size_ + 1 > capacity) this.reserve(capacity * 2);
 
-    const bucket: Elem[] = this.data_[_Bucket_index(hash, this.length())];
-    bucket.push(val);
-    this.bucket_by_element_.set(val, bucket);
+    const index: number = _Bucket_index(hash, this.length());
+    _Set_bucket(val, _Append(this.data_, index, val));
+    ++this.size_;
   }
 
   /**
-   * Remove an element from its bucket.
+   * Remove elements from their buckets.
    *
-   * Does nothing when the buckets do not hold `val`. Takes time linear in the
-   * size of the bucket.
+   * Skips the elements that the buckets do not hold. Takes time linear in the
+   * number of elements plus the sizes of the buckets that hold them.
    *
-   * @param val Element to remove.
+   * @param elems Elements to remove.
    */
-  public erase(val: Elem): void {
-    const bucket: Elem[] | undefined = this.bucket_by_element_.get(val);
-    if (bucket === undefined) return;
-    bucket.splice(bucket.indexOf(val), 1);
-    this.bucket_by_element_.delete(val);
+  public erase(elems: Elem[]): void {
+    const affected: Set<Elem[]> = new Set();
+    for (const elem of elems) {
+      const bucket: Elem[] | undefined = _Get_bucket(elem);
+      if (bucket === undefined) continue;
+
+      _Set_bucket(elem, undefined);
+      --this.size_;
+      affected.add(bucket);
+    }
+
+    // PASS OVER EACH BUCKET ONCE, HOWEVER MANY OF ITS ELEMENTS GO
+    for (const bucket of affected) {
+      let size: number = 0;
+      for (const elem of bucket)
+        if (_Get_bucket(elem) !== undefined) bucket[size++] = elem;
+      bucket.length = size;
+    }
   }
+}
+
+/**
+ * Create empty buckets.
+ *
+ * @param length Number of buckets, rounded up.
+ */
+function _Create_buckets(length: number): never[][] {
+  const data: never[][] = [];
+  for (let i: number = 0; i < length; ++i) data.push(EMPTY);
+  return data;
+}
+
+/**
+ * Append an element to a bucket.
+ *
+ * @param data Buckets, by index.
+ * @param index Index of the bucket.
+ * @param elem Element to append.
+ * @returns The bucket that holds the element.
+ */
+function _Append<Elem>(data: Elem[][], index: number, elem: Elem): Elem[] {
+  // A NEW ARRAY TAKES ONE SLOT, WHERE THE FIRST PUSH TO AN EMPTY ONE TAKES 17
+  if (data[index].length === 0) data[index] = [elem];
+  else data[index].push(elem);
+  return data[index];
+}
+
+/**
+ * Get the bucket that holds an element, or `undefined` when none does.
+ *
+ * @param elem Element to look up.
+ */
+function _Get_bucket<Elem extends object>(elem: Elem): Elem[] | undefined {
+  return (elem as IPlaced<Elem[]>).place_;
+}
+
+/**
+ * Record the bucket that holds an element.
+ *
+ * @param elem Element to change.
+ * @param bucket Bucket that holds it, or `undefined` when none does.
+ */
+function _Set_bucket<Elem extends object>(
+  elem: Elem,
+  bucket: Elem[] | undefined,
+): void {
+  (elem as IPlaced<Elem[]>).place_ = bucket;
 }
 
 /**
@@ -247,6 +304,10 @@ function _Bucket_index(hash: number, length: number): number {
   return index < 0 ? index + length : index;
 }
 
+/**
+ * Bucket without an element, which no operation writes to.
+ */
+const EMPTY: never[] = [];
 /**
  * Bucket count after construction or `clear()`, and the minimum of a rehash.
  */

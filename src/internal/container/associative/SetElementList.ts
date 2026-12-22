@@ -151,6 +151,14 @@ export namespace SetElementList {
      */
     private source_: SetElementList<Key, Unique, Source>;
 
+    /**
+     * Tree node or hash bucket that holds the iterator, as {@link IPlaced}
+     * defines it.
+     *
+     * @internal
+     */
+    public place_?: unknown;
+
     /* ---------------------------------------------------------
             CONSTRUCTORS
         --------------------------------------------------------- */
@@ -170,6 +178,7 @@ export namespace SetElementList {
     ) {
       super(prev, next, val);
       this.source_ = list;
+      this.place_ = undefined;
     }
 
     /**

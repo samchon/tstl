@@ -170,8 +170,23 @@ export namespace ErrorGenerator {
     return new OutOfRange(
       `Error on ${get_class_name(
         instance,
-      )}.${method}(): unable to find the matched key -> ${key}`,
+      )}.${method}(): unable to find the matched key -> ${stringify(key)}`,
     );
+  }
+}
+
+/**
+ * Get the string form of a value for an error message.
+ *
+ * @param value Value to convert.
+ * @returns `String(value)`, or the `Object.prototype.toString()` tag of an
+ * object whose conversion throws, such as one without a prototype.
+ */
+function stringify(value: unknown): string {
+  try {
+    return String(value);
+  } catch {
+    return Object.prototype.toString.call(value);
   }
 }
 

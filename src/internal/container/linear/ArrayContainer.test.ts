@@ -25,7 +25,7 @@ void test("reads at() unchecked outside [0, size)", () => {
   assert.equal(vector.at(-1), undefined);
   assert.equal(vector.at(2), undefined);
 
-  // A DEQUE READS ITS LAST ROW AT THE INDEX MINUS size()
+  // A DEQUE READS THE ELEMENT AT THE INDEX MINUS size()
   const deque: Deque<number> = new Deque([1, 2]);
   assert.equal(deque.at(-1), undefined);
   assert.equal(deque.at(2), 1);

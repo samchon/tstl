@@ -19,10 +19,10 @@ import { IPair } from "../utility/IPair";
  *
  * Entries are kept in a linked list in key order and indexed by a red-black
  * tree; entries with equivalent keys stay in insertion order. Lookup,
- * insertion and erasure of one entry take `O(log N)` time. Unlike C++, this
- * includes insertion at a correct hint and erasure by iterator, which C++
- * does in amortized constant time. Insertion invalidates no iterator; erasure
- * invalidates only iterators to the erased entries.
+ * insertion and erasure of one entry take `O(log N)` time. Insertion before a
+ * hint takes amortized constant time when the key sorts strictly between the
+ * neighbors. Unlike C++, erasure by iterator does not. Insertion invalidates no
+ * iterator; erasure invalidates only iterators to the erased entries.
  *
  * @template T Type of the mapped values.
  *
@@ -60,8 +60,7 @@ export class TreeMultiMap<Key, T> extends MultiTreeMap<
   /**
    * Create a multimap of the entries in `items`.
    *
-   * Takes `O(N log N)` time, also for sorted entries, which C++ inserts in
-   * linear time.
+   * Takes `O(N log N)` time, or linear time for sorted entries.
    *
    * Passes the entries to `push` as call arguments, or to `assign` as a range
    * when they number more than 32,768.
@@ -75,8 +74,7 @@ export class TreeMultiMap<Key, T> extends MultiTreeMap<
   /**
    * Create a copy of `obj`.
    *
-   * The copy takes the ordering of `obj`. Takes `O(N log N)` time, where C++
-   * takes linear time.
+   * The copy takes the ordering of `obj`. Takes linear time.
    *
    * @param obj Multimap to copy.
    */
@@ -85,8 +83,7 @@ export class TreeMultiMap<Key, T> extends MultiTreeMap<
   /**
    * Create a multimap of the entries in `[first, last)`.
    *
-   * Takes `O(N log N)` time, also for a sorted range, which C++ inserts in
-   * linear time.
+   * Takes `O(N log N)` time, or linear time for a sorted range.
    *
    * @param first Start of the range.
    * @param last End of the range.

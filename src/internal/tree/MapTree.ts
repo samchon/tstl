@@ -91,6 +91,15 @@ export abstract class MapTree<
     [x.source_, y.source_] = [y.source_, x.source_];
   }
 
+  /**
+   * Add the entry at `val`, next to its neighbors in the map, to the tree.
+   *
+   * @param val Iterator to the new entry.
+   */
+  public insert(val: MapElementList.Iterator<Key, T, Unique, Source>): void {
+    super.insert(val, val.prev(), val.next());
+  }
+
   /* ---------------------------------------------------------
         FINDERS
     --------------------------------------------------------- */

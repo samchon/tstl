@@ -7,12 +7,13 @@
 //================================================================
 import { IPointer } from "../functional/IPointer";
 import { less } from "../functional/less";
+import { _Merge_sort } from "../internal/algorithm/_Merge_sort";
 import { _Partition } from "../internal/algorithm/_Partition";
+import { _Rearrange } from "../internal/algorithm/_Rearrange";
 import { Comparator } from "../internal/functional/Comparator";
 import { General } from "../internal/functional/General";
 import { IRandomAccessIterator } from "../iterator/IRandomAccessIterator";
 import { distance } from "../iterator/distance";
-import { stable_sort } from "./stable_sort";
 
 /**
  * Rearrange `[first, last)` so that `nth` holds the element a sort puts there.
@@ -21,9 +22,9 @@ import { stable_sort } from "./stable_sort";
  * of the other elements within each of the two parts is unspecified. When `nth`
  * equals `last`, the range is unchanged.
  *
- * Performs `O(N log N)` comparisons with `O(N)` extra storage, where N is the
- * length of the range. `std::nth_element` performs `O(N)` comparisons on
- * average.
+ * Performs `O(N)` comparisons on average and `O(N log N)` at worst with `O(N)`
+ * extra storage, where N is the length of the range. When `comp` throws, the
+ * range stays unchanged.
  *
  * @param first Start of the range.
  * @param nth Position whose sorted element to select.
@@ -47,21 +48,32 @@ export function nth_element<
   if (nth.equals(last)) return;
 
   const target: number = distance(first, nth);
+  _Rearrange(first, last, (items) => _Select(items, target, comp));
+}
+
+/**
+ * Rearrange an array so that `target` holds the element a sort puts there.
+ *
+ * @param items Array to rearrange in place.
+ * @param target Index whose sorted element to select.
+ * @param comp Strict weak ordering: returns `true` when the first argument
+ * precedes the second.
+ */
+function _Select<T>(items: T[], target: number, comp: Comparator<T>): void {
   let left: number = 0;
-  let right: number = distance(first, last);
+  let right: number = items.length;
   let remaining_work: number = 4 * right;
   while (right - left > 1) {
-    const length: number = right - left;
-    remaining_work -= length;
+    remaining_work -= right - left;
     if (remaining_work < 0) {
       // Bound partitioning work when consecutive pivots shrink the range
       // slowly.
-      stable_sort(first.advance(left), first.advance(right), comp);
+      _Merge_sort(items, left, right, comp);
       return;
     }
 
     const [lower, upper]: [number, number] = _Partition(
-      first,
+      items,
       left,
       right,
       comp,

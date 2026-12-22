@@ -5,14 +5,10 @@
  * @module std.internal
  */
 //================================================================
-import { iter_swap } from "../../algorithm/iter_swap";
-import { IPointer } from "../../functional/IPointer";
-import { IRandomAccessIterator } from "../../iterator/IRandomAccessIterator";
 import { Comparator } from "../functional/Comparator";
-import { General } from "../functional/General";
 
 /**
- * Partition `[left, right)` of the range at `first` into three parts.
+ * Partition `[left, right)` of an array into three parts.
  *
  * The pivot is the value at the middle index. An element `e` for which only
  * `comp(e, pivot)` holds moves to `[left, lower)`, and one for which only
@@ -21,44 +17,36 @@ import { General } from "../functional/General";
  * non-strict ordering such as `<=` therefore yields the same three parts as its
  * strict counterpart `<`. The relative order within each part is unspecified.
  *
- * @param first Start of the range that the indexes refer to.
+ * @param items Array to partition in place.
  * @param left Index of the first element to partition.
  * @param right Index after the last element to partition, greater than `left`.
  * @param comp Strict weak ordering, such as `<`, or its non-strict form, such
  * as `<=`.
  * @returns Bounds `lower` and `upper` of the middle part.
  */
-export function _Partition<
-  Iterator extends General<
-    IRandomAccessIterator<IPointer.ValueType<Iterator>, Iterator>
-  >,
->(
-  first: Iterator,
+export function _Partition<T>(
+  items: T[],
   left: number,
   right: number,
-  comp: Comparator<IPointer.ValueType<Iterator>>,
+  comp: Comparator<T>,
 ): [number, number] {
-  const pivot: IPointer.ValueType<Iterator> = first.advance(
-    left + Math.floor((right - left) / 2),
-  ).value;
+  const pivot: T = items[left + Math.floor((right - left) / 2)];
   let lower: number = left;
   let upper: number = right;
   let index: number = left;
   while (index < upper) {
-    const current: Iterator = first.advance(index);
-    const value: IPointer.ValueType<Iterator> = current.value;
+    const value: T = items[index];
     const before: boolean = comp(value, pivot);
     const after: boolean = comp(pivot, value);
     // Preserve support for comparators that report equivalent elements in
     // both directions.
     if (before === after) ++index;
     else if (before) {
-      if (index !== lower) iter_swap(current, first.advance(lower));
-      ++lower;
-      ++index;
+      items[index++] = items[lower];
+      items[lower++] = value;
     } else {
-      --upper;
-      if (index !== upper) iter_swap(current, first.advance(upper));
+      items[index] = items[--upper];
+      items[upper] = value;
     }
   }
   return [lower, upper];

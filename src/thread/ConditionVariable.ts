@@ -7,7 +7,7 @@
 //================================================================
 import { List } from "../container/List";
 import { LockType } from "../internal/thread/LockType";
-import { sleep_until } from "./sleep_until";
+import { _Set_timer } from "../internal/thread/_Set_timer";
 
 /**
  * Condition variable whose waits return promises.
@@ -176,16 +176,16 @@ export class ConditionVariable {
       const it: List.Iterator<IResolver> = this.resolvers_.insert(
         this.resolvers_.end(),
         {
-          handler: resolve,
+          handler: (success) => {
+            cancel();
+            resolve(success);
+          },
           lockType: LockType.KNOCK,
         },
       );
 
-      // AUTOMATIC UNLOCK
-      void sleep_until(at).then(() => {
-        if (it.erased_ === true) return;
-
-        // DO UNLOCK
+      // AUTOMATIC UNLOCK, WHICH A NOTIFICATION CANCELS
+      const cancel: () => void = _Set_timer(at.getTime() - Date.now(), () => {
         this.resolvers_.erase(it); // POP THE LISTENER
         resolve(false); // RETURN FAILURE
       });
@@ -220,8 +220,7 @@ export class ConditionVariable {
 
     // POP RESOLVERS
     const resolverList: IResolver[] = this.resolvers_.toJSON();
-    // Timed waiters use the erased flag to tell that they were notified.
-    this.resolvers_.erase(this.resolvers_.begin(), this.resolvers_.end());
+    this.resolvers_.clear();
 
     // ITERATE RESOLVERS
     for (const resolver of resolverList)

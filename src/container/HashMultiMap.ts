@@ -524,8 +524,9 @@ export class HashMultiMap<Key, T>
     first: HashMultiMap.Iterator<Key, T>,
     last: HashMultiMap.Iterator<Key, T>,
   ): void {
-    for (; !first.equals(last); first = first.next())
-      this.buckets_.erase(first);
+    const erased: Array<HashMultiMap.Iterator<Key, T>> = [];
+    for (; !first.equals(last); first = first.next()) erased.push(first);
+    this.buckets_.erase(erased);
   }
 }
 

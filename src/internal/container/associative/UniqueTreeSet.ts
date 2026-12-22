@@ -6,6 +6,7 @@
  */
 //================================================================
 import { UniqueSet } from "../../../base/container/UniqueSet";
+import { IForwardIterator } from "../../../iterator/IForwardIterator";
 import { Pair } from "../../../utility/Pair";
 import { Comparator } from "../../functional/Comparator";
 import { ITreeContainer } from "./ITreeContainer";
@@ -153,5 +154,23 @@ export abstract class UniqueTreeSet<
 
       return it;
     } else return this._Insert_by_key(key).first;
+  }
+
+  /**
+   * Insert the elements of `[first, last)` one by one, as `insert(key)` does.
+   *
+   * Compares each with the last element before it searches, so that an
+   * ascending range past the last element takes one comparison per element.
+   *
+   * @param first Start of the range.
+   * @param last End of the range.
+   *
+   * @internal
+   */
+  protected _Insert_by_range<
+    InputIterator extends Readonly<IForwardIterator<Key, InputIterator>>,
+  >(first: InputIterator, last: InputIterator): void {
+    for (; !first.equals(last); first = first.next())
+      this._Insert_by_hint(this.end(), first.value);
   }
 }

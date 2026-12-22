@@ -38,6 +38,24 @@ void test("shares among readers and queues readers behind a waiting writer", asy
   assert.equal(await mutex.try_lock(), true);
 });
 
+void test("leaves no timer behind a timed request that was granted", async () => {
+  const mutex: SharedTimedMutex = new SharedTimedMutex();
+  await mutex.lock();
+  const writer: Promise<boolean> = mutex.try_lock_for(1_000);
+  const readers: Promise<boolean>[] = [
+    mutex.try_lock_shared_for(1_000),
+    mutex.try_lock_shared_until(new Date(Date.now() + 1_000)),
+  ];
+  assert.equal(vi.getTimerCount(), 3);
+
+  await mutex.unlock();
+  assert.equal(await writer, true);
+  assert.equal(vi.getTimerCount(), 2);
+  await mutex.unlock();
+  assert.deepEqual(await Promise.all(readers), [true, true]);
+  assert.equal(vi.getTimerCount(), 0);
+});
+
 void test("releases every reader queued behind a writer, but no writer after them", async () => {
   const mutex: SharedTimedMutex = new SharedTimedMutex();
   const log: string[] = [];

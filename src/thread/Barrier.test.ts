@@ -25,6 +25,7 @@ void test("completes each phase on its last arrival and starts the next", async 
   await first;
   assert.equal(released, 1);
   assert.equal(await observer, true);
+  assert.equal(vi.getTimerCount(), 0);
 
   // THE DROPPED ARRIVAL LEAVES TWO PER PHASE
   for (let phase: number = 1; phase <= 2; ++phase) {

@@ -120,8 +120,8 @@ export abstract class UniqueMap<
    * `hint` must be an iterator of this map in `[begin(), end()]` that was not
    * erased; otherwise the call can also throw {@link OutOfRange} or a native
    * `TypeError`. Inserts nothing when an equivalent key is present. Takes the
-   * time of `emplace()`. A C++ `map` takes amortized constant time when the
-   * entry goes just before the hint. Iterators stay valid, except the bucket
+   * time of `emplace()`, except that a tree map takes amortized constant time
+   * when the entry goes before `hint`. Iterators stay valid, except the bucket
    * iterators whose entry a rehash moves to another bucket, and except in a
    * flat map, where each iterator at or after the insertion position keeps its
    * index, so it refers to another entry or lies at or past the end.
@@ -172,9 +172,10 @@ export abstract class UniqueMap<
    * Insert the entries in `[first, last)`.
    *
    * Inserts each entry in order as `emplace()` does, skipping an entry whose
-   * key is already present or appeared earlier in the range. In a flat map
-   * this takes `O(M (N + M))` time for `M` entries, where C++ `flat_map`
-   * takes `O(N + M log M)`.
+   * key is already present or appeared earlier in the range. For `M` entries, a
+   * tree map takes constant time for each one that belongs at the end, and a
+   * flat map takes `O(N + M log(N + M))` time, where C++ `flat_map` takes
+   * `O(N + M log M)`.
    *
    * @param first Start of the range.
    * @param last End of the range.

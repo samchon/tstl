@@ -8,6 +8,8 @@ import { TreeSet } from "../../container/TreeSet";
 import { OutOfRange } from "../../exception/OutOfRange";
 import { FlatMultiSet } from "../../experimental/container/FlatMultiSet";
 import { FlatSet } from "../../experimental/container/FlatSet";
+import { SeededRandom } from "../../internal/test/SeededRandom";
+import { ThrowingIterator } from "../../internal/test/ThrowingIterator";
 import { SetContainer } from "./SetContainer";
 
 /** A set of any kind, whose self-referential parameters close over it. */
@@ -88,6 +90,97 @@ void test("calls an overriding _Handle_erase() when erasing end()", () => {
   assert.ok(flat.erase(flat.end()).equals(flat.end()));
   assert.deepEqual(calls, [[true, false]]);
   assert.equal(flat.size(), 3);
+});
+
+/** An ordered set of any kind, created with a comparator. */
+const ORDERED_SETS: Array<
+  new (items: number[], comp: (x: number, y: number) => boolean) => Set_
+> = [TreeSet, FlatSet, TreeMultiSet, FlatMultiSet];
+
+void test("inserts a sorted range within two comparisons per element", () => {
+  const length: number = 1_000;
+  const items: number[] = Array.from({ length }, (_, i: number) => i);
+  let comparisons: number = 0;
+  const comp = (x: number, y: number): boolean => (++comparisons, x < y);
+
+  for (const Container of ORDERED_SETS) {
+    comparisons = 0;
+    const set: Set_ = new Container(items, comp);
+    assert.ok(comparisons <= 2 * length, `${Container.name}: ${comparisons}`);
+    assert.deepEqual([...set], items);
+
+    // BEHIND THE STORED ELEMENTS, TOO
+    comparisons = 0;
+    set.push(...items.map((x) => x + length));
+    assert.ok(comparisons <= 3 * length, `${Container.name}: ${comparisons}`);
+    assert.equal(set.size(), 2 * length);
+  }
+});
+
+void test("inserts a random range within 2N log2(N) comparisons", () => {
+  const length: number = 1_000;
+  const items: number[] = new SeededRandom(1).integers(length, 0, 1_000_000);
+  for (const Container of ORDERED_SETS) {
+    let comparisons: number = 0;
+    const set: Set_ = new Container(
+      items,
+      (x: number, y: number) => (++comparisons, x < y),
+    );
+    assert.ok(
+      comparisons <= 2 * length * Math.log2(length),
+      `${Container.name}: ${comparisons}`,
+    );
+    assert.deepEqual(
+      [...set],
+      items.slice().sort((x, y) => x - y),
+    );
+  }
+});
+
+void test("inserts just before a correct hint within two comparisons", () => {
+  const items: number[] = Array.from({ length: 1_000 }, (_, i) => 2 * i);
+  for (const Container of ORDERED_SETS) {
+    let comparisons: number = 0;
+    const set: Set_ = new Container(
+      items,
+      (x: number, y: number) => (++comparisons, x < y),
+    );
+    for (const key of [-1, 501, 1_999]) {
+      const hint: Iterator<number> =
+        key === -1
+          ? set.begin()
+          : key === 1_999
+            ? set.end()
+            : set.find(key + 1);
+      comparisons = 0;
+      assert.equal(set.insert(hint, key).value, key);
+      assert.ok(comparisons <= 2, `${Container.name}: ${comparisons}`);
+    }
+    assert.deepEqual(
+      [...set],
+      [...items, -1, 501, 1_999].sort((x, y) => x - y),
+    );
+  }
+});
+
+void test("leaves a flat set unchanged when a range insertion throws", () => {
+  const flat_sets: typeof ORDERED_SETS = [FlatSet, FlatMultiSet];
+  for (const Container of flat_sets) {
+    let budget: number = Infinity;
+    const set: Set_ = new Container([5, 1, 3], (x: number, y: number) => {
+      if (--budget < 0) throw new Error("comp");
+      return x < y;
+    });
+    assert.throws(
+      () => set.insert(new ThrowingIterator(0, 3), new ThrowingIterator(5, 3)),
+      { message: "read" },
+    );
+    assert.deepEqual([...set], [1, 3, 5]);
+
+    budget = 4;
+    assert.throws(() => set.push(4, 2, 0), { message: "comp" });
+    assert.deepEqual([...set], [1, 3, 5]);
+  }
 });
 
 void test("inserts a null or undefined key at a hint", () => {

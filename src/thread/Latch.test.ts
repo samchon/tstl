@@ -39,4 +39,5 @@ void test("lets a timed waiter expire before the count reaches zero", async () =
   assert.equal(await expired, false);
   await latch.count_down();
   assert.equal(await granted, true);
+  assert.equal(vi.getTimerCount(), 0);
 });

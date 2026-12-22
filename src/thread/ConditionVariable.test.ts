@@ -35,6 +35,21 @@ void test("wakes the first waiter by notify_one and the rest by notify_all", asy
   assert.equal(await next, true);
 });
 
+void test("leaves no timer behind a timed waiter that was notified", async () => {
+  const cv: ConditionVariable = new ConditionVariable();
+  const waiters: Promise<boolean>[] = [
+    cv.wait_for(1_000),
+    cv.wait_for(1_000),
+    cv.wait_until(new Date(Date.now() + 1_000)),
+  ];
+  assert.equal(vi.getTimerCount(), 3);
+  await cv.notify_one();
+  assert.equal(vi.getTimerCount(), 2);
+  await cv.notify_all();
+  assert.equal(vi.getTimerCount(), 0);
+  assert.deepEqual(await Promise.all(waiters), [true, true, true]);
+});
+
 void test("times a waiter out at its deadline and drops it from the queue", async () => {
   const cv: ConditionVariable = new ConditionVariable();
   let expired: boolean | undefined;

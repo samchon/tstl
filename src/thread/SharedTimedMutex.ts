@@ -10,7 +10,7 @@ import { ISharedTimedLockable } from "../base/thread/ISharedTimedLockable";
 import { List } from "../container/List";
 import { InvalidArgument } from "../exception/InvalidArgument";
 import { AccessType } from "../internal/thread/AccessType";
-import { sleep_for } from "./sleep_for";
+import { _Set_timer } from "../internal/thread/_Set_timer";
 
 /**
  * Mutex with exclusive and shared modes and timed acquisition.
@@ -132,28 +132,10 @@ export class SharedTimedMutex implements ISharedTimedLockable {
    */
   public try_lock_for(ms: number): Promise<boolean> {
     return new Promise<boolean>((resolve) => {
-      // CONSTRUCT RESOLVER
-      const it: List.Iterator<IResolver> = this.queue_.insert(
-        this.queue_.end(),
-        {
-          handler:
-            this.writing_++ === 0 && this.reading_ === 0 ? null : resolve,
-          accessType: AccessType.WRITE,
-        },
-      );
-
-      if (it.value.handler === null) resolve(true); // SUCCESS
-      else {
-        // AUTOMATIC UNLOCK AFTER TIMEOUT
-        void sleep_for(ms).then(() => {
-          // NOT YET, THEN DO UNLOCK
-          if (it.value.handler !== null) {
-            --this.writing_;
-            this._Cancel(it);
-            resolve(false);
-          }
-        });
-      }
+      const lockable: boolean = this.writing_++ === 0 && this.reading_ === 0;
+      this._Request(AccessType.WRITE, lockable, ms, resolve, () => {
+        --this.writing_;
+      });
     });
   }
 
@@ -227,28 +209,10 @@ export class SharedTimedMutex implements ISharedTimedLockable {
    */
   public try_lock_shared_for(ms: number): Promise<boolean> {
     return new Promise<boolean>((resolve) => {
-      // CONSTRUCT RESOLVER
-      const it: List.Iterator<IResolver> = this.queue_.insert(
-        this.queue_.end(),
-        {
-          handler: this.writing_ === 0 ? null : resolve,
-          accessType: AccessType.READ,
-        },
-      );
-
       ++this.reading_;
-      if (it.value.handler === null) resolve(true);
-      else {
-        // AUTOMATIC UNLOCK AFTER TIMEOUT
-        void sleep_for(ms).then(() => {
-          // NOT YET, THEN DO UNLOCK
-          if (it.value.handler !== null) {
-            --this.reading_;
-            this._Cancel(it);
-            resolve(false);
-          }
-        });
-      }
+      this._Request(AccessType.READ, this.writing_ === 0, ms, resolve, () => {
+        --this.reading_;
+      });
     });
   }
 
@@ -276,6 +240,48 @@ export class SharedTimedMutex implements ISharedTimedLockable {
     this.queue_.pop_front();
 
     this._Release();
+  }
+
+  /* ---------------------------------------------------------
+        TIMED REQUEST
+    --------------------------------------------------------- */
+  /**
+   * Queue a timed request, and withdraw it when it waits for `ms`.
+   *
+   * @param accessType Mode of the request.
+   * @param lockable Whether the request acquires the lock at once.
+   * @param ms Maximum wait in milliseconds.
+   * @param resolve Function that takes whether the request was granted.
+   * @param withdraw Function that takes a request that timed out off the count
+   * of its mode.
+   */
+  private _Request(
+    accessType: AccessType,
+    lockable: boolean,
+    ms: number,
+    resolve: (success: boolean) => void,
+    withdraw: () => void,
+  ): void {
+    if (lockable) {
+      this.queue_.push_back({ handler: null, accessType });
+      return resolve(true);
+    }
+
+    // CONSTRUCT RESOLVER
+    const it: List.Iterator<IResolver> = this.queue_.insert(this.queue_.end(), {
+      handler: (success) => {
+        cancel();
+        resolve(success);
+      },
+      accessType,
+    });
+
+    // GIVE UP AFTER TIMEOUT, UNLESS A GRANT CANCELS THE TIMER
+    const cancel: () => void = _Set_timer(ms, () => {
+      withdraw();
+      this._Cancel(it);
+      resolve(false);
+    });
   }
 
   /* ---------------------------------------------------------

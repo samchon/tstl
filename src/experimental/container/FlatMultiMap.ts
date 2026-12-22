@@ -11,6 +11,7 @@ import { MapElementVector } from "../../internal/container/associative/MapElemen
 import { MultiTreeMap } from "../../internal/container/associative/MultiTreeMap";
 import { _Associative_arguments } from "../../internal/container/associative/_Associative_arguments";
 import { _Construct_tree } from "../../internal/container/associative/_Construct_tree";
+import { _Insert_sorted } from "../../internal/container/associative/_Insert_sorted";
 import { Comparator } from "../../internal/functional/Comparator";
 import { IForwardIterator } from "../../iterator/IForwardIterator";
 import { Entry } from "../../utility/Entry";
@@ -67,7 +68,7 @@ export class FlatMultiMap<Key, T> extends MultiTreeMap<
   /**
    * Create a multimap of the entries in `items`.
    *
-   * Takes `O(N^2)` time in the worst case, where C++ takes `O(N log N)`.
+   * Takes `O(N log N)` time, or linear time when the entries are sorted.
    *
    * Passes the entries to `push` as call arguments, or to `assign` as a range
    * when they number more than 32,768.
@@ -81,8 +82,7 @@ export class FlatMultiMap<Key, T> extends MultiTreeMap<
   /**
    * Create a copy of `obj`.
    *
-   * The copy takes the ordering of `obj`. Takes `O(N log N)` time, where C++
-   * takes linear time.
+   * The copy takes the ordering of `obj`. Takes linear time.
    *
    * @param obj Multimap to copy.
    */
@@ -91,7 +91,7 @@ export class FlatMultiMap<Key, T> extends MultiTreeMap<
   /**
    * Create a multimap of the entries in `[first, last)`.
    *
-   * Takes `O(N^2)` time in the worst case, where C++ takes `O(N log N)`.
+   * Takes `O(N log N)` time, or linear time when the entries are sorted.
    *
    * @param first Start of the range.
    * @param last End of the range.
@@ -199,6 +199,39 @@ export class FlatMultiMap<Key, T> extends MultiTreeMap<
   private _Capsule_key(key: Key): Entry<Key, T> {
     // LOWER_BOUND() TAKES AN ENTRY, BUT VALUE_COMP() READS ONLY ITS KEY
     return { first: key } as Entry<Key, T>;
+  }
+
+  /* ---------------------------------------------------------
+        INSERT
+    --------------------------------------------------------- */
+  /**
+   * Insert the entries of `[first, last)`, moving each stored one at most once.
+   *
+   * Each goes after the entries with an equivalent key in the multimap and
+   * before it in the range. A throw from the range or the comparator leaves the
+   * multimap unchanged.
+   *
+   * @param first Start of the range.
+   * @param last End of the range.
+   *
+   * @internal
+   */
+  protected _Insert_by_range<
+    InputIterator extends Readonly<
+      IForwardIterator<IPair<Key, T>, InputIterator>
+    >,
+  >(first: InputIterator, last: InputIterator): void {
+    const items: Array<Entry<Key, T>> = [];
+    for (; !first.equals(last); first = first.next())
+      items.push(new Entry(first.value.first, first.value.second));
+
+    for (const [begin, end] of _Insert_sorted(
+      this.data_.data(),
+      items,
+      false,
+      this.value_comp(),
+    ))
+      this._Handle_insert(this.nth(begin), this.nth(end));
   }
 
   /* ---------------------------------------------------------

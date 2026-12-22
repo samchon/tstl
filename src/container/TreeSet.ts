@@ -18,9 +18,9 @@ import { IForwardIterator } from "../iterator/IForwardIterator";
  *
  * Elements are kept in a linked list in key order and indexed by a red-black
  * tree. Lookup, insertion and erasure of one element take `O(log N)` time.
- * Unlike C++, this includes insertion at a correct hint and erasure by
- * iterator, which C++ does in amortized constant time. Insertion invalidates
- * no iterator; erasure invalidates only iterators to the erased elements.
+ * Insertion at a correct hint takes amortized constant time. Unlike C++,
+ * erasure by iterator does not. Insertion invalidates no iterator; erasure
+ * invalidates only iterators to the erased elements.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
@@ -56,8 +56,7 @@ export class TreeSet<Key> extends UniqueTreeSet<
    * Create a set from the elements of an array.
    *
    * Skips each element whose key is equivalent to an earlier one. Takes
-   * `O(N log N)` time, also for sorted elements, which C++ inserts in linear
-   * time.
+   * `O(N log N)` time, or linear time for sorted elements.
    *
    * Passes the elements to `push` as call arguments, or to `assign` as a range
    * when they number more than 32,768.
@@ -71,7 +70,7 @@ export class TreeSet<Key> extends UniqueTreeSet<
   /**
    * Create a copy of a set, with its comparator.
    *
-   * Takes `O(N log N)` time, where C++ takes linear time.
+   * Takes linear time.
    *
    * @param container Set to copy.
    */
@@ -81,8 +80,7 @@ export class TreeSet<Key> extends UniqueTreeSet<
    * Create a set from the elements of `[first, last)`.
    *
    * Skips each element whose key is equivalent to an earlier one. Takes
-   * `O(N log N)` time, also for a sorted range, which C++ inserts in linear
-   * time.
+   * `O(N log N)` time, or linear time for a sorted range.
    *
    * @param first Start of the range.
    * @param last End of the range.

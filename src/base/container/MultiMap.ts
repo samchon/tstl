@@ -65,12 +65,12 @@ export abstract class MultiMap<
    *
    * `hint` must be an iterator of this map in `[begin(), end()]` that was not
    * erased; otherwise the call can also throw {@link OutOfRange} or a native
-   * `TypeError`. Takes the time of `emplace()`. A C++ `multimap` takes
-   * amortized constant time when the entry goes just before the hint.
-   * Iterators stay valid, except that bucket iterators stop following their
-   * bucket after a rehash, and except in a flat map, where each iterator at or
-   * after the insertion position keeps its index, so it refers to another
-   * entry or lies at or past the end.
+   * `TypeError`. Takes the time of `emplace()`, except that a tree map takes
+   * amortized constant time when the entry goes before `hint`. Iterators stay
+   * valid, except that bucket iterators stop following their bucket after a
+   * rehash, and except in a flat map, where each iterator at or after the
+   * insertion position keeps its index, so it refers to another entry or lies
+   * at or past the end.
    *
    * @param hint Position the new entry is suggested to precede.
    * @param key Key of the new entry.
@@ -113,10 +113,10 @@ export abstract class MultiMap<
    * Insert the entries in `[first, last)`.
    *
    * Inserts each entry in order as `emplace()` does. As in C++, `[first, last)`
-   * must not lie in this map: a tree multimap can then loop forever, and a flat
-   * multimap can insert entries other than those of the range. In a flat map
-   * this takes `O(M (N + M))` time for `M` entries, where C++ `flat_multimap`
-   * takes `O(N + M log M)`.
+   * must not lie in this map: a tree multimap can then loop forever. For `M`
+   * entries, a tree map takes constant time for each one that belongs at the
+   * end, and a flat map takes `O(N + M log(N + M))` time, where C++
+   * `flat_multimap` takes `O(N + M log M)`.
    *
    * @param first Start of the range.
    * @param last End of the range.

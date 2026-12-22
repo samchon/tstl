@@ -22,6 +22,7 @@ void test("waits for the lock only until the timeout", async () => {
   assert.equal(await late, false);
   await mutex.unlock();
   assert.equal(await released, true);
+  assert.equal(vi.getTimerCount(), 0);
   await mutex.unlock();
 });
 

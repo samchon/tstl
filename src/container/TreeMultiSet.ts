@@ -18,10 +18,10 @@ import { IForwardIterator } from "../iterator/IForwardIterator";
  *
  * Elements are kept in a linked list in key order and indexed by a red-black
  * tree; elements with equivalent keys stay in insertion order. Lookup,
- * insertion and erasure of one element take `O(log N)` time. Unlike C++,
- * this includes insertion at a correct hint and erasure by iterator, which
- * C++ does in amortized constant time. Insertion invalidates no iterator;
- * erasure invalidates only iterators to the erased elements.
+ * insertion and erasure of one element take `O(log N)` time. Insertion before a
+ * hint takes amortized constant time when the key sorts strictly between the
+ * neighbors. Unlike C++, erasure by iterator does not. Insertion invalidates no
+ * iterator; erasure invalidates only iterators to the erased elements.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
@@ -56,8 +56,7 @@ export class TreeMultiSet<Key> extends MultiTreeSet<
   /**
    * Create a multiset from the elements of an array.
    *
-   * Takes `O(N log N)` time, also for sorted elements, which C++ inserts in
-   * linear time.
+   * Takes `O(N log N)` time, or linear time for sorted elements.
    *
    * Passes the elements to `push` as call arguments, or to `assign` as a range
    * when they number more than 32,768.
@@ -71,7 +70,7 @@ export class TreeMultiSet<Key> extends MultiTreeSet<
   /**
    * Create a copy of a multiset, with its comparator.
    *
-   * Takes `O(N log N)` time, where C++ takes linear time.
+   * Takes linear time.
    *
    * @param obj Multiset to copy.
    */
@@ -80,8 +79,7 @@ export class TreeMultiSet<Key> extends MultiTreeSet<
   /**
    * Create a multiset from the elements of `[first, last)`.
    *
-   * Takes `O(N log N)` time, also for a sorted range, which C++ inserts in
-   * linear time.
+   * Takes `O(N log N)` time, or linear time for a sorted range.
    *
    * @param first Start of the range.
    * @param last End of the range.
