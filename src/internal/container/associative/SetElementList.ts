@@ -152,8 +152,7 @@ export namespace SetElementList {
     private source_: SetElementList<Key, Unique, Source>;
 
     /**
-     * Tree node or hash bucket that holds the iterator, as {@link IPlaced}
-     * defines it.
+     * Tree or bucket node of the iterator, as {@link IPlaced} defines it.
      *
      * @internal
      */

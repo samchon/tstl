@@ -17,6 +17,8 @@ import { _Construct_associative } from "./_Construct_associative";
 /**
  * Resolve the constructor overload of a hash container, and fill it.
  *
+ * A copy also takes the maximum load factor of the copied container.
+ *
  * @param target Container under construction.
  * @param Source Class of the containers the copy constructor accepts.
  * @param args Arguments of the constructor.
@@ -30,6 +32,8 @@ export function _Construct_hash<
   SourceT extends IAssociativeConstructible<Elem, IteratorT> & {
     hash_function(): Hasher<Key>;
     key_eq(): BinaryPredicator<Key>;
+    max_load_factor(): number;
+    max_load_factor(z: number): void;
   },
   IteratorT extends Readonly<IForwardIterator<Elem, IteratorT>>,
 >(
@@ -42,17 +46,21 @@ export function _Construct_hash<
   >,
   initialize: (hasher: Hasher<Key>, equal: BinaryPredicator<Key>) => void,
 ): void {
+  let load: number | undefined;
   _Construct_associative(
     target,
     Source,
     args,
-    (container: SourceT): [hash: Hasher<Key>, equal: BinaryPredicator<Key>] => [
-      container.hash_function(),
-      container.key_eq(),
-    ],
+    (container: SourceT): [hash: Hasher<Key>, equal: BinaryPredicator<Key>] => {
+      load = container.max_load_factor();
+      return [container.hash_function(), container.key_eq()];
+    },
     (
       hasher: Hasher<Key> = hash,
       equal: BinaryPredicator<Key> = equal_to,
-    ): void => initialize(hasher, equal),
+    ): void => {
+      initialize(hasher, equal);
+      if (load !== undefined) target.max_load_factor(load);
+    },
   );
 }

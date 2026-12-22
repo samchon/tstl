@@ -8,6 +8,7 @@
 import { InvalidArgument } from "../../exception/InvalidArgument";
 import { get_uid } from "../../functional/get_uid";
 import { ErrorGenerator } from "../exception/ErrorGenerator";
+import { IHashNode } from "./IHashNode";
 
 /**
  * Iterators bound to one bucket of a hash container.
@@ -50,11 +51,8 @@ export namespace BucketIterator {
     index: number,
     end: Elem,
   ): Elem {
-    const elements: Elem[] = buckets.at(index);
-    const first: Elem = elements[0];
-    return first === undefined
-      ? first
-      : _Element(buckets, index, elements, first, end);
+    const first: IHashNode<Elem> | null = buckets.heads()[index];
+    return first === null ? undefined! : _Element(buckets, first, end);
   }
 
   /**
@@ -71,8 +69,7 @@ export namespace BucketIterator {
     index: number,
     end: Elem,
   ): Elem {
-    const elements: Elem[] = buckets.at(index);
-    return _End(elements[elements.length - 1], end);
+    return _End(buckets.heads()[index]!.prev!.elem, end);
   }
 
   /**
@@ -128,12 +125,9 @@ export namespace BucketIterator {
    */
   export interface IBuckets<Elem> {
     /**
-     * Get the elements of bucket `index`.
-     *
-     * @param index Index of the bucket.
-     * @returns The bucket, or `undefined` when `index` names no bucket.
+     * Get the first node of each bucket, in an array that a rehash replaces.
      */
-    at(index: number): Elem[];
+    heads(): ReadonlyArray<IHashNode<Elem> | null>;
   }
 
   /**
@@ -164,29 +158,27 @@ export namespace BucketIterator {
    * Create a bucket iterator to an element of a bucket.
    *
    * @param buckets Buckets of the container.
-   * @param index Index of the bucket.
-   * @param elements Elements of the bucket.
-   * @param element Element to point to.
+   * @param node Node of the element to point to.
    * @param end The container's end.
    * @returns The bucket iterator.
    */
   function _Element<Elem extends INode<Elem>>(
     buckets: IBuckets<Elem>,
-    index: number,
-    elements: Elem[],
-    element: Elem,
+    node: IHashNode<Elem>,
     end: Elem,
   ): Elem {
+    const element: Elem = node.elem;
     const local: Elem = Object.create(element);
     BASES.set(local, element);
 
-    // A REHASH REPLACES THE BUCKET; AN ERASURE TAKES THE ELEMENT OUT OF IT
+    // A REHASH REPLACES THE BUCKETS; AN ERASURE TAKES THE NODE OUT OF ITS BUCKET
+    const heads: ReadonlyArray<IHashNode<Elem> | null> = buckets.heads();
     const next: () => Elem = (): Elem => {
-      const position: number =
-        buckets.at(index) === elements ? elements.indexOf(element) : -1;
-      if (position === -1) return element.next();
-      else if (position === elements.length - 1) return _End(element, end);
-      return _Element(buckets, index, elements, elements[position + 1], end);
+      if (buckets.heads() !== heads || node.prev === null)
+        return element.next();
+      return node.next === null
+        ? _End(element, end)
+        : _Element(buckets, node.next, end);
     };
     Object.defineProperties(local, {
       next: { value: next },
