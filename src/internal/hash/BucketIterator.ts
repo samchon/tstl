@@ -209,9 +209,7 @@ export namespace BucketIterator {
   ): Elem {
     // A COPY, NOT A DERIVED OBJECT: AN ENGINE GIVES AN OBJECT THAT BECOMES A
     // PROTOTYPE A LAYOUT OF ITS OWN, WHICH SLOWS EVERY LATER PASS OVER THE LIST
-    const local: Elem = Object.create(
-      Object.getPrototypeOf(element) as object,
-    ) as Elem;
+    const local: Elem = Object.create(Object.getPrototypeOf(element));
     Object.assign(local, element);
 
     return Object.defineProperties(local, {
