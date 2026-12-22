@@ -27,9 +27,7 @@ export function all_of<
   pred: UnaryPredicator<IPointer.ValueType<InputIterator>>,
 ): boolean {
   for (let it: InputIterator = first; !it.equals(last); it = it.next())
-    // AN UNTYPED NON-BOOLEAN RESULT COUNTS AS SATISFIED
-    // lint-disable-next-line typescript/no-unnecessary-boolean-literal-compare
-    if (pred(it.value) === false) return false;
+    if (!pred(it.value)) return false;
 
   return true;
 }

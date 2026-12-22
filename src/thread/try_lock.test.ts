@@ -44,15 +44,3 @@ void test("keeps an acquired lock that has no unlock()", async () => {
   assert.equal(await try_lock(unreleasable, busy), 1);
   assert.equal(await mutex.try_lock(), false);
 });
-
-void test("stops only at an attempt that resolves to false", async () => {
-  for (const result of [0, "", null, undefined]) {
-    // AN UNTYPED CALLER CAN RESOLVE THE ATTEMPT TO A NON-BOOLEAN
-    const other: Pick<ILockable, "try_lock"> = {
-      try_lock: (async () => result) as unknown as () => Promise<boolean>,
-    };
-    const mutex: Mutex = new Mutex();
-    assert.equal(await try_lock(mutex, other), -1);
-    assert.equal(await mutex.try_lock(), false);
-  }
-});

@@ -25,14 +25,7 @@ export function reverse<
   >,
 >(first: BidirectionalIterator, last: BidirectionalIterator): void {
   // first !== last && first !== --last
-  // AN UNTYPED NON-BOOLEAN RESULT STOPS THE LOOP, SO EACH COMPARISON KEEPS
-  // ITS BOOLEAN LITERAL
-  while (
-    // lint-disable-next-line typescript/no-unnecessary-boolean-literal-compare
-    first.equals(last) === false &&
-    // lint-disable-next-line typescript/no-unnecessary-boolean-literal-compare
-    first.equals((last = last.prev())) === false
-  ) {
+  while (!first.equals(last) && !first.equals((last = last.prev()))) {
     iter_swap(first, last);
     first = first.next();
   }

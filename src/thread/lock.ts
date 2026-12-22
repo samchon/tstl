@@ -51,9 +51,7 @@ export async function lock(...items: Pick<ILockable, "lock">[]): Promise<void> {
       for (let k: number = 1; k < items.length; ++k) {
         const i: number = (first + k) % items.length;
 
-        // AN UNTYPED NON-BOOLEAN RESULT COUNTS AS ACQUIRED
-        // lint-disable-next-line typescript/no-unnecessary-boolean-literal-compare
-        if ((await items[i].try_lock()) === false) {
+        if (!(await items[i].try_lock())) {
           busy = i;
           break;
         }

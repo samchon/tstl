@@ -25,9 +25,7 @@ export async function try_lock(
   for (let i: number = 0; i < items.length; ++i) {
     let acquired: boolean;
     try {
-      // AN UNTYPED NON-BOOLEAN RESULT COUNTS AS ACQUIRED
-      // lint-disable-next-line typescript/no-unnecessary-boolean-literal-compare
-      acquired = (await items[i].try_lock()) !== false;
+      acquired = await items[i].try_lock();
     } catch (error) {
       await _Unlock(items, i);
       throw error;
