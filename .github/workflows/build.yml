@@ -31,8 +31,7 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      # Type-checks the suites with the package and lints every source.
-      - run: pnpm lint
+      # Type-checks and lints the suites with the package.
       - run: pnpm build
       - run: pnpm test:entry
       # Fails when a declaration of the build lacks a JSDoc comment.

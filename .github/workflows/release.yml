@@ -47,7 +47,6 @@ jobs:
           registry-url: https://registry.npmjs.org/
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm lint
       - run: pnpm test:coverage
       - run: pnpm build
       - run: pnpm test:entry

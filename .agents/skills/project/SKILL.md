@@ -49,8 +49,7 @@ Run each from the repository root.
 | Command | Does |
 | --- | --- |
 | `pnpm install --frozen-lockfile` | Reproduce the dependencies |
-| `pnpm build` | Compile the package into `lib` |
-| `pnpm lint` | Type-check and lint every source |
+| `pnpm build` | Type-check and lint the package and its suites, and compile them into `lib` |
 | `pnpm test` | Run every unit suite |
 | `pnpm test:coverage` | Run every unit suite with coverage |
 | `pnpm test:entry` | Check the built entry points |

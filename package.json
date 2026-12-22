@@ -20,7 +20,6 @@
   "scripts": {
     "build": "rimraf lib && ttsc -p tsconfig.build.json && rolldown -c rolldown.config.ts",
     "dev": "ttsc -p tsconfig.build.json --watch",
-    "lint": "ttsc --noEmit",
     "format": "ttsc format",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
@@ -107,6 +106,8 @@
     "README.md",
     "THIRD_PARTY_NOTICES.md",
     "lib/",
+    "!lib/**/*.test.*",
+    "!lib/internal/test/",
     "src/",
     "!src/**/*.test.ts",
     "!src/internal/test/"

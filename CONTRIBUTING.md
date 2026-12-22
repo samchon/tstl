@@ -32,15 +32,14 @@ every unit suite.
 
 ```powershell
 pnpm install --frozen-lockfile
-pnpm lint
+pnpm build
 pnpm test
 ```
 
-`pnpm lint` type-checks and lints the source, tests and benchmarks. Use
-`pnpm test:coverage` for the coverage report, `pnpm build` to build the
-library, `pnpm test:entry` to check its built entry points, `pnpm test:jsdoc`
-to check that every built declaration carries a JSDoc comment and
-`pnpm benchmark` to run benchmarks.
+`pnpm build` type-checks and lints the source and the tests, then builds the
+library. Use `pnpm test:coverage` for the coverage report, `pnpm test:entry`
+to check the built entry points, `pnpm test:jsdoc` to check that every built
+declaration carries a JSDoc comment and `pnpm benchmark` to run benchmarks.
 The VS Code launch configuration runs the unit suite of the open file.
 
 ### Adding a Test
