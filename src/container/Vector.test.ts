@@ -40,15 +40,6 @@ void test("stores the array itself when the second argument is true", () => {
   const adopted: Vector<number> = new Vector(source, true);
   source.push(3);
   assert.equal(adopted.data(), source);
-
-  const copied: Vector<number> = new Vector(source as never, 5 as never);
-  assert.notEqual(copied.data(), source);
-  assert.deepEqual(copied.toJSON(), [1, 2, 3]);
-});
-
-void test("leaves a vector built from one non-array argument without storage", () => {
-  assert.equal(new Vector(5 as never).data(), undefined);
-  assert.equal(new Vector(undefined as never).data(), undefined);
 });
 
 void test("takes an array of another realm", () => {

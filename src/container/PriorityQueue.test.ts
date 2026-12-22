@@ -83,18 +83,6 @@ void test("keeps an explicit undefined comparator and orders by less", () => {
   );
 });
 
-void test("takes only iterators as range bounds", () => {
-  assert.throws(
-    () => new PriorityQueue(null as never, null as never),
-    TypeError,
-  );
-  const queue: PriorityQueue<number> = new PriorityQueue(
-    greater as never,
-    2 as never,
-  );
-  assert.equal(queue.value_comp(), less);
-});
-
 void test("swaps elements together with their ordering", () => {
   const x: PriorityQueue<number> = new PriorityQueue(greater);
   const y: PriorityQueue<number> = new PriorityQueue();

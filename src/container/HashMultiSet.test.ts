@@ -204,10 +204,3 @@ void test("rejects a hint of another set, or an erased one", () => {
   });
   assert.deepEqual([...set], [1]);
 });
-
-void test("declares no member for grouping equal keys", () => {
-  assert.equal(
-    Object.getOwnPropertyNames(HashMultiSet.prototype).includes("_Group_end"),
-    false,
-  );
-});

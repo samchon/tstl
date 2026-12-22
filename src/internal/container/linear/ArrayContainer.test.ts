@@ -54,30 +54,6 @@ void test("reads front(), back() and iterators unchecked", () => {
   assert.throws(() => new VectorBoolean().front(), OutOfRange);
 });
 
-void test("dispatches insert() by its argument count and first type", () => {
-  const vector: Vector<number> = new Vector([1]);
-  vector.insert(vector.end(), 2, 7);
-  assert.deepEqual(vector.toJSON(), [1, 7, 7]);
-
-  // A THIRD ARGUMENT TURNS A COUNT INTO RANGE BOUNDS, WHICH CANNOT BE READ
-  assert.throws(
-    () => Reflect.apply(vector.insert, vector, [vector.end(), 2, 7, 0]),
-    TypeError,
-  );
-});
-
-void test("keeps the helpers out of the prototype", () => {
-  for (const name of [
-    "_Read",
-    "_Check_index",
-    "_Owns",
-    "_Assign_by_arguments",
-    "_Insert_by_arguments",
-  ])
-    for (const container of [new Vector(), new Deque(), new VectorBoolean()])
-      assert.equal(name in container, false, name);
-});
-
 void test("validates iterators before inserting or erasing", () => {
   const vector: Vector<number> = new Vector([1, 2, 3]);
   const other: Vector<number> = new Vector([1, 2, 3]);

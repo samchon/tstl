@@ -73,13 +73,6 @@ void test("sets a rounded capacity of size() or more by reserve()", () => {
   });
   assert.throws(() => deque.reserve(0.5), InvalidArgument);
   assert.deepEqual(deque.toJSON(), [1, 2, 3]);
-  assert.ok(Object.getOwnPropertyNames(Deque).includes("_Emend"));
-});
-
-void test("leaves a deque built from one non-array argument without storage", () => {
-  const deque: Deque<number> = new Deque(5 as never);
-  assert.equal(deque.size(), undefined);
-  assert.throws(() => deque.push_back(1), TypeError);
 });
 
 void test("takes an array of another realm", () => {

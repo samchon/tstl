@@ -11,7 +11,11 @@ Write unit tests for non-trivial behavior that can break:
 - lock, wait and notification orderings;
 - bug regressions, reduced to the smallest input that reproduces the failure.
 
-Write no case for a constant, a copy, or a getter that returns a stored field without a branch. Read such a getter only inside a case on the behavior that sets its value. Test a private helper, wrapper or delegator through the public function that calls it. Give each public wrapper or delegator one case that observes its result. Write no existence check, type check, or assertion that repeats the implementation formula or echoes a fixture shape. Add a compile-time assertion only to guard a public declaration that was once broken. Name that defect in the case.
+Write no case for a constant, a copy, or a getter that returns a stored field without a branch. Read such a getter only inside a case on the behavior that sets its value. Test a private helper, wrapper or delegator through the public function that calls it. Give each public wrapper or delegator one case that observes its result. Write no assertion that repeats the implementation formula or echoes a fixture shape.
+
+Test behavior alone. The compiler checks the types, so write no compile-time assertion, no case on a list or an order of exports, no check that a member exists, and no case for a call or a callback result that the declared types forbid.
+
+The suites are the only proof that a change keeps the package correct, so they must fail on any regression. Give every public function, overload, branch, boundary and documented exception a case that observes its result, and guard every documented complexity bound.
 
 ## Expectations
 
