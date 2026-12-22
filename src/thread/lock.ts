@@ -6,6 +6,7 @@
  */
 //================================================================
 import { ILockable } from "../base/thread/ILockable";
+import { _Unlock_all } from "../internal/thread/_Unlock_all";
 import { sleep_for } from "./sleep_for";
 
 /**
@@ -17,7 +18,8 @@ import { sleep_for } from "./sleep_for";
  * yields to the next timer turn, and waits for the busy one first. The yield
  * lets concurrent calls that take the locks in other orders finish instead of
  * handing the locks to each other forever. When a call rejects, it releases
- * the locks it holds, and the returned promise rejects with the error.
+ * every lock it holds, even when another release rejects, and the returned
+ * promise rejects with the first error.
  *
  * Otherwise, it requests every lock in argument order within one synchronous
  * step, then holds each acquired lock while waiting for the others. It then
@@ -58,7 +60,8 @@ export async function lock(...items: Pick<ILockable, "lock">[]): Promise<void> {
         held.push(items[i]);
       }
     } catch (error) {
-      await _Unlock(held);
+      // THE CALLER GETS THE REASON THE ACQUISITION FAILED, NOT THE RELEASE
+      await _Unlock_all(held).catch(() => {});
       throw error;
     }
     if (busy === -1) return;
@@ -66,7 +69,7 @@ export async function lock(...items: Pick<ILockable, "lock">[]): Promise<void> {
     // RELEASE, YIELD TO THE TIMERS, THEN WAIT FOR THE BUSY ONE FIRST: CALLS
     // THAT BACK OFF IN MIRRORED ORDERS WOULD OTHERWISE HAND THE LOCKS TO EACH
     // OTHER IN MICROTASKS FOREVER
-    await _Unlock(held);
+    await _Unlock_all(held);
     await sleep_for(0);
     first = busy;
   }
@@ -83,13 +86,4 @@ function _Is_lockable(mtx: Pick<ILockable, "lock">): mtx is ILockable {
     typeof lockable.try_lock === "function" &&
     typeof lockable.unlock === "function"
   );
-}
-
-/**
- * Release the locks in reverse order.
- *
- * @param held Locks to release, in acquisition order.
- */
-async function _Unlock(held: ILockable[]): Promise<void> {
-  for (let i: number = held.length - 1; i >= 0; --i) await held[i].unlock();
 }

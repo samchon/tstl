@@ -272,6 +272,8 @@ export class List<T>
    * iterators to the moved elements designate them in this list. Merging a
    * list with itself does nothing.
    *
+   * Performs at most `size() + source.size() - 1` comparisons.
+   *
    * @param source List to move the elements from.
    * @param comp Strict weak ordering: returns `true` when the first argument
    * precedes the second. Defaults to {@link less}.
@@ -329,10 +331,11 @@ export class List<T>
   /**
    * Move the elements in `[first, last)` of `from` before `pos`.
    *
-   * Takes time linear in the length of the range, where `std::list::splice`
-   * takes constant time within one list. Iterators to the moved elements keep
-   * designating them. Within one list, a `pos` in the range does nothing,
-   * where C++ leaves it undefined.
+   * Takes constant time within one list, and otherwise time linear in the length
+   * of the range. Iterators to the moved elements keep designating them. Within
+   * one list, it does nothing when `pos` equals `first` or `last` or the range
+   * is the whole list. Otherwise the behavior is undefined there when `pos` lies
+   * inside the range or `last` is not reachable from `first`.
    *
    * @param pos Position to insert before.
    * @param from List holding the range.
@@ -340,8 +343,9 @@ export class List<T>
    * @param last End of the range.
    * @throws {@link InvalidArgument} when `pos` belongs to another list or was
    * erased, or when `first` or `last` does not belong to `from` or was erased.
-   * @throws {@link OutOfRange} when `from.end()` lies in `[first, last)`,
-   * unless `pos` is `last` or lies in `[first, from.end()]`.
+   * @throws {@link OutOfRange} when `first` is `from.end()` and `pos` is neither
+   * `first` nor `last`, or when `last` is not reachable from `first` in another
+   * list.
    */
   public splice(
     pos: List.Iterator<T>,
@@ -369,13 +373,17 @@ export class List<T>
       throw ErrorGenerator.not_my_iterator(obj, "splice");
     if (first.erased_ === true || last.erased_ === true)
       throw ErrorGenerator.erased_iterator(obj, "splice");
-    if (first.equals(last) || pos.equals(last)) return;
+    if (first.equals(last) || pos.equals(last) || pos.equals(first)) return;
+    if (first.equals(obj.end_)) throw ErrorGenerator.iterator_end_value(obj);
 
-    let count: number = 0;
-    for (let it: List.Iterator<T> = first; !it.equals(last); it = it.next()) {
-      if (it.equals(pos)) return;
-      if (it.equals(obj.end_)) throw ErrorGenerator.iterator_end_value(obj);
-      ++count;
+    if (obj === this) {
+      // EVERY OTHER POSITION LIES INSIDE THE WHOLE LIST
+      if (first.equals(this.begin_) && last.equals(this.end_)) return;
+    } else {
+      const count: number = _Count(first, last, obj);
+      for (let it: List.Iterator<T> = first; !it.equals(last); it = it.next())
+        List.Iterator._Set_source_ptr(it, this.ptr_);
+      this._Transfer_size(obj, count);
     }
 
     const before_first: List.Iterator<T> = first.prev();
@@ -388,11 +396,6 @@ export class List<T>
     List.Iterator._Set_next(tail, pos);
     List.Iterator._Set_prev(pos, tail);
 
-    if (obj !== this) {
-      for (let it: List.Iterator<T> = first; !it.equals(pos); it = it.next())
-        List.Iterator._Set_source_ptr(it, this.ptr_);
-      this._Transfer_size(obj, count);
-    }
     this.begin_ = this.end_.next();
     obj.begin_ = obj.end_.next();
   }
@@ -652,4 +655,26 @@ export namespace List {
       this.base_.prev().value = val;
     }
   }
+}
+
+/**
+ * Count the elements of a range.
+ *
+ * @param first Start of the range.
+ * @param last End of the range.
+ * @param list List that holds the range.
+ * @throws {@link OutOfRange} when `last` is not reachable from `first`.
+ */
+function _Count<T>(
+  first: List.Iterator<T>,
+  last: List.Iterator<T>,
+  list: List<T>,
+): number {
+  const end: List.Iterator<T> = list.end();
+  let count: number = 0;
+  for (let it: List.Iterator<T> = first; !it.equals(last); it = it.next()) {
+    if (it.equals(end)) throw ErrorGenerator.iterator_end_value(list);
+    ++count;
+  }
+  return count;
 }

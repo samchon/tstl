@@ -25,3 +25,21 @@ void test("merges a map into itself without a change", () => {
     );
   }
 });
+
+void test("appends the equal keys of a merged map in order, by their nodes", () => {
+  for (const [target, source] of [
+    [new HashMultiMap([new Pair(1, "a")]), new HashMultiMap<number, string>()],
+    [new TreeMultiMap([new Pair(1, "a")]), new TreeMultiMap<number, string>()],
+  ] as const) {
+    const moved = source.emplace(1, "b");
+    source.emplace(1, "c");
+    target.merge(source as never);
+    moved.second = "z";
+    assert.deepEqual(
+      [...target].map((entry) => entry.second),
+      ["a", "z", "c"],
+    );
+    assert.equal(moved.source(), target);
+    assert.ok(source.empty());
+  }
+});

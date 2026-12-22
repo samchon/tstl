@@ -460,6 +460,27 @@ export abstract class ListContainer<
   }
 
   /**
+   * Link a node before `position`, after its list erased it.
+   *
+   * Iterators to the node become valid again, in this list.
+   *
+   * @param position Position to insert before, in this list.
+   * @param node Erased node.
+   * @internal
+   */
+  public _Adopt(position: IteratorT, node: IteratorT): void {
+    const before: IteratorT = position.prev();
+    ListIterator._Set_prev(node, before);
+    ListIterator._Set_next(node, position);
+    ListIterator._Set_next(before, node);
+    ListIterator._Set_prev(position, node);
+    if (position.equals(this.begin_)) this.begin_ = node;
+
+    node.erased_ = false;
+    ++this.size_;
+  }
+
+  /**
    * Move `count` from the size of `source` to the size of this list.
    *
    * Called after nodes were relinked from `source` to this list.

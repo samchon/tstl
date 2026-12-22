@@ -105,3 +105,31 @@ void test("requests every lock at once when one cannot be released", async () =>
   await all;
   assert.equal(await other.try_lock(), false);
 });
+
+void test("releases every mutex when one release rejects", async () => {
+  const mutex: Mutex = new Mutex();
+  const busy: Mutex = new Mutex();
+  const stuck: ILockable = {
+    lock: async () => {},
+    try_lock: async () => true,
+    unlock: async () => {
+      throw new Error("stuck");
+    },
+  };
+
+  // stuck IS RELEASED BEFORE mutex
+  await busy.lock();
+  await assert.rejects(lock(mutex, stuck, busy), { message: "stuck" });
+  assert.equal(await mutex.try_lock(), true);
+  await mutex.unlock();
+
+  // THE REASON THE ACQUISITION FAILED COMES BEFORE THAT OF THE RELEASE
+  const failing: ILockable = {
+    ...stuck,
+    try_lock: async () => {
+      throw new Error("rejected");
+    },
+  };
+  await assert.rejects(lock(mutex, stuck, failing), { message: "rejected" });
+  assert.equal(await mutex.try_lock(), true);
+});
