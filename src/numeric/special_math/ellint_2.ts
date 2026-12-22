@@ -6,6 +6,7 @@
  */
 //================================================================
 import { Carlson } from "../../internal/numeric/Carlson";
+import { _Ellint_delta } from "../../internal/numeric/_Ellint_delta";
 import { _Ellint_post_process } from "../../internal/numeric/_Ellint_post_process";
 
 /**
@@ -33,7 +34,7 @@ export function ellint_2(k: number, phi: number): number {
     if (k * k === 1) return sin;
 
     const x: number = cos * cos;
-    const q: number = 1 - k * k * sin * sin;
+    const q: number = _Ellint_delta(k, sin, cos);
     return (
       sin * Carlson.rf(x, q, 1) -
       ((k * k) / 3) * sin * sin * sin * Carlson.rd(x, q, 1)

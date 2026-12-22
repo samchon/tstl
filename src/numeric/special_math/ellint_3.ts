@@ -7,6 +7,7 @@
 //================================================================
 import { InvalidArgument } from "../../exception/InvalidArgument";
 import { Carlson } from "../../internal/numeric/Carlson";
+import { _Ellint_delta } from "../../internal/numeric/_Ellint_delta";
 import { _Ellint_post_process } from "../../internal/numeric/_Ellint_post_process";
 
 /**
@@ -79,7 +80,7 @@ export function ellint_3(k: number, v: number, phi: number): number {
  */
 function _Pi(k: number, v: number, sin: number, cos: number): number {
   const x: number = cos * cos;
-  const q: number = 1 - k * k * sin * sin;
+  const q: number = _Ellint_delta(k, sin, cos);
   if (v < -1) {
     // THE TWO TERMS BELOW CANCEL AS v -> -INFINITY; DLMF 19.21.12 MOVES
     // p = 1 - v s² INTO R_C, WHERE BOTH TERMS ARE POSITIVE, AND R_C'S
