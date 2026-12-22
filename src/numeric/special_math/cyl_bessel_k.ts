@@ -17,8 +17,8 @@ import { _Bessel_ik } from "../../internal/numeric/_Bessel_ik";
  * continued fraction above it, with a recurrence over the order.
  * Where `e^(-x)` leaves the range of a double, the evaluation carries
  * `e^x K_n(x)` scaled by powers of two. A negative `n` uses `K_n = K_(-n)`.
- * TSTL throws for `x <= 0`: C++ reports a domain error for `x < 0` and accepts
- * `x = 0`, where `K_n` is infinite.
+ * At `x = 0` the result is `Infinity`. TSTL throws where C++ reports a domain
+ * error, for `x < 0`.
  *
  * The result is `0` for `x = Infinity` with a finite `n`, `Infinity` for an
  * infinite `n` with a finite `x`, and `NaN` for both infinite. From `x = 1` it
@@ -26,26 +26,28 @@ import { _Bessel_ik } from "../../internal/numeric/_Bessel_ik";
  * `2^31 - 1`. The recurrence takes about `|n|` steps. C++ leaves `n >= 128`
  * implementation-defined.
  *
- * C++ returns `NaN` for every `NaN` argument. TSTL still throws for a `NaN`
- * `n` with `x <= 0`.
- *
  * @param n Order.
- * @param x Argument, positive.
- * @throws {@link InvalidArgument} when `x <= 0`.
+ * @param x Argument, nonnegative.
+ * @throws {@link InvalidArgument} when `x < 0`.
  * @see https://github.com/boostorg/math/blob/boost-1.93.0/include/boost/math/special_functions/detail/bessel_ik.hpp
  * @see https://en.wikipedia.org/wiki/Bessel_function#Modified_Bessel_functions:_I.CE.B1_.2C_K.CE.B1
  * @see https://dlmf.nist.gov/10.27.E3
  */
 export function cyl_bessel_k(n: number, x: number): number {
-  if (x <= 0)
+  if (x < 0 && Math.abs(n) <= Infinity)
     throw new InvalidArgument(
-      `Error on std.cyl_bessel_k(): requires x > 0 -> (x = ${x}).`,
+      `Error on std.cyl_bessel_k(): requires x >= 0 -> (x = ${x}).`,
     );
+
+  // A NaN ARGUMENT FALLS OUTSIDE BOTH DOMAINS
+  if (!(x >= 0 && Math.abs(n) <= Infinity)) return NaN;
+  // K_n(x) ~ Γ(n) (2/x)^n / 2, AND K_0(x) ~ -ln x
+  else if (x === 0) return Infinity;
 
   // K_n(x) VANISHES AS x GROWS AND OVERFLOWS AS |n| DOES: TOGETHER THEY HAVE
   // NO LIMIT
   if (x === Infinity) return Math.abs(n) < Infinity ? 0 : NaN;
-  else if (Math.abs(n) === Infinity) return x > 0 ? Infinity : NaN;
+  else if (Math.abs(n) === Infinity) return Infinity;
 
   // K_(-v) = K_v
   const v: number = Math.abs(n);

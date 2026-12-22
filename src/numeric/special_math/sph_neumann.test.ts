@@ -54,8 +54,14 @@ void test("matches the Boost.Math fixture", () => {
     );
 });
 
-void test("rejects a nonpositive argument", () => {
-  assert.throws(() => sph_neumann(0, 0), InvalidArgument);
+void test("takes its limits at zero and rejects a negative argument", () => {
+  assert.equal(sph_neumann(0, 0), -Infinity);
+  assert.equal(sph_neumann(2, 0), -Infinity);
+  // y_(-1)(x) = sin(x) / x, AND y_(-2)(x) = -j_1(x)
+  assert.equal(sph_neumann(-1, 0), 1);
+  assert.equal(sph_neumann(-2, 0), 0);
+  assert.ok(Number.isNaN(sph_neumann(NaN, 0)));
+  assert.throws(() => sph_neumann(0, -1), InvalidArgument);
 });
 
 void test("keeps a few ulps at tiny arguments", () => {

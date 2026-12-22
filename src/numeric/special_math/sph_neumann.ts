@@ -24,21 +24,27 @@ import { cyl_neumann } from "./cyl_neumann";
  * or fractional `n` goes into the same formula: `sph_neumann(-1, 1)` is
  * `sin(1)`.
  *
- * TSTL throws for `x <= 0`: C++ reports a domain error for `x < 0` and
- * accepts `x = 0`, where `y_n` is infinite.
+ * At `x = 0` the result is `-Infinity` for a degree of C++. TSTL throws where
+ * C++ reports a domain error, for `x < 0`.
  *
  * @param n Degree, a nonnegative integer.
- * @param x Argument, positive.
- * @throws {@link InvalidArgument} when `x <= 0`.
+ * @param x Argument, nonnegative.
+ * @throws {@link InvalidArgument} when `x < 0`.
  * @see https://en.wikipedia.org/wiki/Bessel_function#Spherical_Bessel_functions:_jn.2C_yn
  * @see https://dlmf.nist.gov/10.47.E4
  */
 export function sph_neumann(n: number, x: number): number {
+  const order: number = n + 0.5;
+  if (x === 0)
+    // y_n = (-1)^(n+1) j_(-n-1) FOR A NEGATIVE INTEGER n
+    return n < 0 && Number.isInteger(n)
+      ? BesselSeries.limit(-n - 1, -order)
+      : cyl_neumann(order, x);
+
   // sqrt(π / (2x)), OR sqrt(π / 2) / sqrt(x) WHERE π / (2x) OVERFLOWS
   const root: number = Math.sqrt(Math.PI / (2 * x));
   const scale: number =
     root < Infinity ? root : Math.sqrt(Math.PI / 2) / Math.sqrt(x);
-  const order: number = n + 0.5;
   if (!(x > 0 && x < BesselSeries.LIMIT && MathUtil.cos_pi(order) === 0))
     return scale * cyl_neumann(order, x);
 

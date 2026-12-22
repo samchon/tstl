@@ -14,9 +14,9 @@ import { _Bessel_jy } from "../../internal/numeric/_Bessel_jy";
  * Evaluate the cylindrical Neumann function `Y_v(x)`.
  *
  * A negative integer `v` uses `Y_v = (-1)^v Y_(-v)`, and a negative fractional
- * one `Y_v = cos(vπ) Y_(-v) - sin(vπ) J_(-v)`. TSTL throws for `x <= 0`: C++
- * reports a domain error for `x < 0` and accepts `x = 0`, where `Y_v` is
- * infinite unless `v` is a negative half-integer.
+ * one `Y_v = cos(vπ) Y_(-v) - sin(vπ) J_(-v)`. At `x = 0` the
+ * result is `0` for a negative half-integer `v` and infinite for any other.
+ * TSTL throws where C++ reports a domain error, for `x < 0`.
  *
  * The evaluation ports Boost.Math's `bessel_jy`: the power series below
  * `x = 1` where its second part is negligible, the asymptotic amplitude and
@@ -30,27 +30,28 @@ import { _Bessel_jy } from "../../internal/numeric/_Bessel_jy";
  * `1e6` steps or more: `cyl_neumann(1e6 + 0.5, 1.5)` is `NaN`. C++ leaves
  * `v >= 128` implementation-defined.
  *
- * C++ returns `NaN` for every `NaN` argument. TSTL still throws for a `NaN`
- * `v` with `x <= 0`.
- *
  * @param v Order.
- * @param x Argument, positive.
- * @throws {@link InvalidArgument} when `x <= 0`.
+ * @param x Argument, nonnegative.
+ * @throws {@link InvalidArgument} when `x < 0`.
  * @see https://github.com/boostorg/math/blob/boost-1.93.0/include/boost/math/special_functions/detail/bessel_jy.hpp
  * @see https://en.wikipedia.org/wiki/Bessel_function#Bessel_functions_of_the_second_kind:_Y.CE.B1
  * @see https://dlmf.nist.gov/10.4.E1
  * @see https://dlmf.nist.gov/10.2.E3
  */
 export function cyl_neumann(v: number, x: number): number {
-  if (x <= 0)
+  if (x < 0 && Math.abs(v) <= Infinity)
     throw new InvalidArgument(
-      `Error on std.cyl_neumann(): x must be greater than zero -> (x = ${x}).`,
+      `Error on std.cyl_neumann(): x must not be negative -> (x = ${x}).`,
     );
+
+  // A NaN ARGUMENT FALLS OUTSIDE BOTH DOMAINS
+  if (!(x >= 0 && Math.abs(v) <= Infinity)) return NaN;
+  else if (x === 0) return _Limit(v);
 
   // Y_v(x) VANISHES AS x GROWS AND TENDS TO -Infinity AS v DOES: TOGETHER, OR
   // ALONG v = -Infinity, THEY HAVE NO LIMIT
   if (x === Infinity) return Math.abs(v) < Infinity ? 0 : NaN;
-  else if (v === Infinity) return x > 0 ? -Infinity : NaN;
+  else if (v === Infinity) return -Infinity;
   else if (Number.isInteger(v)) {
     // Y_(-v) = (-1)^v Y_v
     const order: number = Math.abs(v);
@@ -78,4 +79,19 @@ export function cyl_neumann(v: number, x: number): number {
     );
   }
   return value;
+}
+
+/**
+ * Take the limit of `Y_v(x)` as `x` falls to `0`.
+ *
+ * @param v Order.
+ * @returns `±Infinity`, `0` for a negative half-integer, or `NaN` for
+ * `-Infinity`.
+ * @see https://dlmf.nist.gov/10.7.E4
+ */
+function _Limit(v: number): number {
+  if (v >= 0) return -Infinity;
+  // Y_v = cos(vπ) Y_(-v) - sin(vπ) J_(-v), WHERE J_(-v) VANISHES
+  const cos: number = MathUtil.cos_pi(v);
+  return cos === 0 ? 0 : -cos * Infinity;
 }
