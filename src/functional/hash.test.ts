@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
+import { runInNewContext } from "node:vm";
 import { test } from "vitest";
 
 import { Atomic } from "../internal/test/Atomic";
+import { get_uid } from "./get_uid";
 import { hash } from "./hash";
 
 void test("hashes primitives, and objects through valueOf(), by value", () => {
@@ -26,8 +28,58 @@ void test("hashes other objects by identity", () => {
   assert.notEqual(hash(null), hash(undefined));
 });
 
-void test("returns non-negative numbers", () => {
+void test("returns unsigned 32-bit integers", () => {
+  const is_uint32 = (value: number): boolean => value === value >>> 0;
   for (const item of ["", "tstl", 0, -1, 3.5, true, null, undefined, {}])
-    assert.ok(hash(item) >= 0);
-  assert.ok(hash(1, "a", false, {}, null) >= 0);
+    assert.ok(is_uint32(hash(item)));
+  assert.ok(is_uint32(hash(1, "a", false, {}, null)));
+  assert.ok(is_uint32(hash(new Atomic(-1), 1)));
 });
+
+void test("agrees with the published 32-bit FNV-1a hashes", () => {
+  // https://www.rfc-editor.org/rfc/rfc9923.html#name-the-fnv-test-program
+  assert.equal(hash(""), 0x811c9dc5);
+  assert.equal(hash("a"), 0xe40c292c);
+  assert.equal(hash("foobar"), 0xbf9cf968);
+});
+
+void test("hashes numbers, bigints and strings of one form alike", () => {
+  assert.equal(hash(12), hash("12"));
+  assert.equal(hash(BigInt(12)), hash("12"));
+  assert.equal(hash(1, 2), hash("12"));
+});
+
+void test("spreads consecutive keys as evenly as random hashes do", () => {
+  // N RANDOM HASHES LEAVE M * (1 - EXP(-N / M)) OF M BUCKETS IN USE
+  const count: number = 10_000;
+  const expected: number = count * (1 - Math.exp(-1));
+  for (const key of [
+    (i: number): number => i,
+    (i: number): string => `key-${i}`,
+    (i: number): number => i * 10,
+  ]) {
+    const used: Set<number> = new Set();
+    for (let i: number = 0; i < count; ++i) used.add(hash(key(i)) % count);
+    assert.ok(used.size > 0.95 * expected, String(used.size));
+  }
+});
+
+void test("hashes objects of another realm and without a prototype", () => {
+  const foreign: IForeign = runInNewContext(
+    "({ plain: {}, coded: { hashCode: () => 7 } })",
+  );
+  assert.equal(hash(foreign.plain), hash(get_uid(foreign.plain)));
+  assert.notEqual(hash(foreign.plain), hash(null));
+  assert.equal(hash(foreign.coded), 7);
+
+  const bare: object = Object.create(null);
+  assert.equal(hash(bare), hash(get_uid(bare)));
+  const frozen: object = Object.freeze({});
+  assert.equal(hash(frozen), hash(get_uid(frozen)));
+  assert.equal(hash(Symbol("x")), hash(0));
+});
+
+interface IForeign {
+  plain: object;
+  coded: object;
+}

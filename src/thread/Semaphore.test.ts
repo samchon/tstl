@@ -35,6 +35,16 @@ void test("admits up to max holders and hands released permits to waiters in ord
   await assert.rejects(semaphore.release(2), OutOfRange);
 });
 
+void test("leaves no timer behind a timed acquisition that was granted", async () => {
+  const semaphore: Semaphore = new Semaphore(1);
+  await semaphore.acquire();
+  const granted: Promise<boolean> = semaphore.try_acquire_for(1_000);
+  assert.equal(vi.getTimerCount(), 1);
+  await semaphore.release();
+  assert.equal(await granted, true);
+  assert.equal(vi.getTimerCount(), 0);
+});
+
 void test("returns the unused part of a release to the free permits", async () => {
   const semaphore: Semaphore = new Semaphore(3);
   for (let i: number = 0; i < 3; ++i) await semaphore.acquire();

@@ -6,6 +6,7 @@
  */
 //================================================================
 import { UniqueMap } from "../../../base/container/UniqueMap";
+import { IForwardIterator } from "../../../iterator/IForwardIterator";
 import { Entry } from "../../../utility/Entry";
 import { IPair } from "../../../utility/IPair";
 import { Pair } from "../../../utility/Pair";
@@ -161,11 +162,11 @@ export abstract class UniqueTreeMap<
    * and a native `TypeError` in a `FlatMap`. When `key` sorts strictly between
    * the predecessor of `hint` and `hint`, the entry goes before `hint`;
    * otherwise it is inserted as `emplace()` does, which inserts nothing when an
-   * equivalent key is present. Takes `O(log N)` time in a `TreeMap`, also at a
-   * correct hint, where C++ takes amortized constant time. Takes linear time
-   * in a `FlatMap`. Insertion invalidates no iterator of a `TreeMap`. In a
-   * `FlatMap`, each iterator at or after the insertion position keeps its
-   * index, so it refers to another entry or lies at or past the end.
+   * equivalent key is present. In a `TreeMap`, takes amortized constant time
+   * when the entry goes before `hint`, and `O(log N)` time otherwise. Takes
+   * linear time in a `FlatMap`. Insertion invalidates no iterator of a
+   * `TreeMap`. In a `FlatMap`, each iterator at or after the insertion position
+   * keeps its index, so it refers to another entry or lies at or past the end.
    *
    * @param hint Position the new entry is suggested to precede.
    * @param key Key of the new entry.
@@ -186,5 +187,25 @@ export abstract class UniqueTreeMap<
 
       return it;
     } else return this.emplace(key, val).first;
+  }
+
+  /**
+   * Insert the entries in `[first, last)` one at a time, as `emplace()` does.
+   *
+   * Compares each key with the last one before it searches, so that an
+   * ascending range past the last key takes one comparison per entry.
+   *
+   * @param first Start of the range.
+   * @param last End of the range.
+   *
+   * @internal
+   */
+  protected _Insert_by_range<
+    InputIterator extends Readonly<
+      IForwardIterator<IPair<Key, T>, InputIterator>
+    >,
+  >(first: InputIterator, last: InputIterator): void {
+    for (; !first.equals(last); first = first.next())
+      this.emplace_hint(this.end(), first.value.first, first.value.second);
   }
 }

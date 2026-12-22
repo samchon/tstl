@@ -7,6 +7,8 @@
 //================================================================
 import { IPointer } from "../functional/IPointer";
 import { less } from "../functional/less";
+import { _Merge_sort } from "../internal/algorithm/_Merge_sort";
+import { _Rearrange } from "../internal/algorithm/_Rearrange";
 import { Comparator } from "../internal/functional/Comparator";
 import { General } from "../internal/functional/General";
 import { IRandomAccessIterator } from "../iterator/IRandomAccessIterator";
@@ -14,8 +16,9 @@ import { IRandomAccessIterator } from "../iterator/IRandomAccessIterator";
 /**
  * Sort `[first, last)`, keeping the order of equivalent elements.
  *
- * Performs `O(N log N)` comparisons with `O(N)` extra storage, where N is the
- * length of the range.
+ * Performs at most `N * log2(N)` comparisons with `O(N)` extra storage, where N
+ * is the length of the range, and `N - 1` when the range is already sorted.
+ * When `comp` throws, the range stays unchanged.
  *
  * @param first Start of the range.
  * @param last End of the range.
@@ -34,23 +37,5 @@ export function stable_sort<
   last: RandomAccessIterator,
   comp: Comparator<IPointer.ValueType<RandomAccessIterator>> = less,
 ): void {
-  const entries: {
-    value: IPointer.ValueType<RandomAccessIterator>;
-    index: number;
-  }[] = [];
-  for (let it: RandomAccessIterator = first; !it.equals(last); it = it.next())
-    entries.push({ value: it.value, index: entries.length });
-
-  // Break ties by input position even on engines with an unstable Array.sort.
-  entries.sort((x, y) => {
-    const x_before_y: boolean = comp(x.value, y.value);
-    const y_before_x: boolean = comp(y.value, x.value);
-    if (x_before_y !== y_before_x) return x_before_y ? -1 : 1;
-    return x.index - y.index;
-  });
-
-  for (const entry of entries) {
-    first.value = entry.value;
-    first = first.next();
-  }
+  _Rearrange(first, last, (items) => _Merge_sort(items, 0, items.length, comp));
 }

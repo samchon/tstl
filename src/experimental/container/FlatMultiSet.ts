@@ -11,6 +11,7 @@ import { MultiTreeSet } from "../../internal/container/associative/MultiTreeSet"
 import { SetElementVector } from "../../internal/container/associative/SetElementVector";
 import { _Associative_arguments } from "../../internal/container/associative/_Associative_arguments";
 import { _Construct_tree } from "../../internal/container/associative/_Construct_tree";
+import { _Insert_sorted } from "../../internal/container/associative/_Insert_sorted";
 import { Comparator } from "../../internal/functional/Comparator";
 import { IForwardIterator } from "../../iterator/IForwardIterator";
 
@@ -56,7 +57,7 @@ export class FlatMultiSet<Key> extends MultiTreeSet<
   /**
    * Create a multiset from the elements of an array.
    *
-   * Takes `O(N^2)` time in the worst case, where C++ takes `O(N log N)`.
+   * Takes `O(N log N)` time, or linear time when the elements are sorted.
    *
    * Passes the elements to `push` as call arguments, or to `assign` as a range
    * when they number more than 32,768.
@@ -70,7 +71,7 @@ export class FlatMultiSet<Key> extends MultiTreeSet<
   /**
    * Create a copy of a multiset, with its comparator.
    *
-   * Takes `O(N log N)` time, where C++ takes linear time.
+   * Takes linear time.
    *
    * @param obj Multiset to copy.
    */
@@ -79,7 +80,7 @@ export class FlatMultiSet<Key> extends MultiTreeSet<
   /**
    * Create a multiset from the elements of `[first, last)`.
    *
-   * Takes `O(N^2)` time in the worst case, where C++ takes `O(N log N)`.
+   * Takes `O(N log N)` time, or linear time when the elements are sorted.
    *
    * @param first Start of the range.
    * @param last End of the range.
@@ -168,6 +169,36 @@ export class FlatMultiSet<Key> extends MultiTreeSet<
    */
   public upper_bound(key: Key): FlatMultiSet.Iterator<Key> {
     return upper_bound(this.begin(), this.end(), key, this.value_comp());
+  }
+
+  /* ---------------------------------------------------------
+        INSERT
+    --------------------------------------------------------- */
+  /**
+   * Insert the elements of `[first, last)`, moving each stored one at most
+   * once.
+   *
+   * Each goes after its equivalents in the multiset and before it in the range.
+   * A throw from the range or the comparator leaves the multiset unchanged.
+   *
+   * @param first Start of the range.
+   * @param last End of the range.
+   *
+   * @internal
+   */
+  protected _Insert_by_range<
+    InputIterator extends Readonly<IForwardIterator<Key, InputIterator>>,
+  >(first: InputIterator, last: InputIterator): void {
+    const items: Key[] = [];
+    for (; !first.equals(last); first = first.next()) items.push(first.value);
+
+    for (const [begin, end] of _Insert_sorted(
+      this.data_.data(),
+      items,
+      false,
+      this.value_comp(),
+    ))
+      this._Handle_insert(this.nth(begin), this.nth(end));
   }
 
   /* ---------------------------------------------------------

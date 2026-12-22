@@ -84,6 +84,15 @@ export abstract class SetTree<
     [x.source_, y.source_] = [y.source_, x.source_];
   }
 
+  /**
+   * Add the element at `val`, next to its neighbors in the set, to the tree.
+   *
+   * @param val Iterator to the new element.
+   */
+  public insert(val: SetElementList.Iterator<Key, Unique, Source>): void {
+    super.insert(val, val.prev(), val.next());
+  }
+
   /* ---------------------------------------------------------
         FINDERS
     --------------------------------------------------------- */

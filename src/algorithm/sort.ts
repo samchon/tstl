@@ -7,20 +7,20 @@
 //================================================================
 import { IPointer } from "../functional/IPointer";
 import { less } from "../functional/less";
+import { _Merge_sort } from "../internal/algorithm/_Merge_sort";
 import { _Partition } from "../internal/algorithm/_Partition";
+import { _Rearrange } from "../internal/algorithm/_Rearrange";
 import { Comparator } from "../internal/functional/Comparator";
 import { General } from "../internal/functional/General";
 import { IRandomAccessIterator } from "../iterator/IRandomAccessIterator";
-import { distance } from "../iterator/distance";
-import { make_heap } from "./make_heap";
-import { sort_heap } from "./sort_heap";
 
 /**
  * Sort `[first, last)` in place.
  *
  * Equivalent elements may change their relative order.
  *
- * Performs `O(N log N)` comparisons, where N is the length of the range.
+ * Performs `O(N log N)` comparisons with `O(N)` extra storage, where N is the
+ * length of the range. When `comp` throws, the range stays unchanged.
  *
  * @param first Start of the range.
  * @param last End of the range.
@@ -41,52 +41,41 @@ export function sort<
   last: RandomAccessIterator,
   comp: Comparator<IPointer.ValueType<RandomAccessIterator>> = less,
 ): void {
-  const length: number = distance(first, last);
-  if (length < 2) return;
-
-  _Intro_sort(
-    first,
-    last,
-    length,
-    2 * Math.floor(Math.log(length) / Math.LN2),
-    comp,
-  );
+  _Rearrange(first, last, (items) => {
+    const depth: number = 2 * Math.floor(Math.log(items.length) / Math.LN2);
+    _Intro_sort(items, 0, items.length, depth, comp);
+  });
 }
 
 /**
- * Sort `[first, last)` by quicksort, switching to heap sort at depth 0.
+ * Sort `[left, right)` by quicksort, switching to merge sort at depth 0.
  *
  * Each level partitions the range around its middle element into the elements
  * preceding it, those equivalent to it and those following it, then recurses
  * on the outer two parts with `depth - 1`.
  *
- * @param first Start of the range.
- * @param last End of the range.
- * @param length Length of the range.
- * @param depth Number of partition levels left before heap sort takes over.
+ * @param items Array to sort in place.
+ * @param left Index of the first element to sort.
+ * @param right Index after the last element to sort.
+ * @param depth Number of partition levels left before merge sort takes over.
  * @param comp Strict weak ordering: returns `true` when the first argument
  * precedes the second.
  */
-function _Intro_sort<
-  Iterator extends General<
-    IRandomAccessIterator<IPointer.ValueType<Iterator>, Iterator>
-  >,
->(
-  first: Iterator,
-  last: Iterator,
-  length: number,
+function _Intro_sort<T>(
+  items: T[],
+  left: number,
+  right: number,
   depth: number,
-  comp: Comparator<IPointer.ValueType<Iterator>>,
+  comp: Comparator<T>,
 ): void {
-  if (length < 2) return;
-  if (depth === 0) {
-    // Heap sort bounds the work even when consecutive pivots split unevenly.
-    make_heap(first, last, comp);
-    sort_heap(first, last, comp);
+  if (right - left < 2) return;
+  else if (depth === 0) {
+    // MERGE SORT BOUNDS THE WORK WHEN CONSECUTIVE PIVOTS SPLIT UNEVENLY
+    _Merge_sort(items, left, right, comp);
     return;
   }
 
-  const [lower, upper]: [number, number] = _Partition(first, 0, length, comp);
-  _Intro_sort(first, first.advance(lower), lower, depth - 1, comp);
-  _Intro_sort(first.advance(upper), last, length - upper, depth - 1, comp);
+  const [lower, upper]: [number, number] = _Partition(items, left, right, comp);
+  _Intro_sort(items, left, lower, depth - 1, comp);
+  _Intro_sort(items, upper, right, depth - 1, comp);
 }

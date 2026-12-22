@@ -12,30 +12,26 @@ import { ErrorGenerator } from "../internal/exception/ErrorGenerator";
 import { ArrayIterator } from "../internal/iterator/ArrayIterator";
 import { ArrayReverseIterator } from "../internal/iterator/ArrayReverseIterator";
 import { NativeArrayIterator } from "../internal/iterator/disposable/NativeArrayIterator";
-import { Repeater } from "../internal/iterator/disposable/Repeater";
 import { IForwardIterator } from "../iterator/IForwardIterator";
-import { distance } from "../iterator/distance";
-import { Pair } from "../utility/Pair";
 
 /**
  * Sequence container with indexed access and insertion at both ends.
  *
- * It stores the elements in rows, at most {@link Deque.ROW_SIZE} native arrays.
- * Insertion anywhere but the back takes amortized time linear in the length of
- * the rows it changes: when the capacity runs out, it rebuilds the rows in time
- * linear in the new size. Erasure anywhere but the back takes time linear in
- * the length of the rows it changes. `std::deque` takes constant time per
- * element at either end, and elsewhere time linear in the number of elements
- * inserted or erased plus the distance to the nearer end.
+ * It stores the elements in blocks of equal size and lists the blocks in a map,
+ * as `std::deque` implementations do. Insertion and erasure of an element at
+ * either end take constant time and move no other element; only the map, with
+ * one slot per block, grows in amortized constant time. Elsewhere, they take
+ * time linear in the number of elements inserted or erased plus the distance to
+ * the nearer end.
  *
  * Each iterator holds an index, so no mutation invalidates it: afterward, it
  * designates the element at its index, or lies at or past the end. C++ instead
  * invalidates every iterator of a `std::deque` on insertion and on
  * `shrink_to_fit`, and on erasure anywhere but at either end.
  *
- * `insert` and `assign` read the whole input range before changing the rows. A
- * throw from the range leaves `insert` without effect and `assign` with every
- * element erased.
+ * `insert` and `assign` read the whole input range before inserting any
+ * element. A throw from the range leaves `insert` without effect and `assign`
+ * with every element erased.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
@@ -51,22 +47,13 @@ export class Deque<T>
   implements
     IArrayContainer<T, Deque<T>, Deque.Iterator<T>, Deque.ReverseIterator<T>>
 {
-  // Segments hold elements in their logical order. The row count is capped at
-  // Deque.ROW_SIZE, and the target row length depends on the current capacity.
   /**
-   * Rows of the elements in order, at most {@link Deque.ROW_SIZE} of them.
+   * Blocks that hold the elements.
    */
-  private matrix_!: Array<Array<T>>;
+  private storage_!: IStorage<T>;
 
-  // Number of elements stored in the {@link Deque}.
   /**
-   * Number of elements.
-   */
-  private size_!: number;
-
-  // Maximum capacity that current {@link matrix_} can store in.
-  /**
-   * Number of elements that the rows hold before they are rebuilt.
+   * Number that `capacity()` reports, at least the number of elements.
    */
   private capacity_!: number;
 
@@ -190,11 +177,7 @@ export class Deque<T>
    * Iterators keep their indexes, so each then lies at or past the end.
    */
   public clear(): void {
-    // CLEAR CONTENTS
-    this.matrix_ = [[]];
-
-    // RE-INDEX
-    this.size_ = 0;
+    this.storage_ = { map: [], head: 0, size: 0, shift: 0 };
     this.capacity_ = Deque.MIN_CAPACITY;
   }
 
@@ -219,7 +202,7 @@ export class Deque<T>
   }
 
   /**
-   * Set the capacity to `n` rounded down, rebuilding the rows.
+   * Set the capacity to `n` rounded down.
    *
    * Only an `n` that rounds down to `size()` or more changes the capacity, and
    * it can reduce it. An `n` of 0, or one that rounds down to a positive count
@@ -235,49 +218,21 @@ export class Deque<T>
     // size()
     if (n === 0) return;
     n = Deque._Emend(n, "reserve");
-    if (n < this.size_) return;
+    if (n < this.size()) return;
 
-    this._Reserve(n);
-  }
-
-  /**
-   * Rebuild the rows for a capacity of `n`, keeping the elements.
-   *
-   * Takes time linear in `size()`.
-   *
-   * @param n New capacity, at least `size()`.
-   */
-  private _Reserve(n: number): void {
-    // NEW MEMBERS TO BE ASSSIGNED
-    const matrix: T[][] = [[]];
-    const length: number = this._Compute_col_size(n);
-
-    //--------
-    // RE-FILL
-    //--------
-    for (let r: number = 0; r < this.matrix_.length; ++r) {
-      const row: T[] = this.matrix_[r];
-
-      for (let c: number = 0; c < row.length; ++c) {
-        let new_row: T[] = matrix[matrix.length - 1];
-        if (matrix.length < Deque.ROW_SIZE && new_row.length === length) {
-          new_row = [];
-          matrix.push(new_row);
-        }
-        new_row.push(row[c]);
-      }
-    }
-
-    // ASSIGN MEMBERS
-    this.matrix_ = matrix;
     this.capacity_ = n;
   }
 
   /**
-   * Reduce the capacity to `size()`.
+   * Reduce the capacity to `size()` and free the unused slots of the map.
+   *
+   * Takes time linear in the number of blocks and moves no element.
    */
   public shrink_to_fit(): void {
-    this._Reserve(this.size());
+    const { head, size } = this.storage_;
+    const row: number = _Row(head);
+    this._Relocate(row, size === 0 ? 0 : _Row(head + size - 1) - row + 1);
+    this.capacity_ = size;
   }
 
   /**
@@ -291,18 +246,7 @@ export class Deque<T>
    * @param obj Deque to exchange the elements with.
    */
   public swap(obj: Deque<T>): void {
-    this._Swap(obj);
-  }
-
-  /**
-   * Exchange the rows, the size and the capacity of this deque and `obj`.
-   *
-   * @param obj Deque to exchange the storage with.
-   */
-  private _Swap(obj: Deque<T>): void {
-    // SWAP CONTENTS
-    [this.matrix_, obj.matrix_] = [obj.matrix_, this.matrix_];
-    [this.size_, obj.size_] = [obj.size_, this.size_];
+    [this.storage_, obj.storage_] = [obj.storage_, this.storage_];
     [this.capacity_, obj.capacity_] = [obj.capacity_, this.capacity_];
   }
 
@@ -335,12 +279,17 @@ export class Deque<T>
    * Get the number of elements.
    */
   public size(): number {
-    return this.size_;
+    // THE CONSTRUCTOR LEAVES NO STORAGE AFTER AN ARGUMENT OF AN UNKNOWN TYPE
+    return this.storage_?.size;
   }
 
   /**
-   * Get the number of elements the deque holds before it rebuilds its rows.
+   * Get the capacity, a count no less than `size()`.
    *
+   * It is the count that `reserve` and `shrink_to_fit` set, or the grown count
+   * once `size()` exceeds it: the greater of `size()` and the capacity times
+   * {@link Deque.MAGNIFIER}, rounded down. The deque allocates each block when
+   * an element needs it, so the capacity affects no other operation.
    * `std::deque` has no `capacity`: TSTL adds it after `std::vector::capacity`.
    */
   public capacity(): number {
@@ -366,7 +315,7 @@ export class Deque<T>
    * @returns An iterator yielding the elements in order.
    */
   public [Symbol.iterator](): IterableIterator<T> {
-    return new Deque.ForOfAdaptor<T>(this.matrix_);
+    return new Deque.ForOfAdaptor<T>(this.storage_);
   }
 
   /**
@@ -383,13 +332,17 @@ export class Deque<T>
    * Read the element at an index without checking the index.
    *
    * @param index Zero-based index.
-   * @returns The element at `index`. Outside `[0, size())`, `undefined` or
-   * another element: an index at or past the end reads the last row at the
-   * index minus `size()`.
+   * @returns The element at `index`. An index at or past the end reads the
+   * element at the index minus `size()`, and `undefined` when none is there.
    */
   protected _At(index: number): T {
-    const indexPair: Pair<number, number> = this._Fetch_index(index);
-    return this.matrix_[indexPair.first][indexPair.second];
+    const { map, head, size } = this.storage_;
+    const position: number = head + (index < size ? index : index - size);
+
+    // A SLOT WITHOUT AN ELEMENT HOLDS UNDEFINED, AND ONE OUTSIDE THE BLOCKS
+    // READS AS UNDEFINED
+    const row: number = _Row(position);
+    return map[row]?.[position - row * BLOCK_SIZE] as T;
   }
 
   /**
@@ -399,44 +352,9 @@ export class Deque<T>
    * @param val New value of the element.
    */
   protected _Set(index: number, val: T): void {
-    const indexPair: Pair<number, number> = this._Fetch_index(index);
-    this.matrix_[indexPair.first][indexPair.second] = val;
-  }
-
-  /**
-   * Find the row and the column of an index.
-   *
-   * An index at or past the end gives the last row and the index minus
-   * `size()` as the column.
-   *
-   * @param index Zero-based index.
-   * @returns A pair of the row and the column.
-   */
-  private _Fetch_index(index: number): Pair<number, number> {
-    // Fetch row and column's index.
-    let row: number;
-    for (row = 0; row < this.matrix_.length; row++) {
-      const array: Array<T> = this.matrix_[row];
-      if (index < array.length) break;
-
-      index -= array.length;
-    }
-
-    if (row === this.matrix_.length) row--;
-
-    return new Pair(row, index);
-  }
-
-  /**
-   * Compute the target row length for a capacity.
-   *
-   * @param capacity Capacity to lay out. Defaults to `capacity()`.
-   * @returns The capacity divided by {@link Deque.ROW_SIZE}, rounded down, and
-   * at least 1.
-   */
-  private _Compute_col_size(capacity = this.capacity_): number {
-    // Get column size; {@link capacity_ capacity} / {@link ROW_SIZE row}.
-    return Math.max(1, Math.floor(capacity / Deque.ROW_SIZE));
+    const { map, head } = this.storage_;
+    const row: number = _Row(head + index);
+    map[row]![head + index - row * BLOCK_SIZE] = val;
   }
 
   /* =========================================================
@@ -444,6 +362,7 @@ export class Deque<T>
             - PUSH & POP
             - INSERT
             - ERASE
+            - STORAGE
     ============================================================
         PUSH & POP
     --------------------------------------------------------- */
@@ -451,102 +370,63 @@ export class Deque<T>
    * Append the elements in argument order.
    *
    * C++ containers have no `push`: TSTL adds it after `Array.prototype.push`.
-   * Takes amortized constant time per element. An iterator equal to `end()`
-   * before the call designates the first appended element afterward.
+   * Takes constant time per element. An iterator equal to `end()` before the
+   * call designates the first appended element afterward.
    *
    * @param items Elements to append.
    * @returns The number of elements after the insertion.
    */
   public push(...items: T[]): number {
-    if (items.length === 0) return this.size();
-
-    // INSERT BY RANGE
-    const first: NativeArrayIterator<T> = new NativeArrayIterator(items, 0);
-    const last: NativeArrayIterator<T> = new NativeArrayIterator(
-      items,
-      items.length,
-    );
-
-    this._Insert_by_range(this.end(), first, last);
-
-    // RETURN SIZE
+    this._Insert_items(this.size(), items);
     return this.size();
   }
 
   /**
    * Insert an element at the front.
    *
-   * Takes amortized time linear in the length of the first row, where
-   * `std::deque::push_front` takes constant time. Iterators keep their indexes,
-   * so each designates the element preceding its former position, or lies at or
-   * past the end.
+   * Takes constant time. Iterators keep their indexes, so each designates the
+   * element preceding its former position, or lies at or past the end.
    *
    * @param val Element to insert.
    */
   public push_front(val: T): void {
-    // ADD CAPACITY & ROW
-    this._Try_expand_capacity(this.size_ + 1);
-    this._Try_add_row_at_front();
-
-    // INSERT VALUE
-    this.matrix_[0].unshift(val);
-    ++this.size_;
+    this._Grow_front(1);
+    this._Set(0, val);
   }
 
   /**
    * Append an element at the back.
    *
-   * Takes amortized constant time, where `std::deque::push_back` takes constant
-   * time: when the capacity runs out, it rebuilds the rows in time linear in
-   * the new size. An iterator equal to `end()` before the call designates the
-   * new element afterward.
+   * Takes constant time. An iterator equal to `end()` before the call
+   * designates the new element afterward.
    *
    * @param val Element to append.
    */
   public push_back(val: T): void {
-    // ADD CAPACITY & ROW
-    this._Try_expand_capacity(this.size_ + 1);
-    this._Try_add_row_at_back();
-
-    // INSERT VALUE
-    this.matrix_[this.matrix_.length - 1].push(val);
-    ++this.size_;
+    this._Grow_back(1);
+    this._Set(this.storage_.size - 1, val);
   }
 
   /**
    * Erase the first element.
    *
-   * Takes time linear in the length of the first row, where
-   * `std::deque::pop_front` takes constant time. C++ leaves popping an empty
-   * deque undefined. Iterators keep their indexes, so each designates the
-   * element following its former one, or lies at or past the end.
+   * Takes constant time. C++ leaves popping an empty deque undefined. Iterators
+   * keep their indexes, so each designates the element following its former one,
+   * or lies at or past the end.
    *
    * @throws {@link OutOfRange} when the deque is empty.
    */
   public pop_front(): void {
     if (this.empty()) throw ErrorGenerator.empty(this, "pop_front");
 
-    // EREASE FIRST ELEMENT
-    this.matrix_[0].shift();
-    if (this.matrix_[0].length === 0 && this.matrix_.length > 1)
-      this.matrix_.shift();
-
-    // SHRINK SIZE
-    this.size_--;
+    this._Shrink_front(1);
   }
 
   /**
    * Erase the last element of the nonempty deque.
    */
   protected _Pop_back(): void {
-    // ERASE LAST ELEMENT
-    const lastArray: Array<T> = this.matrix_[this.matrix_.length - 1];
-    lastArray.pop();
-
-    if (lastArray.length === 0 && this.matrix_.length > 1) this.matrix_.pop();
-
-    // SHRINK SIZE
-    this.size_--;
+    this._Shrink_back(1);
   }
 
   /* ---------------------------------------------------------
@@ -555,12 +435,9 @@ export class Deque<T>
   /**
    * Insert the elements of `[first, last)` before `pos`.
    *
-   * Reads the whole range into an array before changing the rows, so a throw
-   * from the range leaves the deque unchanged; it counts the native array and
-   * repeated-value ranges that its own methods pass with {@link distance}
-   * instead. Takes time linear in the length of the range plus the length of
-   * the row holding `pos`, or in the new size when the capacity runs out and
-   * the rows are rebuilt.
+   * Reads the whole range into an array before changing the deque, so a throw
+   * from the range leaves the deque unchanged. Takes time linear in the length
+   * of the range plus the distance from `pos` to the nearer end.
    *
    * @param pos Position to insert before, in `[begin(), end()]`.
    * @param first Start of the range.
@@ -575,185 +452,34 @@ export class Deque<T>
     first: InputIterator,
     last: InputIterator,
   ): Deque.Iterator<T> {
-    // A RANGE OF THE CALLER CAN THROW, SO READ IT BEFORE CHANGING ANY ROW; THE
-    // ARRAY AND REPEATED-VALUE RANGES OF THE DEQUE ITSELF CANNOT
-    if (!(first instanceof NativeArrayIterator) && !(first instanceof Repeater)) {
-      const items: T[] = [];
-      for (; !first.equals(last); first = first.next()) items.push(first.value);
-      return this._Insert_by_range(
-        pos,
-        new NativeArrayIterator(items, 0),
-        new NativeArrayIterator(items, items.length),
-      );
-    }
+    const items: T[] = [];
+    for (; !first.equals(last); first = first.next()) items.push(first.value);
 
-    const size: number =
-      this.size_ +
-      distance<Readonly<IForwardIterator<T, InputIterator>>>(first, last);
-    if (size === this.size_)
-      // FIRST === LAST
-      return pos;
-
-    if (pos.equals(this.end())) {
-      // EXPAND CAPACITY IF REQUIRED
-      this._Try_expand_capacity(size);
-
-      // INSERT TO END
-      this._Insert_to_end(first, last);
-
-      // CHANGE POS TO RETURN
-      pos = this.nth(this.size_);
-    } else {
-      // INSERT ITEMS IN THE MIDDLE
-      if (size > this.capacity_) {
-        // A TEMPORARY DEQUE
-        const deque: Deque<T> = new Deque<T>();
-        deque._Reserve(
-          Math.max(size, Math.floor(this.capacity_ * Deque.MAGNIFIER)),
-        );
-
-        // INSERT ITEM SEQUENTIALLY
-        deque._Insert_to_end(this.begin(), pos);
-        deque._Insert_to_end(first, last);
-        deque._Insert_to_end(pos, this.end());
-
-        // AND SWAP THIS WITH THE TEMP
-        this._Swap(deque);
-      } else this._Insert_to_middle(pos, first, last);
-    }
-
-    this.size_ = size;
+    this._Insert_items(pos.index(), items);
     return pos;
   }
 
   /**
-   * Insert the elements of `[first, last)` before `pos` within the capacity.
+   * Insert the elements of an array before an index.
    *
-   * Moves the rest of the row holding `pos` behind the new elements, and adds
-   * rows while fewer than {@link Deque.ROW_SIZE} exist. The caller updates the
-   * size.
-   *
-   * @param pos Position to insert before, other than `end()`.
-   * @param first Start of the range.
-   * @param last End of the range.
+   * @param index Zero-based index in `[0, size()]`.
+   * @param items Elements to insert, in order.
    */
-  private _Insert_to_middle<
-    InputIterator extends Readonly<IForwardIterator<T, InputIterator>>,
-  >(pos: Deque.Iterator<T>, first: InputIterator, last: InputIterator): void {
-    const col_size: number = this._Compute_col_size();
+  private _Insert_items(index: number, items: T[]): void {
+    const length: number = items.length;
+    const size: number = this.size();
+    if (length === 0) return;
 
-    // POSITION OF MATRIX
-    const indexes: Pair<number, number> = this._Fetch_index(pos.index());
-    let row: Array<T> = this.matrix_[indexes.first];
-    const col: number = indexes.second;
-
-    // MOVE BACK SIDE TO TEMPORARY ARRAY
-    const back_items: Array<T> = row.splice(col);
-
-    // INSERT ITEMS
-    for (; !first.equals(last); first = first.next()) {
-      if (row.length === col_size && this.matrix_.length < Deque.ROW_SIZE) {
-        row = new Array<T>();
-
-        const spliced_array: T[][] = this.matrix_.splice(++indexes.first);
-        this.matrix_.push(row);
-        this.matrix_.push(...spliced_array);
-      }
-      row.push(first.value);
+    // MAKE ROOM BY MOVING THE ELEMENTS ON THE SHORTER SIDE
+    if (index < size - index) {
+      this._Grow_front(length);
+      for (let i: number = 0; i < index; ++i) this._Set(i, this._At(i + length));
+    } else {
+      this._Grow_back(length);
+      for (let i: number = size - 1; i >= index; --i)
+        this._Set(i + length, this._At(i));
     }
-
-    // INSERT ITEMS IN THE BACK SIDE
-    for (let i: number = 0; i < back_items.length; ++i) {
-      if (row.length === col_size && this.matrix_.length < Deque.ROW_SIZE) {
-        row = new Array<T>();
-
-        const spliced_array: T[][] = this.matrix_.splice(++indexes.first);
-        this.matrix_.push(row);
-        this.matrix_.push(...spliced_array);
-      }
-      row.push(back_items[i]);
-    }
-  }
-
-  /**
-   * Append the elements of `[first, last)` to the rows.
-   *
-   * The caller updates the size and the capacity.
-   *
-   * @param first Start of the range.
-   * @param last End of the range.
-   */
-  private _Insert_to_end<
-    InputIterator extends Readonly<IForwardIterator<T, InputIterator>>,
-  >(first: InputIterator, last: InputIterator): void {
-    // INSERT ITEMS IN THE BACK
-    for (; !first.equals(last); first = first.next()) {
-      // ADD ROW IF REQUIRED
-      this._Try_add_row_at_back();
-
-      // INSERT VALUE
-      this.matrix_[this.matrix_.length - 1].push(first.value);
-    }
-  }
-
-  /**
-   * Rebuild the rows when the capacity is less than `size`.
-   *
-   * The new capacity is the greater of `size` and the current capacity times
-   * {@link Deque.MAGNIFIER}, rounded down.
-   *
-   * @param size Number of elements to hold.
-   * @returns Whether the rows were rebuilt.
-   */
-  private _Try_expand_capacity(size: number): boolean {
-    if (size <= this.capacity_) return false;
-
-    // MAX (CAPACITY * 1.5, TARGET SIZE)
-    size = Math.max(size, Math.floor(this.capacity_ * Deque.MAGNIFIER));
-    this._Reserve(size);
-
-    return true;
-  }
-
-  /**
-   * Prepend an empty row when the first row is full.
-   *
-   * Adds no row when {@link Deque.ROW_SIZE} rows exist. It replaces the row
-   * table instead of changing it, so a native iterator that reads the old
-   * table is unaffected.
-   *
-   * @returns Whether a row was added.
-   */
-  private _Try_add_row_at_front(): boolean {
-    const col_size: number = this._Compute_col_size();
-
-    if (
-      this.matrix_[0].length >= col_size &&
-      this.matrix_.length < Deque.ROW_SIZE
-    ) {
-      // Keep the row table referenced by active iterators intact.
-      this.matrix_ = [[], ...this.matrix_];
-      return true;
-    } else return false;
-  }
-
-  /**
-   * Append an empty row when the last row is full.
-   *
-   * Adds no row when {@link Deque.ROW_SIZE} rows exist.
-   *
-   * @returns Whether a row was added.
-   */
-  private _Try_add_row_at_back(): boolean {
-    const col_size: number = this._Compute_col_size();
-
-    if (
-      this.matrix_[this.matrix_.length - 1].length >= col_size &&
-      this.matrix_.length < Deque.ROW_SIZE
-    ) {
-      this.matrix_.push([]);
-      return true;
-    } else return false;
+    for (let i: number = 0; i < length; ++i) this._Set(index + i, items[i]);
   }
 
   /* ---------------------------------------------------------
@@ -762,8 +488,8 @@ export class Deque<T>
   /**
    * Erase the elements in `[first, last)` without checking the iterators.
    *
-   * Takes time linear in the length of the rows that the range touches. Joins
-   * the two rows around the gap when they fit in one row.
+   * Takes time linear in the number of erased elements plus the distance from
+   * the range to the nearer end.
    *
    * @param first Start of the range, with an index in `[0, size())`.
    * @param last End of the range, at or after `first`; an index past the end
@@ -774,57 +500,142 @@ export class Deque<T>
     first: Deque.Iterator<T>,
     last: Deque.Iterator<T>,
   ): Deque.Iterator<T> {
-    // INDEXING
-    let size: number;
-    if (last.index() >= this.size())
-      // LAST IS END()
-      size = this.size() - first.index();
-    // LAST IS NOT END()
-    else size = last.index() - first.index();
+    const size: number = this.size();
+    const index: number = first.index();
+    const length: number = Math.min(last.index(), size) - index;
 
-    this.size_ -= size;
-
-    // ERASING
-    let first_row: T[] | null = null;
-    let second_row: T[] | null = null;
-    let i: number = 0;
-
-    while (size !== 0) {
-      // FIND MATCHED ROW AND COLUMN
-      const indexes: Pair<number, number> = this._Fetch_index(first.index());
-      const row: Array<T> = this.matrix_[indexes.first];
-      const col: number = indexes.second;
-
-      // EARSE FROM THE ROW
-      const my_delete_size: number = Math.min(size, row.length - col);
-      row.splice(col, my_delete_size);
-
-      // TO MERGE
-      if (row.length !== 0)
-        if (i === 0) first_row = row;
-        else second_row = row;
-
-      // ERASE THE ENTIRE ROW IF REQUIRED
-      if (row.length === 0 && this.matrix_.length > 1)
-        this.matrix_.splice(indexes.first, 1);
-
-      // TO THE NEXT STEP
-      size -= my_delete_size;
-      ++i;
+    // CLOSE THE HOLE BY MOVING THE ELEMENTS ON THE SHORTER SIDE
+    if (index < size - index - length) {
+      for (let i: number = index - 1; i >= 0; --i)
+        this._Set(i + length, this._At(i));
+      this._Shrink_front(length);
+    } else {
+      for (let i: number = index + length; i < size; ++i)
+        this._Set(i - length, this._At(i));
+      this._Shrink_back(length);
     }
-
-    // MERGE FIRST AND SECOND ROW
-    if (
-      first_row !== null &&
-      second_row !== null &&
-      first_row.length + second_row.length <= this._Compute_col_size()
-    ) {
-      // ONE BY ONE: SPREADING THE ROW AS CALL ARGUMENTS OVERFLOWS THE STACK
-      for (const elem of second_row) first_row.push(elem);
-      this.matrix_.splice(this.matrix_.indexOf(second_row), 1);
-    }
-
     return first;
+  }
+
+  /* ---------------------------------------------------------
+        STORAGE
+    --------------------------------------------------------- */
+  /**
+   * Add `n` empty slots before the first element, which the caller fills.
+   *
+   * @param n Number of slots to add.
+   */
+  private _Grow_front(n: number): void {
+    const storage: IStorage<T> = this.storage_;
+    this._Allocate(storage.head - n, storage.head);
+    storage.head -= n;
+    this._Resize(storage.size + n);
+  }
+
+  /**
+   * Add `n` empty slots after the last element, which the caller fills.
+   *
+   * @param n Number of slots to add.
+   */
+  private _Grow_back(n: number): void {
+    const storage: IStorage<T> = this.storage_;
+    const tail: number = storage.head + storage.size;
+    this._Allocate(tail, tail + n);
+    this._Resize(storage.size + n);
+  }
+
+  /**
+   * Clear the first `n` slots and free the blocks they leave empty.
+   *
+   * @param n Number of slots, at most `size()`.
+   */
+  private _Shrink_front(n: number): void {
+    const storage: IStorage<T> = this.storage_;
+    for (; n > 0; --n) {
+      this._Set(0, undefined!);
+      --storage.size;
+      if (++storage.head % BLOCK_SIZE === 0)
+        storage.map[_Row(storage.head) - 1] = undefined;
+    }
+  }
+
+  /**
+   * Clear the last `n` slots and free the blocks they leave empty.
+   *
+   * @param n Number of slots, at most `size()`.
+   */
+  private _Shrink_back(n: number): void {
+    const storage: IStorage<T> = this.storage_;
+    for (; n > 0; --n) {
+      this._Set(--storage.size, undefined!);
+      const tail: number = storage.head + storage.size;
+      if (tail % BLOCK_SIZE === 0) storage.map[_Row(tail)] = undefined;
+    }
+  }
+
+  /**
+   * Record the number of elements, growing the capacity when it falls short.
+   *
+   * @param size New number of elements.
+   */
+  private _Resize(size: number): void {
+    this.storage_.size = size;
+    if (size > this.capacity_)
+      // MAX (CAPACITY * 1.5, TARGET SIZE)
+      this.capacity_ = Math.max(
+        size,
+        Math.floor(this.capacity_ * Deque.MAGNIFIER),
+      );
+  }
+
+  /**
+   * Allocate the missing blocks for the positions `[first, last)`.
+   *
+   * The positions adjoin those of the elements on either side, and can lie
+   * outside the map. Then the map first grows to twice the blocks in use, half
+   * of the free slots on each side, which changes the position of each element.
+   *
+   * @param first First position.
+   * @param last Position after the last one.
+   */
+  private _Allocate(first: number, last: number): void {
+    const storage: IStorage<T> = this.storage_;
+    if (first < 0 || last > storage.map.length * BLOCK_SIZE) {
+      const top: number = _Row(Math.min(first, storage.head));
+      const bottom: number = _Row(
+        Math.max(last, storage.head + storage.size) - 1,
+      );
+      const count: number = bottom - top + 1;
+      const margin: number = Math.ceil(count / 2);
+
+      const moved: number = this._Relocate(top - margin, count + 2 * margin);
+      first += moved;
+      last += moved;
+    }
+
+    for (let row: number = _Row(first); row <= _Row(last - 1); ++row)
+      storage.map[row] ??= new Array<T | undefined>(BLOCK_SIZE).fill(undefined);
+  }
+
+  /**
+   * Replace the map with one of `length` slots that begins at `row` of the old.
+   *
+   * Moves the blocks to their new rows, but none of the elements.
+   *
+   * @param row Row of the old map that becomes the first, possibly negative.
+   * @param length Number of slots, enough for every block.
+   * @returns The change in the position of each element.
+   */
+  private _Relocate(row: number, length: number): number {
+    const storage: IStorage<T> = this.storage_;
+    const map: IStorage<T>["map"] = [];
+    for (let i: number = 0; i < length; ++i) map.push(storage.map[row + i]);
+
+    const moved: number = -row * BLOCK_SIZE;
+    storage.map = map;
+    storage.head += moved;
+    storage.shift += moved;
+    return moved;
   }
 }
 
@@ -861,7 +672,9 @@ export namespace Deque {
   // CONSTANTS
   //----
   /**
-   * Maximum number of rows that store the elements.
+   * Number of rows that stored the elements in earlier releases.
+   *
+   * The number of blocks now follows `size()`, and nothing reads this constant.
    */
   export const ROW_SIZE = 8;
 
@@ -876,50 +689,52 @@ export namespace Deque {
   export const MAGNIFIER = 1.5;
 
   /**
-   * Native iterator over the rows of a deque, for `for...of`.
+   * Native iterator over the storage of a deque, for `for...of`.
    *
    * @internal
    */
   export class ForOfAdaptor<T> implements IterableIterator<T> {
     /**
-     * Rows to read.
+     * Storage to read; `null` after its last element.
      */
-    private matrix_: T[][];
+    private storage_: IStorage<T> | null;
     /**
-     * Row of the next element.
+     * Position of the next element, less the `shift` of the storage.
      */
-    private row_: number;
-    /**
-     * Column of the next element.
-     */
-    private col_: number;
+    private position_: number;
 
     /**
-     * Create a native iterator at the first element of the rows.
+     * Create a native iterator at the first element of the storage.
      *
-     * @param matrix Rows to read.
+     * @param storage Storage to read.
      */
-    public constructor(matrix: T[][]) {
-      this.matrix_ = matrix;
-      this.row_ = 0;
-      this.col_ = 0;
+    public constructor(storage: IStorage<T>) {
+      this.storage_ = storage;
+      this.position_ = storage.head - storage.shift;
     }
 
     /**
-     * Yield the next element of the rows.
+     * Yield the next element of the storage.
      *
-     * @returns The next element, or a done result after the last row.
+     * Skips the elements erased from the front since the previous call.
+     *
+     * @returns The next element, or a done result after the last one.
      */
     public next(): IteratorResult<T> {
-      while (this.row_ < this.matrix_.length) {
-        const row: T[] = this.matrix_[this.row_];
-        const col: number = this.col_++;
-        if (this.col_ >= row.length) {
-          ++this.row_;
-          this.col_ = 0;
-        }
+      if (this.storage_ !== null) {
+        const { map, head, size, shift } = this.storage_;
+        const position: number = Math.max(this.position_ + shift, head);
+        const tail: number = head + size;
 
-        if (col < row.length) return { done: false, value: row[col] };
+        // THE PASS ENDS WITH THE ELEMENT THAT IS THE LAST ONE NOW
+        this.position_ = position + 1 - shift;
+        if (position + 1 >= tail) this.storage_ = null;
+
+        if (position < tail) {
+          const row: number = _Row(position);
+          const value: T = map[row]![position - row * BLOCK_SIZE] as T;
+          return { done: false, value };
+        }
       }
       return { done: true, value: undefined };
     }
@@ -932,3 +747,44 @@ export namespace Deque {
     }
   }
 }
+
+/**
+ * Storage of a {@link Deque}.
+ *
+ * A position counts the slots of the blocks from the first row of the map, so
+ * the elements hold the positions `[head, head + size)`.
+ */
+interface IStorage<T> {
+  /**
+   * Blocks of {@link BLOCK_SIZE} slots, by row. Rows without an element hold
+   * `undefined`, except that the row next to an end can hold an empty block.
+   * Slots without an element hold `undefined` too.
+   */
+  map: Array<Array<T | undefined> | undefined>;
+  /**
+   * Position of the first element.
+   */
+  head: number;
+  /**
+   * Number of elements.
+   */
+  size: number;
+  /**
+   * Sum of the changes that replacing the map made to the positions.
+   */
+  shift: number;
+}
+
+/**
+ * Get the row of the block that holds a position.
+ *
+ * @param position Position, which can be negative.
+ */
+function _Row(position: number): number {
+  return Math.floor(position / BLOCK_SIZE);
+}
+
+/**
+ * Number of elements in a block.
+ */
+const BLOCK_SIZE: number = 64;

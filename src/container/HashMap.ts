@@ -437,8 +437,9 @@ export class HashMap<Key, T>
     first: HashMap.Iterator<Key, T>,
     last: HashMap.Iterator<Key, T>,
   ): void {
-    for (; !first.equals(last); first = first.next())
-      this.buckets_.erase(first);
+    const erased: Array<HashMap.Iterator<Key, T>> = [];
+    for (; !first.equals(last); first = first.next()) erased.push(first);
+    this.buckets_.erase(erased);
   }
 }
 

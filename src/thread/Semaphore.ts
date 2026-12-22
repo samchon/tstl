@@ -10,7 +10,7 @@ import { List } from "../container/List";
 import { InvalidArgument } from "../exception/InvalidArgument";
 import { OutOfRange } from "../exception/OutOfRange";
 import { LockType } from "../internal/thread/LockType";
-import { sleep_for } from "./sleep_for";
+import { _Set_timer } from "../internal/thread/_Set_timer";
 
 /**
  * Counting semaphore with `max()` permits.
@@ -123,16 +123,16 @@ export class Semaphore<Max extends number = number> {
         const it: List.Iterator<IResolver> = this.queue_.insert(
           this.queue_.end(),
           {
-            handler: resolve,
+            handler: (success) => {
+              cancel();
+              resolve(success);
+            },
             lockType: LockType.KNOCK,
           },
         );
 
-        // AUTOMATIC RELEASE AFTER TIMEOUT
-        void sleep_for(ms).then(() => {
-          // NOT YET POPPED BY A RELEASE, THEN CANCEL
-          if (it.erased_ !== true) this._Cancel(it);
-        });
+        // GIVE UP AFTER TIMEOUT, UNLESS A RELEASE CANCELS THE TIMER
+        const cancel: () => void = _Set_timer(ms, () => this._Cancel(it));
       }
     });
   }

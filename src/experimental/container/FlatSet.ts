@@ -11,6 +11,7 @@ import { SetElementVector } from "../../internal/container/associative/SetElemen
 import { UniqueTreeSet } from "../../internal/container/associative/UniqueTreeSet";
 import { _Associative_arguments } from "../../internal/container/associative/_Associative_arguments";
 import { _Construct_tree } from "../../internal/container/associative/_Construct_tree";
+import { _Insert_sorted } from "../../internal/container/associative/_Insert_sorted";
 import { Comparator } from "../../internal/functional/Comparator";
 import { IForwardIterator } from "../../iterator/IForwardIterator";
 
@@ -56,7 +57,7 @@ export class FlatSet<Key> extends UniqueTreeSet<
    * Create a set from the elements of an array.
    *
    * Skips each element whose key is equivalent to an earlier one. Takes
-   * `O(N^2)` time in the worst case, where C++ takes `O(N log N)`.
+   * `O(N log N)` time, or linear time when they are sorted.
    *
    * Passes the elements to `push` as call arguments, or to `assign` as a range
    * when they number more than 32,768.
@@ -70,7 +71,7 @@ export class FlatSet<Key> extends UniqueTreeSet<
   /**
    * Create a copy of a set, with its comparator.
    *
-   * Takes `O(N log N)` time, where C++ takes linear time.
+   * Takes linear time.
    *
    * @param obj Set to copy.
    */
@@ -80,7 +81,7 @@ export class FlatSet<Key> extends UniqueTreeSet<
    * Create a set from the elements of `[first, last)`.
    *
    * Skips each element whose key is equivalent to an earlier one. Takes
-   * `O(N^2)` time in the worst case, where C++ takes `O(N log N)`.
+   * `O(N log N)` time, or linear time when they are sorted.
    *
    * @param first Start of the range.
    * @param last End of the range.
@@ -165,6 +166,36 @@ export class FlatSet<Key> extends UniqueTreeSet<
    */
   public upper_bound(key: Key): FlatSet.Iterator<Key> {
     return upper_bound(this.begin(), this.end(), key, this.value_comp());
+  }
+
+  /* ---------------------------------------------------------
+        INSERT
+    --------------------------------------------------------- */
+  /**
+   * Insert the elements of `[first, last)`, moving each stored one at most
+   * once.
+   *
+   * Drops an element that has an equivalent in the set or before it in the
+   * range. A throw from the range or the comparator leaves the set unchanged.
+   *
+   * @param first Start of the range.
+   * @param last End of the range.
+   *
+   * @internal
+   */
+  protected _Insert_by_range<
+    InputIterator extends Readonly<IForwardIterator<Key, InputIterator>>,
+  >(first: InputIterator, last: InputIterator): void {
+    const items: Key[] = [];
+    for (; !first.equals(last); first = first.next()) items.push(first.value);
+
+    for (const [begin, end] of _Insert_sorted(
+      this.data_.data(),
+      items,
+      true,
+      this.value_comp(),
+    ))
+      this._Handle_insert(this.nth(begin), this.nth(end));
   }
 
   /* ---------------------------------------------------------

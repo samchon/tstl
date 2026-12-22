@@ -5,14 +5,15 @@
  * @module std
  */
 //================================================================
+import { _Is_object } from "../internal/functional/_Is_object";
+import { _Value_of } from "../internal/functional/_Value_of";
 import { IComparable } from "./IComparable";
 
 /**
  * Test whether two values are equal.
  *
- * Each truthy operand is first replaced by its `valueOf()`; one without that
- * method, such as `Object.create(null)`, makes the call throw a native
- * `TypeError`. Then `x.equals(y)` decides when `x` is an object with an
+ * Each truthy operand with a `valueOf` method is first replaced by its
+ * `valueOf()`. Then `x.equals(y)` decides when `x` is an object with an
  * `equals` method, and strict equality `===` decides otherwise, so `NaN`
  * equals nothing.
  *
@@ -21,13 +22,13 @@ import { IComparable } from "./IComparable";
  */
 export function equal_to<T>(x: T, y: T): boolean {
   // CONVERT TO PRIMITIVE TYPE
-  x = x ? (x.valueOf() as T) : x;
-  y = y ? (y.valueOf() as T) : y;
+  x = x ? _Value_of(x) : x;
+  y = y ? _Value_of(y) : y;
 
   // DO COMPARE
-  if (x instanceof Object) {
+  if (_Is_object(x)) {
     const comparable: Partial<IComparable<T>> = x as Partial<IComparable<T>>;
-    if (comparable.equals instanceof Function) return comparable.equals(y);
+    if (typeof comparable.equals === "function") return comparable.equals(y);
   }
   return x === y;
 }

@@ -74,12 +74,12 @@ export abstract class UniqueSet<
    * erased; otherwise the call can also throw {@link OutOfRange} or a native
    * `TypeError`. A `key` with a `next` method, such as an iterator, makes the
    * call insert the range `[hint, key)` and return `undefined` instead. The
-   * call takes the time of `insert(key)`. A C++ `set` takes amortized constant
-   * time when the element goes just before the hint. Iterators stay valid,
-   * except the bucket iterators whose element a rehash moves to another bucket,
-   * and except in a flat set, where each iterator at or after the insertion
-   * position keeps its index, so it refers to another element or lies at or
-   * past the end.
+   * call takes the time of `insert(key)`, except that a tree set takes
+   * amortized constant time when the key sorts strictly between the predecessor
+   * of `hint` and `hint`. Iterators stay valid, except the bucket iterators
+   * whose element a rehash moves to another bucket, and except in a flat set,
+   * where each iterator at or after the insertion position keeps its index, so
+   * it refers to another element or lies at or past the end.
    *
    * @param hint Position the new element is suggested to precede.
    * @param key Element to insert.
@@ -95,8 +95,9 @@ export abstract class UniqueSet<
    * Insert the elements of `[first, last)`.
    *
    * Inserts each element as `insert(key)` does, skipping each key equivalent
-   * to one already present. A flat set takes `O(M (N + M))` time for `M`
-   * elements, where C++ `flat_set` takes `O(N + M log M)`.
+   * to one already present. For `M` elements, a tree set takes constant time
+   * for each one that belongs at the end, and a flat set takes
+   * `O(N + M log(N + M))` time, where C++ `flat_set` takes `O(N + M log M)`.
    *
    * @param first Start of the range.
    * @param last End of the range.

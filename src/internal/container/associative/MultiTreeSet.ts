@@ -168,13 +168,24 @@ export abstract class MultiTreeSet<
   /**
    * Insert the elements of `[first, last)` one by one, as `insert(key)` does.
    *
+   * Compares each with the last element before it searches, so that an
+   * ascending range past the last element takes one comparison per element.
+   *
    * @param first Start of the range.
    * @param last End of the range.
    */
   protected _Insert_by_range<
     InputIterator extends Readonly<IForwardIterator<Key, InputIterator>>,
   >(first: InputIterator, last: InputIterator): void {
-    for (let it: InputIterator = first; !it.equals(last); it = it.next())
-      this._Insert_by_key(it.value);
+    for (let it: InputIterator = first; !it.equals(last); it = it.next()) {
+      const key: Key = it.value;
+      const last_key: boolean =
+        this.empty() || !this.key_comp()(key, this.end().prev().value);
+      const elem: IteratorT = this.data_.insert(
+        last_key ? this.end() : this.upper_bound(key),
+        key,
+      );
+      this._Handle_insert(elem, elem.next());
+    }
   }
 }

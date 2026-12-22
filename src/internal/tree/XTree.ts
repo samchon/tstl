@@ -5,6 +5,7 @@
  * @module std.internal
  */
 //================================================================
+import { IPlaced } from "../container/associative/IPlaced";
 import { Comparator } from "../functional/Comparator";
 import { Color } from "./Color";
 import { XTreeNode } from "./XTreeNode";
@@ -15,13 +16,17 @@ import { XTreeNode } from "./XTreeNode";
  * Rudolf Bayer invented the structure in 1972, as the symmetric binary
  * B-tree. The insertion and erasure cases follow `insert_case1` to
  * `insert_case5` and `delete_case1` to `delete_case6` of the cited revision.
- * Searches, insertions and erasures take `O(log N)` time.
+ * Searches and erasures take `O(log N)` time, and so do insertions that name no
+ * neighbor of the new value.
  *
  * @see https://en.wikipedia.org/w/index.php?title=Red%E2%80%93black_tree&oldid=697451338
  *
+ * @template T Stored value, which records its node as {@link IPlaced} defines:
+ * an iterator of the container. One tree at a time can hold it.
+ *
  * @author Jeongho Nam - https://github.com/samchon
  */
-export abstract class XTree<T> {
+export abstract class XTree<T extends object> {
   /**
    * Root node, or `null` when the tree is empty.
    */
@@ -115,20 +120,39 @@ export abstract class XTree<T> {
   /**
    * Insert a node holding `val` and restore the red-black properties.
    *
+   * Next to a neighbor, it takes amortized constant time and no comparison.
+   * Without neighbors, it searches for the position in `O(log N)` time.
+   *
    * @param val Value to insert. No stored value may be equivalent to it.
+   * @param prev Value that directly precedes `val` in the order. One that no
+   * node holds counts as omitted.
+   * @param next Value that directly follows `val` in the order. One that no
+   * node holds counts as omitted.
    */
-  public insert(val: T): void {
-    const parent: XTreeNode<T> | null = this.nearest(val);
+  public insert(val: T, prev?: T, next?: T): void {
     const node: XTreeNode<T> = new XTreeNode<T>(val, Color.RED);
+    const before: XTreeNode<T> | undefined = prev && _Get_node(prev);
+    const after: XTreeNode<T> | undefined = next && _Get_node(next);
 
-    if (parent === null) this.root_ = node;
-    else {
+    // OF TWO ADJACENT NODES, ONE LIES BELOW THE OTHER, WHOSE CHILD ON THAT SIDE
+    // IS FREE. A SEARCH REPLACES NEIGHBORS THAT ARE NOT ADJACENT, WHICH AN
+    // INCONSISTENT COMPARATOR CAN LEAVE
+    if (after !== undefined && after.left === null) {
+      node.parent = after;
+      after.left = node;
+    } else if (before !== undefined && before.right === null) {
+      node.parent = before;
+      before.right = node;
+    } else {
+      const parent: XTreeNode<T> | null = this.nearest(val);
       node.parent = parent;
 
-      if (this.comp_(node.value, parent.value)) parent.left = node;
+      if (parent === null) this.root_ = node;
+      else if (this.comp_(val, parent.value)) parent.left = node;
       else parent.right = node;
     }
 
+    _Set_node(val, node);
     this._Insert_case1(node);
   }
 
@@ -224,10 +248,12 @@ export abstract class XTree<T> {
     )
       return; // UNABLE TO FIND THE MATCHED NODE
 
+    _Set_node(node.value, undefined);
     if (node.left !== null && node.right !== null) {
       const pred: XTreeNode<T> = this._Fetch_maximum(node.left);
 
       node.value = pred.value;
+      _Set_node(node.value, node);
       node = pred;
     }
 
@@ -431,4 +457,26 @@ export abstract class XTree<T> {
     if (node === null) return Color.BLACK;
     else return node.color;
   }
+}
+
+/**
+ * Get the node that holds a value, or `undefined` when none does.
+ *
+ * @param val Value to look up.
+ */
+function _Get_node<T extends object>(val: T): XTreeNode<T> | undefined {
+  return (val as IPlaced<XTreeNode<T>>).place_;
+}
+
+/**
+ * Record the node that holds a value.
+ *
+ * @param val Value to change.
+ * @param node Node that holds it, or `undefined` when none does.
+ */
+function _Set_node<T extends object>(
+  val: T,
+  node: XTreeNode<T> | undefined,
+): void {
+  (val as IPlaced<XTreeNode<T>>).place_ = node;
 }

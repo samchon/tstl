@@ -4,6 +4,7 @@ import { test } from "vitest";
 import { HashMap } from "../../container/HashMap";
 import { TreeMap } from "../../container/TreeMap";
 import { FlatMap } from "../../experimental/container/FlatMap";
+import { SeededRandom } from "../../internal/test/SeededRandom";
 import { Entry } from "../../utility/Entry";
 import { UniqueMap } from "./UniqueMap";
 
@@ -48,6 +49,37 @@ void test("reads a mapped value, or names the missing key", () => {
       )}.get(): unable to find the matched key -> 3`,
     });
   }
+});
+
+void test("names a missing key that has no string conversion", () => {
+  const map: HashMap<unknown, string> = new HashMap();
+  for (const [key, name] of [
+    [Symbol("x"), "Symbol(x)"],
+    [Object.create(null), "[object Object]"],
+  ])
+    for (const method of ["get", "extract"] as const)
+      assert.throws(() => map[method](key), {
+        name: "OutOfRange",
+        message: `Error on std.HashMap.${method}(): unable to find the matched key -> ${name}`,
+      });
+});
+
+void test("inserts a range as it inserts single entries", () => {
+  // DUPLICATE KEYS IN THE RANGE AND BETWEEN THE RANGE AND THE MAP
+  const random: SeededRandom = new SeededRandom(1);
+  for (const Container of MAPS)
+    for (let round: number = 0; round < 20; ++round) {
+      const ranged: Map_ = new Container();
+      const single: Map_ = new Container();
+      for (let batch: number = 0; batch < 3; ++batch) {
+        const entries: Entry<number, string>[] = random
+          .integers(40, 0, 60)
+          .map((key, i) => new Entry(key, `${batch}-${i}`));
+        ranged.push(...entries);
+        for (const entry of entries) single.insert(entry);
+      }
+      assert.deepEqual([...ranged], [...single]);
+    }
 });
 
 void test("takes an existing value, or inserts the generated one", () => {

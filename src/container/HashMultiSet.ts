@@ -486,8 +486,9 @@ export class HashMultiSet<Key>
     first: HashMultiSet.Iterator<Key>,
     last: HashMultiSet.Iterator<Key>,
   ): void {
-    for (; !first.equals(last); first = first.next())
-      this.buckets_.erase(first);
+    const erased: Array<HashMultiSet.Iterator<Key>> = [];
+    for (; !first.equals(last); first = first.next()) erased.push(first);
+    this.buckets_.erase(erased);
   }
 }
 

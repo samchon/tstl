@@ -183,6 +183,10 @@ export abstract class ArrayIteratorBase<
    * @param obj Iterator to compare with.
    */
   public equals(obj: IteratorT): boolean {
-    return equal_to(this.array_, obj.array_) && this.index_ === obj.index_;
+    return (
+      this.index_ === obj.index_ &&
+      // THE IDENTITY SETTLES NEARLY EVERY CALL WITHOUT READING THE CONTAINERS
+      (this.array_ === obj.array_ || equal_to(this.array_, obj.array_))
+    );
   }
 }

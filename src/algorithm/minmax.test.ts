@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
 
+import { SeededRandom } from "../internal/test/SeededRandom";
 import { minmax } from "./minmax";
 
 type Item = [number, string];
@@ -17,6 +18,33 @@ void test("returns the leftmost smallest and the leftmost largest", () => {
   assert.deepEqual([found.first[1], found.second[1]], ["a", "b"]);
   const numbers = minmax([2, 5, 1]);
   assert.deepEqual([numbers.first, numbers.second], [1, 5]);
+});
+
+void test("finds both within 3N / 2 comparisons", () => {
+  const random: SeededRandom = new SeededRandom(1);
+  for (let length: number = 1; length <= 40; ++length)
+    for (const keys of [2, 100]) {
+      const values: Item[] = random
+        .integers(length, 0, keys)
+        .map((key, id) => [key, String(id)]);
+      const sorted: number[] = values.map((x) => x[0]).sort((x, y) => x - y);
+      let comparisons: number = 0;
+      const found = minmax(values, (x, y) => (++comparisons, by_key(x, y)));
+
+      // THE LEFTMOST OF EACH
+      assert.equal(
+        found.first,
+        values.find((x) => x[0] === sorted[0]),
+      );
+      assert.equal(
+        found.second,
+        values.find((x) => x[0] === sorted[length - 1]),
+      );
+      assert.ok(
+        comparisons <= Math.floor((3 * length) / 2),
+        `${comparisons} comparisons of ${length} elements`,
+      );
+    }
 });
 
 void test("passes the current maximum as the left argument", () => {

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { runInNewContext } from "node:vm";
-import { test } from "vitest";
+import { test, vi } from "vitest";
 
 import { InvalidArgument } from "../exception/InvalidArgument";
 import { SeededRandom } from "../internal/test/SeededRandom";
@@ -8,7 +8,7 @@ import { ThrowingIterator } from "../internal/test/ThrowingIterator";
 import { exercise_linear_container } from "../internal/test/exercise_linear_container";
 import { Deque } from "./Deque";
 
-void test("matches an array model across row and capacity thresholds", () => {
+void test("matches an array model across block and capacity thresholds", () => {
   for (const seed of [1, 2, 3])
     exercise_linear_container({
       container: new Deque<number | undefined>(),
@@ -49,7 +49,7 @@ void test("rounds resize() counts down and rejects a nonzero one below 1", () =>
   assert.deepEqual(deque.toJSON(), [1, 2]);
 });
 
-void test("rebuilds reserve() to a rounded capacity of size() or more", () => {
+void test("sets a rounded capacity of size() or more by reserve()", () => {
   const deque: Deque<number> = new Deque([1, 2, 3]);
   deque.reserve(50.5);
   assert.equal(deque.capacity(), 50);
@@ -76,7 +76,7 @@ void test("rebuilds reserve() to a rounded capacity of size() or more", () => {
   assert.ok(Object.getOwnPropertyNames(Deque).includes("_Emend"));
 });
 
-void test("leaves a deque built from one non-array argument without rows", () => {
+void test("leaves a deque built from one non-array argument without storage", () => {
   const deque: Deque<number> = new Deque(5 as never);
   assert.equal(deque.size(), undefined);
   assert.throws(() => deque.push_back(1), TypeError);
@@ -103,6 +103,83 @@ void test("keeps a for-of pass consistent when the ends grow", () => {
   assert.equal(back.next().value, 1);
   single.push_back(2);
   assert.equal(back.next().done, true);
+
+  // ACROSS MANY NEW BLOCKS AT BOTH ENDS
+  const both: Deque<number> = new Deque([0, 1, 2]);
+  const pass: IterableIterator<number> = both[Symbol.iterator]();
+  assert.equal(pass.next().value, 0);
+  for (let i: number = 1; i <= 1_000; ++i) {
+    both.push_front(-i);
+    both.push_back(i + 2);
+  }
+  both.shrink_to_fit();
+  assert.deepEqual(
+    [...pass],
+    Array.from({ length: 1_002 }, (_, i: number) => i + 1),
+  );
+});
+
+void test("skips the elements popped from the front during a for-of pass", () => {
+  const deque: Deque<number> = new Deque(
+    Array.from({ length: 100 }, (_, i: number) => i),
+  );
+  const pass: IterableIterator<number> = deque[Symbol.iterator]();
+  for (let i: number = 0; i < 3; ++i) deque.pop_front();
+  assert.equal(pass.next().value, 3);
+
+  // THE PASS GOES ON WHEN THE DEQUE FREES THE BLOCKS BEHIND IT
+  const rest: number[] = [];
+  for (const value of pass) {
+    rest.push(value);
+    deque.pop_front();
+  }
+  assert.deepEqual(
+    rest,
+    Array.from({ length: 96 }, (_, i: number) => i + 4),
+  );
+  assert.equal(deque.size(), 1);
+});
+
+void test("moves a constant number of elements per insertion or erasure at the front", () => {
+  // EACH OF THESE METHODS VISITS UP TO THE WHOLE ARRAY
+  let visits: number = 0;
+  const spies = (["shift", "unshift", "splice", "slice"] as const).map(
+    (method) => {
+      const original = Array.prototype[method] as (
+        ...args: unknown[]
+      ) => unknown;
+      return vi
+        .spyOn(Array.prototype, method)
+        .mockImplementation(function (
+          this: unknown[],
+          ...args: unknown[]
+        ): never {
+          visits += this.length;
+          return original.apply(this, args) as never;
+        });
+    },
+  );
+  const count: number = 2_000;
+  try {
+    const deque: Deque<number> = new Deque();
+    for (let i: number = 0; i < count; ++i) deque.push_front(i);
+    for (let i: number = 0; i < count - 1; ++i) deque.pop_front();
+    assert.deepEqual(deque.toJSON(), [0]);
+
+    // ALTERNATING ENDS MOVE NO MORE
+    for (let i: number = 1; i < count; ++i) deque.push_back(i);
+    for (let i: number = 0; i < count; ++i) {
+      deque.push_front(-i);
+      deque.pop_front();
+      deque.pop_front();
+      deque.push_back(i);
+    }
+    assert.equal(deque.size(), count);
+    assert.equal(deque.front(), 0);
+  } finally {
+    for (const spy of spies) spy.mockRestore();
+  }
+  assert.ok(visits <= 10 * count, String(visits));
 });
 
 void test("copies elements from arrays, deques and repeated values", () => {
@@ -124,23 +201,30 @@ void test("leaves the deque unchanged when an inserted range throws", () => {
   assert.deepEqual([deque.size(), deque.toJSON()], [4, [10, 20, 30, 40]]);
 });
 
-void test("joins rows longer than the call-argument limit on erase", () => {
-  // ROWS OF 400,000 AND 300,000 ELEMENTS
+void test("erases and inserts more elements than the call-argument limit", () => {
   const deque: Deque<number> = new Deque(
     Array.from({ length: 700_000 }, (_, i: number) => i),
   );
   deque.reserve(Deque.ROW_SIZE * 400_000);
 
-  // LEAVES 1 AND 299,999 ELEMENTS IN THE TWO ROWS, WHICH THEN FIT IN ONE
   deque.erase(deque.nth(1), deque.nth(400_001));
   assert.equal(deque.size(), 300_000);
   assert.deepEqual(
     [deque.at(0), deque.at(1), deque.back()],
     [0, 400_001, 699_999],
   );
+
+  // BESIDE EITHER END
+  for (const index of [1, 699_999]) {
+    deque.insert(deque.nth(index), 400_000, -1);
+    assert.deepEqual(
+      [deque.at(index - 1), deque.at(index), deque.at(index + 400_000)],
+      index === 1 ? [0, -1, 400_001] : [699_998, -1, 699_999],
+    );
+  }
 });
 
-void test("swaps contents spanning several rows, and keeps both usable", () => {
+void test("swaps contents of different sizes, and keeps both usable", () => {
   const large: number[] = new Array<number>(300).fill(0).map((_, i) => i);
   const x: Deque<number> = new Deque(large);
   const y: Deque<number> = new Deque([-1]);

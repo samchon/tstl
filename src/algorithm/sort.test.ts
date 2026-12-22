@@ -31,6 +31,20 @@ void test("sorts within an n log n comparison budget", () => {
   }
 });
 
+void test("leaves the range unchanged when the comparator throws", () => {
+  const values: number[] = [5, 4, 3, 2, 1];
+  let comparisons: number = 0;
+  assert.throws(
+    () =>
+      ranges.sort(values, (x: number, y: number) => {
+        if (++comparisons === 11) throw new Error("comp");
+        return x < y;
+      }),
+    { message: "comp" },
+  );
+  assert.deepEqual(values, [5, 4, 3, 2, 1]);
+});
+
 void test("sorts a sub-range and a reverse range", () => {
   const values: Vector<number> = new Vector([99, 3, 1, 2, -99]);
   sort(values.rbegin().next(), values.rend().prev());
@@ -41,4 +55,8 @@ void test("sorts a sub-range and a reverse range", () => {
   const descending: number[] = [1, 3, 2];
   ranges.sort(descending, (x: number, y: number) => x > y);
   assert.deepEqual(descending, [3, 2, 1]);
+
+  // AN END BEFORE THE START, WHICH C++ LEAVES UNDEFINED, MAKES AN EMPTY RANGE
+  sort(values.end(), values.begin());
+  assert.deepEqual(values.toJSON(), [99, 3, 2, 1, -99]);
 });

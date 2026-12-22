@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { test } from "vitest";
+import { test, vi } from "vitest";
 
 import { InvalidArgument } from "../exception/InvalidArgument";
 import { exercise_associative_container } from "../internal/test/exercise_associative_container";
@@ -47,6 +47,43 @@ void test("erases every element equal to a key, wherever it lies", () => {
   set.push(1, 2, 1);
   assert.equal(set.erase(1), 2);
   assert.deepEqual([...set], [2]);
+});
+
+void test("erases equal elements without searching their bucket for each", () => {
+  const count: number = 1_000;
+  const create = (): HashMultiSet<number> => {
+    const set: HashMultiSet<number> = new HashMultiSet();
+    set.push(...new Array<number>(count).fill(1), 2);
+    return set;
+  };
+
+  // indexOf() AND splice() VISIT UP TO THE WHOLE BUCKET
+  let visits: number = 0;
+  const spies = (["indexOf", "splice"] as const).map((method) => {
+    const original = Array.prototype[method] as (...args: unknown[]) => unknown;
+    return vi
+      .spyOn(Array.prototype, method)
+      .mockImplementation(function (
+        this: unknown[],
+        ...args: unknown[]
+      ): never {
+        visits += this.length;
+        return original.apply(this, args) as never;
+      });
+  });
+  try {
+    const by_key: HashMultiSet<number> = create();
+    assert.equal(by_key.erase(1), count);
+    assert.deepEqual([...by_key], [2]);
+
+    const by_range: HashMultiSet<number> = create();
+    by_range.erase(by_range.begin().next(), by_range.end().prev());
+    assert.deepEqual([...by_range], [1, 2]);
+    assert.deepEqual([by_range.count(1), by_range.count(2)], [1, 1]);
+  } finally {
+    for (const spy of spies) spy.mockRestore();
+  }
+  assert.ok(visits <= 10 * count, String(visits));
 });
 
 void test("inserts an element just before its hint", () => {

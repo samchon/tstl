@@ -41,13 +41,6 @@ export class Repeater<T> implements Readonly<IForwardIterator<T, Repeater<T>>> {
         ACCESSORS
     --------------------------------------------------------- */
   /**
-   * Get the count of this position.
-   */
-  public index(): number {
-    return this.index_;
-  }
-
-  /**
    * Get the repeated value.
    */
   public get value(): T {

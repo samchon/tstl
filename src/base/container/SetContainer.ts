@@ -245,12 +245,12 @@ export abstract class SetContainer<
    * erased; otherwise the call can also throw {@link OutOfRange} or a native
    * `TypeError`. A `key` with a `next` method, such as an iterator, makes the
    * call insert the range `[hint, key)` and return `undefined` instead. The
-   * call takes the time of `insert(key)`. A C++ `set` takes amortized constant
-   * time when the element goes just before the hint. Iterators stay valid,
-   * except that bucket iterators stop following their bucket after a rehash,
-   * and except in a flat set, where each iterator at or after the insertion
-   * position keeps its index, so it refers to another element or lies at or
-   * past the end.
+   * call takes the time of `insert(key)`, except that a tree set takes
+   * amortized constant time when the key sorts strictly between the predecessor
+   * of `hint` and `hint`. Iterators stay valid, except that bucket iterators
+   * stop following their bucket after a rehash, and except in a flat set, where
+   * each iterator at or after the insertion position keeps its index, so it
+   * refers to another element or lies at or past the end.
    *
    * @param hint Position the new element is suggested to precede.
    * @param key Element to insert.
@@ -264,11 +264,11 @@ export abstract class SetContainer<
   /**
    * Insert the elements of `[first, last)`.
    *
-   * Inserts each element as `insert(key)` does, so a flat set takes
-   * `O(M (N + M))` time for `M` elements, where C++ `flat_set` takes
-   * `O(N + M log M)`. As in C++, `[first, last)` must not lie in this set: a
-   * tree multiset can then loop forever, and a flat multiset can insert
-   * elements other than those of the range.
+   * Inserts each of the `M` elements as `insert(key)` does. A tree set takes
+   * constant time for each one that belongs at the end. A flat set takes
+   * `O(N + M log(N + M))` time, where C++ `flat_set` takes `O(N + M log M)`. As
+   * in C++, `[first, last)` must not lie in this set: a tree multiset can then
+   * loop forever.
    *
    * @param first Start of the range.
    * @param last End of the range.
@@ -327,11 +327,11 @@ export abstract class SetContainer<
    *
    * Takes `O((K + 1) log N)` time in a tree set, for `K` erased elements, where
    * C++ takes `O(log N + K)`. Takes linear time in a flat set, average
-   * constant, worst-case linear time in a `HashSet`, and average `O(K^2 + 1)`
-   * time in a `HashMultiSet`, where C++ takes average `O(K + 1)`. Only
-   * iterators to the erased elements become invalid, except in a flat set,
-   * where each iterator at or after the first erased position keeps its index
-   * and then refers to another element, to the end or past the end.
+   * constant, worst-case linear time in a `HashSet`, and average `O(K + 1)`
+   * time in a `HashMultiSet`. Only iterators to the erased elements become
+   * invalid, except in a flat set, where each iterator at or after the first
+   * erased position keeps its index and then refers to another element, to the
+   * end or past the end.
    *
    * @param key Key to search for.
    * @returns The number of erased elements.
@@ -382,13 +382,13 @@ export abstract class SetContainer<
    * Takes `O(K log N)` time in a tree set, for `K` erased elements, where C++
    * takes `O(log N + K)`. Takes linear time in a flat set, average `O(K)` time
    * in a `HashSet`, and in a `HashMultiSet` average time linear in the number
-   * of elements with a key equivalent to that of each erased element, so
-   * `O(K^2)` for `K` elements with equivalent keys, where C++ takes average
-   * `O(K)`. When `first` or `last` is a bucket iterator of a hash set, the call
-   * erases one by one the elements `first` visits through `next()` before it
-   * reaches `last`. Only iterators to the erased elements become invalid,
-   * except in a flat set, where each iterator at or after `first` keeps its
-   * index and then refers to another element, to the end or past the end.
+   * of elements with a key equivalent to that of an erased one, where C++ takes
+   * average `O(K)`. When `first` or `last` is a bucket iterator of a hash set,
+   * the call erases one by one the elements `first` visits through `next()`
+   * before it reaches `last`. Only iterators to the erased elements become
+   * invalid, except in a flat set, where each iterator at or after `first`
+   * keeps its index and then refers to another element, to the end or past the
+   * end.
    *
    * @param first Start of the range.
    * @param last End of the range.

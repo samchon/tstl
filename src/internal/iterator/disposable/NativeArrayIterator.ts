@@ -43,13 +43,6 @@ export class NativeArrayIterator<
         ACCESSORS
     --------------------------------------------------------- */
   /**
-   * Get the zero-based index of this position.
-   */
-  public index(): number {
-    return this.index_;
-  }
-
-  /**
    * Get the element at this position.
    */
   public get value(): T {

@@ -11,6 +11,8 @@ void test("jumps a random access iterator either way", () => {
   const vector: Vector<number> = new Vector([1, 2, 3, 4]);
   assert.equal(advance(vector.begin(), 3).value, 4);
   assert.equal(advance(vector.end(), -4).value, 1);
+  assert.equal(advance(vector.rbegin(), 3).value, 1);
+  assert.equal(advance(vector.rend(), -4).value, 4);
 });
 
 void test("steps a bidirectional iterator either way", () => {
