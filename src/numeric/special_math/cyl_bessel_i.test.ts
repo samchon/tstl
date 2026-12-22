@@ -95,12 +95,10 @@ void test("matches the Boost.Math fixture", () => {
     );
 });
 
-void test("takes one at zero and rejects what has no real value", () => {
-  assert.equal(cyl_bessel_i(0, 0), 1);
+void test("rejects a fractional order of a negative argument", () => {
   assert.equal(cyl_bessel_i(2, Infinity), Infinity);
   assert.ok(Number.isNaN(cyl_bessel_i(1, NaN)));
   assert.ok(Number.isNaN(cyl_bessel_i(NaN, 1)));
-  assert.throws(() => cyl_bessel_i(1, 0), InvalidArgument);
   assert.throws(() => cyl_bessel_i(0.5, -1), InvalidArgument);
 });
 
@@ -244,4 +242,21 @@ void test("keeps the power and gamma in the series while gamma is finite", () =>
     { relative: 1e-15 },
     "I(170.3, 2)",
   );
+});
+
+void test("takes its limits at zero", () => {
+  // I_v(x) ~ (x/2)^v / Γ(v + 1), AND I_(-n) = ±I_n FOR AN INTEGER n
+  assert.equal(cyl_bessel_i(0, 0), 1);
+  for (const v of [0.5, 1, Infinity, -1, -2])
+    assert.equal(cyl_bessel_i(v, 0), 0, `I(${v}, 0)`);
+  // Γ(1/2) AND Γ(-3/2) ARE POSITIVE, Γ(-1/2) IS NEGATIVE
+  assert.equal(cyl_bessel_i(-0.5, 0), Infinity);
+  assert.equal(cyl_bessel_i(-1.5, 0), -Infinity);
+  assert.equal(cyl_bessel_i(-2.5, 0), Infinity);
+  assert.ok(Number.isNaN(cyl_bessel_i(-Infinity, 0)));
+});
+
+void test("propagates NaN outside the positive arguments", () => {
+  for (const x of [0, -1])
+    assert.ok(Number.isNaN(cyl_bessel_i(NaN, x)), `I(NaN, ${x})`);
 });

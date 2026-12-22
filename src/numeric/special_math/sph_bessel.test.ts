@@ -63,8 +63,12 @@ void test("matches the Boost.Math fixture", () => {
     );
 });
 
-void test("rejects a nonpositive argument", () => {
-  assert.throws(() => sph_bessel(0, 0), InvalidArgument);
+void test("takes its limits at zero and rejects a negative argument", () => {
+  assert.equal(sph_bessel(0, 0), 1);
+  assert.equal(sph_bessel(1, 0), 0);
+  // j_(-1)(x) = cos(x) / x
+  assert.equal(sph_bessel(-1, 0), Infinity);
+  assert.ok(Number.isNaN(sph_bessel(NaN, 0)));
   assert.throws(() => sph_bessel(0, -1), InvalidArgument);
 });
 

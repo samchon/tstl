@@ -74,11 +74,13 @@ void test("matches the Boost.Math fixture", () => {
     );
 });
 
-void test("requires a positive argument", () => {
+void test("vanishes at an infinite argument and rejects a negative one", () => {
   assert.equal(cyl_bessel_k(1, Infinity), 0);
   assert.ok(Number.isNaN(cyl_bessel_k(NaN, 1)));
   assert.ok(Number.isNaN(cyl_bessel_k(1, NaN)));
-  assert.throws(() => cyl_bessel_k(1, 0), InvalidArgument);
+  assert.throws(() => cyl_bessel_k(1, -1), InvalidArgument);
+  for (const x of [0, -1])
+    assert.ok(Number.isNaN(cyl_bessel_k(NaN, x)), `K(NaN, ${x})`);
 });
 
 void test("diverges at an infinite order and gives up on an order out of reach", () => {
@@ -219,4 +221,9 @@ void test("keeps Temme's series precise where -v ln(x/2) is large", () => {
       { relative: 1e-15 },
       `K(${v}, ${x})`,
     );
+});
+
+void test("diverges at zero", () => {
+  for (const v of [0, 0.5, 3, -2.5, -Infinity])
+    assert.equal(cyl_bessel_k(v, 0), Infinity, `K(${v}, 0)`);
 });

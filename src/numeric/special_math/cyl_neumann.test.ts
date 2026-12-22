@@ -110,11 +110,13 @@ void test("matches the Boost.Math fixture", () => {
     );
 });
 
-void test("requires a positive argument", () => {
+void test("vanishes at an infinite argument and rejects a negative one", () => {
   assert.equal(cyl_neumann(1, Infinity), 0);
   assert.ok(Number.isNaN(cyl_neumann(1, NaN)));
   assert.ok(Number.isNaN(cyl_neumann(NaN, 1)));
-  assert.throws(() => cyl_neumann(1, 0), InvalidArgument);
+  assert.throws(() => cyl_neumann(1, -1), InvalidArgument);
+  for (const x of [0, -1])
+    assert.ok(Number.isNaN(cyl_neumann(NaN, x)), `Y(NaN, ${x})`);
 });
 
 void test("diverges at an infinite order and gives up on an order out of reach", () => {
@@ -303,4 +305,17 @@ void test("keeps a tiny order where the square of x/2 underflows", () => {
     { relative: 1e-15 },
     "Y(1e-20, 1e-200)",
   );
+});
+
+void test("takes its limits at zero", () => {
+  for (const v of [0, 0.5, 3, Infinity])
+    assert.equal(cyl_neumann(v, 0), -Infinity, `Y(${v}, 0)`);
+  // Y_(-n) = (-1)^n Y_n
+  assert.equal(cyl_neumann(-2, 0), -Infinity);
+  assert.equal(cyl_neumann(-3, 0), Infinity);
+  // Y_(-v) = cos(vπ) Y_v + sin(vπ) J_v, WHERE J_v VANISHES
+  assert.equal(cyl_neumann(-0.25, 0), -Infinity);
+  assert.equal(cyl_neumann(-0.75, 0), Infinity);
+  assert.equal(cyl_neumann(-1.5, 0), 0);
+  assert.ok(Number.isNaN(cyl_neumann(-Infinity, 0)));
 });

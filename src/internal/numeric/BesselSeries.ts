@@ -23,6 +23,27 @@ export namespace BesselSeries {
   export const LIMIT: number = 1;
 
   /**
+   * Take the limit at `x = 0` of `J_v(x)` or `I_v(x)` times a power of `x`.
+   *
+   * The leading term is `x^power / Γ(v+1)` times a positive constant, which
+   * must make it `1` for the power `0`. A negative integer `v` reflects to
+   * `|v|`, which leaves a positive power.
+   *
+   * @param power Power of `x` in the leading term, `v` for `J_v(x)` itself.
+   * @param v Order.
+   * @returns `0`, `1` or `±Infinity`, or `NaN` for a `NaN` or the order
+   * `-Infinity`.
+   * @see https://dlmf.nist.gov/10.7.E3
+   */
+  export function limit(power: number, v: number): number {
+    if (power === 0) return 1;
+    else if (power > 0 || (v < 0 && Number.isInteger(v))) return 0;
+    else if (v > -1) return Infinity;
+    // Γ(v+1) TAKES THE SIGN OF sin(π(v+1)) BELOW ZERO
+    return -Math.sign(MathUtil.sin_pi(v)) * Infinity;
+  }
+
+  /**
    * Evaluate `factor` times `J_v(x)` or `I_v(x)` by the power series.
    *
    * Multiplies `(x/2)^v / Γ(v+1)` by {@link sum}. A negative order needs no
