@@ -10,6 +10,8 @@ void test("matches the closed forms", () => {
   assert_close(beta(0.5, 0.5), Math.PI, tolerance, "B(0.5, 0.5)");
   assert_close(beta(2, 3), 1 / 12, tolerance, "B(2, 3)");
   assert_close(beta(1, 7.5), 1 / 7.5, tolerance, "B(1, 7.5)");
+  assert_close(beta(0.25, 1), 4, tolerance, "B(0.25, 1)");
+  assert_close(beta(1, 0.25), 4, tolerance, "B(1, 0.25)");
 });
 
 void test("stays finite where the gamma values overflow", () => {
