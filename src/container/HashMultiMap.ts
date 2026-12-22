@@ -445,7 +445,8 @@ export class HashMultiMap<Key, T>
    * Copies and links all the entries first. Then, when the size exceeds
    * `bucket_count() * max_load_factor()`, it calls `reserve()` with the
    * larger of the size and twice that product, before adding the entries to
-   * the buckets.
+   * the buckets. When the hash function throws during that call, the new
+   * entries are erased and the exception propagates.
    *
    * @param first Start of the range.
    * @param last End of the range.
@@ -474,8 +475,14 @@ export class HashMultiMap<Key, T>
     // HASHING INSERTED ITEMS
     //--------
     // IF NEEDED, HASH_BUCKET TO HAVE SUITABLE SIZE
-    if (this.size() > this.buckets_.capacity())
-      this.reserve(Math.max(this.size(), this.buckets_.capacity() * 2));
+    try {
+      if (this.size() > this.buckets_.capacity())
+        this.reserve(Math.max(this.size(), this.buckets_.capacity() * 2));
+    } catch (error) {
+      // NO BUCKET HOLDS THE NEW ELEMENTS YET, SO NO LOOKUP WOULD FIND THEM
+      this.data_.erase(my_first, this.data_.end());
+      throw error;
+    }
 
     // POST-PROCESS
     this._Handle_insert(my_first, this.end());
