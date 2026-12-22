@@ -1,3 +1,4 @@
+import assert from "node:assert/strict";
 import { test } from "vitest";
 
 import { exercise_associative_container } from "../internal/test/exercise_associative_container";
