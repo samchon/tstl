@@ -80,7 +80,8 @@ void test("tells the overriding handlers which elements a merge moved", () => {
   const source: Watched = new Watched();
   target.push(2, 5);
   source.push(1, 2, 3, 4, 9);
-  target.events.length = source.events.length = 0;
+  target.events.length = 0;
+  source.events.length = 0;
 
   target.merge(source);
   assert.deepEqual([...target], [1, 2, 3, 4, 5, 9]);
