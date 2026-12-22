@@ -57,6 +57,13 @@ export abstract class ListIterator<
    * @internal
    */
   public erased_?: boolean;
+  /**
+   * Iterator that this one points through, when this is a bucket iterator of a
+   * hash container.
+   *
+   * @internal
+   */
+  public element_?: IteratorT;
 
   /* ---------------------------------------------------------------
         CONSTRUCTORS
@@ -195,8 +202,8 @@ export abstract class ListIterator<
   /**
    * Test whether two iterators are the same node.
    *
-   * A bucket iterator of a hash container inherits from the iterator of its
-   * element, so this iterator also equals a bucket iterator to its element.
+   * This iterator also equals a bucket iterator of a hash container to its
+   * element.
    *
    * @param obj Iterator to compare with.
    */
@@ -208,8 +215,7 @@ export abstract class ListIterator<
       ReverseIteratorT,
       Elem
     > = this;
-    return (
-      iterator === obj || Object.prototype.isPrototypeOf.call(iterator, obj)
-    );
+    // begin(n) OF AN EMPTY BUCKET IS undefined, WHICH EQUALS NO ITERATOR
+    return iterator === obj || obj?.element_ === iterator;
   }
 }

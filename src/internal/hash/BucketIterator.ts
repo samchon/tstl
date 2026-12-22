@@ -13,10 +13,10 @@ import { IHashNode } from "./IHashNode";
 /**
  * Iterators bound to one bucket of a hash container.
  *
- * A bucket iterator inherits from the iterator of the element it points to,
- * or from the container's end for the end of the bucket, so it reads as that
+ * A bucket iterator is a copy of the iterator of the element it points to, or
+ * of the container's end for the end of the bucket, so it reads as that
  * iterator does. Its `equals()` compares the elements pointed to, and the
- * container's iterators recognize a bucket iterator that inherits from them.
+ * container's iterators recognize a bucket iterator that points through them.
  * It also shares that iterator's {@link get_uid} identifier, so `hash()`,
  * `less()` and `equal_to()` treat both alike. Only `next()` and the end's
  * `prev()` move differently:
@@ -80,7 +80,7 @@ export namespace BucketIterator {
    * a bucket, or `it` itself when it is not a bucket iterator.
    */
   export function base<Elem>(it: Elem): Elem {
-    return (BASES.get(it as object) as Elem | undefined) ?? it;
+    return (it as IPointing<Elem>).element_ ?? it;
   }
 
   /**
@@ -103,7 +103,8 @@ export namespace BucketIterator {
     last: Elem,
     eraser: (first: Elem, last?: Elem) => Elem,
   ): Elem {
-    if (!BASES.has(first) && !BASES.has(last)) return eraser(first, last);
+    if (base(first) === first && base(last) === last)
+      return eraser(first, last);
 
     const targets: Elem[] = [];
     const goal: Elem = base(last);
@@ -168,8 +169,6 @@ export namespace BucketIterator {
     end: Elem,
   ): Elem {
     const element: Elem = node.elem;
-    const local: Elem = Object.create(element);
-    BASES.set(local, element);
 
     // A REHASH REPLACES THE BUCKETS; AN ERASURE TAKES THE NODE OUT OF ITS BUCKET
     const heads: ReadonlyArray<IHashNode<Elem> | null> = buckets.heads();
@@ -180,12 +179,7 @@ export namespace BucketIterator {
         ? _End(element, end)
         : _Element(buckets, node.next, end);
     };
-    Object.defineProperties(local, {
-      next: { value: next },
-      equals: { value: (obj: Elem) => base(obj) === element },
-      __get_m_iUID: { value: () => get_uid(element) },
-    });
-    return local;
+    return _Point(element, { next: { value: next } });
   }
 
   /**
@@ -197,20 +191,46 @@ export namespace BucketIterator {
    */
   function _End<Elem extends INode<Elem>>(last: Elem, end: Elem): Elem {
     const successor: Elem = last.next();
-    const local: Elem = Object.create(end);
-    BASES.set(local, end);
-
-    Object.defineProperties(local, {
+    return _Point(end, {
       next: { value: () => successor.next() },
       prev: { value: () => successor.prev() },
-      equals: { value: (obj: Elem) => base(obj) === end },
-      __get_m_iUID: { value: () => get_uid(end) },
     });
-    return local;
+  }
+
+  /**
+   * Create a copy of an iterator that points through it.
+   *
+   * @param element Iterator to point through.
+   * @param moves Methods of the copy that move from its position.
+   */
+  function _Point<Elem extends INode<Elem>>(
+    element: Elem,
+    moves: PropertyDescriptorMap,
+  ): Elem {
+    // A COPY, NOT A DERIVED OBJECT: AN ENGINE GIVES AN OBJECT THAT BECOMES A
+    // PROTOTYPE A LAYOUT OF ITS OWN, WHICH SLOWS EVERY LATER PASS OVER THE LIST
+    const local: Elem = Object.create(
+      Object.getPrototypeOf(element) as object,
+    ) as Elem;
+    Object.assign(local, element);
+
+    return Object.defineProperties(local, {
+      prev: { value: () => element.prev() },
+      ...moves,
+      source: { value: () => element.source() },
+      equals: { value: (obj: Elem) => base(obj) === element },
+      element_: { value: element },
+      __get_m_iUID: { value: () => get_uid(element) },
+    });
+  }
+
+  /**
+   * Iterator that may be a bucket iterator.
+   */
+  interface IPointing<Elem> {
+    /**
+     * Iterator that a bucket iterator points through.
+     */
+    readonly element_?: Elem;
   }
 }
-
-/**
- * Iterator each bucket iterator points through, by bucket iterator.
- */
-const BASES: WeakMap<object, unknown> = new WeakMap();
