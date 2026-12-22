@@ -389,10 +389,10 @@ export abstract class UniqueMap<
    * The other entries stay in `source`, so merging this map into itself
    * changes nothing. A tree or hash map takes over the nodes, so iterators to the
    * transferred entries stay valid and then belong to this map; C++
-   * `unordered_map` invalidates them. A flat map copies the entries and erases
-   * them from `source`, and C++ `flat_map` has no `merge()`. Costs one lookup
-   * per entry of `source`, plus one insertion and one erasure per transferred
-   * entry.
+   * `unordered_map` invalidates them. A flat map moves the entries in time
+   * linear in both sizes, plus the comparisons to sort and place them, and C++
+   * `flat_map` has no `merge()`. Any other map costs one lookup per entry of
+   * `source`, plus one insertion and one erasure per transferred entry.
    *
    * @param source Map whose entries are transferred.
    */

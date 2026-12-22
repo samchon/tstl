@@ -5,13 +5,13 @@
  * @module std.experimental
  */
 //================================================================
-import { lower_bound } from "../../algorithm/lower_bound";
-import { upper_bound } from "../../algorithm/upper_bound";
 import { MapElementVector } from "../../internal/container/associative/MapElementVector";
 import { UniqueTreeMap } from "../../internal/container/associative/UniqueTreeMap";
 import { _Associative_arguments } from "../../internal/container/associative/_Associative_arguments";
 import { _Construct_tree } from "../../internal/container/associative/_Construct_tree";
 import { _Insert_sorted } from "../../internal/container/associative/_Insert_sorted";
+import { _Merge_sorted } from "../../internal/container/associative/_Merge_sorted";
+import { _Partition_point } from "../../internal/container/associative/_Partition_point";
 import { Comparator } from "../../internal/functional/Comparator";
 import { IForwardIterator } from "../../iterator/IForwardIterator";
 import { Entry } from "../../utility/Entry";
@@ -130,6 +130,27 @@ export class FlatMap<Key, T> extends UniqueTreeMap<
     [this.key_comp_, obj.key_comp_] = [obj.key_comp_, this.key_comp_];
   }
 
+  /**
+   * Move the entries of `source` whose keys are absent into this map.
+   *
+   * @param source Map whose entries are transferred.
+   *
+   * @internal
+   */
+  public merge(source: FlatMap<Key, T>): void {
+    const { inserted, erased } = _Merge_sorted(
+      this.data_.data(),
+      source.data_.data(),
+      this.value_comp(),
+    );
+    for (const [first, last] of inserted)
+      this._Handle_insert(this.nth(first), this.nth(last));
+
+    // FROM THE BACK, WHERE NO EARLIER ERASURE SHIFTS THE INDICES
+    for (const [first, last] of erased.reverse())
+      source._Handle_erase(source.nth(first), source.nth(last));
+  }
+
   /* ---------------------------------------------------------
         ACCESSORS
     --------------------------------------------------------- */
@@ -161,11 +182,10 @@ export class FlatMap<Key, T> extends UniqueTreeMap<
    * @returns Iterator to the entry, or `end()` when every key precedes `key`.
    */
   public lower_bound(key: Key): FlatMap.Iterator<Key, T> {
-    return lower_bound(
-      this.begin(),
-      this.end(),
-      this._Capsule_key(key),
-      this.value_comp(),
+    const data: Array<Entry<Key, T>> = this.data_.data();
+    const comp: Comparator<Key> = this.key_comp();
+    return this.nth(
+      _Partition_point(data, 0, data.length, (elem) => comp(elem.first, key)),
     );
   }
 
@@ -178,23 +198,11 @@ export class FlatMap<Key, T> extends UniqueTreeMap<
    * @returns Iterator to the entry, or `end()` when no key follows `key`.
    */
   public upper_bound(key: Key): FlatMap.Iterator<Key, T> {
-    return upper_bound(
-      this.begin(),
-      this.end(),
-      this._Capsule_key(key),
-      this.value_comp(),
+    const data: Array<Entry<Key, T>> = this.data_.data();
+    const comp: Comparator<Key> = this.key_comp();
+    return this.nth(
+      _Partition_point(data, 0, data.length, (elem) => !comp(key, elem.first)),
     );
-  }
-
-  /**
-   * Wrap `key` in an entry that `value_comp()` can compare.
-   *
-   * @param key Key to wrap.
-   * @returns Object whose `first` is `key`, without a mapped value.
-   */
-  private _Capsule_key(key: Key): Entry<Key, T> {
-    // LOWER_BOUND() TAKES AN ENTRY, BUT VALUE_COMP() READS ONLY ITS KEY
-    return { first: key } as Entry<Key, T>;
   }
 
   /* ---------------------------------------------------------

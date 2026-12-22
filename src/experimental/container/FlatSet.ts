@@ -5,13 +5,13 @@
  * @module std.experimental
  */
 //================================================================
-import { lower_bound } from "../../algorithm/lower_bound";
-import { upper_bound } from "../../algorithm/upper_bound";
 import { SetElementVector } from "../../internal/container/associative/SetElementVector";
 import { UniqueTreeSet } from "../../internal/container/associative/UniqueTreeSet";
 import { _Associative_arguments } from "../../internal/container/associative/_Associative_arguments";
 import { _Construct_tree } from "../../internal/container/associative/_Construct_tree";
 import { _Insert_sorted } from "../../internal/container/associative/_Insert_sorted";
+import { _Merge_sorted } from "../../internal/container/associative/_Merge_sorted";
+import { _Partition_point } from "../../internal/container/associative/_Partition_point";
 import { Comparator } from "../../internal/functional/Comparator";
 import { IForwardIterator } from "../../iterator/IForwardIterator";
 
@@ -120,6 +120,27 @@ export class FlatSet<Key> extends UniqueTreeSet<
     [this.key_comp_, obj.key_comp_] = [obj.key_comp_, this.key_comp_];
   }
 
+  /**
+   * Move the elements of `source` whose keys are absent into this set.
+   *
+   * @param source Set whose elements are transferred.
+   *
+   * @internal
+   */
+  public merge(source: FlatSet<Key>): void {
+    const { inserted, erased } = _Merge_sorted(
+      this.data_.data(),
+      source.data_.data(),
+      this.value_comp(),
+    );
+    for (const [first, last] of inserted)
+      this._Handle_insert(this.nth(first), this.nth(last));
+
+    // FROM THE BACK, WHERE NO EARLIER ERASURE SHIFTS THE INDICES
+    for (const [first, last] of erased.reverse())
+      source._Handle_erase(source.nth(first), source.nth(last));
+  }
+
   /* ---------------------------------------------------------
         ACCESSORS
     --------------------------------------------------------- */
@@ -152,7 +173,11 @@ export class FlatSet<Key> extends UniqueTreeSet<
    * `key`.
    */
   public lower_bound(key: Key): FlatSet.Iterator<Key> {
-    return lower_bound(this.begin(), this.end(), key, this.value_comp());
+    const data: Key[] = this.data_.data();
+    const comp: Comparator<Key> = this.value_comp();
+    return this.nth(
+      _Partition_point(data, 0, data.length, (elem) => comp(elem, key)),
+    );
   }
 
   /**
@@ -165,7 +190,11 @@ export class FlatSet<Key> extends UniqueTreeSet<
    * `key`.
    */
   public upper_bound(key: Key): FlatSet.Iterator<Key> {
-    return upper_bound(this.begin(), this.end(), key, this.value_comp());
+    const data: Key[] = this.data_.data();
+    const comp: Comparator<Key> = this.value_comp();
+    return this.nth(
+      _Partition_point(data, 0, data.length, (elem) => !comp(key, elem)),
+    );
   }
 
   /* ---------------------------------------------------------
