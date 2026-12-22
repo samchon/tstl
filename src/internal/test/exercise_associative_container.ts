@@ -16,12 +16,16 @@ import { SeededRandom } from "./SeededRandom";
  * Ordered containers must match the model's order, with equal keys in
  * insertion order unless a hint places one, and answer `lower_bound`,
  * `upper_bound` and `equal_range` as the model does. Hashed containers must
- * hold the same elements and respect their maximum load factor.
+ * hold the same elements, each in one bucket, and respect their maximum load
+ * factor. Where iterators are stable, each step also checks that the iterators
+ * taken at the insertion of the elements still designate them.
  *
  * @param props.create Creates an empty container of the kind under test.
  * @param props.map Whether the container stores key-value entries.
  * @param props.unique Whether the container rejects equal keys.
  * @param props.ordered Whether the container keeps keys sorted.
+ * @param props.stable Whether an iterator stays with its element until its
+ * erasure, as it does in every container of nodes. The hashed ones must.
  */
 export function exercise_associative_container(
   props: Options &
@@ -62,6 +66,7 @@ interface Options {
   map: boolean;
   unique: boolean;
   ordered: boolean;
+  stable: boolean;
   seed: number;
   steps: number;
 }
@@ -134,6 +139,10 @@ interface Ordered<Element> {
 interface Hashed {
   load_factor(): number;
   max_load_factor(): number;
+  bucket_count(): number;
+  bucket_size(index: number): number;
+  rehash(n: number): void;
+  reserve(n: number): void;
 }
 
 /** A unique container reports whether it inserted; a multi container cannot refuse. */
@@ -157,16 +166,16 @@ function exercise<Element, Container extends Subject<Element>>(
   kit: Kit<Element, Container>,
 ): void {
   const random: SeededRandom = new SeededRandom(props.seed);
-  const container: Container = kit.create();
+  let container: Container = kit.create();
   const model: Entry[] = [];
   const domain: number = 24;
 
-  const ordered: Ordered<Element> | null = is_ordered<Element>(container)
-    ? container
-    : null;
-  const hashed: Hashed | null = is_hashed(container) ? container : null;
-  assert.equal(ordered !== null, props.ordered);
-  assert.equal(hashed !== null, !props.ordered);
+  // The iterator of each entry of the model, where iterators are stable.
+  const cursors: Map<Entry, Cursor<Element>> = new Map();
+
+  assert.equal(is_ordered<Element>(container), props.ordered);
+  assert.equal(is_hashed(container), !props.ordered);
+  assert.ok(props.ordered || props.stable);
 
   const read = (it: Cursor<Element> | ReverseCursor<Element>): Entry =>
     kit.read(it.value);
@@ -176,16 +185,18 @@ function exercise<Element, Container extends Subject<Element>>(
   ];
   const normalize = (entry: Entry): Entry =>
     props.map ? entry : [entry[0], entry[0]];
-  const elements = (source: Subject<Element>): Entry[] => {
-    const output: Entry[] = [];
+  const collect = (source: Subject<Element>): Array<Cursor<Element>> => {
+    const output: Array<Cursor<Element>> = [];
     for (
       let it: Cursor<Element> = source.begin();
       !it.equals(source.end());
       it = it.next()
     )
-      output.push(read(it));
+      output.push(it);
     return output;
   };
+  const elements = (source: Subject<Element>): Entry[] =>
+    collect(source).map(read);
   const position = (index: number): Cursor<Element> => {
     let it: Cursor<Element> = container.begin();
     for (let i: number = 0; i < index; ++i) it = it.next();
@@ -218,8 +229,10 @@ function exercise<Element, Container extends Subject<Element>>(
     entry: Entry,
     admitted: boolean,
   ): void => {
-    if (admitted) assert.deepEqual(read(it), normalize(entry));
-    else assert.equal(read(it)[0], entry[0]);
+    if (admitted) {
+      assert.deepEqual(read(it), normalize(entry));
+      if (props.stable) cursors.set(entry, it);
+    } else assert.equal(read(it)[0], entry[0]);
   };
 
   const operations: Record<string, (step: number) => void> = {
@@ -270,10 +283,9 @@ function exercise<Element, Container extends Subject<Element>>(
       if (model.length === 0) return;
       const index: number = random.integer(0, model.length - 1);
       const it: Cursor<Element> = position(index);
-      const target: Entry = read(it);
       const next: Cursor<Element> = container.erase(it);
       if (props.ordered) assert.ok(next.equals(position(index)));
-      remove_one(target);
+      remove_at(index, it);
     },
     erase_range: () => {
       const first: number = random.integer(0, model.length);
@@ -281,25 +293,30 @@ function exercise<Element, Container extends Subject<Element>>(
         first,
         Math.min(model.length, first + 5),
       );
-      const targets: Entry[] = [];
-      for (let i: number = first; i < last; ++i)
-        targets.push(read(position(i)));
+      const targets: Array<Cursor<Element>> = collect(container).slice(
+        first,
+        last,
+      );
       const it: Cursor<Element> = container.erase(
         position(first),
         position(last),
       );
       assert.ok(it.equals(position(first)));
-      for (const target of targets) remove_one(target);
+      for (const target of targets) remove_at(first, target);
     },
     swap: (step: number) => {
       const other: Container = kit.create();
       const entry: Entry = make(step);
       other.push(kit.element(entry));
+      const moved: Cursor<Element> = other.begin();
       container.swap(other);
       assert.deepEqual(elements(container), [normalize(entry)]);
       assert.equal(container.begin().source(), container);
-      container.swap(other);
-      assert.equal(other.size(), 1);
+      assert.ok(container.find(entry[0]).equals(container.begin()));
+      if (props.stable) assert.ok(moved.equals(container.begin()));
+
+      // GO ON WITH THE CONTAINER THAT TOOK THE ELEMENTS
+      container = other;
     },
     merge: (step: number) => {
       const other: Container = kit.create();
@@ -307,9 +324,14 @@ function exercise<Element, Container extends Subject<Element>>(
         kit.element(make(step * 10)),
         kit.element(make(step * 10 + 1)),
       );
-      const entries: Entry[] = elements(other);
+      const moved: Array<Cursor<Element>> = collect(other);
+      const entries: Entry[] = moved.map(read);
       container.merge(other);
-      const kept: Entry[] = entries.filter((entry: Entry) => !admit(entry));
+      const kept: Entry[] = entries.filter((entry: Entry, i: number) => {
+        const admitted: boolean = admit(entry);
+        if (admitted && props.stable) cursors.set(entry, moved[i]);
+        return !admitted;
+      });
       assert.deepEqual(elements(other).sort(compare), kept.sort(compare));
     },
     clear: () => {
@@ -318,16 +340,32 @@ function exercise<Element, Container extends Subject<Element>>(
       model.length = 0;
     },
   };
+  if (is_hashed(container)) {
+    const hashed = (): Hashed => {
+      assert.ok(is_hashed(container));
+      return container;
+    };
+    operations.reserve = () => {
+      const count: number = random.integer(0, 200);
+      hashed().reserve(count);
+      assert.ok(hashed().bucket_count() * hashed().max_load_factor() >= count);
+    };
+    operations.rehash = () => {
+      hashed().rehash(random.integer(0, 200));
+    };
+  }
   const remove = (pred: (entry: Entry) => boolean): void => {
     for (let i: number = model.length - 1; i >= 0; --i)
       if (pred(model[i])) model.splice(i, 1);
   };
-  const remove_one = (target: Entry): void => {
-    const index: number = model.findIndex(
-      (entry: Entry) =>
-        entry[0] === target[0] && (!props.map || entry[1] === target[1]),
+  // Only an ordered container keeps its elements at the indices of the model.
+  const remove_at = (index: number, it: Cursor<Element>): void => {
+    model.splice(
+      props.ordered
+        ? index
+        : model.findIndex((entry: Entry) => cursors.get(entry)?.equals(it)),
+      1,
     );
-    model.splice(index, 1);
   };
 
   const names: string[] = Object.keys(operations);
@@ -340,7 +378,49 @@ function exercise<Element, Container extends Subject<Element>>(
     verify(`step ${step}: ${name}`);
   }
 
+  // Check the iterators of the earlier steps, and note those of new elements.
+  function track(label: string): void {
+    const stored: Array<Cursor<Element>> = collect(container);
+    for (const it of stored) assert.equal(it.source(), container, label);
+    if (!props.stable) return;
+
+    if (props.ordered) {
+      model.forEach((entry: Entry, i: number) => {
+        const known: Cursor<Element> = cursors.get(entry) ?? stored[i];
+        assert.ok(known.equals(stored[i]), label);
+        cursors.set(entry, known);
+      });
+      return;
+    }
+
+    // TAKE THE KNOWN ITERATORS OUT, SO THE REST BELONGS TO THE NEW ELEMENTS
+    const take = (
+      key: number,
+      pred: (it: Cursor<Element>) => boolean,
+    ): Cursor<Element> => {
+      const index: number = stored.findIndex(
+        (it) => read(it)[0] === key && pred(it),
+      );
+      assert.notEqual(index, -1, `${label}: iterator of ${key}`);
+      return stored.splice(index, 1)[0];
+    };
+    for (const entry of model) {
+      const known: Cursor<Element> | undefined = cursors.get(entry);
+      if (known !== undefined) take(entry[0], (it) => known.equals(it));
+    }
+    for (const entry of model)
+      if (!cursors.has(entry))
+        cursors.set(
+          entry,
+          take(entry[0], (it) => read(it)[1] === normalize(entry)[1]),
+        );
+  }
+
   function verify(label: string): void {
+    track(label);
+    const ordered: Ordered<Element> | null = is_ordered<Element>(container)
+      ? container
+      : null;
     assert.equal(container.size(), model.length, label);
     assert.equal(container.empty(), model.length === 0, label);
     const stored: Entry[] = elements(container);
@@ -361,8 +441,13 @@ function exercise<Element, Container extends Subject<Element>>(
         [...expected].sort(compare),
         label,
       );
-    if (hashed !== null)
-      assert.ok(hashed.load_factor() <= hashed.max_load_factor(), label);
+    if (is_hashed(container)) {
+      assert.ok(container.load_factor() <= container.max_load_factor(), label);
+      let count: number = 0;
+      for (let i: number = 0; i < container.bucket_count(); ++i)
+        count += container.bucket_size(i);
+      assert.equal(count, model.length, label);
+    }
     for (let key: number = -1; key <= domain; ++key) {
       const count: number = model.filter(
         (entry: Entry) => entry[0] === key,

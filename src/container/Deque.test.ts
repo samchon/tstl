@@ -11,7 +11,8 @@ import { Deque } from "./Deque";
 void test("matches an array model across block and capacity thresholds", () => {
   for (const seed of [1, 2, 3])
     exercise_linear_container({
-      container: new Deque<number | undefined>(),
+      create: () => new Deque<number | undefined>(),
+      stable: false,
       sample: (random: SeededRandom) => random.integer(0, 99),
       fill: undefined,
       seed,

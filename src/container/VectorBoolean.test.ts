@@ -10,7 +10,8 @@ import { VectorBoolean } from "./VectorBoolean";
 void test("matches a boolean array model through random edits", () => {
   for (const seed of [1, 2, 3])
     exercise_linear_container({
-      container: new VectorBoolean(),
+      create: () => new VectorBoolean(),
+      stable: false,
       sample: (random: SeededRandom) => random.integer(0, 2) === 0,
       fill: false,
       seed,
