@@ -19,3 +19,22 @@ void test("merges a set into itself without a change", () => {
     );
   }
 });
+
+void test("takes over the nodes of a merged tree or hash set", () => {
+  for (const [target, source, expected] of [
+    [new HashMultiSet([5, 1]), new HashMultiSet([1, 7, 1]), [5, 1, 1, 7, 1]],
+    [new TreeMultiSet([5, 1]), new TreeMultiSet([1, 7, 1]), [1, 1, 1, 5, 7]],
+  ] as const) {
+    const first = source.find(1);
+    const last = source.find(7);
+    target.merge(source as never);
+    assert.deepEqual([...target], expected);
+    assert.ok(source.empty());
+    assert.equal(target.count(1), 3);
+
+    // THE EARLIER EQUIVALENT ELEMENT STAYS FIRST
+    assert.notEqual(target.find(1), first);
+    assert.equal(first.source(), target);
+    assert.equal(target.find(7), last);
+  }
+});

@@ -385,14 +385,13 @@ export abstract class UniqueMap<
         UTILITY
     --------------------------------------------------------- */
   /**
-   * Transfer the entries of `source` whose keys this map lacks.
+   * Transfer the entries of `source` whose keys are absent from this map.
    *
-   * Entries whose key this map already has stay in `source`, so merging this
-   * map into itself changes nothing. This map inserts each entry anew and
-   * erases it from `source`, so iterators to the transferred entries become
-   * invalid. C++ `map` relinks the nodes instead, so those iterators refer
-   * into this map. C++ `unordered_map` also relinks them, but invalidates
-   * those iterators, and C++ `flat_map` has no `merge()`. Costs one lookup
+   * The other entries stay in `source`, so merging this map into itself
+   * changes nothing. A tree or hash map takes over the nodes, so iterators to the
+   * transferred entries stay valid and then belong to this map; C++
+   * `unordered_map` invalidates them. A flat map copies the entries and erases
+   * them from `source`, and C++ `flat_map` has no `merge()`. Costs one lookup
    * per entry of `source`, plus one insertion and one erasure per transferred
    * entry.
    *

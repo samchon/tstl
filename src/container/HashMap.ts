@@ -170,6 +170,29 @@ export class HashMap<Key, T>
     [this.buckets_, obj.buckets_] = [obj.buckets_, this.buckets_];
   }
 
+  /**
+   * Relink the nodes of `source` whose keys are absent into this map.
+   *
+   * @param source Map whose entries are transferred.
+   *
+   * @internal
+   */
+  public merge(source: HashMap<Key, T>): void {
+    let it: HashMap.Iterator<Key, T> = source.begin();
+    while (!it.equals(source.end())) {
+      const node: HashMap.Iterator<Key, T> = it;
+      it = it.next();
+
+      const hash: number = this.buckets_.hash_function()(node.first);
+      if (this.buckets_.find(node.first, hash) !== undefined) continue;
+
+      source.erase(node);
+      this.data_._Adopt(this.data_.end(), node);
+      this.buckets_.prepare(node, hash);
+      this._Handle_insert(node, node.next());
+    }
+  }
+
   /* =========================================================
         ACCESSORS
             - MEMBER
