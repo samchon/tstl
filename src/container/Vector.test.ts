@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { runInNewContext } from "node:vm";
 import { test } from "vitest";
 
+import { NativeArrayIterator } from "../internal/iterator/disposable/NativeArrayIterator";
 import { SeededRandom } from "../internal/test/SeededRandom";
 import { ThrowingIterator } from "../internal/test/ThrowingIterator";
 import { exercise_linear_container } from "../internal/test/exercise_linear_container";
@@ -111,4 +112,28 @@ void test("swaps contents while iterators stay with their container", () => {
   assert.equal(x.begin().source(), x);
   assert.equal(y.rbegin().source(), y);
   assert.equal(y.end().prev().value, 2);
+});
+
+void test("inserts ranges on both sides of the call-argument limit in place", () => {
+  for (const count of [32_768, 32_769]) {
+    const storage: number[] = [-1, -2, -3];
+    const vector: Vector<number> = new Vector(storage, true);
+    const items: number[] = Array.from({ length: count }, (_, i) => i);
+    const it: Vector.Iterator<number> = vector.insert(
+      vector.nth(1),
+      new NativeArrayIterator(items, 0),
+      new NativeArrayIterator(items, count),
+    );
+    assert.equal(it.index(), 1);
+    assert.deepEqual(storage, [-1, ...items, -2, -3]);
+
+    // ERASURES KEEP THE SAME NATIVE ARRAY TOO
+    vector.erase(vector.nth(1), vector.nth(count + 1));
+    assert.deepEqual(storage, [-1, -2, -3]);
+    vector.erase(vector.nth(1), vector.end());
+    assert.deepEqual(storage, [-1]);
+    vector.clear();
+    assert.deepEqual(storage, []);
+    assert.equal(vector.data(), storage);
+  }
 });

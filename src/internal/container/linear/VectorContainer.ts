@@ -9,6 +9,7 @@ import { IContainer } from "../../../base/container/IContainer";
 import { IForwardIterator } from "../../../iterator/IForwardIterator";
 import { ArrayIteratorBase } from "../../iterator/ArrayIteratorBase";
 import { ArrayReverseIteratorBase } from "../../iterator/ArrayReverseIteratorBase";
+import { MAX_CALL_ARGUMENTS } from "../MAX_CALL_ARGUMENTS";
 import { ArrayContainer } from "./ArrayContainer";
 
 /**
@@ -92,7 +93,7 @@ export abstract class VectorContainer<
    * Iterators keep their indexes, so each then lies at or past the end.
    */
   public clear(): void {
-    this.data_.splice(0, this.data_.length);
+    this.data_.length = 0;
   }
 
   /**
@@ -226,9 +227,14 @@ export abstract class VectorContainer<
       const items: T[] = [];
       for (; !first.equals(last); first = first.next()) items.push(first.value);
 
-      // GROW BY THE RANGE, MOVE THE TAIL BACK AND FILL THE GAP, ELEMENT BY
-      // ELEMENT: SPREADING THE TAIL AS CALL ARGUMENTS OVERFLOWS THE STACK
       const index: number = position.index();
+      if (items.length <= MAX_CALL_ARGUMENTS) {
+        this.data_.splice(index, 0, ...items);
+        return position;
+      }
+
+      // GROW BY THE RANGE, MOVE THE TAIL BACK AND FILL THE GAP, ELEMENT BY
+      // ELEMENT: SO MANY CALL ARGUMENTS WOULD OVERFLOW THE STACK
       const size: number = this.data_.length;
       for (const item of items) this.data_.push(item);
       for (let i: number = size - 1; i >= index; --i)
@@ -261,7 +267,7 @@ export abstract class VectorContainer<
   protected _Erase_by_range(first: IteratorT, last: IteratorT): IteratorT {
     // ERASE ELEMENTS
     if (last.index() >= this.size()) {
-      this.data_.splice(first.index());
+      this.data_.length = first.index();
       return this.end();
     } else this.data_.splice(first.index(), last.index() - first.index());
 
