@@ -19,6 +19,8 @@ The runner fails when no suite matches the selection. Record the selected suites
 
 | Workflow | Checks |
 | --- | --- |
-| `build.yml` | Fails when `pnpm format` changes a file, builds the package, type-checks and lints every source, checks the entry points and the JSDoc of every built declaration, on every push and pull request |
-| `test.yml` | Builds the package and runs the unit suites with coverage on Node 22 and 24, on every push and pull request |
-| `release.yml` | Builds and tests a pushed version tag, publishes it to npm and writes the release notes |
+| `build.yml` | Builds the package and checks the entry points and the JSDoc of every built declaration; in a parallel job, type-checks and lints every source and fails when `pnpm format` changes a file |
+| `test.yml` | Runs the unit suites with coverage on Node 22 and 24 |
+| `release.yml` | Lints, tests, builds and checks a pushed version tag, publishes it to npm and writes the release notes |
+
+`build.yml` and `test.yml` run on every pull request and on every push to `master`. A push to another branch runs them only through its pull request, where a new commit cancels the run of the previous one.
