@@ -233,3 +233,40 @@ void test("dispatches insert_after() by the type of its second argument", () => 
   list.insert_after(list.before_begin(), 2, 7);
   assert.deepEqual(list.toJSON(), [7, 7, 9]);
 });
+
+void test("merges with fewer comparisons than elements", () => {
+  for (const [x, y] of MERGES) {
+    let comparisons: number = 0;
+    const list: ForwardList<number> = new ForwardList(x);
+    list.merge(new ForwardList(y), (a, b) => {
+      ++comparisons;
+      return a < b;
+    });
+    assert.deepEqual(
+      list.toJSON(),
+      [...x, ...y].sort((a, b) => a - b),
+    );
+    assert.ok(comparisons < x.length + y.length, String(comparisons));
+  }
+});
+
+/** Pairs of sorted lists: interleaved, disjoint either way and equal. */
+const MERGES: [number[], number[]][] = [
+  [
+    [1, 3, 5, 7],
+    [2, 4, 6, 8],
+  ],
+  [
+    [1, 2, 3],
+    [4, 5, 6],
+  ],
+  [
+    [4, 5, 6],
+    [1, 2, 3],
+  ],
+  [
+    [1, 1, 1],
+    [1, 1],
+  ],
+  [[9], [1, 2, 3, 4, 5]],
+];
