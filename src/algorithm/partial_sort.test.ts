@@ -7,14 +7,13 @@ import { end } from "../iterator/end";
 import * as ranges from "../ranges/algorithm/partial_sort";
 import { partial_sort } from "./partial_sort";
 
+const ascending = (x: number, y: number): number => x - y;
+
 void test("sorts the smallest elements into the front", () => {
   const values: number[] = [5, 1, 4, 2, 3, 1];
   partial_sort(begin(values), begin(values).advance(3), end(values));
   assert.deepEqual(values.slice(0, 3), [1, 1, 2]);
-  assert.deepEqual(
-    values.slice(3).sort((x, y) => x - y),
-    [3, 4, 5],
-  );
+  assert.deepEqual(values.slice(3).sort(ascending), [3, 4, 5]);
   ranges.partial_sort(
     values,
     begin(values).advance(2),
@@ -23,46 +22,63 @@ void test("sorts the smallest elements into the front", () => {
   assert.deepEqual(values.slice(0, 2), [5, 4]);
 });
 
-void test("swaps the leftmost smallest of the rest into each position", () => {
-  const values: number[] = [2, 4, 3, 4, 0, 1, 0, 0, 2];
-  partial_sort(begin(values), begin(values).advance(3), end(values));
-  assert.deepEqual(values, [0, 0, 0, 4, 2, 1, 4, 3, 2]);
-  const sorted: number[] = [1, 2, 3];
-  partial_sort(begin(sorted), end(sorted), end(sorted));
-  assert.deepEqual(sorted, [1, 2, 3]);
-
-  type Item = [number, string];
-  const items: Item[] = [
-    [4, "a"],
-    [0, "b"],
-    [4, "c"],
-    [3, "d"],
-    [0, "e"],
-  ];
-  ranges.partial_sort(
-    items,
-    begin(items).advance(3),
-    (x: Item, y: Item) => x[0] < y[0],
-  );
-  assert.deepEqual(
-    items.map((item) => item[1]),
-    ["b", "e", "d", "c", "a"],
-  );
+void test("splits any input at any middle", () => {
+  const random: SeededRandom = new SeededRandom(1);
+  for (let length: number = 0; length <= 20; ++length)
+    for (let middle: number = 0; middle <= length; ++middle) {
+      const values: number[] = random.integers(length, 0, 9);
+      const sorted: number[] = values.slice().sort(ascending);
+      partial_sort(begin(values), begin(values).advance(middle), end(values));
+      assert.deepEqual(values.slice(0, middle), sorted.slice(0, middle));
+      assert.deepEqual(values.slice().sort(ascending), sorted);
+    }
 });
 
-void test("performs M * N - M * (M + 1) / 2 comparisons", () => {
-  const values: number[] = new SeededRandom(1).integers(64, 0, 1_000_000);
-  const expected: number[] = values
-    .slice()
-    .sort((x, y) => x - y)
-    .slice(0, 16);
-  let comparisons: number = 0;
-  partial_sort(
-    begin(values),
-    begin(values).advance(16),
-    end(values),
-    (x: number, y: number) => (++comparisons, x < y),
-  );
-  assert.deepEqual(values.slice(0, 16), expected);
-  assert.equal(comparisons, 16 * 64 - (16 * 17) / 2);
+void test("performs O(N log M) comparisons", () => {
+  const count = (values: number[]): number => {
+    const expected: number[] = values.slice().sort(ascending).slice(0, 16);
+    let comparisons: number = 0;
+    partial_sort(
+      begin(values),
+      begin(values).advance(16),
+      end(values),
+      (x: number, y: number) => (++comparisons, x < y),
+    );
+    assert.deepEqual(values.slice(0, 16), expected);
+    return comparisons;
+  };
+  const length: number = 4096;
+
+  // FEW OF THE LATER ELEMENTS OF A SHUFFLED RANGE ENTER THE HEAP
+  const shuffled: number[] = new SeededRandom(1).integers(length, 0, 1_000_000);
+  assert.ok(count(shuffled) <= 2 * length);
+
+  // EVERY ELEMENT OF A DESCENDING RANGE ENTERS IT, FOR 2 * log2(16) MORE
+  const descending: number[] = shuffled.map((_, i) => length - i);
+  assert.ok(count(descending) <= 10 * length);
+});
+
+void test("loses no element when the comparator throws", () => {
+  const source: number[] = new SeededRandom(1).integers(24, 0, 1_000);
+  const sorted: number[] = source.slice().sort(ascending);
+  for (let limit: number = 0; ; ++limit) {
+    const values: number[] = source.slice();
+    let calls: number = 0;
+    let thrown: boolean = false;
+    try {
+      partial_sort(
+        begin(values),
+        begin(values).advance(8),
+        end(values),
+        (x: number, y: number) => {
+          if (calls++ === limit) throw new Error("comparison");
+          return x < y;
+        },
+      );
+    } catch {
+      thrown = true;
+    }
+    assert.deepEqual(values.slice().sort(ascending), sorted);
+    if (!thrown) break;
+  }
 });

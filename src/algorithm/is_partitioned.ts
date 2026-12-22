@@ -26,8 +26,10 @@ export function is_partitioned<
   pred: UnaryPredicator<IPointer.ValueType<ForwardIterator>>,
 ): boolean {
   while (!first.equals(last) && pred(first.value)) first = first.next();
+  if (first.equals(last)) return true;
 
-  for (; !first.equals(last); first = first.next())
+  // THE FIRST LOOP HAS TESTED THIS ELEMENT
+  for (first = first.next(); !first.equals(last); first = first.next())
     if (pred(first.value)) return false;
 
   return true;

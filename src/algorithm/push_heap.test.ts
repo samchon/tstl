@@ -14,3 +14,21 @@ void test("sifts the last element up into a heap", () => {
   ranges.push_heap(min_heap, (x: number, y: number) => x > y);
   assert.deepEqual(min_heap, [0, 3, 1]);
 });
+
+void test("changes nothing when the comparator throws", () => {
+  // THE LAST ELEMENT PASSES TWO PARENTS TO REACH THE ROOT
+  const source: number[] = [6, 5, 4, 1, 2, 3, 8];
+  for (let limit: number = 0; limit < 2; ++limit) {
+    const values: number[] = source.slice();
+    let calls: number = 0;
+    assert.throws(
+      () =>
+        push_heap(begin(values), end(values), (x: number, y: number) => {
+          if (calls++ === limit) throw new Error("comparison");
+          return x < y;
+        }),
+      /comparison/,
+    );
+    assert.deepEqual(values, source);
+  }
+});

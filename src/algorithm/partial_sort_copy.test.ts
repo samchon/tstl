@@ -1,12 +1,15 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
 
+import { List } from "../container/List";
 import { SeededRandom } from "../internal/test/SeededRandom";
 import { begin } from "../iterator/begin";
+import { distance } from "../iterator/distance";
 import { end } from "../iterator/end";
 import * as ranges from "../ranges/algorithm/partial_sort_copy";
 import { partial_sort_copy } from "./partial_sort_copy";
-import { sort } from "./sort";
+
+const ascending = (x: number, y: number): number => x - y;
 
 void test("copies the smallest elements sorted into the output", () => {
   const source: number[] = [5, 1, 4, 2, 3];
@@ -39,50 +42,40 @@ void test("copies the smallest elements sorted into the output", () => {
   );
 });
 
-void test("writes the front of the input sorted by sort", () => {
-  type Item = [number, string];
-  const by_key = (x: Item, y: Item): boolean => x[0] < y[0];
-  const source: Item[] = [
-    [3, "a"],
-    [3, "b"],
-    [3, "c"],
-    [1, "d"],
-    [1, "e"],
-    [2, "f"],
-    [2, "g"],
-    [2, "h"],
-  ];
-  const output: Item[] = new Array<Item>(5).fill([0, ""]);
-  ranges.partial_sort_copy(source, output, by_key);
-  assert.deepEqual(
-    output.map((item) => item[1]),
-    ["e", "d", "h", "g", "f"],
-  );
+void test("fills any output length from any input", () => {
+  const random: SeededRandom = new SeededRandom(1);
+  for (let length: number = 0; length <= 12; ++length)
+    for (let capacity: number = 0; capacity <= 14; ++capacity) {
+      const values: number[] = random.integers(length, 0, 9);
+      const written: number = Math.min(length, capacity);
+      const source: List<number> = new List(begin(values), end(values));
+      const output: List<number> = new List(capacity, -1);
+      const last: List.Iterator<number> = partial_sort_copy(
+        source.begin(),
+        source.end(),
+        output.begin(),
+        output.end(),
+      );
+      assert.deepEqual(output.toJSON(), [
+        ...values.slice().sort(ascending).slice(0, written),
+        ...new Array<number>(capacity - written).fill(-1),
+      ]);
+      assert.equal(distance(output.begin(), last), written);
+    }
+});
 
-  const sorted: Item[] = source.slice();
-  sort(begin(sorted), end(sorted), by_key);
-  assert.deepEqual(output, sorted.slice(0, 5));
-
-  const large: number[] = new SeededRandom(1).integers(1024, 0, 1_000_000);
-  const front: number[] = new Array<number>(8).fill(0);
-  let calls: number = 0;
+void test("performs O(N log M) comparisons", () => {
+  const length: number = 4096;
+  const source: number[] = new SeededRandom(1).integers(length, 0, 1_000_000);
+  const output: number[] = new Array<number>(8).fill(0);
+  let comparisons: number = 0;
   partial_sort_copy(
-    begin(large),
-    end(large),
-    begin(front),
-    end(front),
-    (x: number, y: number) => (++calls, x < y),
+    begin(source),
+    end(source),
+    begin(output),
+    end(output),
+    (x: number, y: number) => (++comparisons, x < y),
   );
-  // THE WHOLE INPUT IS SORTED, SO THE COUNT IS THAT OF sort ON A COPY
-  let expected: number = 0;
-  const copied: number[] = large.slice();
-  sort(begin(copied), end(copied), (x: number, y: number) => (++expected, x < y));
-  assert.equal(calls, expected);
-  assert.deepEqual(
-    front,
-    large
-      .slice()
-      .sort((x, y) => x - y)
-      .slice(0, 8),
-  );
+  assert.deepEqual(output, source.slice().sort(ascending).slice(0, 8));
+  assert.ok(comparisons <= 2 * length);
 });

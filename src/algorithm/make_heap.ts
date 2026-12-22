@@ -46,6 +46,6 @@ export function make_heap<
     const temp: IPointer.ValueType<RandomAccessIterator> = first.advance(
       --parentPosition,
     ).value;
-    _Adjust_heap(first, parentPosition, heapSize, parentPosition, temp, comp);
+    _Adjust_heap(first, heapSize, parentPosition, temp, comp);
   } while (parentPosition !== 0);
 }

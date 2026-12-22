@@ -40,10 +40,9 @@ export function transform<
  * Combine corresponding elements of two ranges with `op` into the output.
  *
  * Applies `op` to the pairs in order, which `std::ranges::transform` does not
- * guarantee. `first` must hold at least as many elements as `range`.
- * `std::ranges::transform` stops at the end of the shorter range and also
- * returns the positions where it stops in both input ranges. `result` may be
- * the start of either input.
+ * guarantee. Stops at the end of the shorter range. `std::ranges::transform`
+ * also returns the positions where it stops in both input ranges. `result` may
+ * be the start of either input.
  *
  * @param range First range.
  * @param first Second range.
@@ -87,12 +86,24 @@ export function transform<
   if (args.length === 2)
     return base.transform(begin(range1), end(range1), ...args);
 
-  const [first, result, op]: [
+  const [range2, output, op]: [
     first: Range2,
     result: OutputIterator,
     op: BinaryOperatorInferrer<Range1, Range2, OutputIterator>,
   ] = args;
-  return base.transform(begin(range1), end(range1), begin(first), result, op);
+  let first1: IForwardContainer.IteratorType<Range1> = begin(range1);
+  let first2: IForwardContainer.IteratorType<Range2> = begin(range2);
+  const last1: IForwardContainer.IteratorType<Range1> = end(range1);
+  const last2: IForwardContainer.IteratorType<Range2> = end(range2);
+
+  let result: OutputIterator = output;
+  while (!first1.equals(last1) && !first2.equals(last2)) {
+    result.value = op(first1.value, first2.value);
+    first1 = first1.next();
+    first2 = first2.next();
+    result = result.next();
+  }
+  return result;
 }
 
 /**
