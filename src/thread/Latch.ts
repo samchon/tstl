@@ -63,8 +63,9 @@ export class Latch {
   /**
    * Wait until the counter reaches zero, for at most `ms` milliseconds.
    *
-   * The wait runs on `setTimeout()` timers. A nonpositive, infinite or `NaN`
-   * `ms` ends it on the next timer turn.
+   * The wait runs on timers against a steady clock. A nonpositive or `NaN`
+   * `ms` ends it on the next timer turn. An infinite `ms` waits without a
+   * limit.
    *
    * @param ms Maximum wait in milliseconds.
    * @returns Promise resolving to `true` when the counter reaches zero in
@@ -78,9 +79,9 @@ export class Latch {
   /**
    * Wait until the counter reaches zero, until `at` at most.
    *
-   * The wait runs on a `setTimeout()` timer for the delay from the call to
-   * `at`, so a later change of the system clock does not move the deadline. A
-   * past `at` or an invalid `Date` ends the wait on the next timer turn.
+   * The wait lasts until the system clock reaches `at`, also when that clock
+   * is set back. A past `at` or an invalid `Date` ends it on the next timer
+   * turn.
    *
    * @param at Deadline on the system clock.
    * @returns Promise resolving to `true` when the counter reaches zero in

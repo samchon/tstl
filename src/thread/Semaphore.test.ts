@@ -75,10 +75,10 @@ void test("gives up a timed acquisition at its deadline", async () => {
 void test("rejects a release count outside the held permits", async () => {
   const semaphore: Semaphore = new Semaphore(2);
   await semaphore.acquire();
-  await assert.rejects(semaphore.release(0), {
+  await assert.rejects(semaphore.release(-1), {
     name: InvalidArgument.name,
     message:
-      "Error on std.Semaphore.release(): parametric n is less than 1 -> (n = 0).",
+      "Error on std.Semaphore.release(): parametric n is less than 0 -> (n = -1).",
   });
   await assert.rejects(semaphore.release(3), {
     name: OutOfRange.name,
@@ -107,4 +107,37 @@ void test("adapts one permit per lock to the timed lockable interface", async ()
   assert.equal(await granted, true);
   await lockable.unlock();
   assert.equal(await semaphore.try_acquire(), true);
+});
+
+void test("releases nothing for a count of zero", async () => {
+  const semaphore: Semaphore = new Semaphore(1);
+  await semaphore.release(0);
+  await semaphore.acquire();
+  let granted: boolean = false;
+  void semaphore.acquire().then(() => {
+    granted = true;
+  });
+  await semaphore.release(0);
+  await vi.advanceTimersByTimeAsync(0);
+  assert.equal(granted, false);
+  assert.equal(await semaphore.try_acquire(), false);
+});
+
+void test("tries once without waiting for a deadline that has passed", async () => {
+  const semaphore: Semaphore = new Semaphore(1);
+  await semaphore.acquire();
+  for (const ms of [0, -1, NaN])
+    assert.equal(await semaphore.try_acquire_for(ms), false);
+  assert.equal(await semaphore.try_acquire_until(new Date(Date.now())), false);
+  assert.equal(vi.getTimerCount(), 0);
+});
+
+void test("waits for an infinite time without a timer", async () => {
+  const semaphore: Semaphore = new Semaphore(1);
+  await semaphore.acquire();
+  const granted: Promise<boolean> = semaphore.try_acquire_for(Infinity);
+  await vi.advanceTimersByTimeAsync(1_000);
+  assert.equal(vi.getTimerCount(), 0);
+  await semaphore.release();
+  assert.equal(await granted, true);
 });
