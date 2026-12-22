@@ -68,6 +68,20 @@ void test("merges the absent keys and leaves the others", () => {
   }
 });
 
+void test("merges by the inherited merge()", () => {
+  // THE SETS OF TSTL OVERRIDE IT, BUT A SET DERIVED ELSEWHERE INHERITS IT
+  for (const Set of SETS) {
+    const target = new Set([2, 5, 6]);
+    const source = new Set([1, 2, 3, 9]);
+    UniqueSet.prototype.merge.call(target, source);
+    assert.deepEqual(sorted(target), [1, 2, 3, 5, 6, 9]);
+    assert.deepEqual([...source], [2]);
+
+    UniqueSet.prototype.merge.call(target, target);
+    assert.equal(target.size(), 6);
+  }
+});
+
 void test("takes over the nodes of a merged tree or hash set", () => {
   for (const Set of [HashSet, TreeSet] as typeof SETS) {
     const target = new Set([2, 5, 6]);
