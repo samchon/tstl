@@ -174,8 +174,7 @@ export abstract class UniqueMap<
    * Inserts each entry in order as `emplace()` does, skipping an entry whose
    * key is already present or appeared earlier in the range. For `M` entries, a
    * tree map takes constant time for each one that belongs at the end, and a
-   * flat map takes `O(N + M log(N + M))` time, where C++ `flat_map` takes
-   * `O(N + M log M)`.
+   * flat map takes `O(N + M log M)` time.
    *
    * @param first Start of the range.
    * @param last End of the range.

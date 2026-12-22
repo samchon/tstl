@@ -83,8 +83,7 @@ export abstract class MultiSet<
    *
    * Inserts each of the `M` elements as `insert(key)` does. A tree set takes
    * constant time for each one that belongs at the end. A flat set takes
-   * `O(N + M log(N + M))` time, where C++ `flat_multiset` takes
-   * `O(N + M log M)`. As in C++, `[begin, end)` must not lie in this set: a
+   * `O(N + M log M)` time. As in C++, `[begin, end)` must not lie in this set: a
    * tree multiset can then loop forever.
    *
    * @param begin Start of the range.
