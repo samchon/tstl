@@ -236,10 +236,10 @@ export abstract class UniqueSet<
    * The other elements stay in `source`, so merging this set into itself
    * changes nothing. A tree or hash set takes over the nodes, so iterators to the
    * transferred elements stay valid and then belong to this set; C++
-   * `unordered_set` invalidates them. A flat set copies the elements and erases
-   * them from `source`, and C++ `flat_set` has no `merge()`. Costs one lookup
-   * per element of `source`, plus one insertion and one erasure per transferred
-   * element.
+   * `unordered_set` invalidates them. A flat set moves the elements in time
+   * linear in both sizes, plus the comparisons to sort and place them, and C++
+   * `flat_set` has no `merge()`. Any other set costs one lookup per element of
+   * `source`, plus one insertion and one erasure per transferred element.
    *
    * @param source Set whose elements are transferred.
    */

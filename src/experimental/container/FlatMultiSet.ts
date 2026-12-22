@@ -5,13 +5,12 @@
  * @module std.experimental
  */
 //================================================================
-import { lower_bound } from "../../algorithm/lower_bound";
-import { upper_bound } from "../../algorithm/upper_bound";
 import { MultiTreeSet } from "../../internal/container/associative/MultiTreeSet";
 import { SetElementVector } from "../../internal/container/associative/SetElementVector";
 import { _Associative_arguments } from "../../internal/container/associative/_Associative_arguments";
 import { _Construct_tree } from "../../internal/container/associative/_Construct_tree";
 import { _Insert_sorted } from "../../internal/container/associative/_Insert_sorted";
+import { _Partition_point } from "../../internal/container/associative/_Partition_point";
 import { Comparator } from "../../internal/functional/Comparator";
 import { IForwardIterator } from "../../iterator/IForwardIterator";
 
@@ -155,7 +154,11 @@ export class FlatMultiSet<Key> extends MultiTreeSet<
    * `key`.
    */
   public lower_bound(key: Key): FlatMultiSet.Iterator<Key> {
-    return lower_bound(this.begin(), this.end(), key, this.value_comp());
+    const data: Key[] = this.data_.data();
+    const comp: Comparator<Key> = this.value_comp();
+    return this.nth(
+      _Partition_point(data, 0, data.length, (elem) => comp(elem, key)),
+    );
   }
 
   /**
@@ -168,7 +171,11 @@ export class FlatMultiSet<Key> extends MultiTreeSet<
    * `key`.
    */
   public upper_bound(key: Key): FlatMultiSet.Iterator<Key> {
-    return upper_bound(this.begin(), this.end(), key, this.value_comp());
+    const data: Key[] = this.data_.data();
+    const comp: Comparator<Key> = this.value_comp();
+    return this.nth(
+      _Partition_point(data, 0, data.length, (elem) => !comp(key, elem)),
+    );
   }
 
   /* ---------------------------------------------------------
