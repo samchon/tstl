@@ -7,7 +7,6 @@
 //================================================================
 import { IHashSet } from "../base/container/IHashSet";
 import { MultiSet } from "../base/container/MultiSet";
-import { ScatteredEquivalents } from "../internal/container/associative/ScatteredEquivalents";
 import { SetElementList } from "../internal/container/associative/SetElementList";
 import { _Associative_arguments } from "../internal/container/associative/_Associative_arguments";
 import { _Construct_hash } from "../internal/container/associative/_Construct_hash";
@@ -126,7 +125,6 @@ export class HashMultiSet<Key>
     super((thisArg) => new SetElementList(thisArg));
 
     const container: HashMultiSet<Key> = this;
-    ScatteredEquivalents.register(container);
     _Construct_hash(container, HashMultiSet, args, (hash, pred) => {
       this.buckets_ = new SetHashBuckets(container, hash, pred);
     });

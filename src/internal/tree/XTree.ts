@@ -6,18 +6,18 @@
  */
 //================================================================
 import { IPlaced } from "../container/associative/IPlaced";
-import { Comparator } from "../functional/Comparator";
 import { Color } from "./Color";
 import { XTreeNode } from "./XTreeNode";
 
 /**
- * Red-black tree that indexes the elements of a tree container.
+ * Red-black tree that mirrors the order of the elements of a container.
  *
  * Rudolf Bayer invented the structure in 1972, as the symmetric binary
  * B-tree. The insertion and erasure cases follow `insert_case1` to
  * `insert_case5` and `delete_case1` to `delete_case6` of the cited revision.
- * Searches and erasures take `O(log N)` time, and so do insertions that name no
- * neighbor of the new value.
+ *
+ * The tree takes the place of each value from its neighbors and never compares
+ * two values, so insertions and erasures take amortized constant time.
  *
  * @see https://en.wikipedia.org/w/index.php?title=Red%E2%80%93black_tree&oldid=697451338
  *
@@ -32,23 +32,14 @@ export abstract class XTree<T extends object> {
    */
   protected root_: XTreeNode<T> | null;
 
-  /**
-   * Strict weak ordering of the stored values.
-   */
-  private comp_: Comparator<T>;
-
   /* ---------------------------------------------------------
         CONSTRUCTOR
     --------------------------------------------------------- */
   /**
    * Create an empty tree.
-   *
-   * @param comp Strict weak ordering of the stored values.
    */
-  protected constructor(comp: Comparator<T>) {
+  protected constructor() {
     this.root_ = null;
-
-    this.comp_ = comp;
   }
 
   /**
@@ -59,98 +50,37 @@ export abstract class XTree<T extends object> {
   }
 
   /* =========================================================
-        ACCESSORS
-            - GETTERS
-            - COMPARISON
-    ============================================================
-        GETTERS
-    --------------------------------------------------------- */
-  /**
-   * Find the node equivalent to `val`, or else the last node of the search.
-   *
-   * @param val Value to search for.
-   * @returns The node holding a value equivalent to `val`, or else the node
-   * under which `val` would be inserted, or `null` when the tree is empty.
-   */
-  public nearest(val: T): XTreeNode<T> | null {
-    // NEED NOT TO ITERATE
-    if (this.root_ === null) return null;
-
-    //----
-    // ITERATE
-    //----
-    let ret: XTreeNode<T> | null = this.root_;
-
-    while (true) {
-      // UNTIL MEET THE MATCHED VALUE OR FINAL BRANCH
-      let my_node: XTreeNode<T> | null = null;
-
-      // COMPARE
-      if (this.comp_(val, ret.value)) my_node = ret.left;
-      else if (this.comp_(ret.value, val)) my_node = ret.right;
-      else return ret; // MATCHED VALUE
-
-      // FINAL BRANCH? OR KEEP GOING
-      if (my_node !== null) ret = my_node;
-      else break;
-    }
-    return ret; // DIFFERENT NODE
-  }
-
-  /**
-   * Find the node with the greatest value in the subtree of `node`.
-   *
-   * @param node Root of the subtree.
-   */
-  private _Fetch_maximum(node: XTreeNode<T>): XTreeNode<T> {
-    while (node.right !== null) node = node.right;
-
-    return node;
-  }
-
-  /* =========================================================
         ELEMENTS I/O
             - INSERT
             - ERASE
-            - COLOR
             - ROTATION
+            - COLOR
     ============================================================
         INSERT
     --------------------------------------------------------- */
   /**
    * Insert a node holding `val` and restore the red-black properties.
    *
-   * Next to a neighbor, it takes amortized constant time and no comparison.
-   * Without neighbors, it searches for the position in `O(log N)` time.
-   *
-   * @param val Value to insert. No stored value may be equivalent to it.
-   * @param prev Value that directly precedes `val` in the order. One that no
-   * node holds counts as omitted.
-   * @param next Value that directly follows `val` in the order. One that no
-   * node holds counts as omitted.
+   * @param val Value to insert.
+   * @param prev Value that directly precedes `val`. When no node holds it,
+   * `val` becomes the first value.
+   * @param next Value that directly follows `val`. When no node holds it, `val`
+   * becomes the last value.
    */
-  public insert(val: T, prev?: T, next?: T): void {
+  public insert(val: T, prev: T, next: T): void {
     const node: XTreeNode<T> = new XTreeNode<T>(val, Color.RED);
-    const before: XTreeNode<T> | undefined = prev && _Get_node(prev);
-    const after: XTreeNode<T> | undefined = next && _Get_node(next);
+    const before: XTreeNode<T> | undefined = _Get_node(prev);
+    const after: XTreeNode<T> | undefined = _Get_node(next);
 
     // OF TWO ADJACENT NODES, ONE LIES BELOW THE OTHER, WHOSE CHILD ON THAT SIDE
-    // IS FREE. A SEARCH REPLACES NEIGHBORS THAT ARE NOT ADJACENT, WHICH AN
-    // INCONSISTENT COMPARATOR CAN LEAVE
+    // IS FREE
     if (after !== undefined && after.left === null) {
       node.parent = after;
       after.left = node;
-    } else if (before !== undefined && before.right === null) {
+    } else if (before !== undefined) {
       node.parent = before;
       before.right = node;
-    } else {
-      const parent: XTreeNode<T> | null = this.nearest(val);
-      node.parent = parent;
-
-      if (parent === null) this.root_ = node;
-      else if (this.comp_(val, parent.value)) parent.left = node;
-      else parent.right = node;
-    }
+    } else this.root_ = node;
 
     _Set_node(val, node);
     this._Insert_case1(node);
@@ -231,29 +161,21 @@ export abstract class XTree<T extends object> {
   /**
    * Remove the node holding `val` and restore the red-black properties.
    *
-   * A node with two children takes the value of its in-order predecessor,
-   * whose node is removed instead.
+   * A node with two children takes the value `prev`, whose node is removed
+   * instead.
    *
-   * Does nothing when no node holds a value equivalent to `val`. After the
-   * search, checks the equivalence with up to two more comparisons.
-   *
-   * @param val Value to remove.
+   * @param val Value to remove, which a node must hold.
+   * @param prev Value that directly precedes `val`, if any.
    */
-  public erase(val: T): void {
-    let node: XTreeNode<T> | null = this.nearest(val);
-    if (
-      node === null ||
-      this.comp_(val, node.value) ||
-      this.comp_(node.value, val)
-    )
-      return; // UNABLE TO FIND THE MATCHED NODE
+  public erase(val: T, prev: T): void {
+    let node: XTreeNode<T> = _Get_node(val)!;
 
-    _Set_node(node.value, undefined);
+    _Set_node(val, undefined);
     if (node.left !== null && node.right !== null) {
-      const pred: XTreeNode<T> = this._Fetch_maximum(node.left);
+      const pred: XTreeNode<T> = _Get_node(prev)!;
 
-      node.value = pred.value;
-      _Set_node(node.value, node);
+      node.value = prev;
+      _Set_node(prev, node);
       node = pred;
     }
 

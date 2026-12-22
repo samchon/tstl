@@ -10,16 +10,16 @@ import { UniqueTreeSet } from "../internal/container/associative/UniqueTreeSet";
 import { _Associative_arguments } from "../internal/container/associative/_Associative_arguments";
 import { _Construct_tree } from "../internal/container/associative/_Construct_tree";
 import { Comparator } from "../internal/functional/Comparator";
-import { UniqueSetTree } from "../internal/tree/UniqueSetTree";
+import { KeyTree } from "../internal/tree/KeyTree";
 import { IForwardIterator } from "../iterator/IForwardIterator";
 
 /**
  * Ordered set with unique keys, the counterpart of C++ `std::set`.
  *
  * Elements are kept in a linked list in key order and indexed by a red-black
- * tree. Lookup, insertion and erasure of one element take `O(log N)` time.
- * Insertion at a correct hint takes amortized constant time. Unlike C++,
- * erasure by iterator does not. Insertion invalidates no iterator; erasure
+ * tree. Lookup, insertion and erasure by key take `O(log N)` time.
+ * Insertion at a correct hint and erasure by iterator take amortized constant
+ * time. Insertion invalidates no iterator; erasure
  * invalidates only iterators to the erased elements.
  *
  * @author Jeongho Nam - https://github.com/samchon
@@ -39,7 +39,7 @@ export class TreeSet<Key> extends UniqueTreeSet<
   /**
    * Red-black tree that indexes the elements by key.
    */
-  private tree_!: UniqueSetTree<Key, TreeSet<Key>>;
+  private tree_!: KeyTree<Key, TreeSet.Iterator<Key>>;
 
   /* ---------------------------------------------------------
         CONSTURCTORS
@@ -100,7 +100,7 @@ export class TreeSet<Key> extends UniqueTreeSet<
 
     const container: TreeSet<Key> = this;
     _Construct_tree(container, TreeSet, args, (comp) => {
-      this.tree_ = new UniqueSetTree(container, comp);
+      this.tree_ = new KeyTree(comp, (it) => it.value);
     });
   }
 
@@ -126,7 +126,6 @@ export class TreeSet<Key> extends UniqueTreeSet<
     SetElementList._Swap_associative(this.data_, obj.data_);
 
     // SWAP RB-TREE
-    UniqueSetTree._Swap_source(this.tree_, obj.tree_);
     [this.tree_, obj.tree_] = [obj.tree_, this.tree_];
   }
 
@@ -150,7 +149,7 @@ export class TreeSet<Key> extends UniqueTreeSet<
    * `key`.
    */
   public lower_bound(key: Key): TreeSet.Iterator<Key> {
-    return this.tree_.lower_bound(key);
+    return this.tree_.lower_bound(key) ?? this.end();
   }
 
   /**
@@ -163,7 +162,7 @@ export class TreeSet<Key> extends UniqueTreeSet<
    * `key`.
    */
   public upper_bound(key: Key): TreeSet.Iterator<Key> {
-    return this.tree_.upper_bound(key);
+    return this.tree_.upper_bound(key) ?? this.end();
   }
 
   /* ---------------------------------------------------------
@@ -179,7 +178,8 @@ export class TreeSet<Key> extends UniqueTreeSet<
     first: TreeSet.Iterator<Key>,
     last: TreeSet.Iterator<Key>,
   ): void {
-    for (; !first.equals(last); first = first.next()) this.tree_.insert(first);
+    for (; !first.equals(last); first = first.next())
+      this.tree_.insert(first, first.prev(), first.next());
   }
 
   /**
@@ -192,7 +192,10 @@ export class TreeSet<Key> extends UniqueTreeSet<
     first: TreeSet.Iterator<Key>,
     last: TreeSet.Iterator<Key>,
   ): void {
-    for (; !first.equals(last); first = first.next()) this.tree_.erase(first);
+    // THE STORAGE HAS UNLINKED THE RANGE, SO ONE ELEMENT PRECEDES ALL OF IT
+    const prev: TreeSet.Iterator<Key> = first.prev();
+    for (; !first.equals(last); first = first.next())
+      this.tree_.erase(first, prev);
   }
 }
 

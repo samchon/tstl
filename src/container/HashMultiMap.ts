@@ -8,7 +8,6 @@
 import { IHashMap } from "../base/container/IHashMap";
 import { MultiMap } from "../base/container/MultiMap";
 import { MapElementList } from "../internal/container/associative/MapElementList";
-import { ScatteredEquivalents } from "../internal/container/associative/ScatteredEquivalents";
 import { _Associative_arguments } from "../internal/container/associative/_Associative_arguments";
 import { _Construct_hash } from "../internal/container/associative/_Construct_hash";
 import { BinaryPredicator } from "../internal/functional/BinaryPredicator";
@@ -131,7 +130,6 @@ export class HashMultiMap<Key, T>
     super((thisArg) => new MapElementList(thisArg));
 
     const container: HashMultiMap<Key, T> = this;
-    ScatteredEquivalents.register(container);
     _Construct_hash(container, HashMultiMap, args, (hash, pred) => {
       this.buckets_ = new MapHashBuckets(container, hash, pred);
     });

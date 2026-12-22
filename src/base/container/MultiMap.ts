@@ -5,7 +5,6 @@
  * @module std.base
  */
 //================================================================
-import { ScatteredEquivalents } from "../../internal/container/associative/ScatteredEquivalents";
 import { _Insert_arguments } from "../../internal/container/associative/_Insert_arguments";
 import { IForwardIterator } from "../../iterator/IForwardIterator";
 import { IPair } from "../../utility/IPair";
@@ -54,10 +53,8 @@ export abstract class MultiMap<
   /**
    * Insert an entry made of `key` and `val`, suggesting `hint` as its place.
    *
-   * A tree or flat map inserts before `hint` when the key sorts strictly
-   * between the predecessor of `hint` and `hint`, and otherwise inserts as
-   * `emplace()` does. A C++ `multimap` inserts as close before `hint` as the
-   * order allows, which includes positions among equivalent entries.
+   * A tree or flat map inserts as close before `hint` as the order allows,
+   * which can be before or among equivalent entries.
    *
    * A hash map inserts the entry before `hint` in traversal order, or before
    * the entry of `hint` when it is a bucket iterator. The end of a bucket
@@ -152,18 +149,18 @@ export abstract class MultiMap<
   /**
    * Erase the entries whose key is equivalent to `key`.
    *
-   * Erases the run of such entries that starts at `find(key)`. A hash map
-   * repeats it until `find(key)` returns `end()`, as its equivalent entries
-   * can be apart.
+   * Erases the run of such entries that starts at `find(key)`, then repeats it
+   * until `find(key)` returns `end()`, as such entries can be apart in a hash
+   * map.
    *
    * @param key Key to search for.
    * @returns The number of erased entries.
    */
   protected _Erase_by_key(key: Key): number {
     let ret: number = 0;
-    do {
+    for (;;) {
       const first: Iterator = this.find(key);
-      if (first.equals(this.end())) break;
+      if (first.equals(this.end())) return ret;
 
       let last: Iterator = first.next();
       ++ret;
@@ -173,8 +170,7 @@ export abstract class MultiMap<
         ++ret;
       }
       this._Erase_by_range(first, last);
-    } while (ScatteredEquivalents.has(this));
-    return ret;
+    }
   }
 
   /* ---------------------------------------------------------

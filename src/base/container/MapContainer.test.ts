@@ -140,3 +140,30 @@ void test("writes a mapped value through a reverse iterator", () => {
     assert.equal(map.find(3 - key).second, key === 1 ? "b" : "a");
   }
 });
+
+void test("inserts an equivalent key as close before its hint as possible", () => {
+  for (const Container of [TreeMultiMap, FlatMultiMap] as Array<
+    new () => Map_
+  >)
+    ["xabc", "xabc", "axbc", "abxc", "abcx", "abcx"].forEach(
+      (expected: string, index: number) => {
+        const map: Map_ = new Container();
+        map.push(
+          new Pair(1, "-"),
+          new Pair(2, "a"),
+          new Pair(2, "b"),
+          new Pair(2, "c"),
+          new Pair(3, "-"),
+        );
+        let hint: Iterator = map.begin();
+        for (let i: number = 0; i < index; ++i) hint = hint.next();
+
+        assert.equal(map.insert(hint, new Pair(2, "x")).second, "x");
+        assert.equal(
+          [...map].map((pair) => pair.second).join(""),
+          `-${expected}-`,
+          `${Container.name}: ${index}`,
+        );
+      },
+    );
+});

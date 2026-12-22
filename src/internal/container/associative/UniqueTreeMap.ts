@@ -12,7 +12,7 @@ import { IPair } from "../../../utility/IPair";
 import { Pair } from "../../../utility/Pair";
 import { Comparator } from "../../functional/Comparator";
 import { ITreeContainer } from "./ITreeContainer";
-import { _Emplacable } from "./_Emplacable";
+import { _Place_unique } from "./_Place_unique";
 
 /**
  * Base class of the ordered maps with unique keys.
@@ -59,8 +59,9 @@ export abstract class UniqueTreeMap<
    */
   public find(key: Key): IteratorT {
     const it: IteratorT = this.lower_bound(key);
-    if (!it.equals(this.end()) && this._Key_eq(key, it.first)) return it;
-    else return this.end();
+    return it.equals(this.end()) || this.key_comp()(key, it.first)
+      ? this.end()
+      : it;
   }
 
   /**
@@ -96,7 +97,7 @@ export abstract class UniqueTreeMap<
     const it: IteratorT = this.lower_bound(key);
     return new Pair(
       it,
-      !it.equals(this.end()) && this._Key_eq(key, it.first) ? it.next() : it,
+      it.equals(this.end()) || this.key_comp()(key, it.first) ? it : it.next(),
     );
   }
 
@@ -112,7 +113,8 @@ export abstract class UniqueTreeMap<
    * precedes the key of the second under `key_comp()`.
    */
   public value_comp(): Comparator<IPair<Key, T>> {
-    return (x, y) => this.key_comp()(x.first, y.first);
+    const comp: Comparator<Key> = this.key_comp();
+    return (x, y) => comp(x.first, y.first);
   }
 
   /**
@@ -142,16 +144,7 @@ export abstract class UniqueTreeMap<
    * and `true` when the entry was inserted, or `false` when one existed.
    */
   public emplace(key: Key, val: T): Pair<IteratorT, boolean> {
-    // FIND POSITION TO INSERT
-    let it: IteratorT = this.lower_bound(key);
-    if (!it.equals(this.end()) && this._Key_eq(it.first, key))
-      return new Pair(it, false);
-
-    // ITERATOR TO RETURN
-    it = this.data_.insert(it, new Entry(key, val));
-    this._Handle_insert(it, it.next());
-
-    return new Pair(it, true);
+    return this._Emplace_unless_present(key, val);
   }
 
   /**
@@ -178,15 +171,34 @@ export abstract class UniqueTreeMap<
    * was erased from a `TreeMap`.
    */
   public emplace_hint(hint: IteratorT, key: Key, val: T): IteratorT {
-    const elem: Entry<Key, T> = new Entry(key, val);
-    const validate: boolean = _Emplacable(this, hint, elem);
+    return this._Emplace_unless_present(key, val, hint).first;
+  }
 
-    if (validate) {
-      const it: IteratorT = this.data_.insert(hint, elem);
-      this._Handle_insert(it, it.next());
+  /**
+   * Insert an entry made of `key` and `val` unless the key is present.
+   *
+   * @param key Key of the new entry.
+   * @param val Mapped value of the new entry.
+   * @param hint Position to try before searching.
+   * @returns {@link Pair} of the iterator to the entry with the key and whether
+   * the insertion took place.
+   */
+  private _Emplace_unless_present(
+    key: Key,
+    val: T,
+    hint?: IteratorT,
+  ): Pair<IteratorT, boolean> {
+    const place: Pair<IteratorT, boolean> = _Place_unique<Key, IteratorT>(
+      this,
+      (it) => it.first,
+      key,
+      hint,
+    );
+    if (!place.second) return place;
 
-      return it;
-    } else return this.emplace(key, val).first;
+    const it: IteratorT = this.data_.insert(place.first, new Entry(key, val));
+    this._Handle_insert(it, it.next());
+    return new Pair(it, true);
   }
 
   /**

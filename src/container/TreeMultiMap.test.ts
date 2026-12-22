@@ -16,26 +16,34 @@ void test("matches an array model through random edits", () => {
     });
 });
 
-void test("compares twice more to confirm each entry it erases", () => {
-  const counter: { calls: number } = { calls: 0 };
-  const create = (): TreeMultiMap<number, number> => {
-    const map: TreeMultiMap<number, number> = new TreeMultiMap(
-      (x: number, y: number) => {
-        ++counter.calls;
-        return x < y;
-      },
-    );
-    for (const key of [5, 3, 8, 1, 4, 7, 9, 2, 6]) map.emplace(key, key);
-    counter.calls = 0;
-    return map;
-  };
+void test("finds and erases a run of equal keys by its two bounds", () => {
+  let comparisons: number = 0;
+  const map: TreeMultiMap<number, number> = new TreeMultiMap(
+    (x: number, y: number) => (++comparisons, x < y),
+  );
+  for (let i: number = 0; i < 1_000; ++i) map.emplace(i % 2, i);
 
-  assert.equal(create().erase(5), 1);
-  assert.equal(counter.calls, 18);
+  // A RED-BLACK TREE OF N NODES IS AT MOST 2 LOG2(N + 1) HIGH
+  const height: number = 2 * Math.log2(1_001);
+  comparisons = 0;
+  assert.equal(map.count(1), 500);
+  assert.ok(comparisons <= 2 * height, `count(1): ${comparisons}`);
 
-  const map: TreeMultiMap<number, number> = create();
-  const it: TreeMultiMap.Iterator<number, number> = map.find(5);
-  counter.calls = 0;
-  map.erase(it);
-  assert.equal(counter.calls, 8);
+  comparisons = 0;
+  assert.equal(map.erase(1), 500);
+  assert.ok(comparisons <= 2 * height, `erase(1): ${comparisons}`);
+  assert.equal(map.erase(1), 0);
+  assert.equal(map.size(), 500);
+});
+
+void test("tells a derived map which keys are equivalent", () => {
+  class Derived extends TreeMultiMap<number, number> {
+    public equivalent(x: number, y: number): boolean {
+      return this._Key_eq(x, y);
+    }
+  }
+  const map: Derived = new Derived();
+  assert.equal(map.equivalent(1, 1), true);
+  assert.equal(map.equivalent(1, 2), false);
+  assert.equal(map.equivalent(2, 1), false);
 });
