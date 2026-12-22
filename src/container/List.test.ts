@@ -30,7 +30,8 @@ void test("builds from an array longer than the call-argument limit", () => {
 
 void test("matches an array model through random edits", () => {
   exercise_linear_container({
-    container: new List<number | undefined>(),
+    create: () => new List<number | undefined>(),
+    stable: true,
     sample: (random: SeededRandom) => random.integer(0, 99),
     fill: undefined,
     seed: 1,

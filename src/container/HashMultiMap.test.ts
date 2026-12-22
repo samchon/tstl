@@ -18,6 +18,7 @@ void test("matches an array model through random edits", () => {
       map: true,
       unique: false,
       ordered: false,
+      stable: true,
       seed,
       steps: 400,
     });

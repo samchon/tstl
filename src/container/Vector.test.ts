@@ -10,7 +10,8 @@ import { Vector } from "./Vector";
 
 void test("matches an array model through random edits", () => {
   exercise_linear_container({
-    container: new Vector<number | undefined>(),
+    create: () => new Vector<number | undefined>(),
+    stable: false,
     sample: (random: SeededRandom) => random.integer(0, 99),
     fill: undefined,
     seed: 1,
