@@ -30,7 +30,8 @@ export function distance<
     IRandomAccessIterator<IPointer.ValueType<InputIterator>, InputIterator>
   >,
 >(first: InputIterator, last: InputIterator): number {
-  if (first.index instanceof Function) return _Distance_via_index(first, last);
+  if (typeof first.index === "function")
+    return _Distance_via_index(first, last);
 
   let ret: number = 0;
   for (; !first.equals(last); first = first.next()) ++ret;
@@ -55,6 +56,6 @@ function _Distance_via_index<
   const x: number = first.index();
   const y: number = last.index();
 
-  if ("base" in first && first.base instanceof Function) return x - y;
+  if ("base" in first && typeof first.base === "function") return x - y;
   else return y - x;
 }

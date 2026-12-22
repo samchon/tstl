@@ -7,6 +7,7 @@
 //================================================================
 import { IArrayContainer } from "../base/container/IArrayContainer";
 import { VectorContainer } from "../internal/container/linear/VectorContainer";
+import { _Is_array } from "../internal/functional/_Is_array";
 import { ArrayIterator } from "../internal/iterator/ArrayIterator";
 import { ArrayReverseIterator } from "../internal/iterator/ArrayReverseIterator";
 import { IForwardIterator } from "../iterator/IForwardIterator";
@@ -98,7 +99,7 @@ export class Vector<T>
     if (args.length === 0) {
       // DEFAULT CONSTRUCTOR
       this.data_ = [];
-    } else if (args[0] instanceof Array || Array.isArray(args[0])) {
+    } else if (_Is_array(args[0])) {
       // INITIALIZER CONSTRUCTOR, WHICH ADMITS AN ARRAY OF ANOTHER REALM AND
       // STORES THE ARRAY ITSELF WHEN THE SECOND ARGUMENT IS true
       const array: Array<T> = args[0];

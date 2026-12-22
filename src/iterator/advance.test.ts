@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { runInNewContext } from "node:vm";
 import { test } from "vitest";
 
 import { ForwardList } from "../container/ForwardList";
@@ -27,4 +28,17 @@ void test("refuses to move a forward iterator backward", () => {
   const list: ForwardList<number> = new ForwardList([1, 2]);
   assert.equal(advance(list.begin(), 2), list.end());
   assert.throws(() => advance(list.end(), -1), InvalidArgument);
+});
+
+void test("calls the methods of an iterator of another realm", () => {
+  // WITHOUT next(), ONLY advance() REACHES THE POSITION
+  const random: Vector.Iterator<number> = runInNewContext(
+    "({ value: 1, advance: (n) => ({ value: 1 + n }) })",
+  );
+  assert.equal(advance(random, 2).value, 3);
+
+  const bidirectional: List.Iterator<number> = runInNewContext(
+    "const at = (i) => ({ value: i, prev: () => at(i - 1) }); at(5)",
+  );
+  assert.equal(advance(bidirectional, -2).value, 3);
 });

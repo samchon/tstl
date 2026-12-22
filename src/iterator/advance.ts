@@ -36,11 +36,11 @@ export function advance<
   >,
 >(it: InputIterator, n: number): InputIterator {
   if (n === 0) return it;
-  else if (it.advance instanceof Function) return it.advance(n);
+  else if (typeof it.advance === "function") return it.advance(n);
 
   let stepper: (it: InputIterator) => InputIterator;
   if (n < 0) {
-    if (!(it.prev instanceof Function))
+    if (typeof it.prev !== "function")
       throw new InvalidArgument(
         "Error on std.advance(): parametric iterator is not a bi-directional iterator, thus advancing to negative direction is not possible.",
       );

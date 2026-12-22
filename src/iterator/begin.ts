@@ -6,6 +6,7 @@
  */
 //================================================================
 import { Vector } from "../container/Vector";
+import { _Is_array } from "../internal/functional/_Is_array";
 import { IForwardContainer } from "../ranges/container/IForwardContainer";
 
 // BEGIN & END
@@ -25,6 +26,6 @@ export function begin<Container extends Array<any> | IForwardContainer<any>>(
 ): IForwardContainer.IteratorType<Container>;
 
 export function begin<T>(container: Array<T> | Vector<T>): Vector.Iterator<T> {
-  if (container instanceof Array) container = Vector.wrap(container);
+  if (_Is_array(container)) container = Vector.wrap(container);
   return container.begin();
 }

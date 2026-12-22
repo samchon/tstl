@@ -16,6 +16,7 @@ import { ErrorGenerator } from "../internal/exception/ErrorGenerator";
 import { BinaryPredicator } from "../internal/functional/BinaryPredicator";
 import { Comparator } from "../internal/functional/Comparator";
 import { UnaryPredicator } from "../internal/functional/UnaryPredicator";
+import { _Is_array } from "../internal/functional/_Is_array";
 import { ListIterator } from "../internal/iterator/ListIterator";
 import { ReverseIterator as ReverseIteratorBase } from "../internal/iterator/ReverseIterator";
 import { NativeArrayIterator } from "../internal/iterator/disposable/NativeArrayIterator";
@@ -112,10 +113,7 @@ export class List<T>
     //----
     if (args.length === 0) {
       // DEFAULT CONSTRUCTOR
-    } else if (
-      args.length === 1 &&
-      (args[0] instanceof Array || Array.isArray(args[0]))
-    ) {
+    } else if (args.length === 1 && _Is_array(args[0])) {
       // INITIALIZER CONSTRUCTOR, WHICH ADMITS AN ARRAY OF ANOTHER REALM
       const array: Array<T> = args[0];
       // push() SPREADS ITS ITEMS AS CALL ARGUMENTS, WHICH OVERFLOWS THE STACK

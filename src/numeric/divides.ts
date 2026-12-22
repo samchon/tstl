@@ -23,7 +23,7 @@ export function divides<X extends Param<Y, Ret, "divides">, Y = X, Ret = X>(
   const computable: Partial<IComputable<Y, Ret>> = x as Partial<
     IComputable<Y, Ret>
   >;
-  if (computable.divides instanceof Function) return computable.divides(y);
+  if (typeof computable.divides === "function") return computable.divides(y);
 
   // WITHOUT THE METHOD, BOTH OPERANDS ARE NUMBERS
   return ((x as number) / (y as number)) as Ret;
