@@ -3,6 +3,7 @@ import { test } from "vitest";
 
 import { InvalidArgument } from "../../exception/InvalidArgument";
 import { assert_close } from "../../internal/test/assert_close";
+import { count_steps } from "../../internal/test/count_steps";
 import { special_math_fixture } from "../../internal/test/special_math_fixture";
 import { cyl_bessel_k } from "./cyl_bessel_k";
 
@@ -130,11 +131,9 @@ void test("propagates NaN alongside an infinite argument", () => {
 
 void test("returns NaN at a NaN argument without iterating", () => {
   // A NaN x PASSES EVERY RANGE TEST, AND THE SERIES AND CONTINUED FRACTIONS
-  // WOULD RUN TO THEIR LIMITS: 100 CALLS TOOK 4 s BEFORE THE GUARD
-  const start: number = performance.now();
-  for (let i: number = 0; i < 100; ++i)
-    assert.ok(Number.isNaN(cyl_bessel_k(2, NaN)));
-  assert.ok(performance.now() - start < 1000);
+  // WOULD RUN TO THEIR LIMITS
+  assert.ok(count_steps(1_000, () => cyl_bessel_k(2, 3)) > 5);
+  count_steps(10, () => assert.ok(Number.isNaN(cyl_bessel_k(2, NaN))));
 });
 
 void test("carries e^x K where e^-x leaves the double range", () => {

@@ -4,6 +4,7 @@ import { test } from "vitest";
 import { InvalidArgument } from "../../exception/InvalidArgument";
 import { assert_close } from "../../internal/test/assert_close";
 import { bessel_series } from "../../internal/test/bessel_series";
+import { count_steps } from "../../internal/test/count_steps";
 import { special_math_fixture } from "../../internal/test/special_math_fixture";
 import { cyl_bessel_j } from "./cyl_bessel_j";
 import { cyl_neumann } from "./cyl_neumann";
@@ -345,21 +346,22 @@ void test("gives up where a recurrence would take a million steps", () => {
 });
 
 void test("gives up before the continued fraction runs about x terms", () => {
-  // THE RECURRENCE WOULD TAKE 5e6 STEPS, AND CF1 ABOUT 4e8 TERMS, WHICH TOOK
-  // 1.2 s WHEN IT RAN FIRST
-  const start: number = performance.now();
-  assert.ok(Number.isNaN(cyl_bessel_j(5e6, 4e8)));
-  assert.ok(Number.isNaN(cyl_bessel_j(-5e6 - 0.5, 4e8)));
-  assert.ok(performance.now() - start < 500);
+  // THE RECURRENCE WOULD TAKE 5e6 STEPS, AND CF1 ABOUT 4e8 TERMS
+  for (const v of [5e6, -5e6 - 0.5])
+    count_steps(1_000, () =>
+      assert.ok(Number.isNaN(cyl_bessel_j(v, 4e8)), `J(${v})`),
+    );
 });
 
 void test("returns NaN at a NaN argument without iterating", () => {
   // A NaN x PASSES EVERY RANGE TEST, AND THE CONTINUED FRACTION CF1 WOULD RUN
-  // ITS 1e8 TERMS: EACH CALL TOOK ABOUT 2 s BEFORE THE GUARD
-  const start: number = performance.now();
-  for (const v of [2, -2.5, 20.5])
-    assert.ok(Number.isNaN(cyl_bessel_j(v, NaN)), `J(${v}, NaN)`);
-  assert.ok(performance.now() - start < 1000);
+  // ITS 1e8 TERMS
+  for (const v of [2, -2.5, 20.5]) {
+    assert.ok(count_steps(1_000, () => cyl_bessel_j(v, 3)) > 5);
+    count_steps(10, () =>
+      assert.ok(Number.isNaN(cyl_bessel_j(v, NaN)), `J(${v}, NaN)`),
+    );
+  }
 });
 
 void test("takes its limits at zero", () => {
