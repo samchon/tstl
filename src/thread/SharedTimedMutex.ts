@@ -10,6 +10,7 @@ import { ISharedTimedLockable } from "../base/thread/ISharedTimedLockable";
 import { List } from "../container/List";
 import { InvalidArgument } from "../exception/InvalidArgument";
 import { AccessType } from "../internal/thread/AccessType";
+import { Clock, _Steady_clock, _System_clock } from "../internal/thread/Clock";
 import { _Set_timer } from "../internal/thread/_Set_timer";
 
 /**
@@ -24,13 +25,10 @@ import { _Set_timer } from "../internal/thread/_Set_timer";
  * lock is granted or queued like any other request, where C++ leaves it
  * undefined.
  *
- * A timed request waits in the queue until it is granted or a `setTimeout()`
- * timer fires. A nonpositive timeout or past deadline keeps the request queued
- * until the next timer turn, and the call resolves to `true` when the request
- * is granted before then. C++ instead makes a nonpositive timeout or past
- * deadline act like `try_lock()` or `try_lock_shared()`. A request that times
- * out leaves the queue, and the shared requests that waited only for it
- * acquire the lock.
+ * A timed request waits in the queue until it is granted or its deadline
+ * passes. A nonpositive timeout or past deadline acts like `try_lock()` or
+ * `try_lock_shared()`. A request that times out leaves the queue, and the
+ * shared requests that waited only for it acquire the lock.
  *
  * @author Jeongho Nam - https://github.com/samchon
  */
@@ -40,16 +38,19 @@ export class SharedTimedMutex implements ISharedTimedLockable {
    */
   private source_: ILockable;
   /**
-   * Holders followed by waiters, in arrival order.
+   * Waiting requests in arrival order.
+   *
+   * Nothing waits while the mutex is free, and an exclusive request heads the
+   * queue while shared locks are held.
    */
-  private queue_: List<IResolver>;
+  private queue_: List<IRequest>;
 
   /**
-   * Number of exclusive requests that hold or wait.
+   * Whether an exclusive lock is held.
    */
-  private writing_: number;
+  private writing_: boolean;
   /**
-   * Number of shared requests that hold or wait.
+   * Number of shared locks held.
    */
   private reading_: number;
 
@@ -74,18 +75,8 @@ export class SharedTimedMutex implements ISharedTimedLockable {
     this.source_ = source !== null ? source : this;
     this.queue_ = new List();
 
-    this.writing_ = 0;
+    this.writing_ = false;
     this.reading_ = 0;
-  }
-
-  /**
-   * Get the mode of the oldest request in the queue.
-   *
-   * @returns The mode of the head of the queue, or `null` when the queue is
-   * empty.
-   */
-  private _Current_access_type(): AccessType | null {
-    return this.queue_.empty() ? null : this.queue_.front().accessType;
   }
 
   /* ---------------------------------------------------------
@@ -95,74 +86,45 @@ export class SharedTimedMutex implements ISharedTimedLockable {
    * @inheritDoc
    */
   public lock(): Promise<void> {
-    return new Promise((resolve) => {
-      // CONSTRUCT RESOLVER
-      const resolver: IResolver = {
-        handler:
-          this.writing_++ === 0 && this.reading_ === 0 ? null : () => resolve(),
-        accessType: AccessType.WRITE,
-      };
-      this.queue_.push_back(resolver);
-
-      // LOCK OR WAIT
-      if (resolver.handler === null) resolve();
-    });
+    return this._Lock(AccessType.WRITE);
   }
 
   /**
    * @inheritDoc
    */
   public async try_lock(): Promise<boolean> {
-    // LOCKABLE ?
-    if (this.writing_ !== 0 || this.reading_ !== 0) return false;
-
-    // CONSTRUCT RESOLVER
-    this.queue_.push_back({
-      handler: null,
-      accessType: AccessType.WRITE,
-    });
-
-    // RETURNS
-    ++this.writing_;
-    return true;
+    return this._Try_lock(AccessType.WRITE);
   }
 
   /**
    * @inheritDoc
    */
   public try_lock_for(ms: number): Promise<boolean> {
-    return new Promise<boolean>((resolve) => {
-      const lockable: boolean = this.writing_++ === 0 && this.reading_ === 0;
-      this._Request(AccessType.WRITE, lockable, ms, resolve, () => {
-        --this.writing_;
-      });
-    });
+    return this._Try_lock_until(
+      AccessType.WRITE,
+      _Steady_clock() + ms,
+      _Steady_clock,
+    );
   }
 
   /**
    * @inheritDoc
    */
-  public async try_lock_until(at: Date): Promise<boolean> {
-    // COMPUTE MILLISECONDS TO WAIT
-    const now: Date = new Date();
-    const ms: number = at.getTime() - now.getTime();
-
-    return await this.try_lock_for(ms);
+  public try_lock_until(at: Date): Promise<boolean> {
+    return this._Try_lock_until(AccessType.WRITE, at.getTime(), _System_clock);
   }
 
   /**
    * @inheritDoc
    */
   public async unlock(): Promise<void> {
-    if (this._Current_access_type() !== AccessType.WRITE)
+    if (!this.writing_)
       throw new InvalidArgument(
         `Error on std.${this.source_.constructor.name}.unlock(): this mutex is free on the unique lock.`,
       );
 
-    --this.writing_;
-    this.queue_.pop_front();
-
-    this._Release();
+    this.writing_ = false;
+    this._Grant();
   }
 
   /* ---------------------------------------------------------
@@ -175,16 +137,7 @@ export class SharedTimedMutex implements ISharedTimedLockable {
    * with `unlock_shared()`.
    */
   public lock_shared(): Promise<void> {
-    return new Promise((resolve) => {
-      const resolver: IResolver = {
-        handler: this.writing_ === 0 ? null : () => resolve(),
-        accessType: AccessType.READ,
-      };
-      this.queue_.push_back(resolver);
-
-      ++this.reading_;
-      if (resolver.handler === null) resolve();
-    });
+    return this._Lock(AccessType.READ);
   }
 
   /**
@@ -194,158 +147,159 @@ export class SharedTimedMutex implements ISharedTimedLockable {
    * when an exclusive request holds or waits.
    */
   public async try_lock_shared(): Promise<boolean> {
-    if (this.writing_ !== 0) return false;
-
-    ++this.reading_;
-    this.queue_.push_back({
-      handler: null,
-      accessType: AccessType.READ,
-    });
-    return true;
+    return this._Try_lock(AccessType.READ);
   }
 
   /**
    * @inheritDoc
    */
   public try_lock_shared_for(ms: number): Promise<boolean> {
-    return new Promise<boolean>((resolve) => {
-      ++this.reading_;
-      this._Request(AccessType.READ, this.writing_ === 0, ms, resolve, () => {
-        --this.reading_;
-      });
-    });
+    return this._Try_lock_until(
+      AccessType.READ,
+      _Steady_clock() + ms,
+      _Steady_clock,
+    );
   }
 
   /**
    * @inheritDoc
    */
-  public async try_lock_shared_until(at: Date): Promise<boolean> {
-    // COMPUTE MILLISECONDS TO WAIT
-    const now: Date = new Date();
-    const ms: number = at.getTime() - now.getTime();
-
-    return await this.try_lock_shared_for(ms);
+  public try_lock_shared_until(at: Date): Promise<boolean> {
+    return this._Try_lock_until(AccessType.READ, at.getTime(), _System_clock);
   }
 
   /**
    * @inheritDoc
    */
   public async unlock_shared(): Promise<void> {
-    if (this._Current_access_type() !== AccessType.READ)
+    if (this.reading_ === 0)
       throw new InvalidArgument(
         `Error on std.${this.source_.constructor.name}.unlock_shared(): this mutex is free on the shared lock.`,
       );
 
     --this.reading_;
-    this.queue_.pop_front();
-
-    this._Release();
+    this._Grant();
   }
 
   /* ---------------------------------------------------------
-        TIMED REQUEST
+        REQUESTS
     --------------------------------------------------------- */
   /**
-   * Queue a timed request, and withdraw it when it waits for `ms`.
+   * Acquire a lock, waiting in the queue while it is not available.
    *
-   * @param accessType Mode of the request.
-   * @param lockable Whether the request acquires the lock at once.
-   * @param ms Maximum wait in milliseconds.
-   * @param resolve Function that takes whether the request was granted.
-   * @param withdraw Function that takes a request that timed out off the count
-   * of its mode.
+   * @param accessType Mode of the lock.
    */
-  private _Request(
+  private _Lock(accessType: AccessType): Promise<void> {
+    return new Promise((resolve) => {
+      if (this._Try_lock(accessType)) resolve();
+      else this.queue_.push_back({ accessType, handler: () => resolve() });
+    });
+  }
+
+  /**
+   * Acquire a lock if it is available and no request waits for it.
+   *
+   * @param accessType Mode of the lock.
+   * @returns Whether the lock was acquired.
+   */
+  private _Try_lock(accessType: AccessType): boolean {
+    // A REQUEST THAT WAITS COMES FIRST
+    if (!this.queue_.empty() || !this._Is_available(accessType)) return false;
+
+    this._Hold(accessType);
+    return true;
+  }
+
+  /**
+   * Acquire a lock, waiting in the queue until `deadline` at most.
+   *
+   * @param accessType Mode of the lock.
+   * @param deadline Deadline on `clock`.
+   * @param clock Clock that measures the deadline.
+   * @returns Promise resolving to `true` when the lock is acquired in time, or
+   * `false` when the deadline passes first.
+   */
+  private async _Try_lock_until(
     accessType: AccessType,
-    lockable: boolean,
-    ms: number,
-    resolve: (success: boolean) => void,
-    withdraw: () => void,
-  ): void {
-    if (lockable) {
-      this.queue_.push_back({ handler: null, accessType });
-      return resolve(true);
-    }
+    deadline: number,
+    clock: Clock,
+  ): Promise<boolean> {
+    if (this._Try_lock(accessType)) return true;
+    if (!(deadline > clock())) return false;
 
-    // CONSTRUCT RESOLVER
-    const it: List.Iterator<IResolver> = this.queue_.insert(this.queue_.end(), {
-      handler: (success) => {
-        cancel();
-        resolve(success);
-      },
-      accessType,
-    });
+    return await new Promise<boolean>((resolve) => {
+      const it: List.Iterator<IRequest> = this.queue_.insert(
+        this.queue_.end(),
+        {
+          accessType,
+          handler: () => {
+            cancel();
+            resolve(true);
+          },
+        },
+      );
 
-    // GIVE UP AFTER TIMEOUT, UNLESS A GRANT CANCELS THE TIMER
-    const cancel: () => void = _Set_timer(ms, () => {
-      withdraw();
-      this._Cancel(it);
-      resolve(false);
+      // GIVE UP AT THE DEADLINE, UNLESS A GRANT CANCELS THE TIMER
+      const cancel: () => void = _Set_timer(deadline, clock, () => {
+        this.queue_.erase(it);
+        this._Grant(); // SHARED REQUESTS MAY HAVE WAITED ONLY FOR THIS ONE
+        resolve(false);
+      });
     });
   }
 
   /* ---------------------------------------------------------
-        RELEASE
+        STATE
     --------------------------------------------------------- */
   /**
-   * Grant the waiting requests that now head the queue.
+   * Test whether the locks held admit another one.
    *
-   * Grants the run of shared requests at the head of the queue, or the single
-   * exclusive request at the head.
+   * @param accessType Mode of the other lock.
    */
-  private _Release(): void {
-    // STEP TO THE NEXT LOCKS
-    const current: AccessType | null = this._Current_access_type();
-    const handlers: Array<(success: boolean) => void> = [];
-
-    for (const resolver of this.queue_) {
-      // DIFFERENT ACCESS TYPE COMES?
-      if (resolver.accessType !== current) break;
-      // COPY AND CLEAR
-      else if (resolver.handler !== null) {
-        handlers.push(resolver.handler);
-        resolver.handler = null;
-      }
-
-      // STOP AFTER WRITE LOCK
-      if (resolver.accessType === AccessType.WRITE) break;
-    }
-
-    // CALL THE HANDLERS
-    for (const handler of handlers) handler(true);
+  private _Is_available(accessType: AccessType): boolean {
+    return (
+      !this.writing_ && (accessType === AccessType.READ || this.reading_ === 0)
+    );
   }
 
   /**
-   * Remove a waiting request whose timeout elapsed.
+   * Record a lock that is available as held.
    *
-   * When the preceding entry holds the lock, grant the requests at the head of
-   * the queue again, so shared requests that waited only for the removed one
-   * acquire the lock.
-   *
-   * @param it Position of the request in the queue.
+   * @param accessType Mode of the lock.
    */
-  private _Cancel(it: List.Iterator<IResolver>): void {
-    // CLEAR THE HANDLER TO AVOID THE `this._Release()`
-    this.queue_.erase(it);
-    it.value.handler = null;
+  private _Hold(accessType: AccessType): void {
+    if (accessType === AccessType.WRITE) this.writing_ = true;
+    else ++this.reading_;
+  }
 
-    // RELEASE IF IT IS THE LASTEST RESOLVER
-    const prev: List.Iterator<IResolver> = it.prev();
-    if (!prev.equals(this.queue_.end()) && prev.value.handler === null)
-      this._Release();
+  /**
+   * Grant the requests at the head of the queue that are now available.
+   *
+   * Grants the exclusive request at the head, or the run of shared requests
+   * there.
+   */
+  private _Grant(): void {
+    while (!this.queue_.empty()) {
+      const request: IRequest = this.queue_.front();
+      if (!this._Is_available(request.accessType)) return;
+
+      this.queue_.pop_front();
+      this._Hold(request.accessType);
+      request.handler();
+    }
   }
 }
 
 /**
- * Queue entry of one lock request.
+ * Waiting request of a lock.
  */
-interface IResolver {
-  /**
-   * Function that grants the waiting request; `null` once it holds the lock.
-   */
-  handler: ((success: boolean) => void) | null;
+interface IRequest {
   /**
    * Mode of the request.
    */
   accessType: AccessType;
+  /**
+   * Function that resolves the request once it holds the lock.
+   */
+  handler: () => void;
 }

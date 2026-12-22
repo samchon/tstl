@@ -9,7 +9,7 @@ import { ITimedLockable } from "../base/thread/ITimedLockable";
 import { List } from "../container/List";
 import { InvalidArgument } from "../exception/InvalidArgument";
 import { OutOfRange } from "../exception/OutOfRange";
-import { LockType } from "../internal/thread/LockType";
+import { Clock, _Steady_clock, _System_clock } from "../internal/thread/Clock";
 import { _Set_timer } from "../internal/thread/_Set_timer";
 
 /**
@@ -19,12 +19,9 @@ import { _Set_timer } from "../internal/thread/_Set_timer";
  * construction, where C++ takes the initial count as a constructor argument.
  * Waiting acquisitions are granted in arrival order.
  *
- * A timed acquisition waits in the queue until a release grants it or a
- * `setTimeout()` timer fires. A nonpositive timeout or past deadline keeps the
- * acquisition queued until the next timer turn, and the call resolves to `true`
- * when a release grants it before then. C++ instead makes a nonpositive timeout
- * or past deadline act like `try_acquire()`. A timed acquisition that times out
- * leaves the queue.
+ * A timed acquisition waits in the queue until a release grants it or its
+ * deadline passes. A nonpositive timeout or past deadline acts like
+ * `try_acquire()`. A timed acquisition that times out leaves the queue.
  *
  * @template Max Type of the permit count, such as a numeric literal type.
  *
@@ -32,9 +29,10 @@ import { _Set_timer } from "../internal/thread/_Set_timer";
  */
 export class Semaphore<Max extends number = number> {
   /**
-   * Waiting acquisitions in arrival order.
+   * Functions that resolve the waiting acquisitions, in arrival order. Each
+   * takes whether the acquisition was granted.
    */
-  private queue_: List<IResolver>;
+  private queue_: List<(granted: boolean) => void>;
   /**
    * Number of acquired permits.
    */
@@ -77,15 +75,8 @@ export class Semaphore<Max extends number = number> {
    */
   public acquire(): Promise<void> {
     return new Promise((resolve) => {
-      if (this.acquiring_ < this.max_) {
-        ++this.acquiring_;
-        resolve();
-      } else {
-        this.queue_.push_back({
-          handler: resolve,
-          lockType: LockType.HOLD,
-        });
-      }
+      if (this._Try_acquire()) resolve();
+      else this.queue_.push_back(() => resolve());
     });
   }
 
@@ -96,65 +87,79 @@ export class Semaphore<Max extends number = number> {
    * when none is available.
    */
   public async try_acquire(): Promise<boolean> {
-    // ALL OR NOTHING
-    if (this.acquiring_ < this.max_) {
-      ++this.acquiring_;
-      return true;
-    } else return false;
+    return this._Try_acquire();
   }
 
   /**
    * Try to acquire one permit, waiting at most `ms` milliseconds.
    *
-   * The wait runs on `setTimeout()` timers. A nonpositive, infinite or `NaN`
-   * `ms` ends it on the next timer turn.
+   * The wait runs on timers against a steady clock. A nonpositive or `NaN`
+   * `ms` does not wait, and an infinite `ms` waits without a limit.
    *
    * @param ms Maximum wait in milliseconds.
    * @returns Promise resolving to `true` when a permit is acquired in time, or
    * `false` when the time elapses first.
    */
-  public async try_acquire_for(ms: number): Promise<boolean> {
-    return new Promise<boolean>((resolve) => {
-      if (this.acquiring_ < this.max_) {
-        ++this.acquiring_;
-        resolve(true);
-      } else {
-        // RESERVE ACQUIRE
-        const it: List.Iterator<IResolver> = this.queue_.insert(
-          this.queue_.end(),
-          {
-            handler: (success) => {
-              cancel();
-              resolve(success);
-            },
-            lockType: LockType.KNOCK,
-          },
-        );
-
-        // GIVE UP AFTER TIMEOUT, UNLESS A RELEASE CANCELS THE TIMER
-        const cancel: () => void = _Set_timer(ms, () => this._Cancel(it));
-      }
-    });
+  public try_acquire_for(ms: number): Promise<boolean> {
+    return this._Try_acquire_until(_Steady_clock() + ms, _Steady_clock);
   }
 
   /**
    * Try to acquire one permit, waiting until `at` at most.
    *
-   * The wait runs on a `setTimeout()` timer for the delay from the call to
-   * `at`, so a later change of the system clock does not move the deadline,
-   * where C++ follows the change. A past `at` or an invalid `Date` ends the
-   * wait on the next timer turn.
+   * The wait lasts until the system clock reaches `at`, also when that clock
+   * is set back. A forward change takes effect at the next timer only, where
+   * C++ follows it at once. A past `at` or an invalid `Date` does not wait.
    *
    * @param at Deadline on the system clock.
    * @returns Promise resolving to `true` when a permit is acquired in time, or
    * `false` when the deadline passes first.
    */
   public try_acquire_until(at: Date): Promise<boolean> {
-    // COMPUTE MILLISECONDS TO WAIT
-    const now: Date = new Date();
-    const ms: number = at.getTime() - now.getTime();
+    return this._Try_acquire_until(at.getTime(), _System_clock);
+  }
 
-    return this.try_acquire_for(ms);
+  /**
+   * Acquire one permit if one is available.
+   *
+   * @returns Whether the permit was acquired.
+   */
+  private _Try_acquire(): boolean {
+    if (this.acquiring_ >= this.max_) return false;
+
+    ++this.acquiring_;
+    return true;
+  }
+
+  /**
+   * Acquire one permit, waiting in the queue until `deadline` at most.
+   *
+   * @param deadline Deadline on `clock`.
+   * @param clock Clock that measures the deadline.
+   * @returns Promise resolving to `true` when a permit is acquired in time, or
+   * `false` when the deadline passes first.
+   */
+  private async _Try_acquire_until(
+    deadline: number,
+    clock: Clock,
+  ): Promise<boolean> {
+    if (this._Try_acquire()) return true;
+    if (!(deadline > clock())) return false;
+
+    return await new Promise<boolean>((resolve) => {
+      const it: List.Iterator<(granted: boolean) => void> = this.queue_.insert(
+        this.queue_.end(),
+        (granted) => {
+          cancel();
+          resolve(granted);
+        },
+      );
+
+      // GIVE UP AT THE DEADLINE, UNLESS A RELEASE CANCELS THE TIMER
+      const cancel: () => void = _Set_timer(deadline, clock, () =>
+        this._Cancel(it),
+      );
+    });
   }
 
   /* ---------------------------------------------------------
@@ -164,23 +169,22 @@ export class Semaphore<Max extends number = number> {
    * Release `n` permits.
    *
    * Each released permit passes to the oldest waiting acquisition, if any.
-   * C++ accepts `n` equal to `0` as no operation; TSTL rejects it. The call
-   * throws by rejecting the returned promise.
+   * The call throws by rejecting the returned promise.
    *
-   * @param n Number of permits to release, an integer from `1` to the number
+   * @param n Number of permits to release, an integer from `0` to the number
    * of acquired permits. A `NaN` `n`, or a fractional `n` within that range,
    * passes the checks and corrupts the count of acquired permits. Defaults to
    * `1`.
-   * @throws {@link InvalidArgument} when `n` is less than `1`.
+   * @throws {@link InvalidArgument} when `n` is less than `0`.
    * @throws {@link OutOfRange} when `n` exceeds the number of acquired permits.
    */
   public async release(n: number = 1): Promise<void> {
     //----
     // VALIDATION
     //----
-    if (n < 1)
+    if (n < 0)
       throw new InvalidArgument(
-        `Error on std.Semaphore.release(): parametric n is less than 1 -> (n = ${n}).`,
+        `Error on std.Semaphore.release(): parametric n is less than 0 -> (n = ${n}).`,
       );
     else if (n > this.max_)
       throw new OutOfRange(
@@ -194,19 +198,12 @@ export class Semaphore<Max extends number = number> {
     //----
     // RELEASE
     //----
-    const resolverList: IResolver[] = [];
-    while (!this.queue_.empty() && resolverList.length < n) {
-      resolverList.push(this.queue_.front());
+    this.acquiring_ -= n;
+    while (!this.queue_.empty() && this._Try_acquire()) {
+      const resolver: (granted: boolean) => void = this.queue_.front();
       this.queue_.pop_front();
+      resolver(true);
     }
-
-    // COMPUTE REMAINED ACQUIRANCES
-    this.acquiring_ -= n - resolverList.length;
-
-    // CALL HANDLERS
-    for (const resolver of resolverList)
-      if (resolver.lockType === LockType.HOLD) resolver.handler();
-      else resolver.handler(true);
   }
 
   /**
@@ -214,12 +211,12 @@ export class Semaphore<Max extends number = number> {
    *
    * @param it Queue position of the acquisition.
    */
-  private _Cancel(it: List.Iterator<IResolver>): void {
+  private _Cancel(it: List.Iterator<(granted: boolean) => void>): void {
     // POP THE LISTENER
     this.queue_.erase(it);
 
     // RETURNS FAILURE
-    it.value.handler(false);
+    it.value(false);
   }
 }
 
@@ -308,8 +305,8 @@ export namespace Semaphore {
     /**
      * Try to acquire one permit, waiting at most `ms` milliseconds.
      *
-     * The wait runs on `setTimeout()` timers. A nonpositive, infinite or `NaN`
-     * `ms` ends it on the next timer turn.
+     * The wait runs on timers against a steady clock. A nonpositive or `NaN`
+     * `ms` does not wait, and an infinite `ms` waits without a limit.
      *
      * @param ms Maximum wait in milliseconds.
      * @returns Promise resolving to `true` when a permit is acquired in time,
@@ -321,10 +318,9 @@ export namespace Semaphore {
     /**
      * Try to acquire one permit, waiting until `at` at most.
      *
-     * The wait runs on a `setTimeout()` timer for the delay from the call to
-     * `at`, so a later change of the system clock does not move the deadline,
-     * where C++ follows the change. A past `at` or an invalid `Date` ends the
-     * wait on the next timer turn.
+     * The wait lasts until the system clock reaches `at`, also when that clock
+     * is set back. A forward change takes effect at the next timer only, where
+     * C++ follows it at once. A past `at` or an invalid `Date` does not wait.
      *
      * @param at Deadline on the system clock.
      * @returns Promise resolving to `true` when a permit is acquired in time,
@@ -335,13 +331,3 @@ export namespace Semaphore {
     }
   }
 }
-
-/**
- * Queue entry of a waiting acquisition.
- *
- * A release calls `handler()` of an untimed acquisition (`LockType.HOLD`) and
- * `handler(true)` of a timed one (`LockType.KNOCK`).
- */
-type IResolver =
-  | { handler: () => void; lockType: LockType.HOLD }
-  | { handler: (success: boolean) => void; lockType: LockType.KNOCK };

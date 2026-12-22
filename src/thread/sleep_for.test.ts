@@ -36,3 +36,23 @@ void test("waits the whole of a duration beyond the longest timer delay", async 
   await vi.advanceTimersByTimeAsync(1);
   assert.equal(done, true);
 });
+
+void test("ignores a change of the system clock", async () => {
+  let done: boolean = false;
+  void sleep_for(50).then(() => {
+    done = true;
+  });
+  vi.setSystemTime(Date.now() - 1_000);
+  await vi.advanceTimersByTimeAsync(50);
+  assert.equal(done, true);
+});
+
+void test("never ends an infinite duration", async () => {
+  let done: boolean = false;
+  void sleep_for(Infinity).then(() => {
+    done = true;
+  });
+  await vi.advanceTimersByTimeAsync(1_000);
+  assert.equal(done, false);
+  assert.equal(vi.getTimerCount(), 0);
+});

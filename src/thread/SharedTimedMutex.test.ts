@@ -185,3 +185,49 @@ void test("rejects an unlock that does not match the held mode", async () => {
       "Error on std.SharedTimedMutex.unlock_shared(): this mutex is free on the shared lock.",
   });
 });
+
+void test("tries once without waiting for a deadline that has passed", async () => {
+  const mutex: SharedTimedMutex = new SharedTimedMutex();
+  await mutex.lock();
+  const past: Date = new Date(Date.now());
+  for (const ms of [0, -1, NaN]) {
+    assert.equal(await mutex.try_lock_for(ms), false);
+    assert.equal(await mutex.try_lock_shared_for(ms), false);
+  }
+  assert.equal(await mutex.try_lock_until(past), false);
+  assert.equal(await mutex.try_lock_shared_until(past), false);
+  assert.equal(vi.getTimerCount(), 0);
+
+  // NONE OF THEM IS LEFT IN THE QUEUE
+  await mutex.unlock();
+  assert.equal(await mutex.try_lock_shared_for(0), true);
+  assert.equal(await mutex.try_lock_shared_until(past), true);
+});
+
+void test("waits for an infinite time without a timer", async () => {
+  const mutex: SharedTimedMutex = new SharedTimedMutex();
+  await mutex.lock();
+  const writer: Promise<boolean> = mutex.try_lock_for(Infinity);
+  const reader: Promise<boolean> = mutex.try_lock_shared_for(Infinity);
+  await vi.advanceTimersByTimeAsync(1_000);
+  assert.equal(vi.getTimerCount(), 0);
+  await mutex.unlock();
+  assert.equal(await writer, true);
+  await mutex.unlock();
+  assert.equal(await reader, true);
+});
+
+void test("grants the readers only when the last writer before them times out", async () => {
+  const mutex: SharedTimedMutex = new SharedTimedMutex();
+  await mutex.lock_shared();
+  const log: string[] = [];
+  void mutex.try_lock_for(50).then(() => log.push("w50"));
+  void mutex.try_lock_for(100).then(() => log.push("w100"));
+  void mutex.lock_shared().then(() => log.push("r1"));
+  void mutex.lock_shared().then(() => log.push("r2"));
+
+  await vi.advanceTimersByTimeAsync(50);
+  assert.deepEqual(log, ["w50"]);
+  await vi.advanceTimersByTimeAsync(50);
+  assert.deepEqual([...log].sort(), ["r1", "r2", "w100", "w50"]);
+});

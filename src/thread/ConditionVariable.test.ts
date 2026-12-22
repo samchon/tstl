@@ -154,3 +154,89 @@ void test("returns the predicate once more when a timed predicate wait expires",
   assert.equal(await cv.wait_for(50, predicate), true);
   assert.equal(checks, 5);
 });
+
+void test("sees a notification that arrives while the predicate settles", async () => {
+  for (const wait of [
+    (cv: ConditionVariable, predicate: ConditionVariable.Predicator) =>
+      cv.wait(predicate).then(() => true),
+    (cv: ConditionVariable, predicate: ConditionVariable.Predicator) =>
+      cv.wait_for(50, predicate),
+  ]) {
+    const cv: ConditionVariable = new ConditionVariable();
+    let ready: boolean = false;
+    let result: boolean | undefined;
+    void wait(cv, async () => {
+      const value: boolean = ready;
+      await Promise.resolve();
+      return value;
+    }).then((value) => {
+      result = value;
+    });
+
+    // THE PREDICATE HAS READ THE OLD STATE, AND NOTHING WAITS YET
+    ready = true;
+    await cv.notify_one();
+    await vi.advanceTimersByTimeAsync(0);
+    assert.equal(result, true);
+    assert.equal(vi.getTimerCount(), 0);
+  }
+});
+
+void test("ends a predicate wait past its deadline under steady notifications", async () => {
+  const cv: ConditionVariable = new ConditionVariable();
+  let checks: number = 0;
+  const expired: Promise<boolean> = cv.wait_for(0, async () => {
+    ++checks;
+    await Promise.resolve();
+    await cv.notify_all();
+    return false;
+  });
+  await vi.advanceTimersByTimeAsync(1);
+  assert.equal(await expired, false);
+  assert.equal(checks, 2);
+});
+
+void test("takes no notification for a deadline that has passed", async () => {
+  const cv: ConditionVariable = new ConditionVariable();
+  const expired: Promise<boolean>[] = [
+    cv.wait_for(0),
+    cv.wait_for(-Infinity),
+    cv.wait_for(NaN),
+    cv.wait_until(new Date(Date.now())),
+    cv.wait_until(new Date(NaN)),
+  ];
+  const next: Promise<boolean> = cv.wait_for(50);
+  await cv.notify_one();
+  assert.equal(await next, true);
+  await vi.advanceTimersByTimeAsync(1);
+  assert.deepEqual(await Promise.all(expired), Array(5).fill(false));
+});
+
+void test("waits for an infinite time without a timer", async () => {
+  const cv: ConditionVariable = new ConditionVariable();
+  let ready: boolean = false;
+  const waiters: Promise<boolean>[] = [
+    cv.wait_for(Infinity),
+    cv.wait_for(Infinity, () => ready),
+  ];
+  await vi.advanceTimersByTimeAsync(1_000);
+  assert.equal(vi.getTimerCount(), 0);
+  ready = true;
+  await cv.notify_all();
+  assert.deepEqual(await Promise.all(waiters), [true, true]);
+});
+
+void test("follows a system clock set back only in the wait for a point in time", async () => {
+  const cv: ConditionVariable = new ConditionVariable();
+  const log: string[] = [];
+  void cv.wait_for(50).then(() => log.push("for"));
+  void cv.wait_until(new Date(Date.now() + 50)).then(() => log.push("until"));
+
+  vi.setSystemTime(Date.now() - 1_000);
+  await vi.advanceTimersByTimeAsync(50);
+  assert.deepEqual(log, ["for"]);
+  await vi.advanceTimersByTimeAsync(999);
+  assert.deepEqual(log, ["for"]);
+  await vi.advanceTimersByTimeAsync(1);
+  assert.deepEqual(log, ["for", "until"]);
+});
