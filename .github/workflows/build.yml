@@ -14,6 +14,7 @@ defaults:
 
 env:
   npm_config_script_shell: pwsh
+  TTSC_CACHE_DIR: /home/runner/.cache/ttsc
 
 # A new commit of a pull request supersedes the run of the previous one.
 concurrency:
@@ -30,6 +31,14 @@ jobs:
         with:
           node-version: 24
           cache: pnpm
+      # Holds the compiled lint plugin, which takes minutes to build. ttsc checks
+      # its inputs, so a stale entry only costs the build.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            /home/runner/.cache/ttsc/*
+            !/home/runner/.cache/ttsc/go-build
+          key: ttsc-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml') }}
       - run: pnpm install --frozen-lockfile
       # Type-checks and lints the suites with the package.
       - run: pnpm build
