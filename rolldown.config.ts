@@ -8,17 +8,20 @@ import { globSync } from "tinyglobby";
 // whose default import is `module.exports`. The ES module entry has its own
 // declaration, the source of `src/index.ts` with the file extension that ES
 // module resolution requires. It re-exports the CommonJS declarations, so both
-// formats share every type.
+// formats share every type. An `import *` of them would add a `default` member
+// that the ES module does not have, so it imports them by `require`.
 const declaration: Plugin = {
   name: "esm-declaration",
   generateBundle() {
     this.emitFile({
       type: "asset",
       fileName: "index.d.mts",
-      source: readFileSync("./src/index.ts", "utf8").replaceAll(
-        `"./module"`,
-        `"./module.js"`,
-      ),
+      source: readFileSync("./src/index.ts", "utf8")
+        .replace(
+          `import * as std from "./module"`,
+          `import std = require("./module.js")`,
+        )
+        .replace(`export * from "./module"`, `export * from "./module.js"`),
     });
   },
 };
