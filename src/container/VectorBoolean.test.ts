@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { runInNewContext } from "node:vm";
 import { test } from "vitest";
 
+import { NativeArrayIterator } from "../internal/iterator/disposable/NativeArrayIterator";
 import { SeededRandom } from "../internal/test/SeededRandom";
 import { exercise_linear_container } from "../internal/test/exercise_linear_container";
 import { VectorBoolean } from "./VectorBoolean";
@@ -131,4 +132,26 @@ void test("writes over what it held before a clear or a shrink", () => {
   vector.push_back(false);
   vector.resize(3);
   assert.deepEqual(vector.toJSON(), [true, false, false]);
+});
+
+void test("stays unchanged when an inserted range throws", () => {
+  const items: boolean[] = [true, true, true];
+  Object.defineProperty(items, 1, {
+    get: () => {
+      throw new Error("read");
+    },
+  });
+  const model: boolean[] = [true, false, true];
+  const vector: VectorBoolean = new VectorBoolean(model);
+  for (const pos of [vector.nth(1), vector.end()])
+    assert.throws(
+      () =>
+        vector.insert(
+          pos,
+          new NativeArrayIterator(items, 0),
+          new NativeArrayIterator(items, 3),
+        ),
+      { message: "read" },
+    );
+  assert.deepEqual(vector.toJSON(), model);
 });
