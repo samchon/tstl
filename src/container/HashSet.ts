@@ -396,9 +396,6 @@ export class HashSet<Key>
   /**
    * Add the elements of `[first, last)` to the buckets.
    *
-   * When the hash function throws, the elements not yet added are erased from
-   * the storage and the exception propagates.
-   *
    * @param first Start of the range.
    * @param last End of the range.
    */
@@ -406,14 +403,8 @@ export class HashSet<Key>
     first: HashSet.Iterator<Key>,
     last: HashSet.Iterator<Key>,
   ): void {
-    try {
-      for (; !first.equals(last); first = first.next())
-        this.buckets_.insert(first);
-    } catch (error) {
-      // Unindexed elements from this point onward still reside in the list.
-      this.data_.erase(first, last);
-      throw error;
-    }
+    for (; !first.equals(last); first = first.next())
+      this.buckets_.insert(first);
   }
 
   /**

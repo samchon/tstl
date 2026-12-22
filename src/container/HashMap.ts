@@ -419,9 +419,6 @@ export class HashMap<Key, T>
   /**
    * Add the entries in `[first, last)` to the buckets.
    *
-   * When hashing throws, the entries not yet added are erased from the
-   * storage before the exception propagates.
-   *
    * @param first Start of the range.
    * @param last End of the range.
    */
@@ -429,14 +426,8 @@ export class HashMap<Key, T>
     first: HashMap.Iterator<Key, T>,
     last: HashMap.Iterator<Key, T>,
   ): void {
-    try {
-      for (; !first.equals(last); first = first.next())
-        this.buckets_.insert(first);
-    } catch (error) {
-      // Unindexed elements from this point onward still reside in the list.
-      this.data_.erase(first, last);
-      throw error;
-    }
+    for (; !first.equals(last); first = first.next())
+      this.buckets_.insert(first);
   }
 
   /**
