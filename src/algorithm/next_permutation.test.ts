@@ -40,7 +40,7 @@ void test("visits each arrangement of repeated elements once, in order", () => {
     )
   );
   // 5! / (2! 1! 2!)
-  assert.equal(new Set(seen).size, 30);
-  assert.deepEqual(seen, seen.slice().sort());
+  assert.equal(seen.length, 30);
+  assert.ok(seen.every((value, i) => i === 0 || seen[i - 1] < value));
   assert.deepEqual(values, [0, 0, 1, 2, 2]);
 });
