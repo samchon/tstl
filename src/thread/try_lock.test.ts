@@ -44,3 +44,34 @@ void test("keeps an acquired lock that has no unlock()", async () => {
   assert.equal(await try_lock(unreleasable, busy), 1);
   assert.equal(await mutex.try_lock(), false);
 });
+
+void test("releases every earlier mutex when one release rejects", async () => {
+  const mutex: Mutex = new Mutex();
+  const busy: Mutex = new Mutex();
+  await busy.lock();
+  const stuck = (message: string): Pick<ILockable, "try_lock" | "unlock"> => ({
+    try_lock: async () => true,
+    unlock: async () => {
+      throw new Error(message);
+    },
+  });
+
+  // THE LAST ACQUIRED ONE IS RELEASED FIRST, AND ITS ERROR PROPAGATES
+  await assert.rejects(
+    try_lock(mutex, stuck("earlier"), stuck("later"), busy),
+    { message: "later" },
+  );
+  assert.equal(await mutex.try_lock(), true);
+  await mutex.unlock();
+
+  // THE REASON THE ACQUISITION FAILED COMES BEFORE THAT OF THE RELEASE
+  const failing: Pick<ILockable, "try_lock"> = {
+    try_lock: async () => {
+      throw new Error("rejected");
+    },
+  };
+  await assert.rejects(try_lock(mutex, stuck("release"), failing), {
+    message: "rejected",
+  });
+  assert.equal(await mutex.try_lock(), true);
+});
