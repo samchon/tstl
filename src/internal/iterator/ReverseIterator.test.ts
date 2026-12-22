@@ -9,6 +9,29 @@ import { TreeSet } from "../../container/TreeSet";
 import { Vector } from "../../container/Vector";
 import { OutOfRange } from "../../exception/OutOfRange";
 
+/** The members of an iterator that name a position. */
+interface Position {
+  equals(obj: Position): boolean;
+}
+
+/** The members of a reverse iterator the walk reads. */
+interface Walker {
+  readonly value: number;
+  next(): Walker;
+  prev(): Walker;
+  equals(obj: Walker): boolean;
+  base(): Position;
+  source(): object;
+}
+
+/** The ends of a container, in both directions. */
+interface Walkable {
+  begin(): Position;
+  end(): Position;
+  rbegin(): Walker;
+  rend(): Walker;
+}
+
 void test("designates an element inserted before its base", () => {
   const list: List<number> = new List([1, 3]);
   const back: List.ReverseIterator<number> = list.rbegin();
@@ -59,13 +82,14 @@ void test("moves to the element before one erased behind its base", () => {
 });
 
 void test("walks both ways between its ends, and gives its base back", () => {
-  for (const container of [
+  const containers: Walkable[] = [
     new Vector([1, 2, 3]),
     new Deque([1, 2, 3]),
     new List([1, 2, 3]),
-  ]) {
+  ];
+  for (const container of containers) {
     const values: number[] = [];
-    let it = container.rbegin();
+    let it: Walker = container.rbegin();
     for (; !it.equals(container.rend()); it = it.next()) values.push(it.value);
     assert.deepEqual(values, [3, 2, 1]);
     assert.ok(it.base().equals(container.begin()));
