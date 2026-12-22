@@ -64,23 +64,18 @@ export class Pair<First, Second>
   /**
    * Test whether this pair precedes `pair` in lexicographic order.
    *
-   * Orders the members by {@link less}. It compares the `first` members only
-   * when {@link equal_to} returns `false` for them, and otherwise the `second`
-   * members, also when an `equals()` returns another falsy value such as `0`.
-   * C++ compares the `second` members when the `first` members are
-   * equivalent, which differs for `first` members that are equivalent but not
-   * equal.
+   * Orders the members by {@link less}, and compares the `second` members when
+   * the `first` members are equivalent, as C++ does.
    *
    * @param pair Pair to compare.
    */
   public less<U1 extends First, U2 extends Second>(
     pair: Pair<U1, U2>,
   ): boolean {
-    // AN UNTYPED NON-BOOLEAN RESULT COUNTS AS EQUAL
-    // lint-disable-next-line typescript/no-unnecessary-boolean-literal-compare
-    if (equal_to(this.first, pair.first) === false)
-      return less(this.first, pair.first);
-    else return less(this.second, pair.second);
+    return (
+      less(this.first, pair.first) ||
+      (!less(pair.first, this.first) && less(this.second, pair.second))
+    );
   }
 
   /**

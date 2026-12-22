@@ -34,9 +34,7 @@ export function is_unique<
 
   let next: InputIterator = first.next();
   for (; !next.equals(last); next = next.next()) {
-    // AN UNTYPED NON-BOOLEAN RESULT COUNTS AS UNEQUAL
-    // lint-disable-next-line typescript/no-unnecessary-boolean-literal-compare
-    if (pred(first.value, next.value) === true) return false;
+    if (pred(first.value, next.value)) return false;
     first = first.next();
   }
   return true;

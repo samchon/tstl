@@ -221,16 +221,13 @@ export class List<T>
    * nothing.
    *
    * @param binary_pred Equivalence relation: returns `true` when the arguments
-   * are equal. Defaults to {@link equal_to}. Only a result of `true` erases an
-   * element, where C++ converts the result to `bool`.
+   * are equal. Defaults to {@link equal_to}.
    */
   public unique(binary_pred: BinaryPredicator<T> = equal_to): void {
     let it: List.Iterator<T> = this.begin().next();
 
     while (!it.equals(this.end())) {
-      // ONLY true ERASES, NOT ANOTHER TRUTHY RESULT OF AN UNTYPED PREDICATE
-      const equal: unknown = binary_pred(it.value, it.prev().value);
-      if (equal === true) it = this.erase(it);
+      if (binary_pred(it.value, it.prev().value)) it = this.erase(it);
       else it = it.next();
     }
   }
@@ -254,17 +251,13 @@ export class List<T>
    * Invalidates the iterators to the erased elements. C++20 returns the number
    * of erased elements; TSTL returns nothing.
    *
-   * @param pred Predicate: returns `true` for an element to erase. Only a
-   * result of `true` erases the element, where C++ converts the result to
-   * `bool`.
+   * @param pred Predicate: returns `true` for an element to erase.
    */
   public remove_if(pred: UnaryPredicator<T>): void {
     let it: List.Iterator<T> = this.begin();
 
     while (!it.equals(this.end())) {
-      // ONLY true ERASES, NOT ANOTHER TRUTHY RESULT OF AN UNTYPED PREDICATE
-      const erasing: unknown = pred(it.value);
-      if (erasing === true) it = this.erase(it);
+      if (pred(it.value)) it = this.erase(it);
       else it = it.next();
     }
   }

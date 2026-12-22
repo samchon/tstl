@@ -513,17 +513,13 @@ export class ForwardList<T>
    * Invalidates the iterators to the erased elements. C++20 returns the number
    * of erased elements; TSTL returns nothing.
    *
-   * @param pred Predicate: returns `true` for an element to erase. Only a
-   * result of `true` erases the element, where C++ converts the result to
-   * `bool`.
+   * @param pred Predicate: returns `true` for an element to erase.
    */
   public remove_if(pred: UnaryPredicator<T>): void {
     let it: ForwardList.Iterator<T> = this.before_begin();
     let next: ForwardList.Iterator<T> = it.next();
     while (!next.equals(this.end())) {
-      // ONLY true ERASES, NOT ANOTHER TRUTHY RESULT OF AN UNTYPED PREDICATE
-      const erasing: unknown = pred(next.value);
-      if (erasing === true) next = this.erase_after(it);
+      if (pred(next.value)) next = this.erase_after(it);
       else {
         it = next;
         next = it.next();

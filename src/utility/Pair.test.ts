@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { test } from "vitest";
 
 import { Atomic } from "../internal/test/Atomic";
-import { truthy } from "../internal/test/truthy";
 import { Pair } from "./Pair";
 
 void test("compares both members by value", () => {
@@ -22,24 +21,24 @@ void test("orders by the first member, then by the second", () => {
   assert.equal(x.less(new Pair(1, 9)), false);
 });
 
-void test("compares the second members unless equal_to returns false", () => {
-  // AN UNTYPED equals() THAT RETURNS 0 READS AS EQUAL FIRST MEMBERS
-  const x: Pair<Loose, number> = new Pair(new Loose(2), 1);
-  const y: Pair<Loose, number> = new Pair(new Loose(1), 2);
-  assert.equal(x.less(y), true);
-  assert.equal(y.less(x), false);
+void test("orders by the second member when the first are equivalent but not equal", () => {
+  // NEITHER VERSION PRECEDES THE OTHER WITHIN ONE MAJOR NUMBER
+  class Version {
+    public constructor(
+      public readonly major: number,
+      public readonly minor: number,
+    ) {}
+    public equals(obj: Version): boolean {
+      return this.major === obj.major && this.minor === obj.minor;
+    }
+    public less(obj: Version): boolean {
+      return this.major < obj.major;
+    }
+    public hashCode(): number {
+      return this.major;
+    }
+  }
+  const x: Pair<Version, number> = new Pair(new Version(1, 5), 1);
+  const y: Pair<Version, number> = new Pair(new Version(1, 0), 2);
+  assert.deepEqual([x.less(y), y.less(x)], [true, false]);
 });
-
-class Loose {
-  public readonly equals: (obj: Loose) => boolean = truthy(() => 0);
-
-  public constructor(public readonly value: number) {}
-
-  public less(obj: Loose): boolean {
-    return this.value < obj.value;
-  }
-
-  public hashCode(): number {
-    return this.value;
-  }
-}
