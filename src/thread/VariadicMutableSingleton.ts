@@ -108,7 +108,7 @@ export class VariadicMutableSingleton<T, Args extends any[]> {
   public clear(...args: Args): Promise<void>;
   public async clear(...args: Args): Promise<void> {
     if (args.length === 0) this.dict_.clear();
-    else await this._Get_singleton(args).clear();
+    else await this._Find_singleton(args)?.clear();
   }
 
   /* ---------------------------------------------------------------
@@ -137,8 +137,24 @@ export class VariadicMutableSingleton<T, Args extends any[]> {
    *
    * @param args Argument list that selects the value.
    */
-  public is_loaded(...args: Args): Promise<boolean> {
-    return this._Get_singleton(args).is_loaded();
+  public async is_loaded(...args: Args): Promise<boolean> {
+    return (await this._Find_singleton(args)?.is_loaded()) ?? false;
+  }
+
+  /**
+   * Find the singleton of `args`.
+   *
+   * @param args Argument list that selects the singleton.
+   * @returns The singleton, or `undefined` when none was created.
+   *
+   * @hidden
+   */
+  private _Find_singleton(args: Args): MutableSingleton<T, Args> | undefined {
+    const it: HashMap.Iterator<
+      Args,
+      MutableSingleton<T, Args>
+    > = this.dict_.find(args);
+    return it.equals(this.dict_.end()) ? undefined : it.second;
   }
 
   /**
@@ -149,11 +165,9 @@ export class VariadicMutableSingleton<T, Args extends any[]> {
    * @hidden
    */
   private _Get_singleton(args: Args): MutableSingleton<T, Args> {
-    let it: HashMap.Iterator<Args, MutableSingleton<T, Args>> = this.dict_.find(
-      args,
+    return (
+      this._Find_singleton(args) ??
+      this.dict_.emplace(args, new MutableSingleton(this.closure_)).first.second
     );
-    if (it.equals(this.dict_.end()))
-      it = this.dict_.emplace(args, new MutableSingleton(this.closure_)).first;
-    return it.second;
   }
 }
