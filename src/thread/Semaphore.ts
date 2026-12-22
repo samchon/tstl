@@ -9,8 +9,10 @@ import { ITimedLockable } from "../base/thread/ITimedLockable";
 import { List } from "../container/List";
 import { InvalidArgument } from "../exception/InvalidArgument";
 import { OutOfRange } from "../exception/OutOfRange";
-import { Clock, _Steady_clock, _System_clock } from "../internal/thread/Clock";
+import { Clock } from "../internal/thread/Clock";
 import { _Set_timer } from "../internal/thread/_Set_timer";
+import { _Steady_clock } from "../internal/thread/_Steady_clock";
+import { _System_clock } from "../internal/thread/_System_clock";
 
 /**
  * Counting semaphore with `max()` permits.

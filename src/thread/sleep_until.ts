@@ -5,8 +5,8 @@
  * @module std
  */
 //================================================================
-import { _System_clock } from "../internal/thread/Clock";
 import { _Set_timer } from "../internal/thread/_Set_timer";
+import { _System_clock } from "../internal/thread/_System_clock";
 
 /**
  * Wait until the time `at`.
