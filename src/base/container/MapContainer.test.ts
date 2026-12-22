@@ -115,7 +115,9 @@ void test("inserts a pair at a hint, keeping an existing unique key", () => {
     assert.deepEqual([first.first, first.second], [2, "x"]);
 
     const second = map.insert(map.begin(), new Pair(2, "y"));
-    assert.equal(second.equals(first), unique);
+    // A NEW ENTRY SHIFTS THE INDEX THAT first HOLDS IN A FLAT MAP
+    assert.equal(second.second, unique ? "x" : "y");
+    assert.equal(map.size(), unique ? 1 : 2);
     assert.deepEqual(
       entries(map),
       unique
