@@ -5,8 +5,12 @@ import { glob } from "tinyglobby";
 // Fails when a declaration of the built `lib/**/*.d.ts` lacks a JSDoc
 // comment. The emitted declarations hold the public API with one signature
 // per overload, so each declaration, member and overload there must carry
-// its own comment. Members of inline type literals are exempt.
-const files = (await glob("lib/**/*.d.ts")).sort();
+// its own comment. Members of inline type literals and the suites are exempt.
+const files = (
+  await glob("lib/**/*.d.ts", {
+    ignore: ["lib/**/*.test.d.ts", "lib/internal/test/**"],
+  })
+).sort();
 if (files.length === 0)
   throw new Error("No declaration file under lib; run `pnpm build` first.");
 

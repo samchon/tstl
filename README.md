@@ -124,7 +124,7 @@ published library, and each unit suite sits beside its source in `src`.
 
 ```powershell
 pnpm install --frozen-lockfile
-pnpm lint
+pnpm build
 pnpm test
 ```
 
