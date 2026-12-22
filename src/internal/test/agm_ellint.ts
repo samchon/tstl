@@ -13,7 +13,7 @@
  */
 export function agm_ellint(k: number): [number, number] {
   let a: number = 1;
-  let b: number = Math.sqrt(1 - k * k);
+  let b: number = Math.sqrt((1 - k) * (1 + k));
   let sum: number = (k * k) / 2;
   let power: number = 0.5;
   // QUADRATIC CONVERGENCE; STOP WITHIN A FEW ULPS, WHICH ROUNDING CAN HOLD
