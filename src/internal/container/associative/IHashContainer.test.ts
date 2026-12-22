@@ -107,9 +107,7 @@ void test("drops the new elements from the first whose hash throws", () => {
 
 void test("keeps the load factor within a lowered maximum after an insertion", () => {
   for_each_kind<number>(<Element>(kind: Kind<number, Element>): void => {
-    const container: Hashed<number, Element> = kind.create(
-      (key: number) => key,
-    );
+    const container: Hashed<number, Element> = kind.create((key: number) => key);
     for (let key: number = 0; key < 10; ++key) kind.insert(container, key);
     container.max_load_factor(0.1);
     kind.insert(container, 10);
