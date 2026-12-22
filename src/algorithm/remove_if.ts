@@ -9,6 +9,7 @@ import { IPointer } from "../functional/IPointer";
 import { General } from "../internal/functional/General";
 import { UnaryPredicator } from "../internal/functional/UnaryPredicator";
 import { IForwardIterator } from "../iterator/IForwardIterator";
+import { find_if } from "./find_if";
 
 /**
  * Remove the elements of `[first, last)` satisfying `pred`.
@@ -32,14 +33,14 @@ export function remove_if<
   last: InputIterator,
   pred: UnaryPredicator<IPointer.ValueType<InputIterator>>,
 ): InputIterator {
-  let ret: InputIterator = first;
+  // THE ELEMENTS BEFORE THE FIRST REMOVED ONE STAY IN PLACE
+  let ret: InputIterator = find_if(first, last, pred);
+  if (ret.equals(last)) return last;
 
-  while (!first.equals(last)) {
+  for (first = ret.next(); !first.equals(last); first = first.next())
     if (!pred(first.value)) {
       ret.value = first.value;
       ret = ret.next();
     }
-    first = first.next();
-  }
   return ret;
 }

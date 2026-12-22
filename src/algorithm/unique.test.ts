@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
 
+import { count_writes } from "../internal/test/count_writes";
 import { begin } from "../iterator/begin";
 import { end } from "../iterator/end";
 import * as ranges from "../ranges/algorithm/unique";
@@ -18,4 +19,19 @@ void test("keeps the first of each run of equal elements", () => {
     2,
   );
   assert.deepEqual(close.slice(0, 2), [1, 4]);
+});
+
+void test("writes no element before the first repeated one", () => {
+  const values: number[] = [1, 2, 3, 3, 4, 4, 5];
+  const { proxy, writes } = count_writes(values);
+  let comparisons: number = 0;
+  const last = unique(
+    begin(proxy),
+    end(proxy),
+    (x: number, y: number) => (++comparisons, x === y),
+  );
+  assert.equal(last.index(), 5);
+  assert.deepEqual(values.slice(0, 5), [1, 2, 3, 4, 5]);
+  assert.deepEqual(writes, [3, 4]);
+  assert.equal(comparisons, 6);
 });

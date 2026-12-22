@@ -7,22 +7,22 @@
 //================================================================
 import { IPointer } from "../functional/IPointer";
 import { less } from "../functional/less";
+import { _Adjust_heap } from "../internal/algorithm/_Adjust_heap";
 import { Comparator } from "../internal/functional/Comparator";
 import { General } from "../internal/functional/General";
 import { IRandomAccessIterator } from "../iterator/IRandomAccessIterator";
-import { iter_swap } from "./iter_swap";
+import { distance } from "../iterator/distance";
+import { make_heap } from "./make_heap";
+import { sort_heap } from "./sort_heap";
 
 /**
  * Sort the smallest elements of `[first, last)` into `[first, middle)`.
  *
- * Selects each position of `[first, middle)` in turn: the leftmost smallest
- * element of the rest of the range swaps into it. Equivalent elements may
- * change their relative order. The elements left in `[middle, last)` keep the
- * order those swaps give them.
+ * Equivalent elements may change their relative order. The elements left in
+ * `[middle, last)` are in unspecified order.
  *
- * Performs `M * N - M * (M + 1) / 2` comparisons, where N is the length of
- * `[first, last)` and M that of `[first, middle)`. `std::partial_sort`
- * performs `O(N log M)`.
+ * Performs `O(N log M)` comparisons, where N is the length of `[first, last)`
+ * and M that of `[first, middle)`.
  *
  * @param first Start of the range.
  * @param middle End of the part to sort.
@@ -43,12 +43,16 @@ export function partial_sort<
   last: RandomAccessIterator,
   comp: Comparator<IPointer.ValueType<RandomAccessIterator>> = less,
 ): void {
-  for (let i: RandomAccessIterator = first; !i.equals(middle); i = i.next()) {
-    let min: RandomAccessIterator = i;
+  const heapSize: number = distance(first, middle);
+  if (heapSize === 0) return;
 
-    for (let j: RandomAccessIterator = i.next(); !j.equals(last); j = j.next())
-      if (comp(j.value, min.value)) min = j;
-
-    if (!i.equals(min)) iter_swap(i, min);
-  }
+  // KEEP THE SMALLEST ELEMENTS SEEN SO FAR IN A HEAP, GREATEST FIRST
+  make_heap(first, middle, comp);
+  for (let it: RandomAccessIterator = middle; !it.equals(last); it = it.next())
+    if (comp(it.value, first.value)) {
+      const top: IPointer.ValueType<RandomAccessIterator> = first.value;
+      _Adjust_heap(first, heapSize, 0, it.value, comp);
+      it.value = top;
+    }
+  sort_heap(first, middle, comp);
 }

@@ -10,6 +10,7 @@ import { equal_to } from "../functional/equal_to";
 import { BinaryPredicator } from "../internal/functional/BinaryPredicator";
 import { General } from "../internal/functional/General";
 import { IForwardIterator } from "../iterator/IForwardIterator";
+import { adjacent_find } from "./adjacent_find";
 
 /**
  * Remove all but the first of each run of equal elements in `[first, last)`.
@@ -35,10 +36,11 @@ export function unique<
   last: InputIterator,
   pred: BinaryPredicator<IPointer.ValueType<InputIterator>> = equal_to,
 ): InputIterator {
-  if (first.equals(last)) return last;
+  // THE ELEMENTS UP TO THE FIRST REPEATED ONE STAY IN PLACE
+  let ret: InputIterator = adjacent_find(first, last, pred);
+  if (ret.equals(last)) return last;
 
-  let ret: InputIterator = first;
-  for (first = first.next(); !first.equals(last); first = first.next())
+  for (first = ret.next().next(); !first.equals(last); first = first.next())
     if (!pred(ret.value, first.value)) {
       ret = ret.next();
       ret.value = first.value;

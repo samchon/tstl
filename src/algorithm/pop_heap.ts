@@ -42,8 +42,9 @@ export function pop_heap<
   comp: Comparator<IPointer.ValueType<RandomAccessIterator>> = less,
 ): void {
   const bottom: RandomAccessIterator = last.prev();
-  const temp: IPointer.ValueType<RandomAccessIterator> = bottom.value;
+  const top: IPointer.ValueType<RandomAccessIterator> = first.value;
 
-  bottom.value = first.value;
-  _Adjust_heap(first, 0, distance(first, last) - 1, 0, temp, comp);
+  // ADJUST FIRST, SO A COMPARISON THAT THROWS LEAVES THE RANGE UNCHANGED
+  _Adjust_heap(first, distance(first, last) - 1, 0, bottom.value, comp);
+  bottom.value = top;
 }

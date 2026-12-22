@@ -14,8 +14,9 @@ import { General } from "../functional/General";
 /**
  * Move `value` up from the hole at `position` while its parent precedes it.
  *
- * Each step moves the parent down into the hole. The hole never rises above
- * `topPosition`. `value` is then stored in the hole.
+ * Finds where `value` belongs, never above `topPosition`, then moves each
+ * parent on the way down by one level. A comparison that throws leaves the
+ * heap unchanged.
  *
  * @param first Start of the heap.
  * @param topPosition Index of the root of the subheap that holds the hole.
@@ -40,13 +41,17 @@ export function _Promote_heap<
   value: IPointer.ValueType<RandomAccessIterator>,
   comp: Comparator<IPointer.ValueType<RandomAccessIterator>>,
 ): void {
-  for (
-    let parentPosition: number = (position - 1) >> 1;
-    position > topPosition && comp(first.advance(parentPosition).value, value);
-    parentPosition = (position - 1) >> 1
-  ) {
+  let target: number = position;
+  while (
+    target > topPosition &&
+    comp(first.advance((target - 1) >> 1).value, value)
+  )
+    target = (target - 1) >> 1;
+
+  while (position !== target) {
+    const parentPosition: number = (position - 1) >> 1;
     first.advance(position).value = first.advance(parentPosition).value;
     position = parentPosition;
   }
-  first.advance(position).value = value;
+  first.advance(target).value = value;
 }

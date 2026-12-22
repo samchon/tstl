@@ -13,3 +13,16 @@ void test("holds when no matching element follows a failing one", () => {
   assert.equal(ranges.is_partitioned([2, 1, 4], even), false);
   assert.equal(ranges.is_partitioned([], even), true);
 });
+
+void test("applies the predicate once to each element", () => {
+  const seen: number[] = [];
+  const values: number[] = [2, 4, 1, 3];
+  assert.equal(
+    is_partitioned(begin(values), end(values), (x: number) => {
+      seen.push(x);
+      return x % 2 === 0;
+    }),
+    true,
+  );
+  assert.deepEqual(seen, values);
+});

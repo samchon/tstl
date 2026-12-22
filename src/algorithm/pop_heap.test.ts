@@ -17,3 +17,20 @@ void test("moves the top to the back and restores the heap before it", () => {
   ranges.pop_heap(min_heap, (x: number, y: number) => x > y);
   assert.deepEqual(min_heap, [1, 3, 0]);
 });
+
+void test("changes nothing when the comparator throws", () => {
+  const source: number[] = [9, 5, 8, 1, 2, 3, 4];
+  for (let limit: number = 0; limit < 3; ++limit) {
+    const values: number[] = source.slice();
+    let calls: number = 0;
+    assert.throws(
+      () =>
+        pop_heap(begin(values), end(values), (x: number, y: number) => {
+          if (calls++ === limit) throw new Error("comparison");
+          return x < y;
+        }),
+      /comparison/,
+    );
+    assert.deepEqual(values, source);
+  }
+});

@@ -16,14 +16,12 @@ import { IRandomAccessContainer } from "../container/IRandomAccessContainer";
 /**
  * Sort the smallest elements of `range` into the part before `middle`.
  *
- * Selects each position before `middle` in turn: the leftmost smallest element
- * of the rest of the range swaps into it. Equivalent elements may change their
- * relative order. The elements from `middle` on keep the order those swaps
- * give them. `std::ranges::partial_sort` returns the end of the range.
+ * Equivalent elements may change their relative order. The elements from
+ * `middle` on are in unspecified order. `std::ranges::partial_sort` returns the
+ * end of the range.
  *
- * Performs `M * N - M * (M + 1) / 2` comparisons, where N is the length of
- * `range` and M the number of elements before `middle`.
- * `std::ranges::partial_sort` performs `O(N log M)`.
+ * Performs `O(N log M)` comparisons, where N is the length of `range` and M the
+ * number of elements before `middle`.
  *
  * @param range Range to sort partially.
  * @param middle Position in `range` that ends the part to sort.

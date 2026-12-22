@@ -20,3 +20,16 @@ void test("exchanges elements pairwise and returns the second end", () => {
   assert.equal(ranges.swap_ranges([9], x).index(), 1);
   assert.deepEqual(x, [9, 5, 3]);
 });
+
+void test("stops the ranges form at the end of the shorter range", () => {
+  const long: number[] = [1, 2, 3];
+  const short: number[] = [8, 9];
+  assert.equal(ranges.swap_ranges(long, short).index(), 2);
+  assert.deepEqual(
+    [long, short],
+    [
+      [8, 9, 3],
+      [1, 2],
+    ],
+  );
+});

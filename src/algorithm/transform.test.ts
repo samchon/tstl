@@ -28,3 +28,15 @@ void test("writes unary and binary results in order", () => {
   ranges.transform(x, y, begin(output), (a: number, b: number) => b - a);
   assert.deepEqual(output, [9, 18, 27]);
 });
+
+void test("stops the binary ranges form at the shorter end", () => {
+  const add = (x: number, y: number): number => x + y;
+  const output: number[] = [0, 0, 0];
+  assert.equal(
+    ranges.transform([1, 2, 3], [10, 20], begin(output), add).index(),
+    2,
+  );
+  assert.deepEqual(output, [11, 22, 0]);
+  assert.equal(ranges.transform([5], [10, 20], begin(output), add).index(), 1);
+  assert.deepEqual(output, [15, 22, 0]);
+});
