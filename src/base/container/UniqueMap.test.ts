@@ -116,6 +116,15 @@ void test("sets and inserts or assigns, with or without a hint", () => {
   }
 });
 
+void test("assigns a zero of the other sign, with or without a hint", () => {
+  const map: TreeMap<number, number> = new TreeMap();
+  map.emplace(1, 0);
+  map.insert_or_assign(map.begin(), 1, -0);
+  assert.ok(Object.is(map.get(1), -0));
+  map.insert_or_assign(1, 0);
+  assert.ok(Object.is(map.get(1), 0));
+});
+
 void test("extracts an entry by key, or the element of an iterator", () => {
   for (const Container of MAPS) {
     const map = create(Container);
