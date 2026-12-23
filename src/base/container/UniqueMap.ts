@@ -282,7 +282,7 @@ export abstract class UniqueMap<
     value: T,
   ): Iterator {
     const ret: Iterator = this.emplace_hint(hint, key, value);
-    if (ret.second !== value) ret.second = value;
+    ret.second = value;
 
     return ret;
   }
