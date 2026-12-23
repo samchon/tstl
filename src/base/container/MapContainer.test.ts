@@ -72,6 +72,27 @@ void test("erases nothing at end(), but a nonempty tree map throws", () => {
   }
 });
 
+void test("refuses to erase by an iterator that clear or assign invalidated", () => {
+  for (const [Container] of MAPS) {
+    if (Container === FlatMap || Container === FlatMultiMap) continue;
+    const map: Map_ = new Container();
+    map.push(new Pair(1, "a"), new Pair(2, "b"));
+    const source: Map_ = new Container();
+    source.push(new Pair(2, "x"), new Pair(5, "y"));
+    for (const empty of [
+      (): void => map.clear(),
+      (): void => map.assign(source.begin(), source.end()),
+    ]) {
+      const it: Iterator = map.find(2);
+      empty();
+      const size: number = map.size();
+      assert.throws(() => map.erase(it), { name: "InvalidArgument" });
+      assert.deepEqual([[...map].length, map.size()], [size, size]);
+      map.push(new Pair(2, "z"));
+    }
+  }
+});
+
 void test("calls an overriding _Handle_erase() when erasing end()", () => {
   const calls: boolean[][] = [];
   class Logged extends HashMultiMap<number, string> {

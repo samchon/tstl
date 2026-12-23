@@ -52,7 +52,7 @@ export abstract class ListIterator<
   protected value_: T;
 
   /**
-   * Whether `erase` removed this node from its list.
+   * Whether `erase` or `clear` removed this node from its list.
    *
    * @internal
    */

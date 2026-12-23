@@ -89,6 +89,42 @@ void test("refuses foreign and erased iterators", () => {
   );
 });
 
+void test("refuses the iterators that clear and assign invalidate", () => {
+  for (const empty of [
+    (list: List<number>): void => list.clear(),
+    (list: List<number>): void => list.assign(2, 7),
+  ]) {
+    const list: List<number> = new List([1, 2, 3]);
+    const other: List<number> = new List([4]);
+    const stale: List.Iterator<number>[] = [
+      list.begin(),
+      list.begin().next(),
+      list.end().prev(),
+    ];
+    empty(list);
+
+    const rest: number[] = list.toJSON();
+    for (const it of stale) {
+      assert.throws(() => list.insert(it, 0), InvalidArgument);
+      assert.throws(() => list.erase(it), InvalidArgument);
+      assert.throws(() => list.splice(it, other), InvalidArgument);
+      assert.throws(() => other.splice(other.end(), list, it), InvalidArgument);
+    }
+    assert.deepEqual([list.toJSON(), list.size()], [rest, rest.length]);
+    assert.deepEqual([other.toJSON(), other.size()], [[4], 1]);
+
+    // end() STAYS VALID
+    list.insert(list.end(), 9);
+    assert.deepEqual(list.toJSON(), [...rest, 9]);
+  }
+});
+
+void test("assigns the range of its own elements", () => {
+  const list: List<number> = new List([1, 2, 3]);
+  list.assign(list.begin().next(), list.end());
+  assert.deepEqual([list.toJSON(), list.size()], [[2, 3], 2]);
+});
+
 void test("sorts and merges stably by relinking the same nodes", () => {
   const first: IEntry = { key: 1, id: "first" };
   const second: IEntry = { key: 1, id: "second" };

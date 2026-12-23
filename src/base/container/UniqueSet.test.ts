@@ -82,6 +82,20 @@ void test("refuses an iterator whose key another element holds", () => {
   }
 });
 
+void test("extracts nothing by an iterator that clear invalidated", () => {
+  for (const Set of [HashSet, TreeSet] as typeof SETS) {
+    const set = new Set([1, 2]);
+    const it = set.find(2);
+    set.clear();
+    assert.ok(set.extract(it).equals(set.end()));
+    assert.equal(set.size(), 0);
+
+    set.insert(2);
+    assert.throws(() => set.extract(it), { name: "InvalidArgument" });
+    assert.deepEqual([...set], [2]);
+  }
+});
+
 void test("merges the absent keys and leaves the others", () => {
   for (const Set of SETS) {
     const target = new Set([2, 5, 6]);

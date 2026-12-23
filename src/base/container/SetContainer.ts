@@ -21,13 +21,9 @@ import { IContainer } from "./IContainer";
  * Base class for sets, whose elements are their own keys.
  *
  * Tree and hash sets keep their elements in a doubly linked list, so an
- * iterator stays valid until its element is erased. `clear()`, `assign()` and
- * the `merge()` of a multiset, which clears `source`, leave the iterators they
- * invalidate unmarked, so the checks that throw {@link InvalidArgument} for an
- * erased iterator miss them. Erasing through one corrupts its set or throws
- * {@link OutOfRange} or a native `TypeError`, and inserting with one as the
- * hint can do the same. Flat sets keep their elements in a sorted array, and
- * their iterators are positions in it.
+ * iterator stays valid until its element is erased, also by `clear()` or
+ * `assign()`. Flat sets keep their elements in a sorted array, and their
+ * iterators are positions in it.
  *
  * @template Unique `true` when equivalent keys are unique, `false` when the
  * set permits them.
