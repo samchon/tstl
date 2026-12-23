@@ -6,9 +6,11 @@
  */
 //================================================================
 import { _Insert_arguments } from "../../internal/container/associative/_Insert_arguments";
+import { _Is_iterator_of } from "../../internal/container/associative/_Is_iterator_of";
 import { _Is_iterator_type } from "../../internal/container/associative/_Is_iterator_type";
 import { ErrorGenerator } from "../../internal/exception/ErrorGenerator";
 import { BucketIterator } from "../../internal/hash/BucketIterator";
+import { ListIterator } from "../../internal/iterator/ListIterator";
 import { IForwardIterator } from "../../iterator/IForwardIterator";
 import { Pair } from "../../utility/Pair";
 import { SetContainer } from "./SetContainer";
@@ -207,7 +209,14 @@ export abstract class UniqueSet<
    * another set.
    */
   private _Extract_by_iterator(it: IteratorT): IteratorT {
-    if (it.equals(this.end()) || !this.has(it.value)) return this.end();
+    if (it.equals(this.end())) return this.end();
+
+    // A NODE THAT THIS SET STILL HOLDS NEEDS NO SEARCH
+    const held: boolean =
+      it instanceof ListIterator &&
+      it.erased_ !== true &&
+      _Is_iterator_of(this, it);
+    if (!held && !this.has(it.value)) return this.end();
 
     this._Erase_by_range(it);
     return it;
