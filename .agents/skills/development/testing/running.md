@@ -11,7 +11,6 @@ Reproduce a defect at its public entry point. For an added or changed regression
 | Selected suites | `pnpm exec vitest run <path>`, such as `src/container/List.test.ts` or `src/container` |
 | The entry points, after a build | `pnpm test:entry` |
 | The JSDoc of each built declaration, after a build | `pnpm test:jsdoc` |
-| Benchmarks | `pnpm benchmark` |
 
 The runner fails when no suite matches the selection. Record the selected suites, the behavior they exercise and the results.
 

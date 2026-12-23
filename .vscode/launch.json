@@ -10,14 +10,6 @@
       "autoAttachChildProcesses": true,
       "smartStep": true,
       "console": "integratedTerminal"
-    },
-    {
-      "type": "node",
-      "request": "launch",
-      "name": "Benchmarks",
-      "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["benchmark"],
-      "console": "integratedTerminal"
     }
   ]
 }

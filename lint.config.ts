@@ -4,13 +4,12 @@ import type { ITtscLintBoundariesElement, ITtscLintConfig } from "@ttsc/lint";
 const elements: readonly ITtscLintBoundariesElement[] = [
   { type: "test", pattern: "src/**/*.test.ts" },
   { type: "test", pattern: "src/internal/test/**" },
-  { type: "benchmark", pattern: "benchmark/**" },
   { type: "package", pattern: "src/**" },
 ];
 
 /**
- * Correctness, declaration and format rules for the package source, its unit
- * suites and the benchmarks.
+ * Correctness, declaration and format rules for the package source and its
+ * unit suites.
  *
  * `pnpm format` applies the format block through `ttsc format`; checks report
  * no format diagnostics.
@@ -46,13 +45,13 @@ export default {
     jsDoc: true,
   },
   rules: {
-    // The package source never imports its tests or benchmarks.
+    // The package source never imports its tests.
     "boundaries/element-types": [
       "error",
       {
         elements,
         default: "allow",
-        rules: [{ from: "package", disallow: ["test", "benchmark"] }],
+        rules: [{ from: "package", disallow: ["test"] }],
       },
     ],
     "no-restricted-imports": [

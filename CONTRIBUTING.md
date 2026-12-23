@@ -35,7 +35,6 @@ pnpm test
 | `pnpm test:coverage` | Reports the coverage and checks its thresholds |
 | `pnpm test:entry` | Checks the built entry points |
 | `pnpm test:jsdoc` | Checks that every built declaration carries a JSDoc comment |
-| `pnpm benchmark` | Runs the benchmarks |
 
 The VS Code launch configuration runs the unit suite of the open file.
 

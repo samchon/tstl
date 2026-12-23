@@ -34,7 +34,6 @@ The repository root is the published `tstl` package.
 | --- | --- |
 | `src` | The package source, with each unit suite beside its source as `<owner>.test.ts` |
 | `src/internal/test` | Helpers shared by the unit suites |
-| `benchmark` | Benchmarks that run the source |
 | `scripts` | The checks of the built package: its entry points and the JSDoc of its declarations |
 | `lib` | The build: CommonJS and ESM modules and declarations |
 
@@ -54,7 +53,6 @@ Run each from the repository root.
 | `pnpm test:coverage` | Run every unit suite with coverage |
 | `pnpm test:entry` | Check the built entry points |
 | `pnpm test:jsdoc` | Check that every built declaration, member and overload carries a JSDoc comment |
-| `pnpm benchmark` | Run the benchmarks |
-| `pnpm format` | Format the source, tests and benchmarks |
+| `pnpm format` | Format the source and tests |
 
 Releases are tag-driven through `release.yml`. Leave versions, tags and releases to the maintainer.
