@@ -55,6 +55,33 @@ void test("extracts the element of an iterator, and nothing for one without", ()
   }
 });
 
+void test("extracts the element of a tree set's iterator without a search", () => {
+  let comparisons: number = 0;
+  const set: TreeSet<number> = new TreeSet(
+    Array.from({ length: 100 }, (_, i) => i),
+    (x, y) => (++comparisons, x < y),
+  );
+  const it: TreeSet.Iterator<number> = set.find(50);
+  comparisons = 0;
+  assert.ok(set.extract(it) === it);
+  assert.equal(comparisons, 0);
+  assert.deepEqual([set.size(), set.has(50)], [99, false]);
+});
+
+void test("refuses an iterator whose key another element holds", () => {
+  for (const Set of [HashSet, TreeSet] as typeof SETS) {
+    const set = new Set([1, 2]);
+    const erased = set.find(2);
+    set.erase(erased);
+    set.insert(2);
+    const foreign = new Set([2]).begin();
+    for (const it of [erased, foreign])
+      assert.throws(() => set.extract(it), { name: "InvalidArgument" });
+    assert.ok(set.extract(new Set([3]).begin()).equals(set.end()));
+    assert.deepEqual(sorted(set), [1, 2]);
+  }
+});
+
 void test("merges the absent keys and leaves the others", () => {
   for (const Set of SETS) {
     const target = new Set([2, 5, 6]);
