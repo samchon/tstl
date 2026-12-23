@@ -30,8 +30,7 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:entry": "node scripts/entry-points.mjs",
-    "test:jsdoc": "node scripts/jsdoc-coverage.mjs",
-    "benchmark": "ttsx benchmark/index.ts"
+    "test:jsdoc": "node scripts/jsdoc-coverage.mjs"
   },
   "devDependencies": {
     "@ttsc/evidence": "^0.40.1",
