@@ -58,6 +58,24 @@ void test("erases nothing at end(), but a nonempty tree set throws", () => {
   }
 });
 
+void test("refuses to erase by an iterator that clear or assign invalidated", () => {
+  for (const Container of [HashSet, TreeSet, HashMultiSet, TreeMultiSet]) {
+    const set: Set_ = new (Container as (typeof SETS)[number])([1, 2, 3]);
+    const source: Set_ = new (Container as (typeof SETS)[number])([2, 5]);
+    for (const empty of [
+      (): void => set.clear(),
+      (): void => set.assign(source.begin(), source.end()),
+    ]) {
+      const it: Iterator<number> = set.find(2);
+      empty();
+      const size: number = set.size();
+      assert.throws(() => set.erase(it), { name: "InvalidArgument" });
+      assert.deepEqual([[...set].length, set.size()], [size, size]);
+      set.push(2);
+    }
+  }
+});
+
 void test("calls an overriding _Handle_erase() when erasing end()", () => {
   const calls: boolean[][] = [];
   class Logged extends HashSet<number> {

@@ -21,13 +21,10 @@ import { _Is_repeating } from "./_Is_repeating";
 /**
  * Base class of the doubly linked lists.
  *
- * Each iterator is a node. Insertion invalidates no iterator. Erasure
- * invalidates the iterators to the erased elements, and `insert` and `erase`
- * throw {@link InvalidArgument} for such an iterator, except as the `last` of
- * `erase`. `clear` and `assign` leave the iterators they invalidate unmarked,
- * so this check misses them: inserting or erasing through such an iterator
- * corrupts the list without an error, leaving `size()` and the elements in
- * disagreement.
+ * Each iterator is a node. Insertion invalidates no iterator. Erasure, also by
+ * `clear` and `assign`, invalidates the iterators to the erased elements, and
+ * `insert` and `erase` throw {@link InvalidArgument} for such an iterator,
+ * except as the `last` of `erase`.
  *
  * @template SourceT Container type that the iterators report as their source.
  *
@@ -75,6 +72,7 @@ export abstract class ListContainer<
 
     // INIT MEMBERS
     this.end_ = this._Create_iterator(null!, null!);
+    this.begin_ = this.end_;
     this.clear();
   }
 
@@ -122,9 +120,13 @@ export abstract class ListContainer<
   /**
    * Erase every element.
    *
-   * Takes constant time. Invalidates every iterator except `end()`.
+   * Takes linear time. Invalidates every iterator except `end()`.
    */
   public clear(): void {
+    // MARK THE NODES, WHICH THE ITERATORS THAT OUTLIVE THEM STILL REFER TO
+    for (let it: IteratorT = this.begin_; !it.equals(this.end_); it = it.next())
+      it.erased_ = true;
+
     // DISCONNECT NODES
     ListIterator._Set_prev(this.end_, this.end_);
     ListIterator._Set_next(this.end_, this.end_);
